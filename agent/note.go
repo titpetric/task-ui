@@ -45,5 +45,5 @@ func notePrompt(id, author, agent, thread string) string {
 		"The thread, oldest first, each message under its author; the last message is the instruction, and your earlier replies are there too. " +
 		"A message that names several users splits the work between them: do the part that is yours and leave the rest to the others.\n\n" +
 		thread + "\n\n" +
-		"The working directory holds the projects task-ui runs, each a git checkout of its own. Commit what you change to main and push it. Your final message is your reply on the note, in markdown, to its author: what you changed and where, or the answer they asked for. If you will not or cannot do it, do nothing and say why instead."
+		"The working directory holds the projects task-ui runs, each a git checkout of its own. Commit what you change to main and push it. Your final message is your reply on the note, in markdown, to its author: what you changed and where, or the answer they asked for. If you will not or cannot do it, do nothing and say why instead. " + askLine
 }

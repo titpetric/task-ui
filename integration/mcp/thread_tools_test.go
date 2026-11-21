@@ -47,7 +47,31 @@ func TestReadThread_ShowsConversation(t *testing.T) {
 			"messages":[{"id":"fx1","user_name":"ann","body":"why"},{"id":"fx2","user_name":"claude","body":"because"}],
 			"runs":[{"question":"fx1","run":"r1","answer":"fx2","events":[{"kind":"text","body":"looking"}]}]}`))
 	}, "read_thread", map[string]any{"id": "fx1"})
-	assert.Contains(t, body, "run r1:")
-	assert.Contains(t, body, "text: looking")
-	assert.Contains(t, body, "reply by claude")
+	assert.Contains(t, body, "run r1: 1 events, last text: looking")
+	assert.Contains(t, body, "message fx2 by claude")
+}
+
+// read_message shows one message in full, by the ID the outline gave.
+func TestReadMessage_ShowsOneMessage(t *testing.T) {
+	t.Parallel()
+	handler := func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "/threads/fx1", r.URL.Path)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"thread":{"id":"fx1","user_name":"ann","body":"why"},
+			"messages":[{"id":"fx1","user_name":"ann","body":"why"},{"id":"fx2","user_name":"claude","body":"because the build failed"}]}`))
+	}
+	body := callThread(t, handler, "read_message", map[string]any{"thread": "fx1", "id": "fx2"})
+	assert.Contains(t, body, "message fx2 by claude")
+	assert.Contains(t, body, "because the build failed")
+	assert.NotContains(t, body, "message fx1")
+}
+
+// read_message refuses a message the thread does not hold.
+func TestReadMessage_RefusesAnUnknown(t *testing.T) {
+	t.Parallel()
+	body := callThread(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"thread":{"id":"fx1"},"messages":[{"id":"fx1"}]}`))
+	}, "read_message", map[string]any{"thread": "fx1", "id": "nope"})
+	assert.Contains(t, body, "no message nope in thread fx1")
 }

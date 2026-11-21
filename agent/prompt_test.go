@@ -14,6 +14,31 @@ func TestPromptPage(t *testing.T) {
 	assert.Equal(t, "the workflow run's page", promptPage(&Agent{Env: []string{"TASK_UI_PROMPT_RUN=/tmp/run", "TASK_UI_PROMPT_WORKFLOW=/tmp/flow"}}))
 }
 
+// A thread the run may read is named, never printed; without the tools the text is the thread.
+func TestThreadIntro(t *testing.T) {
+	t.Parallel()
+	last := "the last message is the question"
+	assert.Equal(t, "The thread, oldest first; with several messages each is under its author, your earlier answers among them, and "+last+":", threadIntro(&Agent{}, last))
+
+	threaded := &Agent{Env: []string{"TASK_UI_PROMPT_THREAD=th1"}}
+	assert.Contains(t, threadIntro(threaded, last), "The thread is th1")
+	assert.Contains(t, threadIntro(threaded, last), "read_thread")
+	assert.Contains(t, threadIntro(threaded, last), "read_message")
+	assert.Contains(t, threadIntro(threaded, last), "The question:")
+
+	forked := &Agent{Env: []string{"TASK_UI_PROMPT_THREAD=th1", "TASK_UI_PROMPT_FORK=th0"}}
+	assert.Contains(t, threadIntro(forked, last), "branched from th0")
+}
+
+// Every closing line asks for a decision as a form, never as a question in prose.
+func TestAnswerLineAsks(t *testing.T) {
+	t.Parallel()
+	line := answerLine("the page")
+	assert.Contains(t, line, "in markdown")
+	assert.Contains(t, line, "one ```ask fenced block")
+	assert.Contains(t, line, "resumes you with the answers")
+}
+
 // The tooling of TASK_UI_TOOLING reads as the tools the run has and
 // where to ask one for its usage; nothing without tools.
 func TestToolset(t *testing.T) {

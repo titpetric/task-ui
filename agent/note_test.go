@@ -16,4 +16,5 @@ func TestNotePrompt(t *testing.T) {
 	assert.Contains(t, prompt, "splits the work between them")
 	assert.Contains(t, prompt, "@consuela and @claude, split it")
 	assert.Contains(t, notePrompt("n1", "ops", "", "do it"), "by ops, for you to work on")
+	assert.Contains(t, prompt, "one ```ask fenced block", "a decision is asked as a form, never in prose")
 }

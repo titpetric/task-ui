@@ -33,9 +33,18 @@ func threadTools() []Tool {
 		},
 		{
 			Name:        "read_thread",
-			Description: "Read a conversation: the question, what Claude did in each run, and the replies.",
+			Description: "Read a conversation's outline: the question, each run with a summary, and each message cut short. Read one in full with read_message.",
 			InputSchema: object(map[string]Property{"id": str("The thread's ID, from list_threads.")}, "id"),
 			call:        readThread,
+		},
+		{
+			Name:        "read_message",
+			Description: "Read one message of a conversation in full, by the ID read_thread gives.",
+			InputSchema: object(map[string]Property{
+				"thread": str("The thread's ID, from list_threads."),
+				"id":     str("The message's ID, from read_thread."),
+			}, "thread", "id"),
+			call: readMessage,
 		},
 	}
 }
@@ -118,24 +127,70 @@ func showThreadRow(thread storage.Conversation) string {
 		thread.ID, thread.UserName, thread.State, place(thread.Dir), when(thread.CreatedAt), thread.Messages, agent, oneLine(thread.Body))
 }
 
-// showConversation is a thread's question, its runs and its replies.
+// readMessage reads one message of a conversation in full.
+func readMessage(ctx context.Context, c *client, args json.RawMessage) (string, error) {
+	var in struct {
+		Thread string `json:"thread"`
+		ID     string `json:"id"`
+	}
+	if err := decode(args, &in); err != nil {
+		return "", err
+	}
+	if in.Thread == "" || in.ID == "" {
+		return "", errors.New("a thread ID and a message ID are needed")
+	}
+	var view note.Conversation
+	if err := c.get(ctx, "/threads/"+url.PathEscape(in.Thread), &view); err != nil {
+		return "", err
+	}
+	for _, message := range view.Messages {
+		if message.ID != in.ID {
+			continue
+		}
+		return fmt.Sprintf("message %s by %s, %s, %s:\n%s", message.ID, message.UserName, message.State, when(message.CreatedAt), strings.TrimSpace(message.Body)), nil
+	}
+	return "", fmt.Errorf("no message %s in thread %s", in.ID, in.Thread)
+}
+
+// showConversation is a thread's outline: its question, each run summarized and each message cut short.
 func showConversation(view note.Conversation) string {
 	var b strings.Builder
 	thread := view.Thread
 	fmt.Fprintf(&b, "thread %s by %s, %s, %s, agent %s\n%s\n", thread.ID, thread.UserName, thread.State, place(thread.Dir), view.Agent, thread.Body)
+	if view.Fork != nil {
+		fmt.Fprintf(&b, "forked from thread %s\n", view.Fork.ID)
+	}
 	for _, run := range view.Runs {
-		fmt.Fprintf(&b, "run %s:\n", run.Run)
-		for _, event := range run.Events {
-			fmt.Fprintf(&b, "  %s: %s\n", event.Kind, indent(event.Body))
-		}
+		fmt.Fprintf(&b, "run %s: %s\n", run.Run, runSummary(run))
 	}
 	for _, message := range view.Messages {
 		if message.ID == thread.ID {
 			continue
 		}
-		fmt.Fprintf(&b, "reply by %s, %s: %s\n", message.UserName, when(message.CreatedAt), indent(message.Body))
+		fmt.Fprintf(&b, "message %s by %s, %s, %s: %s\n", message.ID, message.UserName, message.State, when(message.CreatedAt), cutText(message.Body, messageCut))
 	}
 	return b.String()
+}
+
+// messageCut is the length an outline keeps of a message.
+const messageCut = 200
+
+// runSummary is what a run did, one line.
+func runSummary(run note.ConversationRun) string {
+	if len(run.Events) == 0 {
+		return "no events"
+	}
+	last := run.Events[len(run.Events)-1]
+	return fmt.Sprintf("%d events, last %s: %s", len(run.Events), last.Kind, cutText(last.Body, messageCut))
+}
+
+// cutText is text on one line, cut at a length.
+func cutText(body string, limit int) string {
+	body = strings.Join(strings.Fields(body), " ")
+	if len(body) > limit {
+		return body[:limit] + "..."
+	}
+	return body
 }
 
 // place names where a thread ran, the root for an empty place.
@@ -153,9 +208,4 @@ func oneLine(body string) string {
 		return body[:120] + "..."
 	}
 	return body
-}
-
-// indent puts the lines of a body under the line that names it.
-func indent(body string) string {
-	return strings.ReplaceAll(strings.TrimSpace(body), "\n", "\n    ")
 }

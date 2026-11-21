@@ -48,6 +48,17 @@ func TestEventOfRendersATextAsAQuote(t *testing.T) {
 	assert.Equal(t, "**on it**", event.Body, "the source stays beside the HTML")
 }
 
+// TestEventOfCutsAnAskFromLiveText asserts a streamed form is a line until the answer ends.
+func TestEventOfCutsAnAskFromLiveText(t *testing.T) {
+	row := &model.NoteEvent{Kind: "text", Body: "Shall I?\n\n```ask\nfields: []\n```\n"}
+	event := EventOf(row)
+
+	assert.Contains(t, event.HTML, liveAsk)
+	assert.NotContains(t, event.HTML, "```ask")
+	assert.NotContains(t, event.HTML, "fields:")
+	assert.Equal(t, "Shall I?\n\n```ask\nfields: []\n```\n", event.Body, "the source stays beside the HTML")
+}
+
 // TestEventOfReadsAStatus asserts the status carries what Claude is doing.
 func TestEventOfReadsAStatus(t *testing.T) {
 	row := &model.NoteEvent{Kind: "status", Body: "Running Bash", Data: `{"state":"tool","tool":"Bash"}`}

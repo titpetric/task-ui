@@ -17,6 +17,9 @@ class Talk {
 	/** RECORDING is the body a clip without a transcript carries. */
 	const RECORDING = "A recording.";
 
+	/** ASK is what a live text says in place of the form it ends with. */
+	const ASK = "A form follows when the answer ends.";
+
 	/**
 	 * messages is the thread and its replies, oldest first, as the template
 	 * reads them.
@@ -124,8 +127,15 @@ class Talk {
 		];
 	}
 
-	/** quote is the latest text of a live run drawn as one block quote, each line cited. */
+	/** quote is the latest text of a live run drawn as one block quote, each line cited, the ask fence cut. */
 	static function quote($text) {
+		$at = strpos($text, "```ask");
+
+		if ($at !== false) {
+			$said = rtrim(substr($text, 0, $at));
+			$text = $said === "" ? self::ASK : $said . "\n\n" . self::ASK;
+		}
+
 		return \Task\Host::message("> " . str_replace("\n", "\n> ", trim($text)), "", []);
 	}
 

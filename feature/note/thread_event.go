@@ -45,7 +45,7 @@ func EventOf(event *model.NoteEvent) ThreadEvent {
 	}
 	// A text carries its rendering whatever its data holds: the pane draws it and never parses it.
 	if event.Kind == "text" {
-		out.HTML = markdown.Message(quote(event.Body), "", nil)
+		out.HTML = markdown.Message(quote(liveText(event.Body)), "", nil)
 	}
 	var data struct {
 		Name    string          `json:"name"`
@@ -77,6 +77,22 @@ func EventOf(event *model.NoteEvent) ThreadEvent {
 func quote(text string) string {
 	return "> " + strings.ReplaceAll(strings.TrimSpace(text), "\n", "\n> ")
 }
+
+// liveText is a live text as the pane draws it: the ask fence cut, with the line that a form follows.
+func liveText(body string) string {
+	at := strings.Index(body, "```ask")
+	if at < 0 {
+		return body
+	}
+	said := strings.TrimSpace(body[:at])
+	if said == "" {
+		return liveAsk
+	}
+	return said + "\n\n" + liveAsk
+}
+
+// liveAsk is the line a live text shows where a form would follow.
+const liveAsk = "A form follows when the answer ends."
 
 // cardInput is a tool's input as a card shows it: its JSON text, cut.
 func cardInput(raw json.RawMessage) string {

@@ -33,21 +33,21 @@ func (a *Agent) Prompt(ctx context.Context) error {
 	if a.getenv("TASK_UI_CLAUDE_RESUME") != "" {
 		prompt = "task-ui restarted while you worked. Continue the same task in this conversation and finish it. " + answerLine(promptPage(a))
 	} else {
-		prompt = "A prompt from a task-ui folder page. The thread, oldest first; with several messages each is under its author, your earlier answers among them, and the last message is the question:\n\n" +
+		prompt = "A prompt from a task-ui folder page. " + threadIntro(a, "the last message is the question") + "\n\n" +
 			thread + "\n\n" + answerLine("the page")
 		if path := a.getenv("TASK_UI_PROMPT_RUN"); path != "" {
 			run, err := os.ReadFile(path)
 			if err != nil {
 				return err
 			}
-			prompt = aboutRun(string(run), thread, source)
+			prompt = aboutRun(a, string(run), thread, source)
 		}
 		if path := a.getenv("TASK_UI_PROMPT_WORKFLOW"); path != "" {
 			run, err := os.ReadFile(path)
 			if err != nil {
 				return err
 			}
-			prompt = aboutWorkflow(string(run), thread, source)
+			prompt = aboutWorkflow(a, string(run), thread, source)
 		}
 	}
 
@@ -82,9 +82,24 @@ func promptAgent(a *Agent) string {
 	return ""
 }
 
-// answerLine closes a prompt: its final message is the answer, in markdown.
+// answerLine closes a prompt: its final message is the answer, in markdown, and a decision ends it as an ask.
 func answerLine(page string) string {
-	return "Your final message is the answer, in markdown, shown under the question on " + page + "."
+	return "Your final message is the answer, in markdown, shown under the question on " + page + ". " + askLine
+}
+
+// askLine is what every closing line says about a decision the run needs from the reader.
+const askLine = "If you need a decision from the reader, your final message ends with one ```ask fenced block in the schema config/context.md gives, never a question in prose; the page draws it as a form and resumes you with the answers."
+
+// threadIntro is the line before a thread's text: where to read it, or how the text is laid out.
+func threadIntro(a *Agent, last string) string {
+	if id := a.getenv("TASK_UI_PROMPT_THREAD"); id != "" {
+		line := "The thread is " + id + "; read it with the task tool read_thread, and one message in full with read_message."
+		if fork := a.getenv("TASK_UI_PROMPT_FORK"); fork != "" {
+			line = "The thread " + id + " branched from " + fork + "; read either with the task tool read_thread, and one message in full with read_message."
+		}
+		return line + " The question:"
+	}
+	return "The thread, oldest first; with several messages each is under its author, your earlier answers among them, and " + last + ":"
 }
 
 // system joins the non-empty parts with a blank line between them.
@@ -99,20 +114,20 @@ func system(parts ...string) string {
 }
 
 // aboutRun returns the prompt of a thread from a run's page: run, then thread.
-func aboutRun(run, thread, source string) string {
+func aboutRun(a *Agent, run, thread, source string) string {
 	return "A prompt from the page of a task-ui run, about that run. The run:\n\n" +
 		strings.TrimSpace(run) + "\n\n" +
 		"The question is about this run. If it asks for a fix to the job or the pipeline, make it in the checkout you are in, commit it to main and push it, and say what changed and where. " +
-		"Otherwise change nothing. The thread, oldest first; with several messages each is under its author, your earlier answers among them, and the last message is the question:\n\n" +
+		"Otherwise change nothing. " + threadIntro(a, "the last message is the question") + "\n\n" +
 		thread + "\n\n" + answerLine("the run's page")
 }
 
 // aboutWorkflow returns the prompt a workflow step asks: run, then thread, the workflow's prompt first.
-func aboutWorkflow(run, thread, source string) string {
+func aboutWorkflow(a *Agent, run, thread, source string) string {
 	return "A prompt of a task-ui workflow, asked in a run of the workflow once the steps before it ended, about that run. The run:\n\n" +
 		strings.TrimSpace(run) + "\n\n" +
 		"Change nothing unless the prompt asks for a change; if it asks for a fix, make it in the checkout you are in, commit it to main and push it, and say what changed and where. " +
-		"The thread, oldest first; with several messages each is under its author, your earlier answers among them, and the first message is the workflow's prompt:\n\n" +
+		threadIntro(a, "the first message is the workflow's prompt") + "\n\n" +
 		thread + "\n\n" + answerLine("the workflow run's page")
 }
 

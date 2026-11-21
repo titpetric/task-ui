@@ -72,6 +72,10 @@ $joined = Task\Threads\Talk::messages($notes->get("fx-talk-2"), [$notes->get("fx
 echo count($joined), " ", $joined[0]["audio"], " ", var_export(strpos($joined[0]["body"], "ship the release") !== false, true), "\n";
 echo Task\Threads\Talk::opening($notes->get("fx-talk-2"), [$notes->get("fx-talk-3")]), "\n";
 
+// A live text ending in an ask shows the line, not the form's source.
+$asked = Task\Threads\Talk::quote("Shall I?\n\n```ask\nfields:\n  - name: go\n```");
+echo var_export(strpos($asked, Task\Threads\Talk::ASK) !== false, true), " ", var_export(strpos($asked, "name: go") === false, true), "\n";
+
 Task\Host::$whoami = "";
 ---
 ship the release
@@ -80,3 +84,4 @@ ship the release
 true
 1 /artifacts/files/voice/2026-11-16T10-00-01.wav?raw true
 ship the release
+true true

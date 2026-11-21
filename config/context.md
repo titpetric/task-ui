@@ -131,6 +131,14 @@ for each. The page draws the block as a form; its Submit writes
 agent that asked. Ask once, in one block, and never ask the same
 questions again; the sink refuses a form that redeclares one.
 
+A reply is markdown, and the page renders it as markdown. Write every
+file a reply shows to the artifact tree with `write_artifact`, and show
+it by its URL: `![the chart](/artifacts/files/reports/chart.png)` embeds
+a picture and `[the report](/artifacts/files/reports/x.md)` links a
+file. Never inline an SVG's markup, or any other asset, in the reply: a
+preview is a file under artifacts, written with `write_artifact` and
+referenced by its path.
+
 ## Workflows (`workflow`)
 
 A workflow is a named chain of steps, each of a kind: `job`, a job of
@@ -349,7 +357,7 @@ the same permissions. Its tools: `whoami`, `list_jobs`, `run_job`,
 `list_runs`, `get_run`, `list_workflows`, `run_workflow`,
 `list_workflow_runs`, `get_workflow`, `create_workflow`,
 `update_workflow`, `list_notes`, `note_comment`, `post_note`,
-`ask_prompt`, `list_threads`, `read_thread`, `list_artifacts`, `read_artifact`, `write_artifact`,
+`ask_prompt`, `list_threads`, `read_thread`, `read_message`, `list_artifacts`, `read_artifact`, `write_artifact`,
 `search_docs`, `search_outline`, `search_read`, `search_browse` and,
 for a user who linked Spotify, the eight `spotify_` tools of its section.
 A prompt's run and the Notes agent's reach these tools as their user
