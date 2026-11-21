@@ -7,6 +7,7 @@ Input scope: `data_head`, the title line of one conversation, from
 |-------|---------|
 | `id` | the root note, which the agent picker names |
 | `title` | the thread's opening line |
+| `fork` | `{id, title}` of the thread this one branched from, or null |
 | `meta` | what it is, where it lives and its state |
 | `agents` | the names a reply may be posted as |
 | `agent` | the one the thread uses |

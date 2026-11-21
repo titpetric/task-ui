@@ -197,6 +197,21 @@ body:has(.chat-shell) aside.rail {
   text-decoration: none;
 }
 
+.conversation-fork {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  margin-top: 0.25rem;
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--signal);
+  }
+}
+
 .conversation-head {
   display: flex;
   align-items: flex-start;

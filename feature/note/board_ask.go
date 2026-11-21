@@ -75,6 +75,10 @@ func (b *Board) ask(ctx context.Context, user *model.User, parentID, dir, aboutR
 	} else {
 		note.State = model.NoteOpen
 		note.Origin = origin
+		// The first agent a question names answers it; the others branch.
+		if named := b.agents(ctx, b.named(ctx, user.Name, body)); len(named) > 0 {
+			agent = named[0].Name
+		}
 		// A workspace the runner does not know still marks a prompt.
 		if note.WorkspaceID = b.Runner.WorkspaceID(ctx, req); note.WorkspaceID == "" {
 			note.WorkspaceID = model.Default
@@ -85,11 +89,12 @@ func (b *Board) ask(ctx context.Context, user *model.User, parentID, dir, aboutR
 		}
 		note.Agent = answered
 	}
+	plan := b.planned(ctx, user, thread, body, parent == nil)
 	if err := b.Notes.Create(ctx, note); err != nil {
 		return nil, err
 	}
 	b.publish(note)
-	if parent != nil {
+	if parent != nil && plan.answer {
 		if err := b.Notes.SetState(ctx, parent.ID, model.NoteOpen, ""); err != nil {
 			return nil, err
 		}
@@ -99,7 +104,7 @@ func (b *Board) ask(ctx context.Context, user *model.User, parentID, dir, aboutR
 	// The thread's run changes the note it holds; the caller gets it as
 	// asked.
 	asked := *note
-	b.dispatchPrompt(thread, note, req, nil)
+	b.runPlan(ctx, user, thread, note, req, plan)
 	return &asked, nil
 }
 
@@ -126,10 +131,12 @@ func (b *Board) dispatchPrompt(thread, question *model.Note, req runner.Request,
 	if again == nil {
 		again = b.answerPlaceholder(context.Background(), thread)
 	}
-	req, answer, cleanup, ok := b.promptEnv(thread, req, again)
+	req, answer, cleanup, ok := b.promptEnv(thread, question, req, again)
 	if !ok {
 		return
 	}
+	// Every run of a thread counts, so the note stays working until the last one ends.
+	b.dispatching(thread.ID, 1)
 	go func() {
 		defer cleanup()
 		req.Env = append(req.Env, b.hosts(context.Background())...)
@@ -201,7 +208,7 @@ func (b *Board) discardAnswer(ctx context.Context, reply *model.Note) {
 }
 
 // promptEnv writes the thread, about and reply files and returns the request and its cleanup.
-func (b *Board) promptEnv(note *model.Note, req runner.Request, again *model.Note) (runner.Request, string, func(), bool) {
+func (b *Board) promptEnv(thread, question *model.Note, req runner.Request, again *model.Note) (runner.Request, string, func(), bool) {
 	ctx := context.Background()
 	if req.ClaudeSession == "" && !req.Resume {
 		req.ClaudeSession = model.NewID()
@@ -209,21 +216,32 @@ func (b *Board) promptEnv(note *model.Note, req runner.Request, again *model.Not
 	answer, err := replyFile()
 	if err != nil {
 		b.clearAnswer(ctx, again, model.NoteFailed)
-		note.RunID = ""
-		b.finish(ctx, note, model.NoteFailed, "The reply file was not made: "+err.Error(), again)
+		thread.RunID = ""
+		b.finish(ctx, thread, model.NoteFailed, "The reply file was not made: "+err.Error(), again)
 		return req, "", nil, false
 	}
-	thread := b.thread(ctx, note, again)
-	req.Env = append(append([]string{}, req.Env...), "TASK_UI_PROMPT="+thread, "TASK_UI_PROMPT_REPLY="+answer)
-	if agent := b.AnswererOf(ctx, note); agent != "" {
+	var files []string
+	mcp, closeMCP := b.mcpEnv(req.User, thread.ID)
+	// With the thread tools the run reads the thread itself, so the prompt is the question alone.
+	said := b.thread(ctx, thread, again)
+	prompt := said
+	if len(mcp) > 0 {
+		prompt = question.UserName + ":\n" + question.Body
+	}
+	req.Env = append(append([]string{}, req.Env...), "TASK_UI_PROMPT="+prompt, "TASK_UI_PROMPT_REPLY="+answer)
+	if len(mcp) > 0 {
+		req.Env = append(req.Env, "TASK_UI_PROMPT_THREAD="+thread.ID)
+		if thread.ForkOf != "" {
+			req.Env = append(req.Env, "TASK_UI_PROMPT_FORK="+thread.ForkOf)
+		}
+	}
+	if agent := b.AnswererOf(ctx, thread); agent != "" {
 		req.Env = append(req.Env, "TASK_UI_PROMPT_AGENT="+agent)
 	}
-	req.Env = append(req.Env, instructions(note, thread)...)
-	var files []string
-	mcp, closeMCP := b.mcpEnv(req.User, note.ID)
+	req.Env = append(req.Env, instructions(thread, said)...)
 	req.Env = append(req.Env, mcp...)
 	if len(mcp) > 0 {
-		req.Env = append(req.Env, "TASK_UI_PROMPT_SOURCE="+b.source(ctx, note))
+		req.Env = append(req.Env, "TASK_UI_PROMPT_SOURCE="+b.source(ctx, thread))
 	}
 	cleanup := func() {
 		closeMCP()
@@ -235,8 +253,8 @@ func (b *Board) promptEnv(note *model.Note, req runner.Request, again *model.Not
 		id, env, what string
 		write         func(context.Context, string) (string, error)
 	}{
-		{note.AboutRunID, "TASK_UI_PROMPT_RUN", "The run ", b.aboutRun},
-		{note.AboutWorkflowRunID, "TASK_UI_PROMPT_WORKFLOW", "The workflow run ", b.aboutWorkflowRun},
+		{thread.AboutRunID, "TASK_UI_PROMPT_RUN", "The run ", b.aboutRun},
+		{thread.AboutWorkflowRunID, "TASK_UI_PROMPT_WORKFLOW", "The workflow run ", b.aboutWorkflowRun},
 	}
 	for _, a := range about {
 		if a.id == "" {
@@ -247,8 +265,8 @@ func (b *Board) promptEnv(note *model.Note, req runner.Request, again *model.Not
 			cleanup()
 			os.Remove(answer)
 			b.clearAnswer(ctx, again, model.NoteFailed)
-			note.RunID = ""
-			b.finish(ctx, note, model.NoteFailed, a.what+a.id+" is not there to ask about: "+err.Error(), again)
+			thread.RunID = ""
+			b.finish(ctx, thread, model.NoteFailed, a.what+a.id+" is not there to ask about: "+err.Error(), again)
 			return req, "", nil, false
 		}
 		files = append(files, file)

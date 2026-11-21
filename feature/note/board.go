@@ -138,20 +138,15 @@ func (b *Board) Post(ctx context.Context, user *model.User, parentID, body strin
 		if parent.ParentID != "" {
 			return nil, fmt.Errorf("%w: a reply goes to a note, not to a reply", ErrInvalid)
 		}
-		// A reply in a prompt's thread asks again, Claude's own excepted.
-		if parent.IsPrompt() && user.Name != b.Answerer() {
+		// A person's reply in a prompt's thread asks again; an agent's is a report that may still branch.
+		if parent.IsPrompt() && !user.AgentReply && user.Name != b.Answerer() {
 			return b.Ask(ctx, user, parent.ID, "", body, Spoken{})
 		}
 	}
-	note := &model.Note{Channel: model.ChannelNotes, ParentID: parentID, UserID: user.ID, UserName: user.Name, Body: body}
 	if parent != nil && parent.IsPrompt() {
-		note.WorkspaceID, note.Dir, note.AboutRunID, note.AboutWorkflowRunID, note.Area = parent.WorkspaceID, parent.Dir, parent.AboutRunID, parent.AboutWorkflowRunID, parent.Area
-		if err := b.Notes.Create(ctx, note); err != nil {
-			return nil, err
-		}
-		b.publish(note)
-		return note, nil
+		return b.replyPrompt(ctx, user, parent, body)
 	}
+	note := &model.Note{Channel: model.ChannelNotes, ParentID: parentID, UserID: user.ID, UserName: user.Name, Body: body}
 	instruction := b.instructs(ctx, user, parent, body)
 	if instruction && parent == nil {
 		note.State = model.NoteOpen

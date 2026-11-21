@@ -18,6 +18,14 @@ Every form marked `data-send` posts one message. An ask posts `/api/prompts` wit
 
 A working thread's row in the list shows **Stop** too, so a run is ended without opening its thread. Stop sends SIGHUP and SIGTERM to the run's process group; Kill sends the same and then SIGKILL after the grace period. The process group is the whole tree: a script, the job it starts and the commands under that. The jobs table and a run's own page have the same two actions.
 
+## Branches
+
+A message that names another agent with `@` branches the thread: the named agent answers in a thread of its own, made at once, with the last reply quoted above the message and `fork_of` naming the thread it came from. The fork's head links back to that thread, and the branch answers with the agent it names. One message naming several agents makes one branch each, and the runs go side by side.
+
+The thread's own agent answers in place when a message names it. A message naming a person who is no agent starts nothing, and waits for that person. An agent's own message follows the same rule, so an agent that names another agent starts it and an agent that reports starts no run.
+
+A run is given the thread's ID in `TASK_UI_PROMPT_THREAD`, and the branch's parent in `TASK_UI_PROMPT_FORK`, with its own question. It reads the rest with the task tools `read_thread`, an outline, and `read_message`, one message in full; without those tools the whole thread is in `TASK_UI_PROMPT` as before. The agent's own Claude runs go side by side and take no slot from the machine.
+
 The page follows the thread over Server-Sent Events at `/api/sse/thread/<id>`. Each work event writes an `id:`, the page opens the stream at the newest event it rendered (`data-last-event`), and the handler replays what the store holds after that cursor before subscribing. A short sweep of the store covers a bus that dropped events. A reload mid-run renders the stored transcript, and a reconnect picks up where the page left off.
 
 ## The list
@@ -28,10 +36,10 @@ The page follows the thread over Server-Sent Events at `/api/sse/thread/<id>`. E
 
 ## API
 
-| Request | What it answers |
-|---------|-----------------|
-| `GET /api/threads?threads=1&workspace=&folder=&user=&state=&q=&live=1&limit=` | `{unread, chats, threads}`, the conversations the reader may see; `live=1` keeps open and working threads and the ones finished in the last hour |
-| `GET /api/threads/{id}` | a prompt or a note as `{thread, agent, agents, messages, runs}`, `runs` grouping the events under the question that started each one; a chat keeps its shape |
-| `POST /api/threads/{id}/agent` | `{agent}`: changes the agent of a thread, by its author or an admin, and refused while it works |
+| Request                                                                       | What it answers                                                                                                                                                                                              |
+|-------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `GET /api/threads?threads=1&workspace=&folder=&user=&state=&q=&live=1&limit=` | `{unread, chats, threads}`, the conversations the reader may see; `live=1` keeps open and working threads and the ones finished in the last hour                                                             |
+| `GET /api/threads/{id}`                                                       | a prompt or a note as `{thread, fork, agent, agents, messages, runs}`, `runs` grouping the events under the question that started each one, and `fork` the thread a branch came from; a chat keeps its shape |
+| `POST /api/threads/{id}/agent`                                                | `{agent}`: changes the agent of a thread, by its author or an admin, and refused while it works                                                                                                              |
 
 MCP serves `list_threads` and `read_thread` over the same API (see [MCP](mcp.md)).

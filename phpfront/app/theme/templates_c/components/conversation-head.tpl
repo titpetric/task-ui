@@ -3,7 +3,12 @@
 	<div class="conversation-title">
 		<h2><?php echo htmlspecialchars($_v['data_head']['title'], ENT_QUOTES);?>
 </h2>
-<?php if($_v['data_head']['meta'] || $_v['data_head']['usage']){?>
+<?php if($_v['data_head']['fork']){?>
+		<a class="conversation-fork" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
+/threads/<?php echo htmlspecialchars($_v['data_head']['fork']['id'], ENT_QUOTES);?>
+"><i class="ic ic-back" aria-hidden="true"></i> Forked from <?php echo htmlspecialchars($_v['data_head']['fork']['title'], ENT_QUOTES);?>
+</a>
+<?php }?><?php if($_v['data_head']['meta'] || $_v['data_head']['usage']){?>
 		<p class="faint"><?php echo htmlspecialchars($_v['data_head']['meta'], ENT_QUOTES); if($_v['data_head']['usage']){?>
  · <span title="What this thread read and wrote"><?php echo htmlspecialchars($_v['data_head']['usage'], ENT_QUOTES);?>
 </span><?php }?></p>

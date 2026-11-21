@@ -27,6 +27,7 @@ class Note {
 		"agent",
 		"area",
 		"edited_at",
+		"fork_of",
 		"origin",
 		"deleted_at",
 		"audio_path",
@@ -72,6 +73,8 @@ class Note {
 	var $area = "";
 	/** Edited At */
 	var $edited_at = "";
+	/** Fork Of */
+	var $fork_of = "";
 	/** Origin */
 	var $origin = "";
 	/** Deleted At */
@@ -102,6 +105,7 @@ class Note {
 		$this->agent = \Task\Row::text($row, "agent");
 		$this->area = \Task\Row::text($row, "area");
 		$this->edited_at = \Task\Row::stamp($row, "edited_at");
+		$this->fork_of = \Task\Row::text($row, "fork_of");
 		$this->origin = \Task\Row::text($row, "origin");
 		$this->deleted_at = \Task\Row::stamp($row, "deleted_at");
 		$this->audio_path = \Task\Row::text($row, "audio_path");
@@ -282,6 +286,17 @@ class Note {
 	/** setEditedAt sets Edited At. */
 	function setEditedAt($value) {
 		$this->edited_at = $value;
+
+		return $this;
+	}
+	/** getForkOf is Fork Of. */
+	function getForkOf() {
+		return $this->fork_of;
+	}
+
+	/** setForkOf sets Fork Of. */
+	function setForkOf($value) {
+		$this->fork_of = $value;
 
 		return $this;
 	}

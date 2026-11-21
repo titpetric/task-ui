@@ -86,7 +86,7 @@ func (b *Board) askWorkflowRun(stop context.Context, user *model.User, run *mode
 		return nil, false, err
 	}
 	b.publish(note)
-	req, answer, cleanup, ok := b.promptEnv(note, req, nil)
+	req, answer, cleanup, ok := b.promptEnv(note, note, req, nil)
 	if !ok {
 		return note, false, ErrPromptFailed
 	}

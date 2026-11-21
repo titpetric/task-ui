@@ -38,6 +38,7 @@ class Conversation {
 		$replies = $store->replies([$note->getId()]);
 		$under = isset($replies[$note->getId()]) ? $replies[$note->getId()] : [];
 		$title = self::title($note, $under);
+		$fork = self::fork($note, $store);
 		$events = $store->events($note->getId());
 		$work = Work::byQuestion($events, $chrome);
 		$usage = Work::usage($events);
@@ -68,6 +69,7 @@ class Conversation {
 			"head_view" => [
 				"id" => $note->getId(),
 				"title" => $title,
+				"fork" => $fork,
 				"meta" => self::meta($note, $agent, $chat),
 				"usage" => $usage["label"],
 				"agents" => $agentNames,
@@ -102,6 +104,24 @@ class Conversation {
 		$first = preg_replace('/^#{1,6}\s+/', "", $first);
 
 		return \Task\Note::excerpt($first, self::TITLE);
+	}
+
+	/** fork is the thread this one branched out of, as pane.tpl links back to it, or null. */
+	static function fork($note, $store) {
+		if ($note->getForkOf() === "") {
+			return null;
+		}
+
+		$parent = $store->get($note->getForkOf());
+
+		if ($parent === null) {
+			return null;
+		}
+
+		$replies = $store->replies([$parent->getId()]);
+		$under = isset($replies[$parent->getId()]) ? $replies[$parent->getId()] : [];
+
+		return ["id" => $parent->getId(), "title" => self::title($parent, $under)];
 	}
 
 	/** meta is the line under a title: what the thread is, where, and its state. */

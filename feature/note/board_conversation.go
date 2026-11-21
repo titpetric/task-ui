@@ -33,6 +33,11 @@ func (b *Board) Conversation(ctx context.Context, id string) (*Conversation, err
 		Messages: append([]model.Note{*thread}, replies...),
 		Runs:     groupEvents(events),
 	}
+	if thread.ForkOf != "" {
+		if fork, err := b.Notes.Get(ctx, thread.ForkOf); err == nil {
+			conversation.Fork = fork
+		}
+	}
 	if conversation.Agent == "" {
 		conversation.Agent = b.AnswererOf(ctx, thread)
 	}

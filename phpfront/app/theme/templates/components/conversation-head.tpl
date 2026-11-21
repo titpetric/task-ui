@@ -1,7 +1,8 @@
 <div class="conversation-head">
 	<div class="conversation-title">
 		<h2>{data_head.title}</h2>
-{if $data_head.meta || $data_head.usage}		<p class="faint">{data_head.meta}{if $data_head.usage} · <span title="What this thread read and wrote">{data_head.usage}</span>{/if}</p>
+{if $data_head.fork}		<a class="conversation-fork" href="{base}/threads/{data_head.fork.id}"><i class="ic ic-back" aria-hidden="true"></i> Forked from {data_head.fork.title}</a>
+{/if}{if $data_head.meta || $data_head.usage}		<p class="faint">{data_head.meta}{if $data_head.usage} · <span title="What this thread read and wrote">{data_head.usage}</span>{/if}</p>
 {/if}	</div>
 	<div class="actions">
 {if $data_head.can_pick}		<form class="agent-pick" data-agent-form data-thread="{data_head.id}">

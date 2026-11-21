@@ -1223,6 +1223,9 @@ type Note struct {
 	// Edited At
 	EditedAt *time.Time `db:"edited_at" json:"edited_at"`
 
+	// Fork Of
+	ForkOf string `db:"fork_of" json:"fork_of"`
+
 	// Origin
 	Origin string `db:"origin" json:"origin"`
 
@@ -1338,6 +1341,12 @@ func (n *Note) GetEditedAt() *time.Time { return n.EditedAt }
 // SetEditedAt sets EditedAt to the provided value.
 func (n *Note) SetEditedAt(stamp time.Time) { n.EditedAt = &stamp }
 
+// GetForkOf will return the value of ForkOf.
+func (n *Note) GetForkOf() string { return n.ForkOf }
+
+// SetForkOf sets ForkOf to the provided value.
+func (n *Note) SetForkOf(val string) { n.ForkOf = val }
+
 // GetOrigin will return the value of Origin.
 func (n *Note) GetOrigin() string { return n.Origin }
 
@@ -1378,7 +1387,7 @@ func (n *Note) SetDir(val string) { n.Dir = val }
 const NoteTable = "`note`"
 
 // NoteFields is a list of all columns in the DB table.
-var NoteFields = []string{"id", "channel", "parent_id", "user_id", "user_name", "body", "mentions", "state", "run_id", "created_at", "updated_at", "about_run_id", "about_workflow_run_id", "agent", "area", "edited_at", "origin", "deleted_at", "audio_path", "spoken", "workspace_id", "dir"}
+var NoteFields = []string{"id", "channel", "parent_id", "user_id", "user_name", "body", "mentions", "state", "run_id", "created_at", "updated_at", "about_run_id", "about_workflow_run_id", "agent", "area", "edited_at", "fork_of", "origin", "deleted_at", "audio_path", "spoken", "workspace_id", "dir"}
 
 // NotePrimaryFields are the primary key fields in the DB table.
 var NotePrimaryFields = []string{"id"}

@@ -20,6 +20,7 @@ Note.
 | agent                 | varchar  | MUL | Agent                 |
 | area                  | varchar  |     | Area                  |
 | edited_at             | datetime |     | Edited At             |
+| fork_of               | varchar  |     | Fork Of               |
 | origin                | varchar  | MUL | Origin                |
 | deleted_at            | datetime | MUL | Deleted At            |
 | audio_path            | varchar  |     | Audio Path            |

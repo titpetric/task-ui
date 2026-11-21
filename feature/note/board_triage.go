@@ -86,7 +86,7 @@ func (b *Board) TriageRun(stop context.Context, user *model.User, runID string) 
 		return nil, "", err
 	}
 	b.publish(thread)
-	req, answer, cleanup, ok := b.promptEnv(thread, req, nil)
+	req, answer, cleanup, ok := b.promptEnv(thread, thread, req, nil)
 	if !ok {
 		return nil, "", ErrPromptFailed
 	}

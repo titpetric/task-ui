@@ -14,6 +14,7 @@ import (
 
 	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/feature/note"
+	"github.com/titpetric/task-ui/internal/access"
 	"github.com/titpetric/task-ui/internal/assert"
 )
 
@@ -69,5 +70,33 @@ func TestBoard_AskParallel(t *testing.T) {
 			t.Fatal("the prompts did not settle")
 		}
 	}
+}
+
+// A run with the thread tools gets the thread's ID and the question alone.
+func TestBoard_AskEnvThread(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	board, _, ops := askingBoard(t)
+	board.RunTokens, board.MCPURL = access.NewRunTokens(), func() string { return "http://task-ui.test/api/mcp" }
+	board.AgentCommand = []string{"sh", "-c", `env > "$TASK_UI_PROMPT_REPLY"`}
+
+	events, cancel := board.Events.Subscribe(note.Topic)
+	defer cancel()
+	thread, err := board.Ask(ctx, ops, "", "infra", "why", note.Spoken{})
+	assert.NoError(t, err)
+	settles(t, events, thread.ID)
+
+	replies, err := board.Notes.Replies(ctx, []string{thread.ID})
+	assert.NoError(t, err)
+	var said string
+	for _, reply := range replies[thread.ID] {
+		if reply.Body != "" {
+			said = reply.Body
+		}
+	}
+	assert.Contains(t, said, "TASK_UI_PROMPT=ops:")
+	assert.Contains(t, said, "TASK_UI_PROMPT_THREAD="+thread.ID)
+	assert.Contains(t, said, "TASK_UI_PROMPT_AGENT=claude")
+	assert.Contains(t, said, "TASK_UI_PROMPT_SOURCE=")
 }
 

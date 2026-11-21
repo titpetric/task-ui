@@ -722,6 +722,10 @@
       type: timestamp
       comment: Edited At
       datatype: datetime
+    - name: fork_of
+      type: text
+      comment: Fork Of
+      datatype: varchar
     - name: origin
       type: text
       key: MUL
@@ -850,6 +854,10 @@
         - id
       primary: true
       unique: true
+    - name: idx_note_event_note_id
+      columns:
+        - note_id
+        - id
     - name: idx_note_event_thread
       columns:
         - note_id
