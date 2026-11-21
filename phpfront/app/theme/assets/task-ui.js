@@ -3120,12 +3120,12 @@
   }
   if (inputDialog) {
     var inputForm = inputDialog.querySelector("form");
-    var settle = function (value) {
+    var inputSettle = function (value) {
       var resolve = inputResolve;
       inputResolve = null;
       if (resolve) resolve(value);
     };
-    inputForm.addEventListener("submit", function () { settle(inputForm.elements.input.value.trim()); });
+    inputForm.addEventListener("submit", function () { inputSettle(inputForm.elements.input.value.trim()); });
     inputForm.querySelector("[data-workflow-input-cancel]").addEventListener("click", function () { inputDialog.close(); });
     inputForm.elements.input.addEventListener("keydown", function (event) {
       if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
@@ -3133,7 +3133,7 @@
         inputForm.requestSubmit();
       }
     });
-    inputDialog.addEventListener("close", function () { settle(null); });
+    inputDialog.addEventListener("close", function () { inputSettle(null); });
   }
 
   document.addEventListener("click", function (event) {
