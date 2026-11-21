@@ -39,6 +39,7 @@ class ComposerStaticInit39923e1d69df8bede3d4f74d4bb35bda
         'Task\\Chart' => __DIR__ . '/../..' . '/code/Task/Chart.php',
         'Task\\Chrome' => __DIR__ . '/../..' . '/code/Task/Chrome.php',
         'Task\\Clock' => __DIR__ . '/../..' . '/code/Task/Clock.php',
+        'Task\\Composer' => __DIR__ . '/../..' . '/code/Task/Composer.php',
         'Task\\Control' => __DIR__ . '/../..' . '/code/Task/Control.php',
         'Task\\Copy' => __DIR__ . '/../..' . '/code/Task/Copy.php',
         'Task\\DB' => __DIR__ . '/../..' . '/code/Task/DB.php',

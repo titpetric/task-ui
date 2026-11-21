@@ -16,6 +16,7 @@ return array(
     'Task\\Chart' => $baseDir . '/code/Task/Chart.php',
     'Task\\Chrome' => $baseDir . '/code/Task/Chrome.php',
     'Task\\Clock' => $baseDir . '/code/Task/Clock.php',
+    'Task\\Composer' => $baseDir . '/code/Task/Composer.php',
     'Task\\Control' => $baseDir . '/code/Task/Control.php',
     'Task\\Copy' => $baseDir . '/code/Task/Copy.php',
     'Task\\DB' => $baseDir . '/code/Task/DB.php',
