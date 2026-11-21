@@ -96,7 +96,7 @@ class Talk {
 						$out[$at[$id]]["working_view"] = self::live($run, $status);
 					} elseif ($out[$at[$id]]["body"] === "" && $run["progress"] !== "") {
 						// A run that ended without an answer still printed its last text.
-						$out[$at[$id]]["body"] = \Task\Host::markdown($run["progress"]);
+						$out[$at[$id]]["body"] = \Task\Host::message($run["progress"], "", []);
 					}
 				}
 			}
@@ -126,7 +126,7 @@ class Talk {
 
 	/** quote is the latest text of a live run drawn as one block quote, each line cited. */
 	static function quote($text) {
-		return \Task\Host::markdown("> " . str_replace("\n", "\n> ", trim($text)));
+		return \Task\Host::message("> " . str_replace("\n", "\n> ", trim($text)), "", []);
 	}
 
 	/** joins reports whether a note and the reply after it are one recording. */

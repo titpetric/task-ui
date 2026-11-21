@@ -192,15 +192,11 @@
   function addProgress(event) {
     var box = liveBox();
     var text = box && box.querySelector("[data-work-progress]");
-    if (!text || !event.body) {
+    if (!text || !event.html) {
       return;
     }
     text.classList.remove("faint");
-    if (window.taskUI && window.taskUI.markdown) {
-      text.innerHTML = window.taskUI.markdown("> " + event.body.replace(/\n/g, "\n> "));
-    } else {
-      text.textContent = event.body;
-    }
+    text.innerHTML = event.html;
     if (nearBottom()) {
       scrollEnd();
     }

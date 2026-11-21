@@ -295,8 +295,6 @@
       return !!(session && session.ws && session.ws.readyState === 1 && session.run && session.run.can_run);
     },
     toast: toast,
-    // markdown is the renderer the reply previews use, for a module that draws a text it was streamed.
-    markdown: markdownHTML,
     // mount draws the editors and the mention layers of a part of the page
     // that arrived after load, and unmount drops the ones about to go.
     mount: function (root) {
@@ -5339,50 +5337,6 @@
     });
     tally();
   });
-
-  // markdownHTML renders the markdown Claude answers in: headings, lists,
-  // fences, **bold**, `code` and paragraphs. The text is escaped first.
-  function markdownHTML(text) {
-    var out = [], list = null, fence = null, para = [], quote = [];
-    function inline(line) {
-      return escapeHTML(line)
-        .replace(/`([^`]+)`/g, "<code>$1</code>")
-        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-        .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
-    }
-    function flush() {
-      if (para.length) { out.push("<p>" + para.map(inline).join("<br>") + "</p>"); para = []; }
-      if (quote.length) { out.push("<blockquote><p>" + quote.map(inline).join("<br>") + "</p></blockquote>"); quote = []; }
-      if (list) { out.push("</" + list + ">"); list = null; }
-    }
-    text.replace(/\r/g, "").split("\n").forEach(function (line) {
-      if (fence !== null) {
-        if (/^```/.test(line)) { out.push("<pre>" + escapeHTML(fence.join("\n")) + "</pre>"); fence = null; }
-        else fence.push(line);
-        return;
-      }
-      var m;
-      if (/^```/.test(line)) { flush(); fence = []; }
-      else if ((m = /^(#{1,6})\s+(.*)$/.exec(line))) { flush(); out.push("<h5>" + inline(m[2]) + "</h5>"); }
-      else if ((m = /^\s*>\s?(.*)$/.exec(line))) {
-        if (para.length) { out.push("<p>" + para.map(inline).join("<br>") + "</p>"); para = []; }
-        if (list) { out.push("</" + list + ">"); list = null; }
-        quote.push(m[1]);
-      }
-      else if ((m = /^\s*(?:[-*+]|(\d+)[.)])\s+(.*)$/.exec(line))) {
-        var kind = m[1] ? "ol" : "ul";
-        if (para.length) { out.push("<p>" + para.map(inline).join("<br>") + "</p>"); para = []; }
-        if (quote.length) { out.push("<blockquote><p>" + quote.map(inline).join("<br>") + "</p></blockquote>"); quote = []; }
-        if (list !== kind) { if (list) out.push("</" + list + ">"); out.push("<" + kind + ">"); list = kind; }
-        out.push("<li>" + inline(m[2]) + "</li>");
-      }
-      else if (!line.trim()) flush();
-      else { if (list) { out.push("</" + list + ">"); list = null; } para.push(line); }
-    });
-    if (fence !== null) out.push("<pre>" + escapeHTML(fence.join("\n")) + "</pre>");
-    flush();
-    return out.join("");
-  }
 
   // ansiHTML renders text with the colour codes a terminal prints: the
   // 16 colours, the 256, true colour, bold, dim, italic and underline.

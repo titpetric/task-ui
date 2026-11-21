@@ -2,9 +2,11 @@ package note
 
 import (
 	"encoding/json"
+	"strings"
 	"time"
 
 	"github.com/titpetric/task-ui/app/model"
+	"github.com/titpetric/task-ui/internal/markdown"
 )
 
 // threadCardCut is how much of a tool's input or result a card shows.
@@ -26,6 +28,7 @@ type ThreadEvent struct {
 	Error    bool            `json:"error,omitempty"`
 	State    string          `json:"state,omitempty"`
 	Body     string          `json:"body,omitempty"`
+	HTML     string          `json:"html,omitempty"`
 	Created  string          `json:"created_at,omitempty"`
 	Data     json.RawMessage `json:"data,omitempty"`
 }
@@ -39,6 +42,10 @@ func EventOf(event *model.NoteEvent) ThreadEvent {
 	}
 	if event.CreatedAt != nil {
 		out.Created = event.CreatedAt.UTC().Format(time.RFC3339Nano)
+	}
+	// A text carries its rendering whatever its data holds: the pane draws it and never parses it.
+	if event.Kind == "text" {
+		out.HTML = markdown.Message(quote(event.Body), "", nil)
 	}
 	var data struct {
 		Name    string          `json:"name"`
@@ -64,6 +71,11 @@ func EventOf(event *model.NoteEvent) ThreadEvent {
 		out.Error = true
 	}
 	return out
+}
+
+// quote draws a live text as the block quote it shows in, each line cited.
+func quote(text string) string {
+	return "> " + strings.ReplaceAll(strings.TrimSpace(text), "\n", "\n> ")
 }
 
 // cardInput is a tool's input as a card shows it: its JSON text, cut.

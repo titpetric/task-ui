@@ -38,6 +38,16 @@ func TestEventOfMarksAnErrorAndCuts(t *testing.T) {
 	assert.Equal(t, threadCardCut+len("\n... (truncated)"), len(event.Body))
 }
 
+// TestEventOfRendersATextAsAQuote asserts a live text reaches the pane as the quote it shows.
+func TestEventOfRendersATextAsAQuote(t *testing.T) {
+	row := &model.NoteEvent{Kind: "text", Body: "**on it**"}
+	event := EventOf(row)
+
+	assert.Contains(t, event.HTML, "<blockquote>")
+	assert.Contains(t, event.HTML, "<strong>on it</strong>")
+	assert.Equal(t, "**on it**", event.Body, "the source stays beside the HTML")
+}
+
 // TestEventOfReadsAStatus asserts the status carries what Claude is doing.
 func TestEventOfReadsAStatus(t *testing.T) {
 	row := &model.NoteEvent{Kind: "status", Body: "Running Bash", Data: `{"state":"tool","tool":"Bash"}`}
