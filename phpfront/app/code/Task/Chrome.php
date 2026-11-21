@@ -43,6 +43,9 @@ class Chrome {
 	 */
 	var $prompt = null;
 
+	/** rail draws the recents beside the page, which only the dashboard sets. */
+	var $rail = false;
+
 	/** catalogue, discovered and named are read once a request, by several readers each. */
 	var $catalogue = null;
 	var $discovered = null;
@@ -473,7 +476,8 @@ class Chrome {
 			"runAs" => $this->runAs(),
 			"agents" => $this->agents(),
 			"contacts" => $this->contacts(),
-			"recents" => $this->recents(),
+			"rail" => $this->rail,
+			"recents" => $this->rail ? $this->recents() : [],
 			"running" => count($this->live()) > 0,
 		];
 	}

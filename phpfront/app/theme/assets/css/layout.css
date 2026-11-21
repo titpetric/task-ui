@@ -1,15 +1,25 @@
-/* .shell styles the page shell: the sidebar, the content column and the right rail. */
+/* .shell styles the page shell: the sidebar and the content column; the dashboard adds the recents rail. */
 .shell {
   position: relative;
   z-index: 1;
   flex: 1;
   display: grid;
-  grid-template-columns: var(--side) minmax(0, 1fr) var(--rail);
+  grid-template-columns: var(--side) minmax(0, 1fr);
+}
+
+/* .shell.has-rail gives the dashboard's recents the fourth of the page it draws. */
+.shell.has-rail {
+  grid-template-columns: var(--side) minmax(0, 3fr) minmax(15rem, 1fr);
 }
 
 @media (max-width: 1199px) {
-  .shell {
+  .shell,
+  .shell.has-rail {
     grid-template-columns: var(--side) minmax(0, 1fr);
+  }
+
+  .shell.has-rail aside.rail {
+    display: none;
   }
 }
 

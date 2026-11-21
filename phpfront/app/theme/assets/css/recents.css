@@ -1,9 +1,12 @@
 /* aside.rail styles the right-hand rail and the recent runs it groups by day. */
 aside.rail {
-  position: relative;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: 100vh;
+  overflow-y: auto;
   border-inline-start: 1px solid var(--line);
   background: var(--ink-1);
-  min-height: 100%;
 
   & .rail-inner {
     padding: 0.9rem 0 1rem;
@@ -11,12 +14,6 @@ aside.rail {
 
   & .side-label {
     margin-top: 0;
-  }
-
-  & .rail-inner {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
   }
 }
 
@@ -49,10 +46,4 @@ aside.rail .empty {
   padding: 0.3rem 1.1rem;
   color: var(--text-faint);
   font-size: var(--fs-sm);
-}
-
-@media (max-width: 1199px) {
-  aside.rail {
-    display: none;
-  }
 }

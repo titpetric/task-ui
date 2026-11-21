@@ -107,7 +107,8 @@ view<?php }?>">
 		</details>
 	</header>
 
-	<div class="shell">
+	<div class="shell<?php if($_v['chrome']['rail']){?>
+ has-rail<?php }?>">
 		<div class="menu-backdrop" id="menu-backdrop"></div>
 		<aside class="side" id="side">
 <?php $_v['data'] = $_v['chrome']['sidebar'];?>
@@ -279,7 +280,7 @@ Add a git repository in Settings<?php }?>. Put a folder with jobs under the root
 <?php }echo $_v['content'];?>
 
 		</main>
-<?php $_v['data'] = $_v['chrome']['recents'];?>
+<?php if($_v['chrome']['rail']){$_v['data'] = $_v['chrome']['recents'];?>
 
 		<aside class="rail" aria-label="Recents">
 			<div class="rail-inner">
@@ -324,6 +325,7 @@ Runs it started<?php }?>"><?php echo htmlspecialchars($_v['entry']['children'], 
 			</div>
 		</aside>
 
+<?php }?>
 	</div>
 	<dialog class="run" id="run-dialog" aria-labelledby="run-title">
 		<div class="run-head">

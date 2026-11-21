@@ -34,6 +34,7 @@ class mod_dashboard implements Module {
 
 	function serve() {
 		$chrome = new Task\Chrome;
+		$chrome->rail = true;
 		$chrome->heading("Dashboard");
 
 		$head = new Task\Head("Dashboard", self::LEAD);

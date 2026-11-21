@@ -7,7 +7,7 @@
 <a class="skip-link" href="#main">Skip to content</a>
 {eval $data = $chrome}
 {include components/header.tpl}
-	<div class="shell">
+	<div class="shell{if $chrome.rail} has-rail{/if}">
 		<div class="menu-backdrop" id="menu-backdrop"></div>
 		<aside class="side" id="side">
 {eval $data = $chrome.sidebar}
@@ -21,8 +21,10 @@
 {include components/alerts.tpl}
 {content|raw}
 		</main>
+{if $chrome.rail}
 {eval $data = $chrome.recents}
 {include components/recents.tpl}
+{/if}
 	</div>
 {include components/dialog.tpl}
 {include components/confirm.tpl}

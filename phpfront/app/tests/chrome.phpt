@@ -87,6 +87,14 @@ echo $data["prompt"]["folder"], " ", $data["prompt"]["label"], " ", $data["promp
 echo var_export($data["loginRequired"], true), "\n";
 echo var_export(strpos($data["roles"], '"fx-chrome-bob":"runner"') !== false, true), " ", var_export(strpos($data["workspaces"], '"fx-chrome-alpha":') !== false, true), "\n";
 
+// The recents rail is the dashboard's: a page that does not ask for it reads none.
+echo var_export($data["rail"], true), " [", implode(",", array_keys($data["recents"])), "]\n";
+
+$chrome->rail = true;
+$data = $chrome->data();
+
+echo var_export($data["rail"], true), " ", var_export(isset($data["recents"]["groups"]), true), "\n";
+
 // A page that names a place says so, and the prompt asks there: the label is
 // the place and the href the page of the longest folder the reader sees that
 // holds it. A folder in no named workspace hangs under the root.
@@ -134,6 +142,8 @@ fx-chrome-bob runner [fx-chrome-deploy] keys: fx-chrome-deploy
 fx-chrome-ann true
 internal internal /f/internal
 true
+true true
+false []
 true true
 fx-chrome/seen docker fx-chrome/seen/docker /f/internal/fx-chrome/seen/docker
 fx-chrome/seen fx-chrome-r1 run fx-c… /runs/fx-chrome-r1
