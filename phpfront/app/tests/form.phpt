@@ -203,7 +203,7 @@ a,b,c
 a
 [19go]
 []
-<form class="note-form run-form" data-run-form data-note="" data-block="0" data-folder="infra" data-job="deploy" data-prompt="Deploy {{env}}, ticket {{ticket}}.">
+<form class="note-form run-form" data-run-form novalidate data-note="" data-block="0" data-folder="infra" data-job="deploy" data-prompt="Deploy {{env}}, ticket {{ticket}}.">
 <p class="form-title">Deploy</p>
 <div class="field" data-key="env" data-component="choice" data-required>
 <span class="label">Environment</span>
@@ -218,7 +218,7 @@ a
 <div class="form-foot"><span class="faint form-runs">Runs infra/deploy</span><span class="faint form-state"></span><button class="btn btn-primary" type="submit">Deploy it</button></div>
 </form>
 selected shown
-<form class="note-form run-form" data-run-form data-note="" data-block="0" data-prompt="go {{name}}">
+<form class="note-form run-form" data-run-form novalidate data-note="" data-block="0" data-prompt="go {{name}}">
 <div class="field" data-key="name" data-component="text" data-required>
 <span class="label">Name</span>
 <input type="text" name="name" value="" aria-label="Name" placeholder="web" required>
@@ -277,7 +277,7 @@ selected shown
 Release|Two decisions|The tests are green.|the image is pushed|01hz|0
 2 Rollout 2
 choice qcm_free_text checklist textarea
-<form class="note-form run-form" data-run-form data-note="01hz" data-block="0" data-prompt="Ship {{target}}">
+<form class="note-form run-form" data-run-form novalidate data-note="01hz" data-block="0" data-prompt="Ship {{target}}">
 <p class="form-title">Release</p>
 <p class="form-subtitle faint">Two decisions</p>
 <div class="form-context prose">The tests are green.</div>

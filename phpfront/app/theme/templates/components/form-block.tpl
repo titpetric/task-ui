@@ -1,4 +1,4 @@
-{if $data_form.err}<div class="alert bad" role="alert">{data_form.err}</div>{else}<form class="note-form run-form" data-run-form data-note="{data_form.note}" data-block="{data_form.index}"{if $data_form.folder} data-folder="{data_form.folder}"{/if}{if $data_form.dir} data-dir="{data_form.dir}"{/if}{if $data_form.job} data-job="{data_form.job}"{/if}{if $data_form.prompt} data-prompt="{data_form.prompt}"{/if}>
+{if $data_form.err}<div class="alert bad" role="alert">{data_form.err}</div>{else}<form class="note-form run-form" data-run-form novalidate data-note="{data_form.note}" data-block="{data_form.index}"{if $data_form.folder} data-folder="{data_form.folder}"{/if}{if $data_form.dir} data-dir="{data_form.dir}"{/if}{if $data_form.job} data-job="{data_form.job}"{/if}{if $data_form.prompt} data-prompt="{data_form.prompt}"{/if}>
 {if $data_form.title}<p class="form-title">{data_form.title}</p>
 {/if}{if $data_form.subtitle}<p class="form-subtitle faint">{data_form.subtitle}</p>
 {/if}{if $data_form.context}<div class="form-context prose">{data_form.context}</div>

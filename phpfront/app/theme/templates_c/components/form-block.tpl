@@ -1,7 +1,7 @@
 <?php $_v=&$this->vars; if($_v['data_form']['err']){?>
 <div class="alert bad" role="alert"><?php echo htmlspecialchars($_v['data_form']['err'], ENT_QUOTES);?>
 </div><?php }else{?>
-<form class="note-form run-form" data-run-form data-note="<?php echo htmlspecialchars($_v['data_form']['note'], ENT_QUOTES);?>
+<form class="note-form run-form" data-run-form novalidate data-note="<?php echo htmlspecialchars($_v['data_form']['note'], ENT_QUOTES);?>
 " data-block="<?php echo htmlspecialchars($_v['data_form']['index'], ENT_QUOTES);?>
 "<?php if($_v['data_form']['folder']){?>
  data-folder="<?php echo htmlspecialchars($_v['data_form']['folder'], ENT_QUOTES);?>
