@@ -147,7 +147,8 @@
  them.</div>
 <?php }?>
 <div data-sse="runs" data-dashboard>
-<section class="block">
+<section class="block" data-processes-block<?php if(!$_v['data']['runs']){?>
+ hidden<?php }?>>
 	<h3>Processes <small>one row per run in progress; the task opens where the work is done</small></h3>
 	<div class="table-wrap">
 	<table class="table">
@@ -180,7 +181,5 @@
 <?php }?>		</tbody>
 	</table>
 	</div>
-	<div class="alert" data-processes-empty<?php if($_v['data']['runs']){?>
- hidden<?php }?>>Nothing is running. Start a job or ask a prompt and its row appears here.</div>
 </section>
 </div>

@@ -5703,7 +5703,7 @@
   // history, and a row of a thread opens the thread where its work is read.
   var processes = document.querySelector('[data-sse="runs"] [data-processes]');
   if (processes && window.EventSource) {
-    var processesEmpty = document.querySelector("[data-processes-empty]");
+    var processesBlock = processes.closest("[data-processes-block]");
     // processStarted and processTook read a start and a length the way the
     // cells the page rendered do.
     var processStarted = function (run) {
@@ -5749,9 +5749,11 @@
         '<td class="desc">' + escapeHTML(run.title || "") + "</td>";
       return row;
     };
+    // processesDrawn draws the process block while the table holds a run, and hides it empty.
     var processesDrawn = function () {
-      if (processesEmpty) processesEmpty.hidden = processes.children.length > 0;
+      if (processesBlock) processesBlock.hidden = processes.children.length === 0;
     };
+    processesDrawn();
     onRuns(function (run) {
       var row = processes.querySelector('[data-run-id="' + CSS.escape(run.id) + '"]');
       if (ended(run.state)) {

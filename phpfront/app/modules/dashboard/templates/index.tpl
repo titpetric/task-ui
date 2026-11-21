@@ -3,7 +3,7 @@
 {if $data.note}<div class="alert bad" role="alert"><b>{data.note.pipelines} {data.note.says} errors</b> in {foreach $data.note.workspaces as $i => $ws}{if $i}, {/if}<a href="{ws.href}">{ws.name}</a>{/foreach}. {data.note.lists} them.</div>
 {/if}
 <div data-sse="runs" data-dashboard>
-<section class="block">
+<section class="block" data-processes-block{if !$data.runs} hidden{/if}>
 	<h3>Processes <small>one row per run in progress; the task opens where the work is done</small></h3>
 	<div class="table-wrap">
 	<table class="table">
@@ -21,6 +21,5 @@
 {/foreach}		</tbody>
 	</table>
 	</div>
-	<div class="alert" data-processes-empty{if $data.runs} hidden{/if}>Nothing is running. Start a job or ask a prompt and its row appears here.</div>
 </section>
 </div>
