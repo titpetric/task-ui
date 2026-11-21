@@ -70,7 +70,8 @@ func TestTakesSlot(t *testing.T) {
 	interactive.Interactive = true
 	assert.False(t, runner.TakesSlot(interactive))
 	assert.True(t, runner.TakesSlot(&folder.Job{ID: "lint", Command: []string{"atkins", "lint"}}))
-	assert.True(t, runner.TakesSlot(f.PromptJob()), "a prompt does work")
+	assert.False(t, runner.TakesSlot(f.PromptJob()), "a prompt waits on Claude, not the machine")
+	assert.False(t, runner.TakesSlot(f.NoteJob()))
 	assert.False(t, runner.TakesSlot(nil))
 }
 

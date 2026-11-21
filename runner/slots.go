@@ -24,9 +24,9 @@ func NewSlots(limit int) *Slots {
 	return &Slots{limit: limit, going: map[string]bool{}}
 }
 
-// TakesSlot reports whether a run of the job takes a slot: no terminal.
+// TakesSlot reports whether a run of the job takes a slot: no terminal. Claude's runs wait on its API, not the machine.
 func TakesSlot(job *folder.Job) bool {
-	return job != nil && !job.Interactive && !job.IsShell()
+	return job != nil && !job.Interactive && !job.IsShell() && !job.IsPrompt() && !job.IsNote()
 }
 
 // Limit is how many runs go at once.
