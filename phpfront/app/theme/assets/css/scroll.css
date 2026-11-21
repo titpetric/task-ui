@@ -1,0 +1,34 @@
+/* Scrollbar: a hairline thumb in the page ink, the track gone, the content clear of it. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--line-2) padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--text-faint) padding-box;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* A scrolling conversation keeps its scrollbar off the text. */
+.chat-pane {
+  padding-inline-end: 0.75rem;
+  scrollbar-gutter: stable;
+}
