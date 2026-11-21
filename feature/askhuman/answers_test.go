@@ -88,12 +88,12 @@ func TestParse_QuestionsErrors(t *testing.T) {
 		source string
 		want   string
 	}{
-		"fields and questions": {"fields: [{key: a, component: text}]\nquestions: [{id: b, title: B, kind: free_text}]\n", "fields and questions"},
+		"fields and questions":  {"fields: [{key: a, component: text}]\nquestions: [{id: b, title: B, kind: free_text}]\n", "fields and questions"},
 		"a qcm with one option": {"questions:\n  - {id: a, title: A, kind: qcm_free_text, options: [{id: x, label: X}]}\n", "needs two options"},
-		"an unknown kind": {"questions:\n  - {id: a, title: A, kind: ranking}\n", `no kind "ranking"`},
-		"a section to nowhere": {"fields:\n  - {key: a, component: text, section: nope}\n", `section "nope" is not declared`},
-		"a section twice": {"sections: [{id: s}, {id: s}]\nfields:\n  - {key: a, component: text}\n", `section "s"`},
-		"free text off a qcm": {"fields:\n  - {key: a, component: text, free_text: true}\n", "free text follows a choice or a multi"},
+		"an unknown kind":       {"questions:\n  - {id: a, title: A, kind: ranking}\n", `no kind "ranking"`},
+		"a section to nowhere":  {"fields:\n  - {key: a, component: text, section: nope}\n", `section "nope" is not declared`},
+		"a section twice":       {"sections: [{id: s}, {id: s}]\nfields:\n  - {key: a, component: text}\n", `section "s"`},
+		"free text off a qcm":   {"fields:\n  - {key: a, component: text, free_text: true}\n", "free text follows a choice or a multi"},
 	} {
 		f, err := askhuman.Parse([]byte(test.source))
 		assert.Nil(t, f, name)

@@ -2,9 +2,8 @@ package phpfront
 
 import (
 	"context"
-	"fmt"
-
 	"database/sql"
+	"fmt"
 )
 
 // Connection is the name a module opens the instance's database under:

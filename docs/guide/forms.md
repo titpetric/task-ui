@@ -26,29 +26,29 @@ The block is yaml and an unknown key is refused. A typo is an error naming the f
 
 ## The form
 
-| Key             | What it is                                                              |
-|-----------------|--------------------------------------------------------------------------|
-| `id`            | names the form in its artifact path; `ask-<n>` where none is named       |
-| `project`       | the project the questions sit in, kept in the record                     |
-| `workflow_id`   | the workflow the questions sit in, kept in the record                    |
-| `workstep_id`   | the step the questions sit in, kept in the record                        |
-| `title`         | the line above the fields                                                |
-| `subtitle`      | the line under the title                                                 |
-| `context`       | the paragraph that says why the questions are asked                      |
-| `prerequisites` | what the reader should hold before answering, one line each              |
-| `sections`      | groups the fields under a heading, in the order declared                 |
-| `fields`        | one entry per input, drawn in the order declared; a form needs one       |
-| `questions`     | the askhuman spelling of `fields`; a form declares one or the other      |
-| `submit`        | what the button does                                                     |
-| `table`         | the table an admin page's form edits, which a reply's form never names   |
+| Key             | What it is                                                             |
+|-----------------|------------------------------------------------------------------------|
+| `id`            | names the form in its artifact path; `ask-<n>` where none is named     |
+| `project`       | the project the questions sit in, kept in the record                   |
+| `workflow_id`   | the workflow the questions sit in, kept in the record                  |
+| `workstep_id`   | the step the questions sit in, kept in the record                      |
+| `title`         | the line above the fields                                              |
+| `subtitle`      | the line under the title                                               |
+| `context`       | the paragraph that says why the questions are asked                    |
+| `prerequisites` | what the reader should hold before answering, one line each            |
+| `sections`      | groups the fields under a heading, in the order declared               |
+| `fields`        | one entry per input, drawn in the order declared; a form needs one     |
+| `questions`     | the askhuman spelling of `fields`; a form declares one or the other    |
+| `submit`        | what the button does                                                   |
+| `table`         | the table an admin page's form edits, which a reply's form never names |
 
 `context_summary` is read as `context`. A section is an `id` and, optionally, a `title` and a `description`; a field names its section with `section`.
 
 ## A field
 
 | Key                   | What it is                                                                  |
-|-----------------------|------------------------------------------------------------------------------|
-| `key`                 | names it in the submission and in `submit.prompt`; `[a-z0-9_-]`, and unique  |
+|-----------------------|-----------------------------------------------------------------------------|
+| `key`                 | names it in the submission and in `submit.prompt`; `[a-z0-9_-]`, and unique |
 | `label`               | what it is called beside its input, and the question the orb asks           |
 | `component`           | which input is drawn, from the list below                                   |
 | `kind`                | an askhuman question kind, which names the component where it says none     |
@@ -77,12 +77,12 @@ An option is a `value` (`id` is the askhuman spelling), an optional `label` (`ti
 
 ## Submit
 
-| Key      | What it is                                                  |
-|----------|-------------------------------------------------------------|
-| `label`  | the button's words; `Run` where none is named               |
-| `folder` | the folder of the job to run                                |
-| `dir`    | the directory under that folder to run in                   |
-| `job`    | the job's ID                                                |
+| Key      | What it is                                                     |
+|----------|----------------------------------------------------------------|
+| `label`  | the button's words; `Run` where none is named                  |
+| `folder` | the folder of the job to run                                   |
+| `dir`    | the directory under that folder to run in                      |
+| `job`    | the job's ID                                                   |
 | `prompt` | the sentence to ask the agent, `{{key}}` replaced by its value |
 
 A placeholder that names no field of the form is an error. Parsing the block reports it, so the form draws the reason and the button is never there to press.
@@ -99,10 +99,10 @@ The sink reads the note from the database and re-parses the fence named by `bloc
 
 The record is two files under the artifact tree:
 
-| Path                                | What it holds                                                |
-|-------------------------------------|---------------------------------------------------------------|
-| `ask/<note>/<form>.answers.json`    | one answer per question shown, and who submitted it, and when |
-| `ask/<note>/<form>.decisions.md`    | the same answers as a decision record an agent reads          |
+| Path                             | What it holds                                                 |
+|----------------------------------|---------------------------------------------------------------|
+| `ask/<note>/<form>.answers.json` | one answer per question shown, and who submitted it, and when |
+| `ask/<note>/<form>.decisions.md` | the same answers as a decision record an agent reads          |
 
 `answers.json` follows the askhuman schema: `question_id`, `axis`, `section_id`, `kind`, `selected_options`, `boolean_checks`, `explicit_none` and `free_text`, under the project, workflow, step, form, note, submitter and time. The decision record draws each section and question with the chosen labels and rationales, and closes on `general_note` where the reader wrote one.
 

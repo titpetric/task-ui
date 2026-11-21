@@ -1,6 +1,8 @@
 package api
 
-import "testing"
+import (
+	"testing"
+)
 
 // A file at the write cap fits the request bound even when every byte of it
 // escapes: JSON writes a control character as \u00XX, six bytes, and the
