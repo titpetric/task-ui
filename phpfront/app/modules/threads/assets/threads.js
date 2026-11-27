@@ -293,6 +293,19 @@
     });
   }
 
+  // A keyboard shortens the pane under the composer; its end stays in view.
+  function keepComposer() {
+    var active = document.activeElement;
+    if (active && active.closest && active.closest(".composer")) {
+      scrollEnd();
+    }
+  }
+
+  window.addEventListener("resize", keepComposer);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", keepComposer);
+  }
+
   // queueReload reads the pane once however many events ask for it: a run
   // settles with a note, a result and a status in the same tick.
   var reloadTimer = null;
