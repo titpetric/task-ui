@@ -48,9 +48,24 @@ echo "[", str_replace("\n", "|", $long["description"]), "]\n";
 $bare = $mod->row($chrome, flow("w3", ""), []);
 
 echo "[", $bare["description"], "]\n";
+
+// A workflow belongs to the workspace of a step, or of the workspace it runs over.
+$workspaces = ["fx-alpha", "fx-beta"];
+$alpha = ["runsOver" => "", "steps" => [["folder" => "fx-alpha/one"]]];
+$beta = ["runsOver" => "", "steps" => [["folder" => "fx-beta/one"]]];
+$over = ["runsOver" => "fx-beta", "steps" => [["folder" => "fx-alpha/one"]]];
+$root = ["runsOver" => "", "steps" => [["folder" => ""]]];
+
+foreach ([["alpha", $alpha], ["beta", $beta], ["over", $over], ["root", $root]] as $one) {
+	echo $one[0], " ", var_export(Task\Workflow::inWorkspace($one[1], "fx-alpha", $workspaces), true), " ", var_export(Task\Workflow::inWorkspace($one[1], "internal", $workspaces), true), "\n";
+}
 ---
 workflows Workflows workflow
 true
 [Deploys **prod**, see [runbook](docs/deploy.md)]
 [<p>what it does</p>||<p>and when</p>]
 []
+alpha true false
+beta false false
+over true false
+root false true

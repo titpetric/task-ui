@@ -366,7 +366,8 @@ class Chrome {
 		if ($this->flows === null) {
 			$store = new Workflow($this->db);
 			$seen = $store->visible($this);
-			$this->flows = Workflow::sidebar($seen, $this->workspaces(), "/" . Route::path());
+			$picker = $this->spaces();
+			$this->flows = Workflow::sidebar($seen, $this->workspaces(), "/" . Route::path(), $picker["current"]);
 		}
 
 		return $this->flows;

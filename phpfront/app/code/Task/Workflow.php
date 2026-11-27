@@ -202,10 +202,14 @@ class Workflow {
 	 * title is the chain of a workflow's steps, which the row carries as the
 	 * hover over its name.
 	 */
-	static function sidebar($flows, $workspaces, $path) {
+	static function sidebar($flows, $workspaces, $path, $workspace = "") {
 		$out = [];
 
 		foreach ($flows as $flow) {
+			if ($workspace !== "" && !self::inWorkspace($flow, $workspace, $workspaces)) {
+				continue;
+			}
+
 			$texts = [];
 
 			foreach (Chain::of($flow["steps"], $workspaces) as $link) {
@@ -225,6 +229,21 @@ class Workflow {
 		}
 
 		return $out;
+	}
+
+	/** inWorkspace reports whether a workflow runs a step in the workspace. */
+	static function inWorkspace($flow, $workspace, $workspaces) {
+		if (($flow["runsOver"] ?? "") !== "" && Folders::workspaceIn($flow["runsOver"], $workspaces) === $workspace) {
+			return true;
+		}
+
+		foreach ($flow["steps"] ?? [] as $step) {
+			if (Folders::workspaceIn((string)($step["folder"] ?? ""), $workspaces) === $workspace) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
