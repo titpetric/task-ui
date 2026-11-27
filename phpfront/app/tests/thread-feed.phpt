@@ -54,6 +54,26 @@ $db->replace("note", [
 	"created_at" => $stamp(90),
 	"updated_at" => $stamp(90),
 ]);
+// A done thread whose reply is the newest activity outranks a working thread
+// with an older one.
+$db->replace("note", [
+	"id" => "fx-feed-done",
+	"channel" => "notes",
+	"user_name" => "alice",
+	"body" => "an answered question",
+	"state" => "done",
+	"created_at" => $stamp(50),
+	"updated_at" => $stamp(50),
+]);
+$db->replace("note", [
+	"id" => "fx-feed-done-reply",
+	"channel" => "notes",
+	"parent_id" => "fx-feed-done",
+	"user_name" => "claude",
+	"body" => "the answer",
+	"created_at" => $stamp(5),
+	"updated_at" => $stamp(5),
+]);
 
 // The thread's run is Claude's and is dropped; an ordinary run stays.
 $db->replace("run", [
@@ -122,6 +142,18 @@ $live = array_filter($notes->live(), function($note) {
 	return $note->getId() === "fx-feed-thread";
 });
 echo count($feed), " ", count($live), "\n";
+
+$order = [];
+
+foreach ($notes->feed() as $note) {
+	if (strpos($note->getId(), "fx-feed-") === 0) {
+		$order[] = $note->getId();
+	}
+}
+
+// The feed is by latest activity: the newest reply first, the thread with the
+// older reply next, and a board note with none as it was made.
+echo implode(",", $order), "\n";
 ---
 /threads/fx-feed-thread true why did the deploy fail fx-feed/app running 1
 false true
@@ -130,4 +162,5 @@ true
 true
 false
 'running' 'queued' 'ok' failed
-2 1
+3 1
+fx-feed-done,fx-feed-thread,fx-feed-board
