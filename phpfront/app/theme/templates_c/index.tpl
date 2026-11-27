@@ -580,5 +580,7 @@ Runs it started<?php }?>"><?php echo htmlspecialchars($_v['entry']['children'], 
 	<script src="<?php echo htmlspecialchars($_v['data']['assets'], ENT_QUOTES);?>
 /theme/voice/voice.js?v=<?php echo htmlspecialchars($_v['data']['assetVersion'], ENT_QUOTES);?>
 " defer></script>
-</body>
+<?php if(!empty($_v['data']['scripts']))foreach($_v['data']['scripts'] as $_v['script']){?>	<script src="<?php echo htmlspecialchars($_v['script'], ENT_QUOTES);?>
+" defer></script>
+<?php }?></body>
 </html>

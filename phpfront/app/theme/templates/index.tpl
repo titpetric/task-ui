@@ -45,5 +45,6 @@
 	<script src="{data.assets}/theme/task-ui.js?v={data.assetVersion}" defer></script>
 	<script src="{data.assets}/theme/voice/orbs.js?v={data.assetVersion}" defer></script>
 	<script src="{data.assets}/theme/voice/voice.js?v={data.assetVersion}" defer></script>
-</body>
+{foreach $data.scripts as $script}	<script src="{script}" defer></script>
+{/foreach}</body>
 </html>
