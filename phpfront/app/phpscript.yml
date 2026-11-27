@@ -14,5 +14,7 @@ env:
 
 test:
   include: tests/bootstrap.php
+  exclude:
+    - ext/
   hooks:
     setup: tests/setup.php

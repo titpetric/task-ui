@@ -14,10 +14,6 @@ vars:
   paths: ./code/... ./modules/... ./stubs/... ./tools/...
 
 jobs:
-  # The precompile runs before the tests, because a compiled template is an
-  # input to them: tests/form.phpt renders components/form-block.tpl, and the
-  # fixture runtime does not write, so a template edited since the last
-  # precompile would fail the fixture rather than the template.
   default:
     desc: "Update the dependencies, format, lint, generate, precompile and test"
     cmds:
@@ -32,24 +28,12 @@ jobs:
     desc: "Update the front end's composer dependencies"
     steps:
       - composer update --no-interaction
-      # A vendored package ships its .phpt suite, which has no autoloader here.
-      - find ext -name '*.phpt' -delete
 
-  # phpscript fmt writes array() and the semgrep rule under semgrep/ writes
-  # []; tools/fmt.sh applies both and hashes the files across them.
   fmt:
     desc: "Fail if the formatter and the array rule would rewrite a file"
     steps:
       - bash tools/fmt.sh
 
-  # --include registers the names the tree's own files do not declare:
-  # composer's autoloader for the MiniTPL classes, and stubs/ for the host
-  # calls, which are Go and invisible to a linter reading PHP. Without it
-  # every Task\Host:: reports as an unknown class and a real one reads as more
-  # of the same noise.
-  #
-  # Zero warnings is the bar. The linter reports an unknown class, which is
-  # how a misspelled DAO or a renamed model is caught before a page serves.
   lint:
     desc: "Lint the tree, zero warnings"
     steps:
@@ -67,9 +51,6 @@ jobs:
       - bash tools/testdb.sh
       - phpscript test ./...
 
-  # Rewrites code/Task/Model from the same schema.yml mig gen reads for the Go
-  # types, then writes the pair the fmt job holds it to. It runs from the
-  # repository root, because the schema sits outside this tree.
   models:
     desc: "Regenerate the models from schema/schema.yml"
     dir: ../..
@@ -82,15 +63,11 @@ jobs:
     steps:
       - phpscript run tools/precompile.php
 
-  # The README and the diagram source come from the module; plantuml turns the
-  # second into the SVG the first links at the top.
   docs:
     desc: "Regenerate each module's README, schema diagram and data model"
     steps:
       - phpscript run tools/docs.php
       - plantuml -tsvg modules/*/schema.puml
-      # --markdown keeps the fixer off the Go, and -i points it at the modules
-      # whose READMEs the generator just wrote.
       - splint fix --markdown -i modules ./...
 
   ruleslint:
