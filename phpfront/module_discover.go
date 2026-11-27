@@ -13,8 +13,8 @@ import (
 // ModInfo is the file a module is found by.
 const ModInfo = "modinfo.php"
 
-// skipped are the directory names a walk never descends into.
-var skipped = map[string]bool{"vendor": true, "node_modules": true, "testdata": true, ".git": true}
+// skipped are the directory names a walk never descends into; phpfront holds this application's views.
+var skipped = map[string]bool{"vendor": true, "node_modules": true, "testdata": true, ".git": true, "phpfront": true}
 
 // Found is a modinfo.php a walk reached, and the directory holding it, which
 // is the module's root. Startup reports whether the file holds the @startup
