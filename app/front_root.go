@@ -16,6 +16,7 @@ import (
 // rootRoutes registers what is no page of the front end: the session, the readiness check, a plugin's pages.
 func (a *App) rootRoutes(r chi.Router, auth *access.Authenticator) {
 	r.Method(http.MethodPost, "/login", access.SameOrigin(a.login(auth)))
+	r.Method(http.MethodPost, "/setup", a.Guard.Require(access.SameOrigin(http.HandlerFunc(a.setup))))
 	r.Method(http.MethodPost, "/logout", access.SameOrigin(http.HandlerFunc(a.logout)))
 	r.Method(http.MethodGet, "/healthz", http.HandlerFunc(health))
 
@@ -42,6 +43,9 @@ func (a *App) login(auth *access.Authenticator) http.Handler {
 		if err := a.Guard.SetCookie(w, r, user); err != nil {
 			http.Error(w, "sign in failed", http.StatusInternalServerError)
 			return
+		}
+		if a.setupPending() {
+			back = "/setup"
 		}
 		http.Redirect(w, r, back, http.StatusSeeOther)
 	})

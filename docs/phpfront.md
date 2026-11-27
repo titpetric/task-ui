@@ -316,7 +316,7 @@ No `set_compile_location` is called. MiniTPL's default writes beside each search
 
 **A component draws the branch a page reaches, not every branch the Go partial holds.** A Go define is written for the callers it once had, and a caller that went away leaves its branch behind: `_control.tpl`'s `controltable` draws a head row, a cell per repeated job name, an `other` column and `controlmore` for a Control with columns, and the only thing that builds one is `view.NewControl`, which `control_test.go` calls and no page does. Every live table comes from `NewJobControl`, whose rows are all `Named` and whose `Columns` is empty, so the port is the named row and the job button, and `components/control-table.tpl` has no head. The test that keeps the dead branch alive is not a caller; check `grep` for the constructor before transcribing a branch, because a branch no page reaches cannot be compared, and porting it writes code the gate can never exercise.
 
-**A page gates on a permission where Go gates, and nowhere else.** Go draws the post form of the notes board and the Reply field of every thread with no check at all: `note/edit` is the API's, which refuses the write, and the Edit item's, which `page.go:482` builds from it. The port had both forms behind `note/edit`, which is a better interface and the wrong port — the markup differs for any reader without the rule, and an autologin admin draws everything. So walk the pages a second time as a reader whose role is not admin, which is what `TASK_UI_AUTOLOGIN=miguel` against the demo data does: a gate nothing else has is a page nobody reaches.
+**A page gates on a permission where Go gates, and nowhere else.** Go draws the post form of the notes board and the Reply field of every thread with no check at all: `note/edit` is the API's, which refuses the write, and the Edit item's, which `page.go:482` builds from it. The port had both forms behind `note/edit`, which is a better interface and the wrong port — the markup differs for any reader without the rule, and an admin draws everything. So walk the pages a second time as a reader whose role is not admin, which is what `scripts/demo.sh` does with a second sign in over the same data: a gate nothing else has is a page nobody reaches.
 
 **A branch no demo row reaches is compared by nobody, so write the row.** The demo data held runs of `@cleanup` and `@claude-prompt` and nothing else, both built-in jobs of the root, whose page draws no Jobs table: so `jobSummaries` answered nothing on either side and no run page was ever about a job of the sidebar. One run of `tools/lint` and two summary threads about it, written into `.live/data`, drew both branches for the first time and both diverged at once — `frontend/job_table.go` ranged a map to pick one of two threads about one run where PHP walks the list newest first and lets the oldest stand, and the run page marked the sidebar's project and job in Go and nothing in PHP. A page that compares clean on the data at hand is compared on the data at hand, so before a round closes, read what each page draws only when a row exists, and make the row.
 
@@ -334,17 +334,23 @@ A tag adds no whitespace of its own. The compiler closes every tag as `?>` and a
 # the instance, with the tree served from the checkout so a template edit
 # takes effect on the next request
 TASK_UI_WORKSPACE=$PWD/testdata/demo TASK_UI_DATA=.live/data \
-  TASK_UI_AUTOLOGIN=admin TASK_UI_PHP_FRONT=$PWD/phpfront/app go run .
+  TASK_UI_PHP_FRONT=$PWD/phpfront/app go run .
 
 # the pipeline
 cd phpfront/app && atkins
+
+# a session for the scripts: the first start signs in as admin/admin until
+# /setup names the user that replaces it
+scripts/login.sh /tmp/task-ui.jar admin admin
+export TASK_UI_COOKIE_JAR=/tmp/task-ui.jar
 
 # every link of the instance answers: the crawl is the page list
 scripts/crawl.sh
 
 # the same walk as a reader who is not an admin, which is what finds a page
 # the sidebar offers and the permission refuses
-TASK_UI_AUTOLOGIN=miguel …
+scripts/login.sh /tmp/guest.jar guest demo
+TASK_UI_COOKIE_JAR=/tmp/guest.jar scripts/crawl.sh
 
 # both of those over the demo data, with the instances built for it
 TASK_UI_SHOT_FILTER='^$' scripts/demo.sh

@@ -60,7 +60,6 @@ func instance(found Instance) *model.Array {
 		"htpasswd", found.Htpasswd,
 		"host_data", found.HostData,
 		"discover", found.Discover,
-		"auto_login", found.AutoLogin,
 		"time_zone", found.TimeZone,
 		"session_ttl", found.SessionTTL,
 		"session_max", found.SessionMax,

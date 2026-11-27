@@ -125,7 +125,7 @@ func NewAppServices(cfg *Config, s *AppStorage) (*AppServices, error) {
 		Instance: &phpfront.Instance{
 			ID: id, Started: started.Format(phpfront.Stamp),
 			URL: cfg.URL, Listen: cfg.Listen, Root: cfg.Root, DataDir: cfg.DataDir, SSHDir: cfg.SSHDir, Htpasswd: cfg.Htpasswd, HostData: hostDataShown(cfg.DataDir, hostData),
-			Discover: cfg.Discover, AutoLogin: cfg.AutoLogin, TimeZone: timeZone(cfg.Clock()()),
+			Discover: cfg.Discover, TimeZone: timeZone(cfg.Clock()()),
 			SessionTTL: cfg.SessionTTL.String(), SessionMax: cfg.SessionMax.String(), Keep: cfg.Keep.String(), Grace: cfg.Grace.String(),
 			ArtifactHistory: cfg.ArtifactHistory, ComposeProject: compose,
 		},
@@ -140,9 +140,7 @@ func newKeystore(cfg *Config, s *AppStorage) *keystore.Local {
 	return &keystore.Local{Dir: cfg.SSHDir, Rows: s.KeyInfo, Settings: s.Settings}
 }
 
-// newSecrets returns the secret store on keys: every secret on the
-// instance's encryption key, the workspaces' and the services'. No SSH key
-// encrypts or decrypts with it.
+// newSecrets returns the secret store on the instance's encryption key.
 func newSecrets(keys *keystore.Local, s *AppStorage) *secret.Store {
 	store := secret.New(s.Secrets, secret.NewVault(keys.Vault(storage.ScopeInstance)))
 	store.Workspaces = &secret.Workspaces{Rows: s.Workspaces}

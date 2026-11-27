@@ -58,6 +58,9 @@ type App struct {
 	// Telemetry is the tracer and the dashboard at /debug/oida, Services.Telemetry.
 	Telemetry *Telemetry
 
+	// setupOn is true while the default admin waits for the setup page.
+	setupOn atomic.Bool
+
 	handler http.Handler
 	addr    atomic.Pointer[string]
 }
@@ -109,9 +112,6 @@ func (a *App) prepare(ctx context.Context) error {
 	if err := a.seed(ctx); err != nil {
 		return err
 	}
-	if err := a.autoLogin(ctx); err != nil {
-		return err
-	}
 	if err := a.importRoles(ctx); err != nil {
 		return err
 	}
@@ -151,6 +151,9 @@ func (a *App) seed(ctx context.Context) error {
 		return nil
 	}
 	a.UsersFile = NewUsersFile(a.Config.Htpasswd)
+	if err := a.seedAdmin(ctx); err != nil {
+		return fmt.Errorf("seeding the first admin: %w", err)
+	}
 	created, removed, err := a.UsersFile.Sync(ctx, a.Storage.Users, a.Storage.Passwords)
 	if errors.Is(err, os.ErrNotExist) {
 		// Not made yet: start anyway, the watcher reads it once it exists,
@@ -162,20 +165,7 @@ func (a *App) seed(ctx context.Context) error {
 		return fmt.Errorf("reading users: %w", err)
 	}
 	slog.Info("users read from the password file", "file", a.Config.Htpasswd, "created", created, "removed", removed)
-	return nil
-}
-
-// autoLogin makes the auto login user when there is none, as an admin.
-func (a *App) autoLogin(ctx context.Context) error {
-	name := a.Config.AutoLogin
-	if name == "" {
-		return nil
-	}
-	if _, err := a.Storage.Users.GetByName(ctx, name); err == nil {
-		return nil
-	}
-	slog.Warn("auto login names a user that is not there: created as an admin", "user", name)
-	return a.Storage.Users.Create(ctx, &model.User{Name: name, Role: model.RoleRunner, Admin: true, Mcp: true})
+	return a.settleSetup(ctx)
 }
 
 // Handler returns what serves the API and the pages.
@@ -207,10 +197,7 @@ func (a *App) Run(ctx context.Context) error {
 func (a *App) Serve(ctx context.Context, ln net.Listener) error {
 	addr := ln.Addr().String()
 	a.addr.Store(&addr)
-	slog.Info("task-ui listening", "addr", addr, "root", a.Config.Root, "login", a.Guard.LoginRequired())
-	if a.Config.AutoLogin != "" {
-		slog.Warn("auto login is on: every request is signed in", "user", a.Config.AutoLogin)
-	}
+	slog.Info("task-ui listening", "addr", addr, "root", a.Config.Root)
 
 	go a.Scheduler.Run(ctx)
 	a.Meetings.Start(ctx)

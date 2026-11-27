@@ -4,12 +4,13 @@
 #
 #   scripts/run.sh <folder> <job> [force [reason]]
 #
-# Works against an instance signed in with TASK_UI_AUTOLOGIN, since curl
-# has no session. Target another instance with TASK_UI_BASE. The run ID
-# and the final state go to stderr.
+# Signs in with the cookie jar scripts/login.sh wrote, TASK_UI_COOKIE_JAR.
+# Target another instance with TASK_UI_BASE. The run ID and the final
+# state go to stderr.
 set -euo pipefail
 
 BASE="${TASK_UI_BASE:-http://localhost:3000}"
+jar="${TASK_UI_COOKIE_JAR:-}"
 
 folder="${1:?usage: run.sh <folder> <job> [force]}"
 job="${2:?usage: run.sh <folder> <job> [force]}"
@@ -21,7 +22,7 @@ reason="${4:-}"
 
 # The API refuses other origins on writes, so send ours.
 api() {
-  curl -sS -H "Origin: ${BASE}" -H "Content-Type: application/json" "$@"
+  curl -sS -b "$jar" -H "Origin: ${BASE}" -H "Content-Type: application/json" "$@"
 }
 
 field() {

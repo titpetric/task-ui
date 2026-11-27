@@ -74,8 +74,6 @@ type Instance struct {
 	// empty where it is the same.
 	HostData string `json:"host_data"`
 	Discover bool   `json:"discover"`
-	// AutoLogin is the user every request signs in as, if any.
-	AutoLogin string `json:"auto_login"`
 	// TimeZone is the zone of the server's clock, which the hours and the
 	// schedules read.
 	TimeZone string `json:"time_zone"`

@@ -161,24 +161,7 @@ Empty: task-ui reads the link from each request.<?php }?></span></td></tr>
 </td><td class="var" data-label="Variable"><code>TASK_UI_LISTEN</code></td><td class="desc" data-label="About"><span>The address the server listens on.</span></td></tr>
 		<tr><td class="key">Time zone</td><td class="value mono ro" data-label="Value"><?php if($_v['data']['instance']['time_zone']){ echo htmlspecialchars($_v['data']['instance']['time_zone'], ENT_QUOTES); }else{?>
 <span class="faint">local</span><?php }?></td><td class="var" data-label="Variable"><code>TZ</code></td><td class="desc" data-label="About"><span>The clock of the server, which the hours of a folder and the schedules read.</span></td></tr>
-		<tr><td class="key">Sign in</td><td class="value" data-label="Value"><?php if($_v['data']['instance']['auto_login']){?>
-<span class="badge bad">auto login</span> <?php $_v['data_user'] = $_v['data']['signin'];?>
-<span class="user-ref"><?php if($_v['data_user']['href']){?>
-<a class="user-link" href="<?php echo htmlspecialchars($_v['data_user']['href'], ENT_QUOTES);?>
-"><?php $_v['data_avatar'] = $_v['data_user'];?>
-<span class="avatar sm<?php if($_v['data_avatar']['role']){?>
- role-<?php echo htmlspecialchars($_v['data_avatar']['role'], ENT_QUOTES); }?>" title="<?php echo htmlspecialchars($_v['data_avatar']['name'], ENT_QUOTES);?>
-"><?php echo htmlspecialchars($_v['data_avatar']['initials'], ENT_QUOTES);?>
-</span> <span class="user-name"><?php echo htmlspecialchars($_v['data_user']['name'], ENT_QUOTES);?>
-</span></a><?php }else{ $_v['data_avatar'] = $_v['data_user'];?>
-<span class="avatar sm<?php if($_v['data_avatar']['role']){?>
- role-<?php echo htmlspecialchars($_v['data_avatar']['role'], ENT_QUOTES); }?>" title="<?php echo htmlspecialchars($_v['data_avatar']['name'], ENT_QUOTES);?>
-"><?php echo htmlspecialchars($_v['data_avatar']['initials'], ENT_QUOTES);?>
-</span> <span class="user-name"><?php echo htmlspecialchars($_v['data_user']['name'], ENT_QUOTES);?>
-</span><?php }?></span>
-<?php }elseif($_v['chrome']['loginRequired']){?>
-<span class="badge ok">required</span><?php }else{?>
-<span class="badge">open</span><?php }?></td><td class="var" data-label="Variable"><code>TASK_UI_AUTOLOGIN</code></td><td class="desc" data-label="About"><span>Auto login signs everyone in as one user; for demos only.</span></td></tr>
+		<tr><td class="key">Sign in</td><td class="value" data-label="Value"><span class="badge ok">required</span></td><td class="var" data-label="Variable"><span class="faint">none</span></td><td class="desc" data-label="About"><span>Every page needs a session, except the sign in page.</span></td></tr>
 		<tr><td class="key">Session lifetime</td><td class="value mono" data-label="Value"><?php if($_v['data']['instance']['session_ttl']){ echo htmlspecialchars($_v['data']['instance']['session_ttl'], ENT_QUOTES); }else{?>
 <span class="faint">default</span><?php }?></td><td class="var" data-label="Variable"><code>TASK_UI_SESSION_TTL</code></td><td class="desc" data-label="About"><span>How far ahead of its last use a session stays signed in: one in use keeps this window ahead of it.</span></td></tr>
 		<tr><td class="key">Session ceiling</td><td class="value mono" data-label="Value"><?php if($_v['data']['instance']['session_max']){ echo htmlspecialchars($_v['data']['instance']['session_max'], ENT_QUOTES); }else{?>

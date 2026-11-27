@@ -15,6 +15,7 @@ class Host {
 	public static $now = "";
 	public static $version = "";
 	public static $login = false;
+	public static $setup = false;
 	public static $assetVersion = "";
 	public static $whoami = "";
 	public static $folders = [];
@@ -94,6 +95,11 @@ class Host {
 	/** Whether the instance requires a sign in, so there is a session to end. */
 	static function login() {
 		return self::$login;
+	}
+
+	/** Whether the default admin still waits for the setup page. */
+	static function setup() {
+		return self::$setup;
 	}
 
 	/** Where the static files answer, outside the base. */
@@ -698,7 +704,7 @@ class Host {
 
 	/**
 	 * What the server runs with: the `url`, `listen`, `root`, `data_dir`,
-	 * `ssh_dir`, `htpasswd` and `host_data` paths, `discover`, `auto_login`,
+	 * `ssh_dir`, `htpasswd` and `host_data` paths, `discover`,
 	 * `time_zone`, the `session_ttl`, `session_max`, `keep` and `grace` durations,
 	 * `artifact_history`, `compose_project`, `beszel`, `running` and the
 	 * `backlog` of slots, the `parent_env` mode with the `env` names,
@@ -722,7 +728,6 @@ class Host {
 			"htpasswd" => "",
 			"host_data" => "",
 			"discover" => false,
-			"auto_login" => "",
 			"time_zone" => "",
 			"session_ttl" => "",
 			"session_max" => "",

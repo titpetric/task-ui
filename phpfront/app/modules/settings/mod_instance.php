@@ -111,7 +111,6 @@ class mod_instance implements Module {
 			"admin" => $admin,
 			"instance" => $instance,
 			"site" => Task\Route::site(),
-			"signin" => $this->signin($chrome, $instance),
 			"users" => Task\Route::href(self::USERS),
 			"retention" => Task\Route::href(self::RETENTION),
 			"integrations" => Task\Route::href(self::INTEGRATIONS),
@@ -128,22 +127,6 @@ class mod_instance implements Module {
 			"keys" => $this->keys($chrome),
 			"trail" => Task\Setup::trail($steps),
 		], "instance.tpl");
-	}
-
-	/**
-	 * signin is the user auto login signs everyone in as, as the user
-	 * component draws them, and nobody where the instance has no auto login.
-	 */
-	function signin($chrome, $instance) {
-		$name = Task\Row::text($instance, "auto_login");
-
-		if ($name === "") {
-			return [];
-		}
-
-		$people = $chrome->who();
-
-		return $people->of($name);
 	}
 
 	/**

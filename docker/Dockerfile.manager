@@ -69,7 +69,6 @@ ENV HOME=/app \
 	TASK_UI_DATA=/data \
 	TASK_UI_SSH_DIR=/keys \
 	TASK_UI_PHP_FRONT=/work/src/task-ui/phpfront/app \
-	TASK_UI_AUTOLOGIN=admin \
 	TASK_UI_URL=https://task.localhost \
 	TASK_UI_CHECKOUT=/work/src/task-ui \
 	TASK_UI_HOST_DATA=/data \

@@ -18,11 +18,7 @@
 				{if $data.settings}
 				<a href="{data.base}/settings"><i class="ic ic-settings" aria-hidden="true"></i>Settings</a>
 				{/if}
-				{if $data.loginRequired}
 				<form method="post" action="/logout"><button type="submit"><i class="ic ic-logout" aria-hidden="true"></i>Logout</button></form>
-				{else}
-				<div class="who"><span>auto login, no logout</span></div>
-				{/if}
 			</div>
 		</details>
 	</header>

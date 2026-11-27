@@ -69,6 +69,14 @@ func Bind(rt *runner.Runtime, opts Options, static *assets.Tree) {
 		return opts.Login, nil
 	})
 
+	// Whether the instance waits for the setup page: the server's answer.
+	rt.RegisterFunc(HostClass+"::setup", func() (bool, error) {
+		if opts.Setup == nil {
+			return false, nil
+		}
+		return opts.Setup(), nil
+	})
+
 	// The static files sit at the root, outside the base, under the revision
 	// this server started with. The version they carry as ?v= is the content
 	// hash, so an hour of caching never outlives a deploy.

@@ -91,7 +91,6 @@ The environment sets the whole configuration:
 | `TASK_UI_ARTIFACT_HISTORY` | `50`                 | Commits the artifact history keeps before it squashes; 0 keeps all                                                                                                    |
 | `TASK_UI_COMPOSE_PROJECT`  |                      | The compose project task-ui runs in, whose `compose: up` and `down` ask first; empty reads its container's compose label                                              |
 | `TASK_UI_URL`              |                      | The public base link, such as `https://task.example.com`, that the links to copy start with; empty reads it from each request and the proxy's `X-Forwarded-*` headers |
-| `TASK_UI_AUTOLOGIN`        |                      | Sign every request in as this user, for development only                                                                                                              |
 | `TASK_UI_NOW`              |                      | Pin the clock the hours read (RFC 3339), for the screenshots only                                                                                                     |
 
 The flags `-l`, `--workspace` and `--data` override the matching variables; `-v` prints the build. `TASK_UI_ROOT` and `TASK_UI_HTPASSWD` set stop task-ui at start, with where the folders and the password file go. `/healthz` answers `ok` to anyone, for a proxy or a compose health check.
@@ -100,7 +99,9 @@ The flags `-l`, `--workspace` and `--data` override the matching variables; `-v`
 
 ## Users and roles
 
-Login is mandatory, through the sign in screen; there is no HTTP basic auth. Who may sign in is the password file, `.htpasswd` in the data directory: one `name:hash` per line, the htpasswd format, bcrypt hashes only. The file is the truth. task-ui reads it on startup and again whenever it changes. Adding, resetting or removing a user needs no restart: a user not in the file cannot sign in and the instance removes them. A file that is not there yet is a warning: the instance reads it once `task-ui passwd` makes it.
+Login is mandatory, through the sign in screen; there is no HTTP basic auth. Who may sign in is the password file, `.htpasswd` in the data directory: one `name:hash` per line, the htpasswd format, bcrypt hashes only. The file is the truth. task-ui reads it on startup and again whenever it changes. Adding, resetting or removing a user needs no restart: a user not in the file cannot sign in and the instance removes them.
+
+A data directory with neither a password file nor a user starts with `admin`/`admin` and stops on the setup page until that user is replaced: sign in, name the new admin and its password, and the default user is removed from the file and from storage. The page is the only one an instance answers while the setup is pending. A missing file over a database that holds users is a warning instead: the instance reads it once `task-ui passwd` makes it.
 
 A sign in sets a session cookie that holds only a random token. The database keeps the hash of the token, the user and the expiry. A session survives a restart of the server and ends when it expires, on sign out, when the file removes the user, or when the user gets a new password.
 

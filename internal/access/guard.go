@@ -16,10 +16,9 @@ import (
 const Cookie = "task_ui_session"
 
 // Guard resolves the user of a request and keeps the ones without one
-// out. Login is the only way in, unless the development auto login names
-// a user: then every request is that user. A bearer token decides alone:
-// one that signs in nobody leaves the request without a user, and the
-// request's cookie goes unread.
+// out. Login is the only way in. A bearer token decides alone: one that
+// signs in nobody leaves the request without a user, and the request's
+// cookie goes unread.
 type Guard struct {
 	Sessions *Sessions
 	Users    *storage.UserStorage
@@ -29,7 +28,6 @@ type Guard struct {
 	// RunTokens sign in the Claude runs task-ui starts, for as long as
 	// each runs. Nil turns them off.
 	RunTokens *RunTokens
-	AutoLogin string
 	// LoginPath is where the guard sends a browser without a session.
 	LoginPath string
 	// Now is the clock a token's expiry reads; nil is the real time.
@@ -41,25 +39,16 @@ func NewGuard(sessions *Sessions) *Guard {
 	return &Guard{Sessions: sessions, Users: sessions.Users, LoginPath: "/login"}
 }
 
-// LoginRequired reports whether a request needs a session, false while AutoLogin names a user.
-func (g *Guard) LoginRequired() bool {
-	return g.AutoLogin == ""
-}
-
-// User resolves the user of a request from a bearer token, the auto login or the session cookie, nil for nobody.
+// User resolves the user of a request from a bearer token or the session cookie, nil for nobody.
 func (g *Guard) User(r *http.Request) *model.User {
 	user, _, _ := g.resolve(nil, r)
 	return user
 }
 
-// resolve is User, with the ID of the token that signed the request in, and ErrTokenExpired for a bearer token past its expiry.
-// A writer takes the cookie of a session whose expiry moved.
+// resolve is User, with the signing token's ID, and renews the cookie on a writer.
 func (g *Guard) resolve(w http.ResponseWriter, r *http.Request) (*model.User, string, error) {
 	if token := BearerToken(r); token != "" {
 		return g.bearer(r.Context(), token)
-	}
-	if !g.LoginRequired() {
-		return g.lookup(r.Context(), g.AutoLogin), "", nil
 	}
 	cookie, err := r.Cookie(Cookie)
 	if err != nil {
@@ -75,8 +64,7 @@ func (g *Guard) resolve(w http.ResponseWriter, r *http.Request) (*model.User, st
 	return user, "", nil
 }
 
-// renew writes the cookie of a session whose expiry moved, so the browser
-// keeps it as long as the row does.
+// renew writes the cookie of a session whose expiry moved.
 func (g *Guard) renew(w http.ResponseWriter, r *http.Request, token string, until time.Time) {
 	seconds := int(until.Sub(g.now()).Seconds())
 	if seconds <= 0 {
@@ -98,8 +86,7 @@ func cookie(r *http.Request, token string, maxAge int) *http.Cookie {
 	}
 }
 
-// bearer resolves the user of a token, and records its use.
-// A token with an expiry signs in until then; an unexpiring one signs in until a delete.
+// bearer resolves the user of a token and records its use.
 func (g *Guard) bearer(ctx context.Context, token string) (*model.User, string, error) {
 	if id, ok := g.RunTokens.User(token); ok {
 		user, err := g.Users.Get(ctx, id)
@@ -175,8 +162,7 @@ func (g *Guard) Attach(next http.Handler) http.Handler {
 	})
 }
 
-// with is the request as the handler behind the guard reads it: the user, the
-// token that signed them in, and the run a run token names.
+// with is the request as the handler behind the guard reads it.
 func (g *Guard) with(r *http.Request, user *model.User, token string) *http.Request {
 	ctx := WithUser(r.Context(), user)
 	if token != "" {
@@ -188,10 +174,9 @@ func (g *Guard) with(r *http.Request, user *model.User, token string) *http.Requ
 	return r.WithContext(ctx)
 }
 
-// wantsPage reports a browser's request for a page, which gets a
-// redirect; a client's request for data gets a status.
+// wantsPage reports a browser's request for a page, which gets a redirect.
 func (g *Guard) wantsPage(r *http.Request) bool {
-	return r.Method == http.MethodGet && g.LoginRequired() &&
+	return r.Method == http.MethodGet &&
 		!strings.HasPrefix(r.URL.Path, "/api/") && !strings.HasPrefix(r.URL.Path, "/ws/")
 }
 

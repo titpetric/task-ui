@@ -57,9 +57,6 @@ type Config struct {
 	// sign in. TASK_UI_SESSION_MAX, default 30d; at or below SessionTTL
 	// nothing slides.
 	SessionMax time.Duration
-	// AutoLogin signs every request in as this user, without a password.
-	// TASK_UI_AUTOLOGIN. For development and the screenshot scripts.
-	AutoLogin string
 	// Keep is how long a finished run stays attachable in memory.
 	// TASK_UI_KEEP, default 15m.
 	Keep time.Duration
@@ -169,15 +166,14 @@ func NewConfigAt(base string, args []string) (*Config, error) {
 		}
 	}
 	cfg := &Config{
-		Listen:    env("TASK_UI_LISTEN", ":3000"),
-		Root:      serverRoot(),
-		Discover:  envBool("TASK_UI_DISCOVER", true),
-		Import:    roleImport(),
-		DataDir:   env("TASK_UI_DATA", existing(filepath.Join(base, "data"), "data")),
-		DB:        env("TASK_UI_DB", ""),
-		SSHDir:    env("TASK_UI_SSH_DIR", existing(filepath.Join(base, "keys"), "keys")),
-		HostData:  env("TASK_UI_HOST_DATA", ""),
-		AutoLogin: env("TASK_UI_AUTOLOGIN", ""),
+		Listen:   env("TASK_UI_LISTEN", ":3000"),
+		Root:     serverRoot(),
+		Discover: envBool("TASK_UI_DISCOVER", true),
+		Import:   roleImport(),
+		DataDir:  env("TASK_UI_DATA", existing(filepath.Join(base, "data"), "data")),
+		DB:       env("TASK_UI_DB", ""),
+		SSHDir:   env("TASK_UI_SSH_DIR", existing(filepath.Join(base, "keys"), "keys")),
+		HostData: env("TASK_UI_HOST_DATA", ""),
 
 		ComposeProject: env("TASK_UI_COMPOSE_PROJECT", ""),
 		URL:            strings.TrimRight(strings.TrimSpace(env("TASK_UI_URL", "")), "/"),

@@ -109,7 +109,6 @@ func (a *App) wire(version string) error {
 	a.Runner.Events = svc.Events
 	a.Guard = access.NewGuard(access.NewSessions(store.Sessions, store.Users,
 		access.SessionPolicy{TTL: cfg.SessionTTL, Max: cfg.SessionMax}))
-	a.Guard.AutoLogin = cfg.AutoLogin
 	a.Guard.Tokens = store.Tokens
 	a.Guard.Now = cfg.Clock()
 	a.Guard.RunTokens = access.NewRunTokens()
@@ -161,7 +160,8 @@ func (a *App) wire(version string) error {
 	frontOpts := phpfront.NewOptions(frontRoot)
 	frontOpts.Base = FrontBase
 	frontOpts.Version = version
-	frontOpts.Login = a.Guard.LoginRequired()
+	frontOpts.Login = true
+	frontOpts.Setup = a.setupPending
 	frontOpts.Now = cfg.Clock()
 	frontOpts.Database = phpfront.NewDatabase(store.DB)
 	frontOpts.Artifacts = phpfront.NewTree(svc.Artifacts)
@@ -295,7 +295,7 @@ func (a *App) wire(version string) error {
 		}
 		r.Mount(assets.Prefix, phpfront.Policy(a.Front.Assets()))
 		guarded := a.Front.Guarded(a.Guard, access.SameOrigin(front))
-		ported = phpfront.Policy(guarded)
+		ported = phpfront.Policy(a.setupRedirect(guarded))
 	}
 	// The telemetry dashboard. The tracer sits behind the Guard so a
 	// trace is read by a signed in user, and behind its own Authorize,

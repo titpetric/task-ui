@@ -24,6 +24,8 @@
 #
 # Environment:
 #   TASK_UI_BASE                 base URL, default http://localhost:3000
+#   TASK_UI_COOKIE               a session cookie, task_ui_session=..., added
+#                                to every request through a loopback proxy
 #   TASK_UI_SHOTS                output directory, default /tmp
 #   TASK_UI_CHROMIUM_MEM         cgroup memory cap, default 1G (systemd only)
 #   TASK_UI_CHROMIUM_PARALLEL    concurrent browsers, default 2
@@ -37,6 +39,7 @@
 set -euo pipefail
 
 BASE="${TASK_UI_BASE:-http://localhost:3000}"
+cookie="${TASK_UI_COOKIE:-}"
 
 path="${1:-/}"
 name="${2:-shot}"
@@ -72,7 +75,12 @@ rm -f -- "$out"
 # as long as a browser lives.
 lock_fd=""
 profile=""
+proxy=""
 release() {
+  if [ -n "$proxy" ]; then
+    kill "$proxy" 2>/dev/null || true
+    proxy=""
+  fi
   if [ -n "$lock_fd" ]; then
     exec {lock_fd}>&- 2>/dev/null || true
     lock_fd=""
@@ -83,6 +91,16 @@ release() {
   fi
 }
 trap release EXIT
+
+# A signed in shot goes through a loopback proxy that adds the cookie: the
+# screenshot flag has no way to sign in.
+if [ -n "$cookie" ]; then
+  command -v python3 >/dev/null 2>&1 || { echo "python3 not found in PATH, needed for a signed in shot" >&2; exit 1; }
+  coproc SHOT_PROXY { python3 "$(dirname "$0")/cookie-proxy.py" "$BASE" "$cookie"; }
+  proxy="$SHOT_PROXY_PID"
+  read -r proxy_port <&"${SHOT_PROXY[0]}"
+  BASE="http://127.0.0.1:${proxy_port}"
+fi
 
 # One slot per browser: take the first free one, wait on slot 0 when every
 # slot is busy. A fresh open per attempt, because bash re-locking its own

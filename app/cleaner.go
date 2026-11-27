@@ -42,9 +42,7 @@ func newCleaner(s *AppStorage, cfg *Config, store *artifactstore.Store, serverHo
 	}
 }
 
-// toolHistory returns the atkins.db files the Tool history row measures:
-// each workspace's home's and the instance's own under the server's HOME.
-// Every measure reads the workspaces again.
+// toolHistory returns the atkins.db files the Tool history row measures.
 func toolHistory(cfg *Config, workspaces *storage.WorkspaceStorage, serverHome string) func() []string {
 	return func() []string {
 		var files []string
@@ -59,8 +57,7 @@ func toolHistory(cfg *Config, workspaces *storage.WorkspaceStorage, serverHome s
 	}
 }
 
-// atkins returns a run of the atkins binary on PATH, which the Tool
-// history row prunes through; nil, said once in the log, when there is none.
+// atkins returns a run of the atkins binary on PATH, nil when there is none.
 func atkins() func(ctx context.Context, args ...string) ([]byte, error) {
 	path, err := exec.LookPath("atkins")
 	if err != nil {
@@ -75,10 +72,7 @@ func atkins() func(ctx context.Context, args ...string) ([]byte, error) {
 // seededCleanup is the setting that says the @cleanup schedule went in.
 const seededCleanup = "cleanup.seeded"
 
-// seedCleanup adds the daily schedule of the root's @cleanup once, run
-// as the auto login user when an admin, else the first admin by name;
-// until there is one it waits for the next start. An admin edits or deletes it on the
-// Schedules page, and it stays as they leave it.
+// seedCleanup adds the daily schedule of the root's @cleanup once, run as the first admin by name.
 func (a *App) seedCleanup(ctx context.Context) error {
 	settings := a.Storage.Settings
 	values, err := settings.Values(ctx)
@@ -86,10 +80,7 @@ func (a *App) seedCleanup(ctx context.Context) error {
 		return err
 	}
 	var admin *model.User
-	if user, err := a.Storage.Users.GetByName(ctx, a.Config.AutoLogin); err == nil && user.CanAdmin() {
-		admin = user
-	}
-	if users, err := a.Storage.Users.List(ctx); err == nil && admin == nil {
+	if users, err := a.Storage.Users.List(ctx); err == nil {
 		for i := range users {
 			if users[i].CanAdmin() {
 				admin = &users[i]

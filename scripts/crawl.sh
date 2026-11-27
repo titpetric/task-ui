@@ -5,8 +5,8 @@
 #
 #   scripts/crawl.sh [start-path]
 #
-# Works against an instance signed in with TASK_UI_AUTOLOGIN. Target
-# another instance with TASK_UI_BASE. Exits 1 when a link is broken.
+# Signs in with the cookie jar scripts/login.sh wrote, TASK_UI_COOKIE_JAR.
+# Target another instance with TASK_UI_BASE. Exits 1 when a link is broken.
 #
 # TASK_UI_CRAWL_OUT writes the pages it walked, one path per line: the ones
 # that answered 200 with HTML, which is the site's own page list rather than a
@@ -14,6 +14,7 @@
 set -euo pipefail
 
 BASE="${TASK_UI_BASE:-http://localhost:3000}"
+jar="${TASK_UI_COOKIE_JAR:-}"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -37,7 +38,7 @@ while [ -s "$queue" ]; do
   grep -qxF "$path" "$seen" && continue
   echo "$path" >>"$seen"
 
-  status="$(curl -sS -o "$work/page" -w '%{http_code}' "${BASE}${path}")"
+  status="$(curl -sS -b "$jar" -o "$work/page" -w '%{http_code}' "${BASE}${path}")"
   if [ "$status" != "200" ]; then
     echo "$status $path, linked from ${from}" >>"$broken"
     continue

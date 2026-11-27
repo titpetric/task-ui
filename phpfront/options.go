@@ -36,10 +36,12 @@ type Options struct {
 	Version string
 
 	// Login reports whether the instance requires a sign in, bound as
-	// Task::login(). It is the Guard's, which mints and reads the session
-	// outside the base, so the header asks rather than deciding: with auto
-	// login on there is nothing to log out of.
+	// Task::login().
 	Login bool
+
+	// Setup reports whether the default admin waits for the setup page,
+	// bound as Task::setup(). Nil answers false.
+	Setup func() bool
 
 	// Now is the instance's clock, bound as Task::now(). It is the one the
 	// hours gate and the Go pages read, which TASK_UI_NOW pins for the

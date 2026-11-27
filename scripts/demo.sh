@@ -72,9 +72,9 @@ fi
 cp -r testdata/demo "$work/demo"
 
 # Login is mandatory: three users in the password file, the roles from
-# the environment, which the first start imports into the database. The instances sign in as one of them with
-# TASK_UI_AUTOLOGIN, since chromium's screenshot flag has no way to log
-# in; the sign in screen comes from an instance without it.
+# the environment, which the first start imports into the database. The
+# scripts sign in and keep the session in a cookie jar; a screenshot
+# carries its cookie through the proxy scripts/chromium.sh starts.
 for user in admin ops guest; do
   TASK_UI_WORKSPACE="$work/demo" TASK_UI_DATA="$work/data" "$work/task-ui" passwd "$user" demo >/dev/null
 done
@@ -136,19 +136,28 @@ prompter=3104
 # for the Run force capture: the coming Friday, so the runs the demo
 # makes now fall in the activity charts' thirty days before it.
 friday="$(date -d friday +%F)"
-serve "$admin" TASK_UI_AUTOLOGIN=admin TASK_UI_NOW="${friday}T22:00:00+02:00"
-serve "$viewer" TASK_UI_AUTOLOGIN=guest
+serve "$admin" TASK_UI_NOW="${friday}T22:00:00+02:00"
+serve "$viewer"
 serve "$login"
 # The prompt instance answers the Prompt box with a Claude Code stand-in,
 # which the acme workspace's home holds while it is empty, below.
-serve "$prompter" TASK_UI_AUTOLOGIN=admin
+serve "$prompter"
 export TASK_UI_BASE="http://127.0.0.1:${admin}"
+
+# Sessions live in the shared database, so one sign in reads every
+# instance: the pages and the API take a jar, a shot takes its cookie.
+scripts/login.sh "$work/jar-admin" admin demo
+scripts/login.sh "$work/jar-guest" guest demo
+export TASK_UI_COOKIE_JAR="$work/jar-admin"
+admin_cookie="$(awk -F'\t' '$6 == "task_ui_session" { print $6 "=" $7; exit }' "$work/jar-admin")"
+guest_cookie="$(awk -F'\t' '$6 == "task_ui_session" { print $6 "=" $7; exit }' "$work/jar-guest")"
+export TASK_UI_COOKIE="$admin_cookie"
 
 # api calls the admin instance the way the pages do.
 api() {
   local method="$1" path="$2"
   shift 2
-  curl -fsS -o "$work/api.out" -X "$method" -H "Origin: ${TASK_UI_BASE}" -H "Content-Type: application/json" "$@" "${TASK_UI_BASE}/api${path}" \
+  curl -sS --fail-with-body -b "$work/jar-admin" -o "$work/api.out" -X "$method" -H "Origin: ${TASK_UI_BASE}" -H "Content-Type: application/json" "$@" "${TASK_UI_BASE}/api${path}" \
     || { echo "api ${method} ${path} failed:" >&2; cat "$work/api.out" >&2; exit 1; }
 }
 
@@ -205,12 +214,12 @@ wait "$first" || true
 # A run of the release workflow, so its page has one to show.
 api POST "/workflows/${release}/runs"
 for _ in $(seq 1 200); do
-  curl -fsS "${TASK_UI_BASE}/api/workflows/${release}/runs?limit=1" | grep -q '"state":"running"' || break
+  curl -fsS -b "$work/jar-admin" "${TASK_UI_BASE}/api/workflows/${release}/runs?limit=1" | grep -q '"state":"running"' || break
   sleep 0.3
 done
 
 # The newest deploy run, for the run page and the dialog.
-run="$(curl -fsS "${TASK_UI_BASE}/api/runs?folder=infra&job=deploy&limit=1" | grep -o '"id":"[a-z0-9]*"' | head -1 | cut -d'"' -f4)"
+run="$(curl -fsS -b "$work/jar-admin" "${TASK_UI_BASE}/api/runs?folder=infra&job=deploy&limit=1" | grep -o '"id":"[a-z0-9]*"' | head -1 | cut -d'"' -f4)"
 
 export TASK_UI_SHOTS="$work"
 shots=()
@@ -290,12 +299,12 @@ shot mobile-dashboard-dark / dark 390x844
 shot mobile-menu-dark "/f/internal/infra#menu" dark 390x844
 shot mobile-folder-dark /f/internal/infra dark 390x1100
 
-# The viewer's instance over the same database: it attaches read only.
-TASK_UI_BASE="http://127.0.0.1:${viewer}" shot viewer-job-dark /f/internal/infra/deploy dark
+# The viewer's instance over the same database: its own session attaches read only.
+TASK_UI_BASE="http://127.0.0.1:${viewer}" TASK_UI_COOKIE="$guest_cookie" shot viewer-job-dark /f/internal/infra/deploy dark
 
 # The instance nobody is signed in to, for the sign in screen.
 for theme in dark light; do
-  TASK_UI_BASE="http://127.0.0.1:${login}" shot "login-${theme}" /login "$theme"
+  TASK_UI_BASE="http://127.0.0.1:${login}" TASK_UI_COOKIE="" shot "login-${theme}" /login "$theme"
 done
 
 # The workspace comes last, so the shots above keep a sidebar without
@@ -340,7 +349,7 @@ printf 'DATABASE_URL=postgres://localhost/api\n' >"$work/demo/acme/src/api/.env"
 
 TASK_UI_BASE="http://127.0.0.1:${prompter}" api POST /workspaces/acme/prompt -d '{"prompt":"what does this workspace hold, in a few lines"}'
 for _ in $(seq 1 100); do
-  curl -fsS "${TASK_UI_BASE}/api/prompts?folder=acme" | grep -q '"state":"done"' && break
+  curl -fsS -b "$work/jar-admin" "${TASK_UI_BASE}/api/prompts?folder=acme" | grep -q '"state":"done"' && break
   sleep 0.2
 done
 # A workflow of one prompt in acme, run from the prompt instance while
@@ -350,7 +359,7 @@ api POST /workflows -d '{"name":"acme brief","description":"Asks Claude what the
 brief="$(grep -o '"id":"[a-z0-9]*"' "$work/api.out" | head -1 | cut -d'"' -f4)"
 TASK_UI_BASE="http://127.0.0.1:${prompter}" api POST "/workflows/${brief}/runs"
 for _ in $(seq 1 200); do
-  curl -fsS "${TASK_UI_BASE}/api/workflows/${brief}/runs?limit=1" | grep -q '"state":"running"' || break
+  curl -fsS -b "$work/jar-admin" "${TASK_UI_BASE}/api/workflows/${brief}/runs?limit=1" | grep -q '"state":"running"' || break
   sleep 0.3
 done
 shot workflows-dark /workflows dark 1440x1500
@@ -464,7 +473,7 @@ fi
 # are written first and the viewer's walk is never skipped by the admin's.
 differ=0
 scripts/crawl.sh || differ=$((differ + $?))
-TASK_UI_BASE="http://127.0.0.1:${viewer}" scripts/crawl.sh || differ=$((differ + $?))
+TASK_UI_BASE="http://127.0.0.1:${viewer}" TASK_UI_COOKIE_JAR="$work/jar-guest" scripts/crawl.sh || differ=$((differ + $?))
 
 # The count of broken links is the exit code. A status wraps past 255 and
 # 0 is among what it wraps to, so a sweep that broke everywhere caps there

@@ -22,7 +22,6 @@ func TestNewConfig(t *testing.T) {
 	t.Setenv("TASK_UI_KEEP", "2m")
 	t.Setenv("TASK_UI_ARTIFACT_HISTORY", "7")
 	t.Setenv("TASK_UI_DISCOVER", "false")
-	t.Setenv("TASK_UI_AUTOLOGIN", "admin")
 	t.Setenv("TASK_UI_NOW", "2026-10-16T22:00:00+02:00")
 
 	cfg, err := app.NewConfig(nil)
@@ -41,7 +40,6 @@ func TestNewConfig(t *testing.T) {
 	assert.Equal(t, 2*time.Minute, cfg.Keep)
 	assert.Equal(t, 10*time.Second, cfg.Grace)
 	assert.False(t, cfg.Discover)
-	assert.Equal(t, "admin", cfg.AutoLogin)
 	assert.Equal(t, 22, cfg.Clock()().Hour())
 	assert.Equal(t, time.Friday, cfg.Clock()().Weekday())
 

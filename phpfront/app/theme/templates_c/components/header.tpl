@@ -51,13 +51,7 @@
 				<a href="<?php echo htmlspecialchars($_v['data']['base'], ENT_QUOTES);?>
 /settings"><i class="ic ic-settings" aria-hidden="true"></i>Settings</a>
 				<?php }?>
-				<?php if($_v['data']['loginRequired']){?>
-
 				<form method="post" action="/logout"><button type="submit"><i class="ic ic-logout" aria-hidden="true"></i>Logout</button></form>
-				<?php }else{?>
-
-				<div class="who"><span>auto login, no logout</span></div>
-				<?php }?>
 			</div>
 		</details>
 	</header>

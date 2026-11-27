@@ -1,3 +1,8 @@
+# Local development: the checkout at https://task.localhost through the
+# machine's caddy, by labels on projects-ingress, with its own docker daemon.
+# The project name keeps this file apart from docker-compose.yml beside it.
+name: task-ui-manager
+
 services:
   manager:
     build:
@@ -5,33 +10,22 @@ services:
       dockerfile: Dockerfile.manager
     image: titpetric/task-ui-manager
     restart: unless-stopped
-    # The inner daemon, for the jobs that call docker. It needs the
-    # privilege, and /var/lib/docker needs a volume: overlayfs does not
-    # accept an upperdir on overlayfs.
     privileged: true
     stop_grace_period: 30s
     networks: [projects-ingress]
-    # The machine's caddy-docker-proxy watches this network for these
-    # labels and terminates TLS for the .localhost name with its own CA.
     labels:
       caddy: task.localhost
       caddy.reverse_proxy: "{{upstreams 3000}}"
     volumes:
-    # The checkout, read and written as the host sees it.
     - ..:/work/src/task-ui
-    # ssh reads ~/.ssh from the passwd entry, not HOME, so one mount serves all.
     - ${HOME}/.ssh:/root/.ssh:ro
+    - ../data:/data
+    - ../keys:/keys
     - manager-home:/work/home
-    - manager-data:/data
-    - manager-keys:/keys
     - manager-go:/go
     - manager-dockerlib:/var/lib/docker
     environment:
       TASK_UI_DOCKER: dind
-
-# The directory already holds docker-compose.yml, the release instance, and
-# its project is docker. This name keeps the two apart.
-name: task-ui-manager
 
 networks:
   projects-ingress:
@@ -39,7 +33,5 @@ networks:
 
 volumes:
   manager-home:
-  manager-data:
-  manager-keys:
   manager-go:
   manager-dockerlib:

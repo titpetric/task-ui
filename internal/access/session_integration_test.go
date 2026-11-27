@@ -4,6 +4,8 @@ package access_test
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -32,6 +34,38 @@ func newSessions(t *testing.T, ttl, max time.Duration) (*access.Sessions, *model
 	sessions := access.NewSessions(storage.NewUserSessionStorage(db), users, access.SessionPolicy{TTL: ttl, Max: max})
 	sessions.Now = func() time.Time { return now }
 	return sessions, user, &now
+}
+
+// A sign in writes the session cookie, which resolves to the user; a sign out ends the session.
+func TestGuard_SetCookie(t *testing.T) {
+	t.Parallel()
+	sessions, user, _ := newSessions(t, time.Hour, 30*24*time.Hour)
+	guard := access.NewGuard(sessions)
+
+	w := httptest.NewRecorder()
+	assert.NoError(t, guard.SetCookie(w, httptest.NewRequest(http.MethodGet, "/runs", nil), user))
+	cookies := w.Result().Cookies()
+	assert.Equal(t, 1, len(cookies))
+	if len(cookies) != 1 {
+		return
+	}
+
+	r := httptest.NewRequest(http.MethodGet, "/runs", nil)
+	r.AddCookie(cookies[0])
+	assert.Equal(t, user.ID, guard.User(r).ID)
+
+	w = httptest.NewRecorder()
+	assert.NoError(t, guard.ClearCookie(w, r))
+	assert.Nil(t, guard.User(r), "the token signs in nobody after a sign out")
+}
+
+// TestGuard_ClearCookie is the sign out above, named for the method it reads.
+func TestGuard_ClearCookie(t *testing.T) {
+	t.Parallel()
+	guard := access.NewGuard(access.NewSessions(nil, nil, access.SessionPolicy{}))
+	w := httptest.NewRecorder()
+	assert.NoError(t, guard.ClearCookie(w, httptest.NewRequest(http.MethodGet, "/runs", nil)))
+	assert.Equal(t, -1, w.Result().Cookies()[0].MaxAge)
 }
 
 // A session in use keeps one ttl ahead of the clock, and the expiry it

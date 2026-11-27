@@ -105,13 +105,14 @@ echo '@@exit 0'
 SSH
 chmod +x "$work/bin/ssh"
 
+TASK_UI_WORKSPACE="$work/demo" TASK_UI_DATA="$work/data" "$work/task-ui" passwd admin demo >/dev/null
+
 env PATH="$work/bin:$PATH" \
   TASK_UI_WORKSPACE="$work/demo" \
   TASK_UI_LISTEN="127.0.0.1:${port}" \
   TASK_UI_DATA="$work/data" \
   TASK_UI_SSH_DIR="$work/ssh" \
   TASK_UI_ADMINS=admin \
-  TASK_UI_AUTOLOGIN=admin \
   ${TASK_UI_COVER_DIR:+GOCOVERDIR="$TASK_UI_COVER_DIR"} \
   "$work/task-ui" >"$work/task-ui.log" 2>&1 &
 pids+=("$!")
@@ -120,12 +121,14 @@ for _ in $(seq 1 50); do
   sleep 0.1
 done
 export TASK_UI_BASE="http://127.0.0.1:${port}"
+scripts/login.sh "$work/jar" admin demo "$TASK_UI_BASE"
+export TASK_UI_COOKIE="$(awk -F'\t' '$6 == "task_ui_session" { print $6 "=" $7; exit }' "$work/jar")"
 
 # api calls the instance the way the pages do.
 api() {
   local method="$1" path="$2"
   shift 2
-  curl -fsS -o "$work/api.out" -X "$method" -H "Origin: ${TASK_UI_BASE}" -H "Content-Type: application/json" "$@" "${TASK_UI_BASE}/api${path}" \
+  curl -fsS -b "$work/jar" -o "$work/api.out" -X "$method" -H "Origin: ${TASK_UI_BASE}" -H "Content-Type: application/json" "$@" "${TASK_UI_BASE}/api${path}" \
     || { echo "api ${method} ${path} failed:" >&2; cat "$work/api.out" >&2; cat "$work/task-ui.log" >&2; exit 1; }
 }
 
@@ -135,9 +138,9 @@ api PUT /integrations/beszel -d "{\"values\":{\"url\":\"http://127.0.0.1:${hub}\
 
 # A first view finds the logins and asks the hosts for their facts; the
 # shots come after they answered.
-curl -fsS -o /dev/null "${TASK_UI_BASE}/inventory"
+curl -fsS -b "$work/jar" -o /dev/null "${TASK_UI_BASE}/inventory"
 sleep 1
-curl -fsS -o /dev/null "${TASK_UI_BASE}/inventory"
+curl -fsS -b "$work/jar" -o /dev/null "${TASK_UI_BASE}/inventory"
 
 export TASK_UI_SHOTS="$work"
 shots=()
