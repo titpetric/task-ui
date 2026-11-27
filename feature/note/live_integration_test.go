@@ -121,6 +121,83 @@ func TestLiveSessions_SessionIDs(t *testing.T) {
 	assert.NoError(t, err)
 }
 
+// Retry runs a question again and answers in a new reply.
+func TestBoard_Retry(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	board, live, _, ops := liveBoard(t)
+	events, cancel := board.Events.Subscribe(note.Topic)
+	defer cancel()
+
+	root := &model.Note{Channel: model.ChannelNotes, UserName: ops.Name, UserID: ops.ID, Body: "first", State: model.NoteDone, WorkspaceID: "infra", Dir: "infra"}
+	assert.NoError(t, board.Notes.Create(ctx, root))
+	question := &model.Note{ParentID: root.ID, UserName: ops.Name, UserID: ops.ID, Body: "again", State: model.NoteOpen}
+	assert.NoError(t, board.Notes.Create(ctx, question))
+
+	again, err := board.Retry(ctx, ops, root, question)
+	assert.NoError(t, err)
+	settles(t, events, root.ID)
+	saved, err := board.Notes.Get(ctx, again.ID)
+	assert.NoError(t, err)
+	assert.Equal(t, "answered", saved.Body)
+
+	sent, err := os.ReadFile(filepath.Join(board.Root, "infra", "input.log"))
+	assert.NoError(t, err)
+	assert.Contains(t, string(sent), `"content":"ops:\nagain"`)
+	live.Stop(root.ID)
+}
+
+// A restart asks the turn it cut short again, on the same live session.
+func TestLiveSessions_RecoverRetries(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	board, live, liveStore, ops := liveBoard(t)
+	events, cancel := board.Events.Subscribe(note.Topic)
+	defer cancel()
+
+	root := &model.Note{Channel: model.ChannelNotes, UserName: ops.Name, UserID: ops.ID, Body: "first", State: model.NoteWorking, WorkspaceID: "infra", Dir: "infra", RunID: "r-old"}
+	assert.NoError(t, board.Notes.Create(ctx, root))
+	question := &model.Note{ParentID: root.ID, UserName: ops.Name, UserID: ops.ID, Body: "keep going", State: model.NoteOpen}
+	assert.NoError(t, board.Notes.Create(ctx, question))
+	answer := &model.Note{ParentID: root.ID, UserName: "claude", Agent: "claude", RunID: "r-old", State: model.NoteWorking}
+	assert.NoError(t, board.Notes.CreateAnswer(ctx, answer))
+	assert.NoError(t, liveStore.Put(ctx, &model.LiveSession{ThreadID: root.ID, UserID: ops.ID, UserName: ops.Name, ClaudeSession: "s1", Dir: "infra", WorkspaceID: "infra", State: "active"}))
+	assert.NoError(t, liveStore.Enqueue(ctx, &model.LiveTurn{ThreadID: root.ID, QuestionID: question.ID, AnswerID: answer.ID, UserID: ops.ID, UserName: ops.Name}))
+	turns, err := liveStore.Turns(ctx, root.ID)
+	assert.NoError(t, err)
+	assert.NoError(t, liveStore.Turn(ctx, turns[0].ID))
+
+	assert.NoError(t, board.Recover(ctx))
+	settles(t, events, root.ID)
+
+	sent, err := os.ReadFile(filepath.Join(board.Root, "infra", "input.log"))
+	assert.NoError(t, err)
+	assert.Contains(t, string(sent), `"content":"ops:\nkeep going"`)
+
+	replies, err := board.Notes.Replies(ctx, []string{root.ID})
+	assert.NoError(t, err)
+	assert.Equal(t, "answered", replies[root.ID][1].Body, "the answer follows the question")
+	live.Stop(root.ID)
+}
+
+// Interrupted returns the last turn a restart cut short.
+func TestLiveSessions_Interrupted(t *testing.T) {
+	t.Parallel()
+	_, live, liveStore, _ := liveBoard(t)
+	ctx := context.Background()
+	assert.NoError(t, liveStore.Put(ctx, &model.LiveSession{ThreadID: "th1", ClaudeSession: "s1", State: "active"}))
+	assert.NoError(t, liveStore.Enqueue(ctx, &model.LiveTurn{ThreadID: "th1", QuestionID: "q1", AnswerID: "a1"}))
+	assert.NoError(t, liveStore.Enqueue(ctx, &model.LiveTurn{ThreadID: "th1", QuestionID: "q2", AnswerID: "a2", State: "sent"}))
+
+	turn, ok := live.Interrupted(ctx, "th1")
+	assert.True(t, ok)
+	assert.Equal(t, "q2", turn.QuestionID)
+	assert.Equal(t, "a2", turn.AnswerID)
+
+	_, ok = live.Interrupted(ctx, "th2")
+	assert.False(t, ok)
+}
+
 // Remove forgets a thread's session and the turns that waited for it.
 func TestLiveSessions_Remove(t *testing.T) {
 	t.Parallel()

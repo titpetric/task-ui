@@ -1,15 +1,14 @@
 package api
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/internal/access"
 )
 
-// rerunRun runs a stored run again with its own inputs, as the user
-// asking: 404 for a run the user may not see, 409 for one still going,
-// and else what POST /api/runs answers.
+// rerunRun runs a stored run again with its inputs, as the caller.
 func (h *Handlers) rerunRun(w http.ResponseWriter, r *http.Request) {
 	run, err := h.runOf(r)
 	if err != nil {
@@ -33,8 +32,7 @@ func (h *Handlers) rerunRun(w http.ResponseWriter, r *http.Request) {
 	h.start(w, r, RerunRequest(run))
 }
 
-// askAgain puts the question a prompt's run answered to the board again, in its own thread and as the caller, and answers what POST /api/prompts answers; 404 once the thread is gone.
-// It takes what POST /api/prompts takes, because it starts the same run: prompt/edit, and no run's own token, which would be a builder starting another builder.
+// askAgain runs a prompt's question again in its thread, as the caller.
 func (h *Handlers) askAgain(w http.ResponseWriter, r *http.Request, run *model.Run) {
 	if !h.require(w, r, "prompt/edit") {
 		return
@@ -47,12 +45,38 @@ func (h *Handlers) askAgain(w http.ResponseWriter, r *http.Request, run *model.R
 		fail(w, http.StatusNotFound, "not found")
 		return
 	}
-	note, err := h.opts.Board.Notes.ByRun(r.Context(), run.ID)
+	thread, err := h.opts.Board.Notes.ByRun(r.Context(), run.ID)
 	if err != nil {
 		fail(w, http.StatusNotFound, "the question this run answered is gone")
 		return
 	}
-	h.ask(w, r, PromptRequest{Prompt: note.Body, Parent: note.ID, Cols: int(run.TermCols), Rows: int(run.TermRows)}, "")
+	question := h.questionOfRun(r.Context(), run, thread)
+	again, err := h.opts.Board.Retry(r.Context(), access.UserFrom(r.Context()), thread, question)
+	if err != nil {
+		failErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, again)
+}
+
+// questionOfRun returns the question a run answered, the thread itself when the events name none.
+func (h *Handlers) questionOfRun(ctx context.Context, run *model.Run, thread *model.Note) *model.Note {
+	if h.opts.Board.NoteEvents == nil {
+		return thread
+	}
+	events, err := h.opts.Board.NoteEvents.ListRun(ctx, run.ID)
+	if err != nil {
+		return thread
+	}
+	for _, event := range events {
+		if event.QuestionID == "" {
+			continue
+		}
+		if question, err := h.opts.Board.Notes.Get(ctx, event.QuestionID); err == nil {
+			return question
+		}
+	}
+	return thread
 }
 
 // RerunRequest returns the request that runs a stored run again: its

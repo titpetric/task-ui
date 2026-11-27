@@ -118,6 +118,26 @@ func (b *Board) ask(ctx context.Context, user *model.User, parentID, dir, aboutR
 	return &asked, nil
 }
 
+// Retry starts a question again in its thread as the user asking, and answers the reply that will hold it.
+func (b *Board) Retry(ctx context.Context, user *model.User, thread, question *model.Note) (*model.Note, error) {
+	if user == nil || thread == nil || question == nil {
+		return nil, fmt.Errorf("%w: a retry needs a thread and a question", ErrInvalid)
+	}
+	if !b.permissions(ctx, user).Allowed("prompt/edit") {
+		return nil, ErrForbidden
+	}
+	req, err := b.promptRequest(ctx, user, thread.Dir, thread.AboutWorkflowRunID != "")
+	if err != nil {
+		return nil, err
+	}
+	again := b.answerPlaceholder(ctx, thread)
+	if again == nil {
+		return nil, fmt.Errorf("%w: the reply was not made", ErrInvalid)
+	}
+	b.dispatchPrompt(thread, question, req, again)
+	return again, nil
+}
+
 // reask starts the prompt of an open prompt note as the note's author.
 func (b *Board) reask(ctx context.Context, note *model.Note) {
 	user, err := b.Users.Get(ctx, note.UserID)

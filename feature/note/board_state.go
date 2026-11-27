@@ -86,6 +86,7 @@ func (b *Board) Recover(ctx context.Context) error {
 	}
 	keep, seen := b.liveSessions(), map[string]bool{}
 	var resumes []pendingResume
+	var retries []pendingLive
 	for _, note := range append(working, workingPrompts...) {
 		if note.RunID == "" && !note.IsPrompt() {
 			continue
@@ -96,7 +97,15 @@ func (b *Board) Recover(ctx context.Context) error {
 			}
 		}
 		if note.IsPrompt() && b.Live != nil && b.Live.has(ctx, note.ID) {
+			turn, cut := b.Live.Interrupted(ctx, note.ID)
 			b.Live.Fail(ctx, note.ID, "task-ui restarted while the turn was going.")
+			if cut {
+				if retry, ok := b.retryLive(ctx, &note, turn); ok {
+					b.discardAnswer(ctx, b.replyNote(ctx, turn.AnswerID))
+					retries = append(retries, retry)
+					continue
+				}
+			}
 			b.dropAnswers(ctx, &note)
 			b.finishEach(ctx, &note, model.NoteFailed, "task-ui restarted while the turn was going.", nil)
 			continue
@@ -113,6 +122,9 @@ func (b *Board) Recover(ctx context.Context) error {
 	b.cleanSessions(keep)
 	for _, resume := range resumes {
 		b.dispatchPrompt(resume.note, nil, resume.req, nil)
+	}
+	for _, retry := range retries {
+		b.dispatchPrompt(retry.thread, retry.question, retry.req, nil)
 	}
 	for i := range open {
 		if open[i].RunID != "" {
@@ -144,6 +156,45 @@ func (b *Board) dropAnswers(ctx context.Context, thread *model.Note) {
 type pendingResume struct {
 	note *model.Note
 	req  runner.Request
+}
+
+// pendingLive is the question a restart cut short, and the request that asks it again.
+type pendingLive struct {
+	thread   *model.Note
+	question *model.Note
+	req      runner.Request
+}
+
+// retryLive prepares the turn a restart cut short to run again, and answers whether it can.
+func (b *Board) retryLive(ctx context.Context, thread *model.Note, turn *model.LiveTurn) (pendingLive, bool) {
+	if turn == nil || turn.QuestionID == "" || b.Users == nil {
+		return pendingLive{}, false
+	}
+	question, err := b.Notes.Get(ctx, turn.QuestionID)
+	if err != nil {
+		return pendingLive{}, false
+	}
+	user, err := b.Users.Get(ctx, turn.UserID)
+	if err != nil {
+		return pendingLive{}, false
+	}
+	req, err := b.promptRequest(ctx, user, thread.Dir, thread.AboutWorkflowRunID != "")
+	if err != nil {
+		return pendingLive{}, false
+	}
+	return pendingLive{thread: thread, question: question, req: req}, true
+}
+
+// replyNote returns a reply by ID, nil for one that is gone.
+func (b *Board) replyNote(ctx context.Context, id string) *model.Note {
+	if id == "" || b.Notes == nil {
+		return nil
+	}
+	reply, err := b.Notes.Get(ctx, id)
+	if err != nil {
+		return nil
+	}
+	return reply
 }
 
 // resumePrompt prepares a working prompt's Claude session to continue, and answers whether it can.

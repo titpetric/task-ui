@@ -5876,11 +5876,21 @@
     // the chain moves it on.
     if (btn.hasAttribute("data-rerun")) {
       var repeated = btn.dataset.rerun;
+      var inThread = !!btn.closest("[data-thread-pane]");
       btn.disabled = true;
       api("POST", "/api/runs/" + encodeURIComponent(repeated) + "/rerun").then(function (res) {
+        if (res.status >= 300) {
+          btn.disabled = false;
+          fail(btn, res);
+          return;
+        }
+        // A thread follows the new turn on its own stream and draws it.
+        if (inThread) return;
         btn.disabled = false;
-        if (res.status >= 300) { fail(btn, res); return; }
-        attach(res.data && res.data.state !== undefined ? res.data.id : repeated);
+        var opened = res.data && res.data.run_id
+          ? res.data.run_id
+          : (res.data && res.data.state !== undefined ? res.data.id : repeated);
+        attach(opened);
         if (session) session.changed = true;
       });
       return;

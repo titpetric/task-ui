@@ -113,6 +113,23 @@ func (l *LiveSessions) Fail(ctx context.Context, threadID, reason string) {
 	_ = l.store.Idle(ctx, threadID)
 }
 
+// Interrupted returns the last turn a restart cut short, if one was sent.
+func (l *LiveSessions) Interrupted(ctx context.Context, threadID string) (*model.LiveTurn, bool) {
+	if l == nil || l.store == nil {
+		return nil, false
+	}
+	turns, err := l.store.Turns(ctx, threadID)
+	if err != nil {
+		return nil, false
+	}
+	for i := len(turns) - 1; i >= 0; i-- {
+		if turns[i].State == "sent" {
+			return &turns[i], true
+		}
+	}
+	return nil, false
+}
+
 // has reports whether a thread has a live session, idle or active.
 func (l *LiveSessions) has(ctx context.Context, threadID string) bool {
 	if l == nil || l.store == nil {
