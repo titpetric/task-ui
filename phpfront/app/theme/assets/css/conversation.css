@@ -2,17 +2,19 @@
    conversation beside it, each scrolling in its own column. */
 .chat-shell {
   display: grid;
+  flex: 1;
   grid-template-columns: minmax(13rem, var(--chat-list)) minmax(0, 1fr);
   gap: var(--block-gap);
   align-items: stretch;
-  height: 100%;
   min-height: 0;
 }
 
 /* The page around the messenger stays put: the header, the sidebar and the
-   rail do not scroll, and the threads and the talk scroll inside them. */
+   rail do not scroll, and the threads and the talk scroll inside them.
+   --app-vh is visualViewport.height, which the on-screen keyboard shrinks. */
 body:has(.chat-shell) {
-  height: 100vh;
+  height: var(--app-vh, 100vh);
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -22,7 +24,10 @@ body:has(.chat-shell) .shell {
 }
 
 body:has(.chat-shell) main {
+  display: flex;
+  flex-direction: column;
   height: 100%;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -143,8 +148,11 @@ body:has(.chat-shell) aside.rail {
 
 .chat-pane {
   position: relative;
+  width: 100%;
+  max-width: var(--chat-w);
   min-width: 0;
   height: 100%;
+  margin-inline: auto;
   min-height: 0;
   overflow-y: auto;
 }
@@ -714,6 +722,13 @@ body:has(.chat-shell) aside.rail {
     background: transparent;
   }
 
+  /* A pressed toggle reads as the composer's own, not as the document accent. */
+  & .mdedit__tool[aria-pressed="true"] {
+    border-color: transparent;
+    background: var(--signal-wash);
+    color: var(--signal);
+  }
+
   & .mdedit__surface {
     padding: 0;
     border: 0;
@@ -954,7 +969,7 @@ body:has(.chat-shell) aside.rail {
     overflow: visible;
   }
 
-  body:has(.chat-shell) .chat-shell.viewing .chat-pane {
+  body:has(.chat-shell) :is(.chat-shell.viewing, .chat-shell.thread-page) .chat-pane {
     height: 100%;
     overflow-y: auto;
   }

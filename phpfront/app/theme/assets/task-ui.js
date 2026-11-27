@@ -246,13 +246,10 @@
 
   // ------------------------------------------------------------- viewport
 
-  // --app-vh is the height a full-screen dialog may use, which on a phone is
-  // the screen less whatever the on-screen keyboard covers. CSS cannot read
-  // that: 100dvh follows a retracting address bar and stops there, while
-  // visualViewport.height is the space actually left.
-  //
-  // The terminal is sized off it, so every change re-fits xterm and tells the
-  // process the new cols and rows through the session's own resize handler.
+  // --app-vh is the visible height: visualViewport.height, which an on-screen
+  // keyboard shrinks and 100dvh does not. A full-screen dialog sizes itself
+  // off it, and so does the thread page, whose composer has to stay above the
+  // keyboard. Every change also re-fits the terminal in an open run.
   var viewport = window.visualViewport;
 
   function measure() {
@@ -261,17 +258,10 @@
     if (session && session.onResize) session.onResize();
   }
 
-  function watchViewport(on) {
-    if (!viewport) return;
-    if (on) {
-      viewport.addEventListener("resize", measure);
-      viewport.addEventListener("scroll", measure);
-      measure();
-      return;
-    }
-    viewport.removeEventListener("resize", measure);
-    viewport.removeEventListener("scroll", measure);
-    document.documentElement.style.removeProperty("--app-vh");
+  if (viewport) {
+    viewport.addEventListener("resize", measure);
+    viewport.addEventListener("scroll", measure);
+    measure();
   }
 
   // ------------------------------------------------------------------ seam
@@ -391,7 +381,6 @@
     if (session.ws && session.ws.readyState <= 1) session.ws.close();
     if (session.term) session.term.dispose();
     if (session.onResize) window.removeEventListener("resize", session.onResize);
-    watchViewport(false);
     var changed = session.changed;
     termTitle("");
     session = null;
@@ -432,7 +421,7 @@
     els.replay.hidden = true;
     if (!dialog.open) dialog.showModal();
     session = newTerminal();
-    watchViewport(true);
+    measure();
     session.term.focus();
     return session;
   }
