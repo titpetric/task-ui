@@ -557,7 +557,6 @@ class mod_folder implements Module {
 	 */
 	function children($folders, $id) {
 		$prefix = $id . "/";
-		$workspace = in_array($id, $this->workspaces, true);
 		$out = [];
 
 		foreach ($folders as $folder) {
@@ -569,7 +568,7 @@ class mod_folder implements Module {
 
 			$rest = substr($child, strlen($prefix));
 
-			if (strpos($rest, "/") !== false || ($workspace && $rest === Task\Folders::HOME)) {
+			if (strpos($rest, "/") !== false || $rest === Task\Folders::HOME) {
 				continue;
 			}
 

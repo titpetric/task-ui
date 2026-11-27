@@ -99,4 +99,3 @@ func TestBoard_AskEnvThread(t *testing.T) {
 	assert.Contains(t, said, "TASK_UI_PROMPT_AGENT=claude")
 	assert.Contains(t, said, "TASK_UI_PROMPT_SOURCE=")
 }
-

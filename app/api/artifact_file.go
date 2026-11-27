@@ -38,7 +38,7 @@ func (h *Handlers) viewArtifactFile(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusNotFound, artifactstore.ErrNotFound.Error())
 		return
 	}
-	if strings.HasPrefix(rel, "voice/") && !h.chatArtifactAllowed(r, rel) {
+	if !h.threadPathAllowed(r, rel) || strings.HasPrefix(rel, "voice/") && !h.chatArtifactAllowed(r, rel) {
 		fail(w, http.StatusNotFound, artifactstore.ErrNotFound.Error())
 		return
 	}
@@ -131,7 +131,7 @@ func (h *Handlers) writeArtifactFile(w http.ResponseWriter, r *http.Request) {
 	if !h.require(w, r, "artifact/edit") {
 		return
 	}
-	if h.opts.ArtifactStore == nil {
+	if h.opts.ArtifactStore == nil || !h.threadPathAllowed(r, param(r, "*")) {
 		fail(w, http.StatusNotFound, artifactstore.ErrNotFound.Error())
 		return
 	}
@@ -163,7 +163,7 @@ func (h *Handlers) deleteArtifactFile(w http.ResponseWriter, r *http.Request) {
 	if !h.require(w, r, "artifact/edit") {
 		return
 	}
-	if h.opts.ArtifactStore == nil {
+	if h.opts.ArtifactStore == nil || !h.threadPathAllowed(r, folderParam(r)) {
 		fail(w, http.StatusNotFound, artifactstore.ErrNotFound.Error())
 		return
 	}

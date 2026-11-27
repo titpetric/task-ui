@@ -20,12 +20,12 @@ func request() Request {
 func TestRequest(t *testing.T) {
 	req := request()
 	req.ParentID, req.ParentKind = "wr1", storage.ParentWorkflowRun
-	run := req.newRun()
+	run := req.NewRun()
 	if run.ParentID != "wr1" || run.ParentKind != storage.ParentWorkflowRun {
 		t.Fatalf("the workflow run is the parent: %q %q", run.ParentID, run.ParentKind)
 	}
 
-	own := request().newRun()
+	own := request().NewRun()
 	if own.ParentID != "" || own.ParentKind != "" {
 		t.Fatalf("a run of a person has no parent: %q %q", own.ParentID, own.ParentKind)
 	}
@@ -35,7 +35,7 @@ func TestRequest(t *testing.T) {
 func TestRequest_SelfParent(t *testing.T) {
 	req := request()
 	req.ID, req.ParentID = "r1", "r1"
-	run := req.newRun()
+	run := req.NewRun()
 	if run.ID != "r1" || run.ParentID != "" || run.ParentKind != "" {
 		t.Fatalf("a run is no parent of itself: %q %q", run.ParentID, run.ParentKind)
 	}

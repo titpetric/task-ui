@@ -143,7 +143,7 @@ func (m *Manager) Start(ctx context.Context, req Request) (*Session, error) {
 	if TakesSlot(req.Job) && !m.slots.Room(m.opts.Backlog.Length(ctx)) {
 		return nil, backlogFull(m.slots.Waiting())
 	}
-	run := req.newRun()
+	run := req.NewRun()
 	if run.Parallel() && run.ID == "" {
 		// The run's own lock takes its ID.
 		run.ID = model.NewID()

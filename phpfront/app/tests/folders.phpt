@@ -83,6 +83,9 @@ $out = $scoped->scope($group);
 
 echo $out["id"], " ", $out["name"], " ", $out["top"] ? "top" : "bare", " ", $out["icon"], " ", $out["count"], "\n";
 echo isset($out["jobs"]) ? "jobs" : "no jobs", " ", isset($out["nested"]) ? "nested" : "no nested", " ", count($out["projects"]), "\n";
+
+// A workspace's home is no project: the root's home and every workspace's, and nothing else.
+echo (int)Task\Folders::workspaceHome("home"), (int)Task\Folders::workspaceHome("malta/home"), (int)Task\Folders::workspaceHome("malta/src"), "\n";
 ---
 infra,malta/deploy/api,malta/deploy,malta,nowhere
 1
@@ -94,3 +97,4 @@ infra,malta/deploy/api,malta/deploy,malta,nowhere
 /src/infra 3 /src/infra 3
 malta/deploy deploy bare project 0
 no jobs no nested 0
+110

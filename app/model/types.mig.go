@@ -668,6 +668,259 @@ var KeyUserFields = []string{"id", "key_name", "user_name", "created_at"}
 // KeyUserPrimaryFields are the primary key fields in the DB table.
 var KeyUserPrimaryFields = []string{"id"}
 
+// LiveSession generated for db table `live_session`.
+//
+// Live Session.
+type LiveSession struct {
+	// Thread ID
+	ThreadID string `db:"thread_id" json:"thread_id"`
+
+	// User ID
+	UserID string `db:"user_id" json:"user_id"`
+
+	// User Name
+	UserName string `db:"user_name" json:"user_name"`
+
+	// Claude Session
+	ClaudeSession string `db:"claude_session" json:"claude_session"`
+
+	// Dir
+	Dir string `db:"dir" json:"dir"`
+
+	// Workspace ID
+	WorkspaceID string `db:"workspace_id" json:"workspace_id"`
+
+	// State
+	State string `db:"state" json:"state"`
+
+	// Error
+	Error string `db:"error" json:"error"`
+
+	// Started At
+	StartedAt *time.Time `db:"started_at" json:"started_at"`
+
+	// Last Turn At
+	LastTurnAt *time.Time `db:"last_turn_at" json:"last_turn_at"`
+
+	// Idle At
+	IdleAt *time.Time `db:"idle_at" json:"idle_at"`
+
+	// Created At
+	CreatedAt *time.Time `db:"created_at" json:"created_at"`
+
+	// Updated At
+	UpdatedAt *time.Time `db:"updated_at" json:"updated_at"`
+}
+
+// GetThreadID will return the value of ThreadID.
+func (l *LiveSession) GetThreadID() string { return l.ThreadID }
+
+// SetThreadID sets ThreadID to the provided value.
+func (l *LiveSession) SetThreadID(val string) { l.ThreadID = val }
+
+// GetUserID will return the value of UserID.
+func (l *LiveSession) GetUserID() string { return l.UserID }
+
+// SetUserID sets UserID to the provided value.
+func (l *LiveSession) SetUserID(val string) { l.UserID = val }
+
+// GetUserName will return the value of UserName.
+func (l *LiveSession) GetUserName() string { return l.UserName }
+
+// SetUserName sets UserName to the provided value.
+func (l *LiveSession) SetUserName(val string) { l.UserName = val }
+
+// GetClaudeSession will return the value of ClaudeSession.
+func (l *LiveSession) GetClaudeSession() string { return l.ClaudeSession }
+
+// SetClaudeSession sets ClaudeSession to the provided value.
+func (l *LiveSession) SetClaudeSession(val string) { l.ClaudeSession = val }
+
+// GetDir will return the value of Dir.
+func (l *LiveSession) GetDir() string { return l.Dir }
+
+// SetDir sets Dir to the provided value.
+func (l *LiveSession) SetDir(val string) { l.Dir = val }
+
+// GetWorkspaceID will return the value of WorkspaceID.
+func (l *LiveSession) GetWorkspaceID() string { return l.WorkspaceID }
+
+// SetWorkspaceID sets WorkspaceID to the provided value.
+func (l *LiveSession) SetWorkspaceID(val string) { l.WorkspaceID = val }
+
+// GetState will return the value of State.
+func (l *LiveSession) GetState() string { return l.State }
+
+// SetState sets State to the provided value.
+func (l *LiveSession) SetState(val string) { l.State = val }
+
+// GetError will return the value of Error.
+func (l *LiveSession) GetError() string { return l.Error }
+
+// SetError sets Error to the provided value.
+func (l *LiveSession) SetError(val string) { l.Error = val }
+
+// GetStartedAt will return the value of StartedAt.
+func (l *LiveSession) GetStartedAt() *time.Time { return l.StartedAt }
+
+// SetStartedAt sets StartedAt to the provided value.
+func (l *LiveSession) SetStartedAt(stamp time.Time) { l.StartedAt = &stamp }
+
+// GetLastTurnAt will return the value of LastTurnAt.
+func (l *LiveSession) GetLastTurnAt() *time.Time { return l.LastTurnAt }
+
+// SetLastTurnAt sets LastTurnAt to the provided value.
+func (l *LiveSession) SetLastTurnAt(stamp time.Time) { l.LastTurnAt = &stamp }
+
+// GetIdleAt will return the value of IdleAt.
+func (l *LiveSession) GetIdleAt() *time.Time { return l.IdleAt }
+
+// SetIdleAt sets IdleAt to the provided value.
+func (l *LiveSession) SetIdleAt(stamp time.Time) { l.IdleAt = &stamp }
+
+// GetCreatedAt will return the value of CreatedAt.
+func (l *LiveSession) GetCreatedAt() *time.Time { return l.CreatedAt }
+
+// SetCreatedAt sets CreatedAt to the provided value.
+func (l *LiveSession) SetCreatedAt(stamp time.Time) { l.CreatedAt = &stamp }
+
+// GetUpdatedAt will return the value of UpdatedAt.
+func (l *LiveSession) GetUpdatedAt() *time.Time { return l.UpdatedAt }
+
+// SetUpdatedAt sets UpdatedAt to the provided value.
+func (l *LiveSession) SetUpdatedAt(stamp time.Time) { l.UpdatedAt = &stamp }
+
+// LiveSessionTable is the name of the table in the DB.
+const LiveSessionTable = "`live_session`"
+
+// LiveSessionFields is a list of all columns in the DB table.
+var LiveSessionFields = []string{"thread_id", "user_id", "user_name", "claude_session", "dir", "workspace_id", "state", "error", "started_at", "last_turn_at", "idle_at", "created_at", "updated_at"}
+
+// LiveSessionPrimaryFields are the primary key fields in the DB table.
+var LiveSessionPrimaryFields = []string{"thread_id"}
+
+// LiveTurn generated for db table `live_turn`.
+//
+// Live Turn.
+type LiveTurn struct {
+	// ID
+	ID string `db:"id" json:"id"`
+
+	// Thread ID
+	ThreadID string `db:"thread_id" json:"thread_id"`
+
+	// Question ID
+	QuestionID string `db:"question_id" json:"question_id"`
+
+	// Answer ID
+	AnswerID string `db:"answer_id" json:"answer_id"`
+
+	// User ID
+	UserID string `db:"user_id" json:"user_id"`
+
+	// User Name
+	UserName string `db:"user_name" json:"user_name"`
+
+	// State
+	State string `db:"state" json:"state"`
+
+	// Claude UUID
+	ClaudeUUID string `db:"claude_uuid" json:"claude_uuid"`
+
+	// Error
+	Error string `db:"error" json:"error"`
+
+	// Created At
+	CreatedAt *time.Time `db:"created_at" json:"created_at"`
+
+	// Sent At
+	SentAt *time.Time `db:"sent_at" json:"sent_at"`
+
+	// Answered At
+	AnsweredAt *time.Time `db:"answered_at" json:"answered_at"`
+}
+
+// GetID will return the value of ID.
+func (l *LiveTurn) GetID() string { return l.ID }
+
+// SetID sets ID to the provided value.
+func (l *LiveTurn) SetID(val string) { l.ID = val }
+
+// GetThreadID will return the value of ThreadID.
+func (l *LiveTurn) GetThreadID() string { return l.ThreadID }
+
+// SetThreadID sets ThreadID to the provided value.
+func (l *LiveTurn) SetThreadID(val string) { l.ThreadID = val }
+
+// GetQuestionID will return the value of QuestionID.
+func (l *LiveTurn) GetQuestionID() string { return l.QuestionID }
+
+// SetQuestionID sets QuestionID to the provided value.
+func (l *LiveTurn) SetQuestionID(val string) { l.QuestionID = val }
+
+// GetAnswerID will return the value of AnswerID.
+func (l *LiveTurn) GetAnswerID() string { return l.AnswerID }
+
+// SetAnswerID sets AnswerID to the provided value.
+func (l *LiveTurn) SetAnswerID(val string) { l.AnswerID = val }
+
+// GetUserID will return the value of UserID.
+func (l *LiveTurn) GetUserID() string { return l.UserID }
+
+// SetUserID sets UserID to the provided value.
+func (l *LiveTurn) SetUserID(val string) { l.UserID = val }
+
+// GetUserName will return the value of UserName.
+func (l *LiveTurn) GetUserName() string { return l.UserName }
+
+// SetUserName sets UserName to the provided value.
+func (l *LiveTurn) SetUserName(val string) { l.UserName = val }
+
+// GetState will return the value of State.
+func (l *LiveTurn) GetState() string { return l.State }
+
+// SetState sets State to the provided value.
+func (l *LiveTurn) SetState(val string) { l.State = val }
+
+// GetClaudeUUID will return the value of ClaudeUUID.
+func (l *LiveTurn) GetClaudeUUID() string { return l.ClaudeUUID }
+
+// SetClaudeUUID sets ClaudeUUID to the provided value.
+func (l *LiveTurn) SetClaudeUUID(val string) { l.ClaudeUUID = val }
+
+// GetError will return the value of Error.
+func (l *LiveTurn) GetError() string { return l.Error }
+
+// SetError sets Error to the provided value.
+func (l *LiveTurn) SetError(val string) { l.Error = val }
+
+// GetCreatedAt will return the value of CreatedAt.
+func (l *LiveTurn) GetCreatedAt() *time.Time { return l.CreatedAt }
+
+// SetCreatedAt sets CreatedAt to the provided value.
+func (l *LiveTurn) SetCreatedAt(stamp time.Time) { l.CreatedAt = &stamp }
+
+// GetSentAt will return the value of SentAt.
+func (l *LiveTurn) GetSentAt() *time.Time { return l.SentAt }
+
+// SetSentAt sets SentAt to the provided value.
+func (l *LiveTurn) SetSentAt(stamp time.Time) { l.SentAt = &stamp }
+
+// GetAnsweredAt will return the value of AnsweredAt.
+func (l *LiveTurn) GetAnsweredAt() *time.Time { return l.AnsweredAt }
+
+// SetAnsweredAt sets AnsweredAt to the provided value.
+func (l *LiveTurn) SetAnsweredAt(stamp time.Time) { l.AnsweredAt = &stamp }
+
+// LiveTurnTable is the name of the table in the DB.
+const LiveTurnTable = "`live_turn`"
+
+// LiveTurnFields is a list of all columns in the DB table.
+var LiveTurnFields = []string{"id", "thread_id", "question_id", "answer_id", "user_id", "user_name", "state", "claude_uuid", "error", "created_at", "sent_at", "answered_at"}
+
+// LiveTurnPrimaryFields are the primary key fields in the DB table.
+var LiveTurnPrimaryFields = []string{"id"}
+
 // Meeting generated for db table `meeting`.
 type Meeting struct {
 	// ID
@@ -4880,6 +5133,128 @@ func (k *KeyUser) Update(opts ...QueryOption) string {
 // Delete starts building a DELETE query.
 func (k *KeyUser) Delete(opts ...QueryOption) string {
 	cfg := (&QueryConfig{Table: KeyUserTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Insert starts building an INSERT INTO query.
+func (l *LiveSession) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: LiveSessionTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := LiveSessionFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (l *LiveSession) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: LiveSessionTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (l *LiveSession) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: LiveSessionTable}).Apply(opts...)
+	cols := LiveSessionFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (l *LiveSession) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: LiveSessionTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Insert starts building an INSERT INTO query.
+func (l *LiveTurn) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: LiveTurnTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := LiveTurnFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (l *LiveTurn) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: LiveTurnTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (l *LiveTurn) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: LiveTurnTable}).Apply(opts...)
+	cols := LiveTurnFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (l *LiveTurn) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: LiveTurnTable}).Apply(opts...)
 	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
 	if cfg.Where != "" {
 		query += " WHERE " + cfg.Where

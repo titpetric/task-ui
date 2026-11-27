@@ -42,6 +42,8 @@ return array(
     'Task\\Model\\KeyRead' => $baseDir . '/code/Task/Model/KeyRead.php',
     'Task\\Model\\KeyRole' => $baseDir . '/code/Task/Model/KeyRole.php',
     'Task\\Model\\KeyUser' => $baseDir . '/code/Task/Model/KeyUser.php',
+    'Task\\Model\\LiveSession' => $baseDir . '/code/Task/Model/LiveSession.php',
+    'Task\\Model\\LiveTurn' => $baseDir . '/code/Task/Model/LiveTurn.php',
     'Task\\Model\\Meeting' => $baseDir . '/code/Task/Model/Meeting.php',
     'Task\\Model\\MeetingLine' => $baseDir . '/code/Task/Model/MeetingLine.php',
     'Task\\Model\\MeetingParticipant' => $baseDir . '/code/Task/Model/MeetingParticipant.php',

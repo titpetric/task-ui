@@ -65,6 +65,8 @@ class ComposerStaticInit39923e1d69df8bede3d4f74d4bb35bda
         'Task\\Model\\KeyRead' => __DIR__ . '/../..' . '/code/Task/Model/KeyRead.php',
         'Task\\Model\\KeyRole' => __DIR__ . '/../..' . '/code/Task/Model/KeyRole.php',
         'Task\\Model\\KeyUser' => __DIR__ . '/../..' . '/code/Task/Model/KeyUser.php',
+        'Task\\Model\\LiveSession' => __DIR__ . '/../..' . '/code/Task/Model/LiveSession.php',
+        'Task\\Model\\LiveTurn' => __DIR__ . '/../..' . '/code/Task/Model/LiveTurn.php',
         'Task\\Model\\Meeting' => __DIR__ . '/../..' . '/code/Task/Model/Meeting.php',
         'Task\\Model\\MeetingLine' => __DIR__ . '/../..' . '/code/Task/Model/MeetingLine.php',
         'Task\\Model\\MeetingParticipant' => __DIR__ . '/../..' . '/code/Task/Model/MeetingParticipant.php',

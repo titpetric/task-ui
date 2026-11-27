@@ -1,0 +1,127 @@
+/* .folder-readme-doc draws a project's README as a document, in the width a line is read at. */
+.folder-readme-doc {
+  max-width: 76ch;
+  color: var(--text);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+
+  & :is(h1, h2, h3, h4, h5, h6) {
+    margin: 1.6em 0 0.6em;
+    line-height: 1.25;
+    font-weight: 650;
+  }
+
+  & h1 {
+    font-size: 1.7em;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--line);
+  }
+
+  & h2 {
+    font-size: 1.35em;
+    padding-bottom: 0.25em;
+    border-bottom: 1px solid var(--line);
+  }
+
+  & h3 { font-size: 1.15em; }
+  & h4 { font-size: 1em; }
+
+  & :is(h1, h2, h3, h4) + :is(p, ul, ol, table, pre, blockquote) {
+    margin-top: 0;
+  }
+
+  & p,
+  & :is(ul, ol) {
+    margin: 0.8em 0;
+  }
+
+  & :is(ul, ol) {
+    padding-inline-start: 1.6em;
+  }
+
+  & li + li {
+    margin-top: 0.25em;
+  }
+
+  & li > :is(ul, ol) {
+    margin: 0.3em 0;
+  }
+
+  & a {
+    color: var(--link, var(--signal));
+    text-decoration: none;
+  }
+
+  & a:hover {
+    text-decoration: underline;
+  }
+
+  & code {
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius);
+    background: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  & pre {
+    margin: 1em 0;
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--ink-2);
+    line-height: 1.5;
+
+    & code {
+      padding: 0;
+      background: none;
+      font-size: var(--fs-data);
+    }
+  }
+
+  & table {
+    width: 100%;
+    margin: 1em 0;
+    border-collapse: collapse;
+    font-size: 0.95em;
+  }
+
+  & :is(th, td) {
+    padding: 0.45rem 0.75rem;
+    border: 1px solid var(--line);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  & th {
+    background: var(--ink-2);
+    font-weight: 600;
+  }
+
+  & tr:nth-child(even) td {
+    background: var(--ink-1);
+  }
+
+  & blockquote {
+    margin: 1em 0;
+    padding-inline-start: 1em;
+    color: var(--text-dim);
+    border-inline-start: 3px solid var(--line-2);
+  }
+
+  & img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  & hr {
+    margin: 1.6em 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  & input[type="checkbox"] {
+    margin-inline-end: 0.4em;
+  }
+}

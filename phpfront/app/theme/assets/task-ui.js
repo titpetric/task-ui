@@ -4418,7 +4418,7 @@
   // field, where it offers one, names the folder and the directory in one.
   function composerPayload(form) {
     var out = {};
-    ["parent", "channel", "folder", "dir", "run", "area", "origin", "agent", "user", "audio"].forEach(function (name) {
+    ["parent", "channel", "folder", "dir", "run", "area", "origin", "agent", "user", "audio", "spoken"].forEach(function (name) {
       var field = form.elements[name];
       if (field && field.value) out[name] = field.value;
     });
@@ -4527,6 +4527,14 @@
         body.dispatchEvent(new Event("input", { bubbles: true }));
         syncEditors(form);
       }
+      var spoken = form.querySelector("input[name=spoken]");
+      if (!spoken) {
+        spoken = document.createElement("input");
+        spoken.type = "hidden";
+        spoken.name = "spoken";
+        form.appendChild(spoken);
+      }
+      spoken.value = res.text || "";
       if (!res.audio) return;
       var audio = form.querySelector("input[name=audio]");
       if (!audio) {
@@ -4536,7 +4544,7 @@
         form.appendChild(audio);
       }
       audio.value = res.audio;
-    });
+    }, button);
   });
   // ------------------------------------------------------- forms in a note
 

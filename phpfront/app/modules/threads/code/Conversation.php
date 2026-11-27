@@ -61,6 +61,12 @@ class Conversation {
 		$head->menu($menu->data());
 		$seen = new \Task\Seen($chrome);
 		$status = self::status($note, $work, $chrome, $under);
+		$live = $store->live($note->getId());
+		$meta = self::meta($note, $agent, $chat);
+
+		if ($live === "active") {
+			$meta .= " · live";
+		}
 
 		$pane = [
 			"id" => $note->getId(),
@@ -70,7 +76,7 @@ class Conversation {
 				"id" => $note->getId(),
 				"title" => $title,
 				"fork" => $fork,
-				"meta" => self::meta($note, $agent, $chat),
+				"meta" => $meta,
 				"usage" => $usage["label"],
 				"agents" => $agentNames,
 				"agent" => $agent,

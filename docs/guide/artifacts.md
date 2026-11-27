@@ -15,6 +15,15 @@ mkdir -p "$TASK_UI_ARTIFACTS/coverage" && cp coverage.html "$TASK_UI_ARTIFACTS/c
 
 When the run ends, task-ui moves the files into the artifact tree, at the same paths. A job that writes `job1.txt` and another that writes `job2.txt` leave both at the top of the tree. A later run that writes `job1.txt` again replaces it there, and the history keeps the version before. A report a job writes on every run stays current. The run's own directory goes, and nothing carries over into the next run's.
 
+## Where a file goes
+
+The tree keeps two storage kinds, by the first directory of the path:
+
+- **`tools/`** is persistent: a script, a template or a checklist that every thread and every reader may use, kept across runs.
+- **`threads/<threadID>/`** belongs to one thread: what a prompt or a live session wrote while working, the clips it was spoken into and their raw transcripts, under `voice/`. The artifacts page and its API list a thread's directory to the reader who may see that thread, and to nobody else. A run's files land in it only when the run writes `threads/<id>/...` under `$TASK_UI_ARTIFACTS`; the live session's prompt tells Claude to.
+
+Other top-level directories are conventions a job chooses, such as `prompts/` for a file pasted into a message (see below), `coverage/` or `reports/`. The tree enforces none of them: a path is a relative name with no `..` and no dot file, and the first directory is how a reader finds it.
+
 ## The page
 
 - **Space**: the bar shows what the tree takes: the latest files, and the history of earlier versions.

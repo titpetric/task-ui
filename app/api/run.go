@@ -289,11 +289,31 @@ func (h *Handlers) endRun(w http.ResponseWriter, r *http.Request, kill bool) {
 	} else {
 		err = h.opts.Runner.Stop(run.ID)
 	}
+	if errors.Is(err, runner.ErrNotFound) {
+		err = h.stopLive(r, run.ID)
+	}
 	if err != nil {
 		failErr(w, err)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// stopLive stops the live session a run belongs to, ErrNotFound for a run that is no turn.
+func (h *Handlers) stopLive(r *http.Request, runID string) error {
+	if h.opts.Board == nil || h.opts.Board.Live == nil {
+		return runner.ErrNotFound
+	}
+	note, err := h.opts.Board.Notes.ByRun(r.Context(), runID)
+	if err != nil {
+		return runner.ErrNotFound
+	}
+	thread := note.ParentID
+	if thread == "" {
+		thread = note.ID
+	}
+	h.opts.Board.Live.Stop(thread)
+	return nil
 }
 
 func (h *Handlers) stopRun(w http.ResponseWriter, r *http.Request) { h.endRun(w, r, false) }

@@ -31,6 +31,7 @@ import (
 
 	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/event"
+	artifactstore "github.com/titpetric/task-ui/feature/artifacts"
 	"github.com/titpetric/task-ui/feature/recording"
 	"github.com/titpetric/task-ui/internal/access"
 	"github.com/titpetric/task-ui/internal/folder"
@@ -94,6 +95,12 @@ type Board struct {
 	// in TASK_UI_HOSTS; nil, or an error of beszel.ErrOff, leaves it out.
 	// The notes agent's runs never get it.
 	Hosts func(ctx context.Context) (string, error)
+	// Live keeps one Claude session open per prompt thread; nil starts a
+	// run per turn instead.
+	Live *LiveSessions
+	// Artifacts keeps a spoken message's clip and raw transcript under
+	// threads/<id>/voice/; nil leaves the clip where the dictation put it.
+	Artifacts *artifactstore.Store
 	// BaseURL is the public link of the instance, which the links a
 	// prompt reads start with; empty leaves them paths.
 	BaseURL string

@@ -1,0 +1,326 @@
+package note
+
+import (
+	"bufio"
+	"context"
+	"encoding/json"
+	"io"
+	"log/slog"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/titpetric/task-ui/app/model"
+	"github.com/titpetric/task-ui/internal/claudesession"
+)
+
+// liveProcess is one thread's Claude process and the turn it answers.
+type liveProcess struct {
+	threadID string
+	root     *model.Note
+	userID   string
+	userName string
+	session  string
+	folder   string
+	dir      string
+	cmd      interface{ Wait() error }
+	stdin    io.WriteCloser
+	cleanup  func()
+	wake     chan struct{}
+	done     chan struct{}
+	stop     sync.Once
+	mu       sync.Mutex
+	current  *model.LiveTurn
+	answer   *model.Note
+	runID    string
+	seq      int64
+	last     time.Time
+	resumed  bool
+}
+
+// liveEvent is the part of a stream-json line a live turn reads.
+type liveEvent struct {
+	Type    string `json:"type"`
+	Subtype string `json:"subtype"`
+	Message struct {
+		ID      string `json:"id"`
+		Content []struct {
+			Type      string          `json:"type"`
+			Text      string          `json:"text"`
+			Thinking  string          `json:"thinking"`
+			Name      string          `json:"name"`
+			ID        string          `json:"id"`
+			Input     json.RawMessage `json:"input"`
+			Content   json.RawMessage `json:"content"`
+			ToolUseID string          `json:"tool_use_id"`
+			IsError   bool            `json:"is_error"`
+		} `json:"content"`
+	} `json:"message"`
+	Result     string `json:"result"`
+	IsError    bool   `json:"is_error"`
+	DurationMS int64  `json:"duration_ms"`
+	Model      string `json:"model"`
+	SessionID  string `json:"session_id"`
+}
+
+// send writes a queued turn to the process, one at a time.
+func (l *LiveSessions) send(proc *liveProcess) {
+	for {
+		select {
+		case <-proc.done:
+			return
+		case <-proc.wake:
+		}
+		proc.mu.Lock()
+		busy := proc.current != nil
+		proc.mu.Unlock()
+		if busy {
+			continue
+		}
+		turn, err := l.store.NextQueued(context.Background(), proc.threadID)
+		if err != nil {
+			continue
+		}
+		answer, err := l.board.Notes.Get(context.Background(), turn.AnswerID)
+		if err != nil {
+			_ = l.store.Failed(context.Background(), turn.ID, "the reply is not there")
+			l.wake(proc)
+			continue
+		}
+		proc.mu.Lock()
+		proc.current, proc.answer, proc.runID, proc.seq = turn, answer, answer.RunID, 0
+		proc.last = time.Now()
+		proc.mu.Unlock()
+		l.begin(answer, proc)
+		line, _ := json.Marshal(liveInput{Type: "user", Message: liveMessage{Role: "user", Content: l.prompt(answer, proc)}, UUID: claudesession.UUID(turn.ID)})
+		if _, err := proc.stdin.Write(append(line, '\n')); err != nil {
+			l.endTurn(proc, turn, "The live session could not take the turn: "+err.Error(), false)
+			continue
+		}
+		_ = l.store.Turn(context.Background(), turn.ID)
+		_ = l.store.Touch(context.Background(), proc.threadID)
+	}
+}
+
+// prompt is the text a turn sends: the question, the session holding the thread.
+func (l *LiveSessions) prompt(answer *model.Note, proc *liveProcess) string {
+	return answer.UserName + ":\n" + answer.Body
+}
+
+// begin creates the run row of a turn and publishes it.
+func (l *LiveSessions) begin(answer *model.Note, proc *liveProcess) {
+	ctx := context.Background()
+	if l.board.Runs == nil {
+		return
+	}
+	if err := l.board.Runs.Create(ctx, procRun(answer, proc)); err != nil {
+		slog.Warn("live run not made", "run", answer.RunID, "err", err)
+		return
+	}
+	if err := l.board.Notes.SetState(ctx, answer.ParentID, model.NoteWorking, answer.RunID); err != nil {
+		slog.Warn("note state not saved", "note", answer.ParentID, "err", err)
+	}
+}
+
+// procRun returns the row of a live turn's run.
+func procRun(answer *model.Note, proc *liveProcess) *model.Run {
+	return &model.Run{
+		ID: answer.RunID, Folder: proc.folder, Job: model.PromptJob, UserID: proc.userID, UserName: proc.userName,
+		State: model.StateRunning, TermCols: 120, TermRows: 30, ClaudeSession: proc.session,
+		Dir: proc.dir,
+	}
+}
+
+// read parses what Claude writes and answers the turn on a result.
+func (l *LiveSessions) read(r io.Reader, proc *liveProcess) {
+	lines := bufio.NewScanner(r)
+	lines.Buffer(make([]byte, 0, 64<<10), 16<<20)
+	for lines.Scan() {
+		var event liveEvent
+		if json.Unmarshal(lines.Bytes(), &event) != nil {
+			continue
+		}
+		proc.mu.Lock()
+		turn := proc.current
+		proc.seq++
+		seq := proc.seq
+		if body, state, tool := liveStatus(event); state != "" {
+			proc.seq++
+			l.keepStatus(proc, body, state, tool, proc.seq)
+		}
+		l.keep(proc, event, seq)
+		proc.mu.Unlock()
+		if event.Type == "result" && turn != nil {
+			l.endTurn(proc, turn, event.Result, event.IsError)
+		}
+	}
+	_ = proc.cmd.Wait()
+	proc.mu.Lock()
+	cut := proc.current
+	proc.mu.Unlock()
+	if cut != nil {
+		l.endTurn(proc, cut, "The live session stopped before it answered.", true)
+	}
+	_ = l.store.Idle(context.Background(), proc.threadID)
+	close(proc.done)
+	proc.cleanup()
+	l.forget(proc)
+}
+
+// keep records one event of a turn for the thread pane.
+func (l *LiveSessions) keep(proc *liveProcess, event liveEvent, seq int64) {
+	turn := proc.current
+	if turn == nil || l.board.NoteEvents == nil {
+		return
+	}
+	kind, body, toolID, data := liveRecord(event)
+	if kind == "" {
+		return
+	}
+	e := &model.NoteEvent{
+		NoteID: proc.threadID, RunID: proc.runID, QuestionID: turn.QuestionID,
+		Seq: seq, Kind: kind, Body: body, ToolID: toolID, Data: data,
+	}
+	if err := l.board.NoteEvents.Append(context.Background(), e); err != nil {
+		return
+	}
+	if l.board.Events != nil {
+		l.board.Events.Publish(ThreadTopic(proc.threadID), "event", EventOf(e))
+	}
+}
+
+// keepStatus records what Claude is doing now.
+func (l *LiveSessions) keepStatus(proc *liveProcess, body, state, tool string, seq int64) {
+	turn := proc.current
+	if turn == nil || l.board.NoteEvents == nil {
+		return
+	}
+	data, _ := json.Marshal(map[string]string{"state": state, "tool": tool})
+	e := &model.NoteEvent{
+		NoteID: proc.threadID, RunID: proc.runID, QuestionID: turn.QuestionID,
+		Seq: seq, Kind: "status", Body: body, Data: string(data),
+	}
+	if err := l.board.NoteEvents.Append(context.Background(), e); err != nil {
+		return
+	}
+	if l.board.Events != nil {
+		l.board.Events.Publish(ThreadTopic(proc.threadID), "event", EventOf(e))
+	}
+}
+
+// liveStatus returns the line an event shows as Claude's state.
+func liveStatus(event liveEvent) (body, state, tool string) {
+	switch event.Type {
+	case "assistant":
+		for _, content := range event.Message.Content {
+			switch content.Type {
+			case "text":
+				return "Writing", "writing", ""
+			case "thinking":
+				return "Thinking", "thinking", ""
+			case "tool_use":
+				return "Running " + content.Name, "tool", content.Name
+			}
+		}
+	case "result":
+		return "Finished", "done", ""
+	}
+	return "", "", ""
+}
+
+// liveRecord returns the transcript record of a Claude event, empty when the event is ignored.
+func liveRecord(event liveEvent) (kind, body, toolID, data string) {
+	switch event.Type {
+	case "system":
+		if event.Subtype != "init" {
+			return "", "", "", ""
+		}
+		d, _ := json.Marshal(map[string]any{"subtype": event.Subtype, "model": event.Model, "session": event.SessionID})
+		return "system", "", "", string(d)
+	case "assistant":
+		for _, content := range event.Message.Content {
+			switch content.Type {
+			case "text":
+				d, _ := json.Marshal(map[string]any{"message_id": event.Message.ID})
+				return "text", strings.TrimSpace(content.Text), "", string(d)
+			case "tool_use":
+				d, _ := json.Marshal(map[string]any{"name": content.Name})
+				return "tool_use", "", content.ID, string(d)
+			case "thinking":
+				return "thinking", content.Thinking, "", "{}"
+			}
+		}
+	case "user":
+		for _, content := range event.Message.Content {
+			if content.Type == "tool_result" {
+				d, _ := json.Marshal(map[string]any{"is_error": content.IsError})
+				return "tool_result", string(content.Content), content.ToolUseID, string(d)
+			}
+		}
+	case "result":
+		d, _ := json.Marshal(map[string]any{"is_error": event.IsError, "duration_ms": event.DurationMS})
+		return "result", event.Result, "", string(d)
+	}
+	return "", "", "", ""
+}
+
+// endTurn answers a turn, finishes its run and settles the thread.
+func (l *LiveSessions) endTurn(proc *liveProcess, turn *model.LiveTurn, body string, failed bool) {
+	ctx := context.Background()
+	proc.mu.Lock()
+	answer := proc.answer
+	runID := proc.runID
+	proc.current, proc.answer, proc.runID = nil, nil, ""
+	proc.last = time.Now()
+	proc.mu.Unlock()
+	state := model.NoteDone
+	if failed || strings.TrimSpace(body) == "" {
+		state = model.NoteFailed
+		if strings.TrimSpace(body) == "" {
+			body = "The live session ended without a reply."
+		}
+	}
+	if l.board.Runs != nil {
+		if run, err := l.board.Runs.Get(ctx, runID); err == nil {
+			run.State = model.StateOK
+			if state == model.NoteFailed {
+				run.State = model.StateFailed
+			}
+			_ = l.board.Runs.Finish(ctx, run)
+			l.board.Runner.SaveArtifacts(ctx, run)
+		}
+	}
+	if answer != nil {
+		l.board.finish(ctx, proc.root, state, body, answer)
+	}
+	if err := l.store.Answered(ctx, turn.ID, "", ""); err != nil {
+		_ = l.store.Failed(ctx, turn.ID, "the turn ended")
+	}
+	l.wake(proc)
+}
+
+// shutdown closes the process once, waiting for its reader to end.
+func (p *liveProcess) shutdown() {
+	p.stop.Do(func() {
+		_ = p.stdin.Close()
+		select {
+		case <-p.done:
+		case <-time.After(10 * time.Second):
+			<-p.done
+		}
+	})
+}
+
+// liveInput is the stream-json line a turn sends.
+type liveInput struct {
+	Type            string      `json:"type"`
+	Message         liveMessage `json:"message"`
+	ParentToolUseID any         `json:"parent_tool_use_id"`
+	UUID            string      `json:"uuid"`
+}
+
+// liveMessage is the message of a turn.
+type liveMessage struct {
+	Role    string `json:"role"`
+	Content string `json:"content"`
+}

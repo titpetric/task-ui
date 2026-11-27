@@ -90,6 +90,16 @@ func (b *Board) ask(ctx context.Context, user *model.User, parentID, dir, aboutR
 		note.Agent = answered
 	}
 	plan := b.planned(ctx, user, thread, body, parent == nil)
+	if heard.Audio != "" {
+		if note.ID == "" {
+			note.ID = model.NewID()
+		}
+		root := note.ID
+		if parent != nil {
+			root = parent.ID
+		}
+		b.keepVoice(ctx, root, note, heard)
+	}
 	if err := b.Notes.Create(ctx, note); err != nil {
 		return nil, err
 	}
@@ -130,6 +140,9 @@ func (b *Board) dispatchPrompt(thread, question *model.Note, req runner.Request,
 	}
 	if again == nil {
 		again = b.answerPlaceholder(context.Background(), thread)
+	}
+	if b.Live != nil && b.Live.Dispatch(thread, question, req, again) {
+		return
 	}
 	req, answer, cleanup, ok := b.promptEnv(thread, question, req, again)
 	if !ok {

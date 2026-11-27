@@ -33,6 +33,13 @@ class Notes {
 		$this->db = $db === null ? \Task\DB::reader() : $db;
 	}
 
+	/** live returns a thread's Claude session state, empty when it has none. */
+	function live($id) {
+		$row = \Task\DB::row($this->db, "SELECT state FROM live_session WHERE thread_id = ?", [$id]);
+
+		return $row === null ? "" : (string)$row["state"];
+	}
+
 	/** threads is the notes that start a thread of a channel, newest first. */
 	function threads($channel, $limit = self::LIMIT) {
 		return \Task\Model\Note::rows($this->db->get_all("SELECT * FROM note WHERE parent_id = '' AND channel = ? AND workspace_id = '' AND " . self::LIVE . " ORDER BY rowid DESC LIMIT ?", $channel, $limit));

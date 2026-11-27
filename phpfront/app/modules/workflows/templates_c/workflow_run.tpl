@@ -250,11 +250,10 @@
 <?php }?>			</label>
 <?php }?>			<span class="composer-space"></span>
 <?php if($_v['data_composer']['mic']){?>
-			<button class="btn btn-icon" type="button"<?php if($_v['data_composer']['parent']){?>
- data-voice-reply data-parent="<?php echo htmlspecialchars($_v['data_composer']['parent'], ENT_QUOTES);?>
+			<button class="btn btn-icon" type="button" data-voice-draft<?php if($_v['data_composer']['parent']){?>
+ data-parent="<?php echo htmlspecialchars($_v['data_composer']['parent'], ENT_QUOTES);?>
 " data-channel="<?php echo htmlspecialchars($_v['data_composer']['channel'], ENT_QUOTES);?>
-" title="Record a message" aria-label="Record a message"<?php }else{?>
- data-voice-draft title="Record a prompt and transcribe it" aria-label="Record a prompt and transcribe it"<?php }?>><i class="ic ic-mic" aria-hidden="true"></i></button>
+"<?php }?> title="Record a prompt and transcribe it" aria-label="Record a prompt and transcribe it"><i class="ic ic-mic" aria-hidden="true"></i></button>
 <?php }?>			<button class="btn btn-primary" type="submit" title="Enter sends, Shift+Enter adds a line">Send</button>
 		</div>
 	</div>

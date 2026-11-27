@@ -108,7 +108,7 @@ class Folders {
 		foreach ($folders as $folder) {
 			$id = Row::text($folder, "id");
 
-			if (self::under($hidden, $id)) {
+			if (self::under($hidden, $id) || self::workspaceHome($id)) {
 				continue;
 			}
 
@@ -125,6 +125,11 @@ class Folders {
 		}
 
 		return $side;
+	}
+
+	/** workspaceHome reports an ID naming a workspace's home, home at the root and <workspace>/home. */
+	static function workspaceHome($id) {
+		return $id === self::HOME || (substr_count($id, "/") === 1 && substr($id, -5) === "/" . self::HOME);
 	}
 
 	/**

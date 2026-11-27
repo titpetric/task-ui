@@ -5,7 +5,9 @@ import (
 	"net/http"
 	"os"
 	"path"
+	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/internal/access"
@@ -27,7 +29,7 @@ func (h *Handlers) listArtifacts(w http.ResponseWriter, r *http.Request) {
 	}
 	visible := []model.Artifact{}
 	for _, artifact := range artifacts {
-		if user.SeesArtifact(&artifact) {
+		if user.SeesArtifact(&artifact) && h.threadPathAllowed(r, artifact.Name, artifact.Path) {
 			visible = append(visible, artifact)
 		}
 	}
@@ -40,10 +42,33 @@ func (h *Handlers) artifactOf(r *http.Request) (*model.Artifact, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !access.UserFrom(r.Context()).SeesArtifact(artifact) {
+	if !access.UserFrom(r.Context()).SeesArtifact(artifact) || !h.threadPathAllowed(r, artifact.Name, artifact.Path) {
 		return nil, storage.ErrNotFound
 	}
 	return artifact, nil
+}
+
+// threadPathAllowed reports whether the reader may see a path of the tree: threads/<id>/ takes the thread's reader.
+func (h *Handlers) threadPathAllowed(r *http.Request, rels ...string) bool {
+	for _, rel := range rels {
+		parts := strings.Split(strings.Trim(rel, "/"), "/")
+		at := slices.Index(parts, "threads")
+		if at < 0 || at+1 >= len(parts) {
+			continue
+		}
+		if h.opts.Board == nil {
+			return false
+		}
+		note, err := h.opts.Board.Notes.Get(r.Context(), parts[at+1])
+		if err != nil {
+			return false
+		}
+		user := access.UserFrom(r.Context())
+		if user == nil || (!user.CanAdmin() && note.UserID != user.ID) {
+			return false
+		}
+	}
+	return true
 }
 
 // downloadArtifact serves an artifact's file.

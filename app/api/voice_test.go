@@ -68,6 +68,11 @@ func TestVoice_Transcribe(t *testing.T) {
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.Contains(t, rec.Body.String(), `"text":"Deploy the api."`)
 	assert.Contains(t, rec.Body.String(), `"audio":""`)
+
+	// A clip the browser transcribed is kept on its own, and answered with no path without a store.
+	rec = voiceDo(h, admin, http.MethodPost, "/voice/clip", "RIFFclip")
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, rec.Body.String(), `"audio":""`)
 }
 
 // A server with no transcriber answers 503, and the orb stops posting on

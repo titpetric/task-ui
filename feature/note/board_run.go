@@ -272,10 +272,14 @@ func (b *Board) agentJob() (*folder.Folder, *folder.Job) {
 	return root, b.agentCommand(root.NoteJob(), "note")
 }
 
-// agentCommand returns a Claude job with AgentCommand and its subcommand.
+// agentCommand returns a Claude job with AgentCommand and its subcommand, or the job's own command and the subcommand.
 func (b *Board) agentCommand(job *folder.Job, subcommand string) *folder.Job {
 	if b.AgentCommand != nil {
 		job.Command = append(append([]string{}, b.AgentCommand...), subcommand)
+		return job
+	}
+	if n := len(job.Command); n > 0 {
+		job.Command = append(append([]string{}, job.Command[:n-1]...), subcommand)
 	}
 	return job
 }

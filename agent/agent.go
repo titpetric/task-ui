@@ -17,8 +17,8 @@ type Agent struct {
 	Stderr io.Writer
 }
 
-// Run runs the command the arguments name. A Claude Code that exits
-// non-zero returns its *exec.ExitError, so the run ends with its code.
+// Run runs the command the arguments name.
+// A Claude Code that exits non-zero returns its *exec.ExitError.
 func (a *Agent) Run(ctx context.Context, args []string) error {
 	if len(args) > 0 {
 		switch args[0] {
@@ -28,7 +28,9 @@ func (a *Agent) Run(ctx context.Context, args []string) error {
 			return a.Prompt(ctx)
 		case "shell":
 			return a.Shell(args[1:])
+		case "live":
+			return a.Live(ctx)
 		}
 	}
-	return fmt.Errorf("usage: task-ui agent note|prompt|shell [args]")
+	return fmt.Errorf("usage: task-ui agent note|prompt|shell|live [args]")
 }

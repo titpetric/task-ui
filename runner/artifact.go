@@ -23,7 +23,16 @@ import (
 // Without one, or when the store fails, the files stay where the run wrote
 // them. It removes an empty directory.
 func (m *Manager) collectArtifacts(ctx context.Context, session *Session) {
-	run := session.Run
+	m.saveArtifacts(ctx, session.Run)
+}
+
+// SaveArtifacts records every file a run left under its artifact directory, for a run the runner did not start.
+func (m *Manager) SaveArtifacts(ctx context.Context, run *model.Run) {
+	m.saveArtifacts(ctx, run)
+}
+
+// saveArtifacts is collectArtifacts over a run's directory.
+func (m *Manager) saveArtifacts(ctx context.Context, run *model.Run) {
 	dir := m.artifactDir(run)
 	if dir == "" || m.opts.Artifacts == nil {
 		return

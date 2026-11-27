@@ -48,6 +48,35 @@ type Section struct {
 	Description string `yaml:"description" json:"description,omitempty"`
 }
 
+// UnmarshalYAML reads a bare string as a text field whose key and label are the string.
+func (f *Field) UnmarshalYAML(value *yaml.Node) error {
+	if value.Kind == yaml.ScalarNode {
+		f.Key, f.ID, f.Label, f.Component = value.Value, value.Value, value.Value, "text"
+		return nil
+	}
+	if err := knownKeys(value, "key", "id", "label", "title", "component", "kind", "axis", "section", "help", "context", "placeholder", "default", "source", "when", "required", "multi_select", "free_text", "free_text_label", "free_text_placeholder", "max_free_text_bytes", "options"); err != nil {
+		return err
+	}
+	type plain Field
+	var p plain
+	if err := value.Decode(&p); err != nil {
+		return err
+	}
+	*f = Field(p)
+	return nil
+}
+
+// knownKeys refuses a mapping key that the type does not declare.
+func knownKeys(node *yaml.Node, keys ...string) error {
+	for i := 0; i+1 < len(node.Content); i += 2 {
+		name := node.Content[i].Value
+		if !slices.Contains(keys, name) {
+			return fmt.Errorf("field %q is not known", name)
+		}
+	}
+	return nil
+}
+
 // Field is one input of a form.
 type Field struct {
 	// Key names the field in a submission and in a prompt; ID is the askhuman spelling.
@@ -88,14 +117,36 @@ type Field struct {
 	Options []Option `yaml:"options" json:"options,omitempty"`
 }
 
+// UnmarshalYAML reads a bare string as an option whose value and label are the string.
+func (o *Option) UnmarshalYAML(value *yaml.Node) error {
+	if value.Kind == yaml.ScalarNode {
+		o.Value, o.ID, o.Label = value.Value, value.Value, value.Value
+		return nil
+	}
+	if err := knownKeys(value, "value", "id", "label", "title", "text", "rationale", "recommended", "default_checked", "next"); err != nil {
+		return err
+	}
+	type plain Option
+	var p plain
+	if err := value.Decode(&p); err != nil {
+		return err
+	}
+	*o = Option(p)
+	if o.Label == "" {
+		o.Label = o.Text
+	}
+	return nil
+}
+
 // Option is one static choice of a choice, a multi or a checklist.
 type Option struct {
 	// Value is the option's ID; ID is the askhuman spelling.
 	Value string `yaml:"value" json:"value"`
 	ID    string `yaml:"id" json:"id,omitempty"`
-	// Label is what the option is called; Title is the askhuman spelling.
+	// Label is what the option is called; Title and Text are the spellings a model writes.
 	Label string `yaml:"label" json:"label,omitempty"`
 	Title string `yaml:"title" json:"title,omitempty"`
+	Text  string `yaml:"text" json:"text,omitempty"`
 	// Rationale is why the option is there, drawn under its label.
 	Rationale string `yaml:"rationale" json:"rationale,omitempty"`
 	// Recommended marks the option the form's author suggests.

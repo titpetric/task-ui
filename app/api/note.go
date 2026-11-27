@@ -144,6 +144,13 @@ func (h *Handlers) deleteNote(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusConflict, "stop the run before deleting the thread")
 		return
 	}
+	if h.opts.Board.Live != nil {
+		thread := note.ID
+		if note.ParentID != "" {
+			thread = note.ParentID
+		}
+		h.opts.Board.Live.Remove(r.Context(), thread)
+	}
 	if err := h.opts.Board.Notes.Delete(r.Context(), note.ID); err != nil {
 		failErr(w, err)
 		return

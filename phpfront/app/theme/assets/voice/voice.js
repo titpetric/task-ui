@@ -200,6 +200,7 @@
   var replyTo = "";     // the thread the reply box opened the window for
   var replyChannel = ""; // notes or chat, the channel of that reply
   var draftTo = null;   // a composer waiting for the words of a draft recording
+  var inline = null;    // the microphone of a composer, recording without the window
   var stamp = "";       // the clip the session opened on, which names its audio
   var played = 0;       // how many answers of the thread have been played
   var source = null;    // the event stream the thread is followed over
@@ -555,6 +556,19 @@
       body: clip,
     }).then(function (res) {
       if (!res.ok) throw new Error("the recording was not read");
+      return res.json();
+    });
+  }
+
+  // clipPost keeps a clip the browser transcribed, for an instance that does not transcribe.
+  function clipPost(clip) {
+    return fetch("/api/voice/clip", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "audio/wav", Accept: "application/json" },
+      body: clip,
+    }).then(function (res) {
+      if (!res.ok) return {};
       return res.json();
     });
   }
@@ -1063,6 +1077,7 @@
 
   // loud hands the microphone's level to the avatar, 0 to 1.
   function loud(level) {
+    if (inline) inline.style.setProperty("--vu", Math.round(level * 100) + "%");
     if (worn && worn.level) worn.level(level);
   }
 
@@ -1377,6 +1392,14 @@
       dress(text || undefined);
     }).catch(function (err) {
       starting = false;
+      if (inline) {
+        var button = inline;
+        inline = null;
+        draftTo = null;
+        button.classList.remove("recording");
+        if (window.taskUI.toast) window.taskUI.toast("The microphone did not open: " + err.message, "bad");
+        return;
+      }
       refused(err);
     });
   }
@@ -1417,8 +1440,11 @@
     dress();
     if (draftTo) {
       var waiting = draftTo;
+      var button = inline;
       var clip = wav();
       draftTo = null;
+      inline = null;
+      if (button) button.classList.remove("recording");
       transcribing = false;
       stopped();
       if (!clip) {
@@ -1427,11 +1453,13 @@
         return;
       }
       draftPost(clip).then(function (res) {
-        waiting({ text: res.text || "", audio: res.audio || "" });
+        waiting({ text: res.text || text || "", audio: res.audio || "" });
         trash();
       }).catch(function () {
-        waiting({ text: text || "", audio: "" });
-        trash();
+        return clipPost(clip).then(function (res) {
+          waiting({ text: text || "", audio: (res && res.audio) || "" });
+          trash();
+        });
       });
       return;
     }
@@ -1849,10 +1877,21 @@
     record();
   }
 
-  // draft opens the window to record a prompt for a composer, which takes the
-  // words and the clip back once the recording ends.
-  function draft(callback) {
+  // draft records a prompt for a composer: with a button it records in place and drives that
+  // button's level, and the words and the clip come back once the recording ends.
+  function draft(callback, button) {
     if (!canRecord) return;
+    if (button && inline === button) {
+      stop();
+      return;
+    }
+    if (button) {
+      inline = button;
+      button.classList.add("recording");
+      draftTo = callback;
+      record();
+      return;
+    }
     open();
     draftTo = callback;
     record();

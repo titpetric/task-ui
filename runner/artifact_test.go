@@ -66,6 +66,19 @@ func TestManager_OpenArtifact(t *testing.T) {
 	assert.True(t, errors.Is(err, runner.ErrNotFound), err)
 }
 
+// A run the runner did not start saves its files through the same walk.
+func TestManager_SaveArtifacts(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	assert.NoError(t, os.MkdirAll(filepath.Join(root, "run1"), 0o755))
+	assert.NoError(t, os.WriteFile(filepath.Join(root, "run1", "out.txt"), []byte("hello"), 0o600))
+	m := runner.New(runner.Options{ArtifactRoot: root})
+	m.SaveArtifacts(context.Background(), &model.Run{ID: "run1", Folder: "infra", Job: "live"})
+	_, err := os.Stat(filepath.Join(root, "run1", "out.txt"))
+	assert.NoError(t, err, "no store keeps the files where the run wrote them")
+	runner.New(runner.Options{}).SaveArtifacts(context.Background(), &model.Run{ID: "run2"})
+}
+
 // Emptying the artifacts with no records to read does nothing.
 func TestManager_EmptyArtifacts(t *testing.T) {
 	t.Parallel()

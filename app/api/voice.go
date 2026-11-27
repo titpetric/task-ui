@@ -62,6 +62,27 @@ func (h *Handlers) voiceDraft(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"text": said, "audio": audio})
 }
 
+// voiceClip keeps a dictated clip the browser transcribed, and answers its path.
+func (h *Handlers) voiceClip(w http.ResponseWriter, r *http.Request) {
+	if !h.voiceAllowed(w, r) {
+		return
+	}
+	clip, err := io.ReadAll(http.MaxBytesReader(w, r.Body, stt.MaxClip+1))
+	if err != nil {
+		fail(w, http.StatusRequestEntityTooLarge, stt.ErrLarge.Error())
+		return
+	}
+	audio := ""
+	if h.opts.ArtifactStore != nil && len(clip) > 0 {
+		audio = "voice/draft-" + model.NewID() + ".wav"
+		if _, err := h.opts.ArtifactStore.Write(r.Context(), audio, clip, access.UserFrom(r.Context()).Name); err != nil {
+			failErr(w, err)
+			return
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"audio": audio})
+}
+
 // voiceReady reports whether the server transcribes, so the orb knows whether to post.
 func (h *Handlers) voiceReady(w http.ResponseWriter, r *http.Request) {
 	if !h.voiceAllowed(w, r) {

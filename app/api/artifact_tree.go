@@ -33,6 +33,10 @@ func (h *Handlers) artifactTree(w http.ResponseWriter, r *http.Request) {
 	}
 	user := access.UserFrom(r.Context())
 	dir := strings.Trim(path.Clean("/"+folderParam(r)), "/")
+	if !h.threadPathAllowed(r, dir) {
+		fail(w, http.StatusNotFound, artifactstore.ErrNotFound.Error())
+		return
+	}
 	latest, err := h.opts.Artifacts.Latest(r.Context())
 	if err != nil {
 		failErr(w, err)
@@ -47,6 +51,9 @@ func (h *Handlers) artifactTree(w http.ResponseWriter, r *http.Request) {
 	view := ArtifactTreeView{Path: dir, Entries: []ArtifactEntry{}}
 	for _, item := range store.List(dir) {
 		full := path.Join(dir, item.Name)
+		if !h.threadPathAllowed(r, full) {
+			continue
+		}
 		entry := ArtifactEntry{Name: item.Name, Path: full, Dir: item.Dir, ByteSize: item.Size, Modified: item.ModTime}
 		if item.Dir {
 			if !user.CanAdmin() && !holds(writers, full) {

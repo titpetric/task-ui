@@ -10,6 +10,7 @@ import (
 
 	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/event"
+	"github.com/titpetric/task-ui/feature/artifacts"
 	"github.com/titpetric/task-ui/feature/workflow"
 	"github.com/titpetric/task-ui/integration/beszel"
 	"github.com/titpetric/task-ui/internal/access"
@@ -30,6 +31,31 @@ func (c catalogue) Find(id string) *folder.Folder {
 		}
 	}
 	return nil
+}
+
+// The artifact tree lists tools/ to every reader and a threads/<id>/ folder to the thread's reader alone.
+func TestFrontHost_TreeThreads(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	for _, dir := range []string{"threads/th1", "threads/th2", "tools"} {
+		assert.NoError(t, os.MkdirAll(filepath.Join(root, dir), 0o755))
+	}
+	host := &FrontHost{
+		Artifacts:     &artifactstore.Store{Dir: root},
+		ThreadVisible: func(_ context.Context, id string) bool { return id == "th1" },
+	}
+	ctx := context.Background()
+
+	rootItems := host.Tree(ctx, "")
+	assert.Len(t, rootItems, 2, "threads and tools")
+	threads := host.Tree(ctx, "threads")
+	assert.Len(t, threads, 1)
+	assert.Equal(t, "th1", threads[0].Name)
+	assert.Nil(t, host.Tree(ctx, "threads/th2"))
+	assert.NotNil(t, host.Tree(ctx, "threads/th1"))
+
+	hidden := &FrontHost{Artifacts: &artifactstore.Store{Dir: root}}
+	assert.Len(t, hidden.Tree(ctx, "threads"), 0)
 }
 
 // Whoami is the name the Guard resolved; nobody signed in is "".

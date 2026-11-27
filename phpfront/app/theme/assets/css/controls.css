@@ -35,6 +35,24 @@
     }
   }
 
+  &.recording {
+    position: relative;
+    color: var(--bad);
+    border-color: var(--bad);
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      bottom: 2px;
+      width: var(--vu, 0%);
+      height: 2px;
+      border-radius: 1px;
+      background: var(--bad);
+      transition: width 80ms linear;
+    }
+  }
+
   &.danger {
     color: var(--bad);
 

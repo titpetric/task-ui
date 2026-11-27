@@ -7,6 +7,24 @@ import (
 	"github.com/titpetric/task-ui/internal/assert"
 )
 
+// A bare string is an option whose value and label are the string, and a bare field is text.
+func TestOption_UnmarshalYAML(t *testing.T) {
+	t.Parallel()
+	form, err := askhuman.Parse([]byte("fields:\n  - {key: gc, component: choice, options: [fast, safe]}\n"))
+	assert.NoError(t, err)
+	assert.Equal(t, "fast", form.Fields[0].Options[0].Value)
+	assert.Equal(t, "safe", form.Fields[0].Options[1].Label)
+}
+
+// A field written as a string is a text field keyed and labelled by it.
+func TestField_UnmarshalYAML(t *testing.T) {
+	t.Parallel()
+	form, err := askhuman.Parse([]byte("fields: [name]\n"))
+	assert.NoError(t, err)
+	assert.Equal(t, "name", form.Fields[0].Key)
+	assert.Equal(t, "text", form.Fields[0].Component)
+}
+
 // sample is the dialect as the documentation writes it.
 const sample = `title: Pick a target
 table: run

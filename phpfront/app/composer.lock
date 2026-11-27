@@ -35,16 +35,16 @@
         },
         {
             "name": "titpetric/minitpl",
-            "version": "v1.3.4",
+            "version": "v1.3.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/titpetric/minitpl.git",
-                "reference": "0fba26212aa42822d0c4f598ca9d83fd836b2e81"
+                "reference": "047f318ed80e34723b45c97223e9539d59e411ef"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/titpetric/minitpl/zipball/0fba26212aa42822d0c4f598ca9d83fd836b2e81",
-                "reference": "0fba26212aa42822d0c4f598ca9d83fd836b2e81",
+                "url": "https://api.github.com/repos/titpetric/minitpl/zipball/047f318ed80e34723b45c97223e9539d59e411ef",
+                "reference": "047f318ed80e34723b45c97223e9539d59e411ef",
                 "shasum": ""
             },
             "require": {
@@ -80,9 +80,9 @@
             ],
             "support": {
                 "issues": "https://github.com/titpetric/minitpl/issues",
-                "source": "https://github.com/titpetric/minitpl/tree/v1.3.4"
+                "source": "https://github.com/titpetric/minitpl/tree/v1.3.5"
             },
-            "time": "2026-10-29T22:02:19+00:00"
+            "time": "2026-11-27T21:41:35+00:00"
         }
     ],
     "packages-dev": [],

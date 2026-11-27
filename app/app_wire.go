@@ -114,10 +114,11 @@ func (a *App) wire(version string) error {
 	a.Guard.RunTokens = access.NewRunTokens()
 	a.Board = &note.Board{
 		Notes: store.Notes, NoteEvents: store.NoteEvents, Chats: store.Chats, Users: store.Users, Runs: store.Runs, WorkflowRuns: store.WorkflowRuns, RunSummaries: store.RunSummaries, Catalogue: a.Catalogue, Runner: a.Runner,
-		Recordings: svc.Recordings, Events: svc.Events, Root: cfg.Root, ClaudeDir: cfg.ClaudeDir(), Workspaces: store.Workspaces,
+		Recordings: svc.Recordings, Events: svc.Events, Root: cfg.Root, ClaudeDir: cfg.ClaudeDir(), Workspaces: store.Workspaces, Artifacts: svc.Artifacts,
 		Hosts: promptHosts(svc.Hosts, svc.SSH, store.Hosts.Names), BaseURL: cfg.URL,
 		RunTokens: a.Guard.RunTokens, MCPURL: func() string { return MCPURL(a.Addr()) },
 	}
+	a.Board.Live = note.NewLiveSessions(store.Live, a.Board)
 	a.Workflows.Prompter = a.Board
 	a.Workflows.Output = a.Board
 	a.Scheduler.Board = a.Board
@@ -177,6 +178,17 @@ func (a *App) wire(version string) error {
 		Tracing: svc.Telemetry,
 		Cleaner: svc.Cleaner, Storage: svc.Measured,
 		Dispatcher: dispatcher, Runs: moduleRuns, FrontRoot: frontRoot,
+		ThreadVisible: func(ctx context.Context, id string) bool {
+			user := access.UserFrom(ctx)
+			if user == nil {
+				return false
+			}
+			note, err := store.Notes.Get(ctx, id)
+			if err != nil {
+				return false
+			}
+			return user.CanAdmin() || note.UserID == user.ID
+		},
 	}
 	frontOpts.OnError = func(err error) { slog.Warn("the front end", "err", err) }
 	a.Front, err = phpfront.New(frontOpts)

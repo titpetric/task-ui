@@ -32,6 +32,8 @@ var migrations = []string{
 	"key_read.up.sql",
 	"key_role.up.sql",
 	"key_user.up.sql",
+	"live_session.up.sql",
+	"live_turn.up.sql",
 	"meeting.up.sql",
 	"meeting_agent.up.sql",
 	"meeting_line.up.sql",

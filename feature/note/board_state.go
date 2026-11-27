@@ -95,6 +95,12 @@ func (b *Board) Recover(ctx context.Context) error {
 				continue
 			}
 		}
+		if note.IsPrompt() && b.Live != nil && b.Live.has(ctx, note.ID) {
+			b.Live.Fail(ctx, note.ID, "task-ui restarted while the turn was going.")
+			b.dropAnswers(ctx, &note)
+			b.finishEach(ctx, &note, model.NoteFailed, "task-ui restarted while the turn was going.", nil)
+			continue
+		}
 		if note.IsPrompt() {
 			if resume, ok := b.resumePrompt(ctx, &note, seen, keep); ok {
 				resumes = append(resumes, resume)
@@ -175,6 +181,11 @@ func (b *Board) liveSessions() map[string]bool {
 	for _, session := range b.Runner.List() {
 		if session.Run.ClaudeSession != "" {
 			keep[session.Run.ClaudeSession] = true
+		}
+	}
+	if b.Live != nil {
+		for _, id := range b.Live.SessionIDs(context.Background()) {
+			keep[id] = true
 		}
 	}
 	return keep

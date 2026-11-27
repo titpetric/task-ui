@@ -31,7 +31,7 @@ class mod_thread implements Module {
 	}
 
 	function tables() {
-		return ["note", "note_event", "note_participant", "run", "user"];
+		return ["note", "note_event", "note_participant", "live_session", "live_turn", "run", "user"];
 	}
 
 	function serve() {

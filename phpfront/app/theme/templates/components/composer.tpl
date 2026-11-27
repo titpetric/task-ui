@@ -17,7 +17,7 @@
 {if $data_composer.places}				<datalist id="composer-places">{foreach $data_composer.places as $place}<option value="{place}">{/foreach}</datalist>
 {/if}			</label>
 {/if}			<span class="composer-space"></span>
-{if $data_composer.mic}			<button class="btn btn-icon" type="button"{if $data_composer.parent} data-voice-reply data-parent="{data_composer.parent}" data-channel="{data_composer.channel}" title="Record a message" aria-label="Record a message"{else} data-voice-draft title="Record a prompt and transcribe it" aria-label="Record a prompt and transcribe it"{/if}><i class="ic ic-mic" aria-hidden="true"></i></button>
+{if $data_composer.mic}			<button class="btn btn-icon" type="button" data-voice-draft{if $data_composer.parent} data-parent="{data_composer.parent}" data-channel="{data_composer.channel}"{/if} title="Record a prompt and transcribe it" aria-label="Record a prompt and transcribe it"><i class="ic ic-mic" aria-hidden="true"></i></button>
 {/if}			<button class="btn btn-primary" type="submit" title="Enter sends, Shift+Enter adds a line">Send</button>
 		</div>
 	</div>

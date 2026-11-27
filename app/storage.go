@@ -30,6 +30,7 @@ type AppStorage struct {
 	Sidebar      *storage.SidebarStorage
 	Notes        *storage.NoteStorage
 	NoteEvents   *storage.NoteEventStorage
+	Live         *storage.LiveStorage
 	Search       *storage.SearchStorage
 	Meetings     *storage.MeetingStorage
 	Chats        *storage.ChatStorage
@@ -70,6 +71,7 @@ func NewAppStorage(db storage.DB) *AppStorage {
 		Sidebar:      storage.NewSidebarStorage(db),
 		Notes:        storage.NewNoteStorage(db),
 		NoteEvents:   storage.NewNoteEventStorage(db),
+		Live:         storage.NewLiveStorage(db),
 		Search:       storage.NewSearchStorage(db),
 		Meetings:     storage.NewMeetingStorage(db),
 		Chats:        storage.NewChatStorage(db),

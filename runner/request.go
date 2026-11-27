@@ -33,6 +33,8 @@ type Request struct {
 	// environment, secrets or keys, and no HOME but the server's. A
 	// prompt over every workspace uses it.
 	NoWorkspace bool
+	// NoPull keeps a resumed session from pulling its checkout again.
+	NoPull bool
 	// Dir is the directory the job runs in, absolute: a directory inside
 	// the folder, which the caller holds to the folder's rules, for a job
 	// of Folder.Sub. Empty runs in the folder's own directory.
@@ -75,8 +77,8 @@ type Request struct {
 	Resume bool
 }
 
-// newRun returns the row of the run a request starts, under req.ID or a new ID.
-func (req Request) newRun() *model.Run {
+// NewRun returns the row of the run a request starts, under req.ID or a new ID.
+func (req Request) NewRun() *model.Run {
 	run := &model.Run{
 		ID:            req.ID,
 		Folder:        req.Folder.ID,

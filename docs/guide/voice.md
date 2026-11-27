@@ -14,6 +14,10 @@ Send writes the recording to `voice/<stamp>.wav` in the [artifact tree](artifact
 - **A coding harness is set up.** The words go to Claude, in the session below. The window shows what the request is doing, then what came back, played as audio.
 - **No coding harness is set up.** The words go to a board note, in the session below, with the recording linked beside them and no Claude run started. The window shows the transcript and `Transcript saved · thread created`, or `Recording saved · thread created` when nothing was transcribed. It does not play the recording back. The note is written directly. A transcript that names `@claude` starts nothing.
 
+## The composer microphone
+
+The microphone inside a prompt box records in place: the orb window does not open, the button turns red and its lower edge is a level meter that follows the voice, and a second press ends the recording. The words fill the prompt body, which stays editable before Send. When the prompt is sent, the clip and the words it came out of are kept under the thread, `threads/<threadID>/voice/<messageID>.wav` and `.txt`, and the message links the clip; the rest of the thread's files sit beside them. A browser that transcribes its own recording sends the words and the clip together; where the instance transcribes (see below), it answers both from one upload. A failed read keeps the clip and whatever the browser heard, so nothing recorded is lost.
+
 ## Wake
 
 **Wake**, the switch above the orb, starts the recording when you say a name. With it on the page keeps the microphone open, window open or shut, reads what it hears a piece at a time and throws every piece away. A piece that holds the name of a user the window may call starts the recording: that user is picked, their avatar comes up, and a shut window opens. Five seconds of dead air ends the recording and sends it. `miguel, can you give me a status of your workspace` is one sentence into a quiet room, and the question reaches `@miguel`.
@@ -59,7 +63,7 @@ Only one of the two reads a recording. Where the server transcribes, the device'
 
 ## The session
 
-Everything the orb sends, bar a run's terminal, goes to one thread. With a coding harness it is a prompt thread: the first clip opens it, every later one replies in it, and Claude reads the whole conversation each time. It holds [the task tools](mcp.md), so it can run jobs, start workflows and read artifacts to answer, or to do the work itself.
+Everything the orb sends, bar a run's terminal, goes to one thread. With a coding harness it is a prompt thread: the first clip opens it, every later one is a turn of the same live Claude session, which holds the conversation before it. It holds [the task tools](mcp.md), so it can run jobs, start workflows and read artifacts to answer, or to do the work itself.
 
 Without a coding harness the thread is a board note. The first clip opens it with the transcript in the body and the recording in `audio_path`. Every later clip replies in it. `/threads/<id>` shows each transcript with its `<audio>` player, pointed at the raw clip. No agent reads it and no reply is awaited.
 

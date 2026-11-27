@@ -64,6 +64,9 @@ type FrontHost struct {
 	// with, so neither walks the tree a second time.
 	Artifacts *artifactstore.Store
 	Disk      *diskusage.Meter
+	// ThreadVisible reports whether the reader may see a thread's
+	// artifacts under threads/<id>/; nil hides every thread folder.
+	ThreadVisible func(ctx context.Context, threadID string) bool
 
 	// Hosts is the Beszel hub, SSH who task-ui signs in to each host as,
 	// and Facts what a host last told over that login.

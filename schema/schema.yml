@@ -342,6 +342,155 @@
         - key_name
         - user_name
       unique: true
+- name: live_session
+  comment: Live Session
+  columns:
+    - name: thread_id
+      type: text
+      key: PRI
+      comment: Thread ID
+      datatype: char(26)
+    - name: user_id
+      type: text
+      key: MUL
+      comment: User ID
+      datatype: char(26)
+    - name: user_name
+      type: text
+      comment: User Name
+      datatype: varchar
+    - name: claude_session
+      type: text
+      comment: Claude Session
+      datatype: char(26)
+    - name: dir
+      type: text
+      comment: Dir
+      datatype: varchar
+    - name: workspace_id
+      type: text
+      key: MUL
+      comment: Workspace ID
+      datatype: varchar
+    - name: state
+      type: TEXT
+      key: MUL
+      comment: State
+      datatype: varchar
+      values:
+        - active
+        - failed
+        - idle
+    - name: error
+      type: text
+      comment: Error
+      datatype: varchar
+    - name: started_at
+      type: timestamp
+      comment: Started At
+      datatype: datetime
+    - name: last_turn_at
+      type: timestamp
+      comment: Last Turn At
+      datatype: datetime
+    - name: idle_at
+      type: timestamp
+      key: MUL
+      comment: Idle At
+      datatype: datetime
+    - name: created_at
+      type: timestamp
+      comment: Created At
+      datatype: datetime
+    - name: updated_at
+      type: timestamp
+      comment: Updated At
+      datatype: datetime
+  indexes:
+    - name: sqlite_autoindex_live_session_1
+      columns:
+        - thread_id
+      primary: true
+      unique: true
+    - name: idx_live_session_state
+      columns:
+        - state
+        - idle_at
+- name: live_turn
+  comment: Live Turn
+  columns:
+    - name: id
+      type: text
+      key: PRI
+      comment: ID
+      datatype: char(26)
+    - name: thread_id
+      type: text
+      key: MUL
+      comment: Thread ID
+      datatype: char(26)
+    - name: question_id
+      type: text
+      key: MUL
+      comment: Question ID
+      datatype: char(26)
+    - name: answer_id
+      type: text
+      key: MUL
+      comment: Answer ID
+      datatype: char(26)
+    - name: user_id
+      type: text
+      key: MUL
+      comment: User ID
+      datatype: char(26)
+    - name: user_name
+      type: text
+      comment: User Name
+      datatype: varchar
+    - name: state
+      type: TEXT
+      key: MUL
+      comment: State
+      datatype: varchar
+      values:
+        - answered
+        - failed
+        - queued
+        - sent
+        - stopped
+    - name: claude_uuid
+      type: text
+      comment: Claude UUID
+      datatype: varchar
+    - name: error
+      type: text
+      comment: Error
+      datatype: varchar
+    - name: created_at
+      type: timestamp
+      key: MUL
+      comment: Created At
+      datatype: datetime
+    - name: sent_at
+      type: timestamp
+      comment: Sent At
+      datatype: datetime
+    - name: answered_at
+      type: timestamp
+      comment: Answered At
+      datatype: datetime
+  indexes:
+    - name: sqlite_autoindex_live_turn_1
+      columns:
+        - id
+      primary: true
+      unique: true
+    - name: idx_live_turn_thread
+      columns:
+        - thread_id
+        - state
+        - created_at
 - name: meeting
   comment: Meeting
   columns:
