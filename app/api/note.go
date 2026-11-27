@@ -1,10 +1,13 @@
 package api
 
 import (
+	"errors"
+	"log/slog"
 	"net/http"
 	"slices"
 
 	"github.com/titpetric/task-ui/app/model"
+	artifactstore "github.com/titpetric/task-ui/feature/artifacts"
 	"github.com/titpetric/task-ui/internal/access"
 	"github.com/titpetric/task-ui/storage"
 )
@@ -155,5 +158,17 @@ func (h *Handlers) deleteNote(w http.ResponseWriter, r *http.Request) {
 		failErr(w, err)
 		return
 	}
+	h.deleteThreadArtifacts(r, note)
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// deleteThreadArtifacts takes the thread's files out of the tree with it.
+func (h *Handlers) deleteThreadArtifacts(r *http.Request, note *model.Note) {
+	if h.opts.ArtifactStore == nil || note.ParentID != "" {
+		return
+	}
+	_, err := h.opts.ArtifactStore.Remove(r.Context(), "threads/"+note.ID, access.UserFrom(r.Context()).Name)
+	if err != nil && !errors.Is(err, artifactstore.ErrNotFound) {
+		slog.Warn("thread artifacts not removed", "thread", note.ID, "err", err)
+	}
 }

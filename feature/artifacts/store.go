@@ -31,12 +31,10 @@ import (
 // ErrNotFound reports a path or a version the store does not hold.
 var ErrNotFound = errors.New("not in the artifacts")
 
-// ErrPath refuses a path Write would write: an absolute one, one that
-// climbs out of the tree, or one that names a dot file or the repository.
+// ErrPath refuses an absolute path, one that climbs out, and a dot file.
 var ErrPath = errors.New("not a path to write in the artifacts: a relative path, no .. and no dot file")
 
-// ErrInTheWay refuses a write where the tree holds a directory at the
-// path, or a file where the path needs a directory.
+// ErrInTheWay refuses a write where a file and a directory meet.
 var ErrInTheWay = errors.New("the artifact tree holds a file or a directory in the way")
 
 // commitID matches a full or abbreviated commit name.
@@ -60,7 +58,7 @@ func (s *Store) Ingest(ctx context.Context, src, message, author string) (string
 }
 
 // IngestThen copies every file under src into the tree, over the version a
-// path holds, and commits the change under the author's name. It returns
+// path holds, and commits the change as the author. It returns
 // the commit that holds the files: a new one, or the current one when
 // nothing changed. It skips a path element named .git, so a run cannot
 // write into the repository. It calls then with the commit while it still
@@ -105,7 +103,7 @@ func (s *Store) then(ctx context.Context, then func(commit string) error) (strin
 }
 
 // Remove takes a file or a directory out of the tree and commits that
-// under the author's name; the history keeps its versions. It returns
+// as the author; the history keeps its versions. It returns
 // the new commit. A path the tree does not hold is ErrNotFound.
 func (s *Store) Remove(ctx context.Context, rel, author string) (string, error) {
 	clean, err := cleanPath(rel)
@@ -126,7 +124,7 @@ func (s *Store) Remove(ctx context.Context, rel, author string) (string, error) 
 	if err := os.RemoveAll(filepath.Join(s.Dir, filepath.FromSlash(clean))); err != nil {
 		return "", err
 	}
-	if _, err := s.git(ctx, "add", "-A", "--", clean); err != nil {
+	if _, err := s.git(ctx, "rm", "-r", "-q", "--cached", "--ignore-unmatch", "--", clean); err != nil {
 		return "", err
 	}
 	if _, err := s.git(ctx, "diff", "--cached", "--quiet"); err == nil {
@@ -186,8 +184,7 @@ func (s *Store) SquashThen(ctx context.Context, then func(head string) error) (s
 	return head, nil
 }
 
-// replace points main at a new head, when it still names old, if the
-// caller names one, and drops what only the history before held.
+// replace points main at head and drops what no commit holds.
 func (s *Store) replace(ctx context.Context, head, old string) error {
 	if err := s.point(ctx, head, old); err != nil {
 		return err
@@ -195,8 +192,7 @@ func (s *Store) replace(ctx context.Context, head, old string) error {
 	return s.prune(ctx)
 }
 
-// point points main at a new head, when it still names old, if the
-// caller names one.
+// point moves main to head when it still names old, "" for any.
 func (s *Store) point(ctx context.Context, head, old string) error {
 	ref := []string{"update-ref", "refs/heads/main", head}
 	if old != "" {
@@ -281,10 +277,7 @@ func (s *Store) Empty() error {
 	return os.RemoveAll(s.Dir)
 }
 
-// lock holds the tree for one change: against the other goroutines of
-// this process, and with a lock on the file beside the tree against
-// another process, such as task-ui cleanup rewriting the history while
-// the server takes a run's files.
+// lock takes the tree against another writer and returns the release.
 func (s *Store) lock() (func(), error) {
 	s.mu.Lock()
 	if err := os.MkdirAll(filepath.Dir(s.Dir), 0o755); err != nil {
@@ -343,8 +336,7 @@ func (s *Store) git(ctx context.Context, args ...string) (string, error) {
 	return strings.TrimSpace(out.String()), nil
 }
 
-// command is git in the tree with a fixed identity, and none of the
-// host's configuration: no hooks, no signing, no pager.
+// command is git in the tree, with a fixed identity and no host configuration.
 func (s *Store) command(ctx context.Context, args ...string) *exec.Cmd {
 	full := append([]string{"-C", s.Dir, "-c", "user.name=task-ui", "-c", "user.email=task-ui@localhost", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"}, args...)
 	cmd := exec.CommandContext(ctx, "git", full...)
@@ -352,8 +344,7 @@ func (s *Store) command(ctx context.Context, args ...string) *exec.Cmd {
 	return cmd
 }
 
-// cleanPath returns a slash path inside the tree, "" for its root. A path
-// that climbs out of the tree, or has a .git element, is ErrNotFound.
+// cleanPath returns a slash path inside the tree, "" for its root.
 func cleanPath(rel string) (string, error) {
 	slashed := strings.ReplaceAll(rel, "\\", "/")
 	for _, part := range strings.Split(slashed, "/") {
@@ -364,8 +355,7 @@ func cleanPath(rel string) (string, error) {
 	return strings.TrimPrefix(path.Clean("/"+slashed), "/"), nil
 }
 
-// copyTree copies the files under src over dst, making the directories,
-// replacing a file where a directory goes and the other way round.
+// copyTree copies the files under src over dst.
 func copyTree(src, dst string) error {
 	return filepath.WalkDir(src, func(p string, entry fs.DirEntry, err error) error {
 		if err != nil {
