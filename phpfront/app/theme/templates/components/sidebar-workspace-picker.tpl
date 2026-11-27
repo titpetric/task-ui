@@ -8,7 +8,7 @@
 							<span class="workspace-pick-title" data-workspace-title>{data.selected.title}</span>
 							<span class="workspace-pick-meta"><span data-workspace-projects>{data.selected.projectsLabel}</span>, <span data-workspace-folders>{data.selected.foldersLabel}</span></span>
 						</span>
-						<i class="ic ic-chev" aria-hidden="true"></i>
+						<i class="ic ic-chev chev" aria-hidden="true"></i>
 					</summary>
 					<div class="workspace-options" role="menu">
 {foreach $data.spaces as $space}

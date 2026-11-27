@@ -16,7 +16,7 @@
 </span>, <span data-workspace-folders><?php echo htmlspecialchars($_v['data']['selected']['foldersLabel'], ENT_QUOTES);?>
 </span></span>
 						</span>
-						<i class="ic ic-chev" aria-hidden="true"></i>
+						<i class="ic ic-chev chev" aria-hidden="true"></i>
 					</summary>
 					<div class="workspace-options" role="menu">
 <?php if(!empty($_v['data']['spaces']))foreach($_v['data']['spaces'] as $_v['space']){?>
