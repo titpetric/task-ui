@@ -37,3 +37,28 @@ $db->replace("note", [
 	"created_at" => "2026-11-16 10:01:00.000 +0000 UTC",
 	"updated_at" => "2026-11-16 10:01:00.000 +0000 UTC",
 ]);
+
+// A reader and the workspaces the picker lists, for workspace-picker.phpt.
+$db->replace("user", [
+	"id" => "fx-wp-u1",
+	"name" => "fx-wp-ann",
+	"role" => "admin",
+	"admin" => 1,
+]);
+$db->replace("workspace", [
+	"id" => "fx-wp-w1",
+	"folder" => "fx-wp-alpha",
+	"title" => "Alpha",
+	"sort" => 1,
+]);
+$db->replace("workspace", [
+	"id" => "fx-wp-w2",
+	"folder" => "fx-wp-beta",
+	"sort" => 2,
+]);
+
+// A thread with a live Claude session, for threads.phpt.
+$db->replace("live_session", [
+	"thread_id" => "fx-th-live",
+	"state" => "active",
+]);

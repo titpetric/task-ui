@@ -27,6 +27,9 @@ class Folders {
 	/** here is the folder of the page being read. */
 	var $here = "";
 
+	/** counts is the projects and the folders below them of each workspace, by its folder. */
+	var $counts = [];
+
 	/** running is the ID of the run in progress of a job, by the job's key. */
 	var $running = [];
 
@@ -83,12 +86,40 @@ class Folders {
 		$pins = $this->pins($folders);
 		$placed = $this->placed($limited, $pins);
 		$this->warm($this->places($placed));
+		$this->counts = $this->tally($placed);
 
 		$groups = $this->group($placed, 0, true);
 		$out = [];
 
 		foreach ($this->ordered($groups) as $group) {
 			$out[] = $this->scope($group);
+		}
+
+		return $out;
+	}
+
+	/** tally counts the projects of each workspace and the folders below them. */
+	function tally($folders) {
+		$out = [];
+
+		foreach ($folders as $folder) {
+			$id = Row::text($folder, "id");
+			$workspace = $this->workspaceOf($id);
+
+			if (!isset($out[$workspace])) {
+				$out[$workspace] = ["projects" => 0, "folders" => 0];
+			}
+
+			if ($id === $workspace) {
+				continue;
+			}
+
+			if ($this->projectOf($id) === $id) {
+				$out[$workspace]["projects"]++;
+				continue;
+			}
+
+			$out[$workspace]["folders"]++;
 		}
 
 		return $out;
@@ -680,6 +711,7 @@ class Folders {
 			"badTitle" => $said,
 			"count" => $own,
 			"counted" => $own > 0,
+			"hidden" => false,
 		];
 	}
 

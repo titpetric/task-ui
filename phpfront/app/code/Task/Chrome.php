@@ -261,6 +261,103 @@ class Chrome {
 	}
 
 	/**
+	 * workspaceHere is the workspace the page is about, "" for a page about no
+	 * place and Route::INTERNAL for the root.
+	 */
+	function workspaceHere() {
+		return $this->folder === "" ? "" : Folders::workspaceIn($this->folder, $this->workspaces());
+	}
+
+	/**
+	 * spaces is the workspace picker's list: each workspace the tree holds a
+	 * project of, ordered as the sidebar lists them, with the projects and the
+	 * folders below them and the one the page is about picked.
+	 */
+	function spaces() {
+		$this->folderTree();
+
+		$counts = $this->built->counts;
+		$here = $this->workspaceHere();
+		$ranks = Workspace::ranked($this->workspaces());
+
+		if ($here !== "" && !isset($counts[$here])) {
+			$counts[$here] = ["projects" => 0, "folders" => 0];
+		}
+
+		$ids = array_keys($counts);
+		usort($ids, function($one, $other) use ($ranks) {
+			if ($one === $other) {
+				return 0;
+			}
+
+			if ($one === Route::INTERNAL) {
+				return -1;
+			}
+
+			if ($other === Route::INTERNAL) {
+				return 1;
+			}
+
+			return Folders::byRank($one, $other, $ranks);
+		});
+
+		$store = new Workspace($this->db);
+		$titles = $store->titles();
+		$spaces = [];
+		$selected = null;
+
+		foreach ($ids as $id) {
+			$count = $counts[$id];
+
+			if ($id !== $here && $count["projects"] === 0 && $count["folders"] === 0) {
+				continue;
+			}
+
+			$space = $this->space($id, $count, $titles);
+			$spaces[] = $space;
+
+			if ($id === $here) {
+				$selected = $space;
+			}
+		}
+
+		if ($selected === null && count($spaces) > 0) {
+			$selected = $spaces[0];
+		}
+
+		return [
+			"spaces" => $spaces,
+			"here" => $here,
+			"current" => $selected === null ? "" : $selected["id"],
+			"selected" => $selected,
+			"multiple" => count($spaces) > 1,
+		];
+	}
+
+	/** space is one workspace picker row: its title, counts and page. */
+	function space($id, $count, $titles) {
+		$title = isset($titles[$id]) ? $titles[$id] : "";
+
+		if ($title === "") {
+			$title = $id === Route::INTERNAL ? Route::crumbName(Route::INTERNAL) : $id;
+		}
+
+		$projects = $count["projects"];
+		$folders = $count["folders"];
+
+		return [
+			"id" => $id,
+			"title" => $title,
+			"icon" => "folder",
+			"projects" => $projects,
+			"folders" => $folders,
+			"projectsLabel" => $projects . " project" . ($projects === 1 ? "" : "s"),
+			"foldersLabel" => $folders . " folder" . ($folders === 1 ? "" : "s"),
+			"href" => Route::folderHref($id, $this->workspaces()),
+		];
+	}
+
+	/**
 	 * workflows is the list the sidebar draws under Workflows, built once a
 	 * request: deciding whether the reader may start one asks the host for a
 	 * job per step, and every page carries the list.
@@ -470,6 +567,7 @@ class Chrome {
 			"settings" => Sidebar::settings($this->access),
 			"sidebar" => $sidebar->items($this->access, $path),
 			"folders" => $this->folderTree(),
+			"workspacePicker" => $this->spaces(),
 			"workflows" => $this->workflows(),
 			"prompt" => $this->prompt === null ? Prompt::root() : $this->prompt,
 			"upload" => $this->upload(),

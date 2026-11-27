@@ -1,5 +1,5 @@
 {if $data_workspace.top}
-<details class="workspace{if $data_workspace.active} active{/if}" data-project="{data_workspace.id}" open>
+<details class="workspace{if $data_workspace.active} active{/if}" data-project="{data_workspace.id}"{if $chrome.workspacePicker.current && $data_workspace.id !== $chrome.workspacePicker.current} hidden{/if} open>
 	<summary{if $data_workspace.here} class="active"{/if} title="{data_workspace.title}">
 		<i class="ic ic-chev chev" aria-hidden="true"></i>
 		<a class="section{if $data_workspace.here} active{/if}" href="{base}{data_workspace.href}" data-folder="{data_workspace.id}">

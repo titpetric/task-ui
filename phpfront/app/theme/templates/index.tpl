@@ -10,6 +10,8 @@
 	<div class="shell{if $chrome.rail} has-rail{/if}">
 		<div class="menu-backdrop" id="menu-backdrop"></div>
 		<aside class="side" id="side">
+{eval $data = $chrome.workspacePicker}
+{include components/sidebar-workspace-picker.tpl}
 {eval $data = $chrome.sidebar}
 {include components/sidebar-menu.tpl}
 {eval $data = $chrome.folders}

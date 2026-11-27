@@ -1,7 +1,8 @@
 <?php $_v=&$this->vars;?>
 				<div class="project<?php if($_v['data_project']['active']){?>
  active<?php }?>" data-project="<?php echo htmlspecialchars($_v['data_project']['id'], ENT_QUOTES);?>
-">
+"<?php if($_v['data_project']['hidden']){?>
+ hidden<?php }?>>
 					<a class="section<?php if($_v['data_project']['here']){?>
  active<?php }?>" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES); echo htmlspecialchars($_v['data_project']['href'], ENT_QUOTES);?>
 " data-folder="<?php echo htmlspecialchars($_v['data_project']['id'], ENT_QUOTES);?>

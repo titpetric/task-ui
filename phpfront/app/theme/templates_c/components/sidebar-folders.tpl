@@ -4,7 +4,8 @@
 
 <details class="workspace<?php if($_v['data_workspace']['active']){?>
  active<?php }?>" data-project="<?php echo htmlspecialchars($_v['data_workspace']['id'], ENT_QUOTES);?>
-" open>
+"<?php if($_v['chrome']['workspacePicker']['current'] && $_v['data_workspace']['id'] !== $_v['chrome']['workspacePicker']['current']){?>
+ hidden<?php }?> open>
 	<summary<?php if($_v['data_workspace']['here']){?>
  class="active"<?php }?> title="<?php echo htmlspecialchars($_v['data_workspace']['title'], ENT_QUOTES);?>
 ">
@@ -26,7 +27,8 @@
 <?php if(!empty($_v['data_workspace']['projects']))foreach($_v['data_workspace']['projects'] as $_v['project']){?><?php $_v['data_project'] = $_v['project'];?>
 				<div class="project<?php if($_v['data_project']['active']){?>
  active<?php }?>" data-project="<?php echo htmlspecialchars($_v['data_project']['id'], ENT_QUOTES);?>
-">
+"<?php if($_v['data_project']['hidden']){?>
+ hidden<?php }?>>
 					<a class="section<?php if($_v['data_project']['here']){?>
  active<?php }?>" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES); echo htmlspecialchars($_v['data_project']['href'], ENT_QUOTES);?>
 " data-folder="<?php echo htmlspecialchars($_v['data_project']['id'], ENT_QUOTES);?>
@@ -51,7 +53,8 @@
 <?php }else{if(!empty($_v['data_workspace']['projects']))foreach($_v['data_workspace']['projects'] as $_v['project']){?><?php $_v['data_project'] = $_v['project'];?>
 				<div class="project<?php if($_v['data_project']['active']){?>
  active<?php }?>" data-project="<?php echo htmlspecialchars($_v['data_project']['id'], ENT_QUOTES);?>
-">
+"<?php if($_v['data_project']['hidden']){?>
+ hidden<?php }?>>
 					<a class="section<?php if($_v['data_project']['here']){?>
  active<?php }?>" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES); echo htmlspecialchars($_v['data_project']['href'], ENT_QUOTES);?>
 " data-folder="<?php echo htmlspecialchars($_v['data_project']['id'], ENT_QUOTES);?>
@@ -71,10 +74,10 @@
 </small><?php }?>
 					</a>
 				</div>
-<?php } }}else{ $_v['data_project'] = $_v['group'];?>
-				<div class="project<?php if($_v['data_project']['active']){?>
+<?php } }}else{ $_v['data_project'] = $_v['group']; if($_v['chrome']['workspacePicker']['current'] && $_v['chrome']['workspacePicker']['current'] !== "internal"){ $_v['data_project']["hidden"] = true; }?>				<div class="project<?php if($_v['data_project']['active']){?>
  active<?php }?>" data-project="<?php echo htmlspecialchars($_v['data_project']['id'], ENT_QUOTES);?>
-">
+"<?php if($_v['data_project']['hidden']){?>
+ hidden<?php }?>>
 					<a class="section<?php if($_v['data_project']['here']){?>
  active<?php }?>" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES); echo htmlspecialchars($_v['data_project']['href'], ENT_QUOTES);?>
 " data-folder="<?php echo htmlspecialchars($_v['data_project']['id'], ENT_QUOTES);?>
@@ -102,4 +105,5 @@
 /settings/projects/new">Add a git repository</a><?php }else{?>
 Add a git repository in Settings<?php }?>. Put a folder with jobs under the root.</div>
 <?php }?>
+				<div class="empty" data-workspace-empty hidden>No projects in this workspace.</div>
 			</nav>

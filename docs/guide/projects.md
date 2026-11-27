@@ -5,7 +5,7 @@ Below the views, the sidebar lists what there is to run, as a tree:
 - a **project** (the branch icon) is a folder at the top of the root, most often a git checkout;
 - under it, its own **jobs**, then the **folders** inside it (the folder icon), each with its jobs.
 
-Every job has a play button and is one click from anywhere; a job that runs has an eye instead, to watch it. A project folds on its chevron, and this browser remembers the folded ones. The project of the page you are on stays open.
+Every job has a play button and is one click from anywhere; a job that runs has an eye instead, to watch it. A project folds on its chevron, and this browser remembers the folded ones. The project of the page you are on stays open. The workspace picker above the tree narrows it to the workspace you pick (see [Workspaces](workspaces.md#in-the-sidebar)).
 
 ## What the sidebar lists
 

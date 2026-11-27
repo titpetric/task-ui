@@ -1,9 +1,10 @@
 			<nav class="folders">
 {foreach $data as $group}
 {if $group.workspace}{eval $data_workspace = $group}{include components/sidebar-workspace.tpl}
-{else}{eval $data_project = $group}{include components/sidebar-project.tpl}
+{else}{eval $data_project = $group}{if $chrome.workspacePicker.current && $chrome.workspacePicker.current !== "internal"}{eval $data_project["hidden"] = true}{/if}{include components/sidebar-project.tpl}
 {/if}
 {else}
 				<div class="empty">No folders yet. {if $chrome.can['project/edit']}<a href="{base}/settings/projects/new">Add a git repository</a>{else}Add a git repository in Settings{/if}. Put a folder with jobs under the root.</div>
 {/foreach}
+				<div class="empty" data-workspace-empty hidden>No projects in this workspace.</div>
 			</nav>

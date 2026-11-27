@@ -29,8 +29,6 @@ echo $old->name(), " ", $old->title(), "\n";
 
 // A thread's live session is read by its ID; the list of working threads is
 // the same word elsewhere and reads no session.
-Task\DB::writer()->replace("live_session", ["thread_id" => "fx-th-live", "state" => "active"]);
-
 $store = new Task\Threads\Notes;
 
 echo $store->session("fx-th-live"), " [", $store->session("fx-th-none"), "] ", count($store->live(0)), "\n";

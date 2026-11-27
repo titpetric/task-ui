@@ -6211,6 +6211,87 @@
   var sideTree = document.querySelector("nav.folders");
   if (sideTree) bindFolds(sideTree);
 
+  // The workspace picker narrows the folder tree to one workspace, remembers
+  // the choice in this browser, and lets the page's own workspace win.
+  var picker = document.querySelector("[data-workspace-picker]");
+  var WORKSPACE = "task-ui.workspace." + (document.body.dataset.me || "");
+  function pickWorkspace(id) {
+    if (!picker || !sideTree) return null;
+    var chosen = null;
+    picker.querySelectorAll("[data-workspace-pick]").forEach(function (option) {
+      var on = option.dataset.workspacePick === id;
+      option.classList.toggle("selected", on);
+      if (on) {
+        option.setAttribute("aria-current", "true");
+        chosen = option;
+      } else {
+        option.removeAttribute("aria-current");
+      }
+    });
+    if (!chosen) return null;
+    var title = picker.querySelector("[data-workspace-title]");
+    var projects = picker.querySelector("[data-workspace-projects]");
+    var folders = picker.querySelector("[data-workspace-folders]");
+    if (title) title.textContent = chosen.dataset.workspaceTitle;
+    if (projects) projects.textContent = chosen.dataset.workspaceProjects;
+    if (folders) folders.textContent = chosen.dataset.workspaceFolders;
+    var shown = 0;
+    Array.prototype.forEach.call(sideTree.children, function (node) {
+      if (node.classList.contains("project")) {
+        node.hidden = id !== "internal";
+        if (!node.hidden) shown++;
+        return;
+      }
+      if (!node.classList.contains("workspace")) return;
+      node.hidden = node.dataset.project !== id;
+      if (!node.hidden) shown += node.querySelectorAll(".project").length;
+    });
+    var empty = sideTree.querySelector("[data-workspace-empty]");
+    if (empty) empty.hidden = shown > 0;
+    picker.dataset.workspaceCurrent = id;
+    return chosen;
+  }
+  if (picker && sideTree) {
+    var spaces = picker.querySelectorAll("[data-workspace-pick]");
+    var here = picker.dataset.workspaceHere || "";
+    var saved = "";
+    try { saved = localStorage.getItem(WORKSPACE) || ""; } catch (e) { saved = ""; }
+    var remembered = Array.prototype.some.call(spaces, function (option) {
+      return option.dataset.workspacePick === saved;
+    });
+    var current = here || (remembered ? saved : picker.dataset.workspaceCurrent);
+    if (pickWorkspace(current) && here) {
+      try { localStorage.setItem(WORKSPACE, current); } catch (e) { /* no storage */ }
+    }
+    var switcher = picker.querySelector("details.workspace-switch");
+    picker.addEventListener("click", function (event) {
+      var option = event.target.closest("[data-workspace-pick]");
+      if (!option) return;
+      event.preventDefault();
+      var id = option.dataset.workspacePick;
+      pickWorkspace(id);
+      try { localStorage.setItem(WORKSPACE, id); } catch (e) { /* no storage */ }
+      if (switcher) {
+        switcher.removeAttribute("open");
+        switcher.querySelector("summary").focus();
+      }
+    });
+    if (switcher) {
+      document.addEventListener("click", function (event) {
+        if (switcher.open && !picker.contains(event.target)) switcher.removeAttribute("open");
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && switcher.open) {
+          switcher.removeAttribute("open");
+          switcher.querySelector("summary").focus();
+        }
+      });
+    }
+    document.addEventListener("taskui:folders", function () {
+      pickWorkspace(picker.dataset.workspaceCurrent);
+    });
+  }
+
   // Pin and Unpin, items of a [...] menu, put a folder or a job in the
   // sidebar or take it out, then draw the sidebar's tree again from the
   // page, and every Pin item of the page with it, so the next click
@@ -6234,6 +6315,7 @@
           if (sideTree && tree) {
             sideTree.innerHTML = tree.innerHTML;
             bindFolds(sideTree);
+            document.dispatchEvent(new CustomEvent("taskui:folders"));
           }
           document.querySelectorAll("button[data-pin-key]").forEach(function (old) {
             var key = old.dataset.pinKey;

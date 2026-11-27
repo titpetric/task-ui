@@ -1,0 +1,118 @@
+/* .workspace-picker is the workspace switch at the top of the sidebar. */
+.workspace-picker {
+  position: relative;
+  margin: 0 0.55rem 0.7rem;
+}
+
+.workspace-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ink-2);
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+
+  &::marker,
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  & > .ic:first-child {
+    width: 1.05rem;
+    height: 1.05rem;
+    color: var(--signal);
+  }
+
+  & .ic.chev {
+    margin-inline-start: 0.1rem;
+  }
+
+  &:hover {
+    border-color: var(--line-2);
+    background: var(--ink-3);
+  }
+}
+
+.workspace-pick.single {
+  cursor: default;
+}
+
+.workspace-switch[open] > .workspace-pick {
+  border-color: var(--signal);
+}
+
+.workspace-pick-text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.05rem;
+  text-align: start;
+}
+
+.workspace-pick-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.workspace-pick-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+}
+
+.workspace-options {
+  position: absolute;
+  z-index: 50;
+  inset-inline: 0;
+  top: calc(100% + 0.3rem);
+  max-height: min(24rem, 60vh);
+  overflow-y: auto;
+  padding: 0.25rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--ink-1);
+  box-shadow: var(--shadow-pop);
+}
+
+.workspace-option {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: var(--radius);
+  color: var(--text-dim);
+
+  & > .ic {
+    width: 1.05rem;
+    height: 1.05rem;
+    color: var(--text-faint);
+  }
+
+  &:hover {
+    background: var(--ink-2);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  &:hover > .ic {
+    color: var(--text);
+  }
+
+  &.selected {
+    background: var(--signal-wash);
+    color: var(--text);
+  }
+
+  &.selected > .ic {
+    color: var(--signal);
+  }
+}

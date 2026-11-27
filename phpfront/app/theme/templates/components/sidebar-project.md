@@ -19,6 +19,7 @@ nothing under it.
 | `badTitle` | string | What that badge says on a mouse-over                      |
 | `count`    | int    | How many jobs the project's own pipeline declares         |
 | `counted`  | bool   | Whether to draw the count at all                          |
+| `hidden`   | bool   | Whether the workspace picker starts with it hidden        |
 
 A project whose directory declares no job is a row all the same, drawn from
 its ID: the sidebar lists the workspaces and their projects, and the jobs of a
