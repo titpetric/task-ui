@@ -5,6 +5,7 @@ description: The threads module names itself, its icon and the tables its docs r
 
 require "modules/threads/mod_threads.php";
 require "modules/threads/mod_notes.php";
+require "modules/threads/storage/Notes.php";
 
 $mod = new mod_threads;
 
@@ -25,6 +26,14 @@ echo substr(mod_threads::lead("a<b"), strlen(mod_threads::LEAD)), "\n";
 $old = new mod_notes;
 
 echo $old->name(), " ", $old->title(), "\n";
+
+// A thread's live session is read by its ID; the list of working threads is
+// the same word elsewhere and reads no session.
+Task\DB::writer()->replace("live_session", ["thread_id" => "fx-th-live", "state" => "active"]);
+
+$store = new Task\Threads\Notes;
+
+echo $store->session("fx-th-live"), " [", $store->session("fx-th-none"), "] ", count($store->live(0)), "\n";
 ---
 threads Threads note
 note,note_event,note_participant,live_session,live_turn,run,user
@@ -33,3 +42,4 @@ true
  Name <span class="mention">@claude</span> to start the agent on a thread, and reply to follow up: a reply goes to it without naming it again.
  Name <span class="mention">@a&lt;b</span> to start the agent on a thread, and reply to follow up: a reply goes to it without naming it again.
 threads Threads
+active [] 0

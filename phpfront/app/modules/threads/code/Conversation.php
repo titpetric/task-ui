@@ -61,7 +61,7 @@ class Conversation {
 		$head->menu($menu->data());
 		$seen = new \Task\Seen($chrome);
 		$status = self::status($note, $work, $chrome, $under);
-		$live = $store->live($note->getId());
+		$live = $store->session($note->getId());
 		$meta = self::meta($note, $agent, $chat);
 
 		if ($live === "active") {
