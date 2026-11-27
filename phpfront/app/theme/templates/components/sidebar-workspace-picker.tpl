@@ -1,5 +1,5 @@
 {if $data.spaces}
-			<div class="workspace-picker" data-workspace-picker data-workspace-here="{data.here}" data-workspace-current="{data.current}">
+			<div class="workspace-picker">
 {if $data.multiple}
 				<details class="workspace-switch">
 					<summary class="workspace-pick" title="Switch workspace" aria-label="Switch workspace">
@@ -12,7 +12,7 @@
 					</summary>
 					<div class="workspace-options" role="menu">
 {foreach $data.spaces as $space}
-						<a class="workspace-option{if $space.id == $data.current} selected{/if}" href="{base}{space.href}" data-workspace-pick="{space.id}" data-workspace-title="{space.title}" data-workspace-projects="{space.projectsLabel}" data-workspace-folders="{space.foldersLabel}" role="menuitem"{if $space.id == $data.current} aria-current="true"{/if}>
+						<a class="workspace-option{if $space.id == $data.current} selected{/if}" href="{base}{space.href}" role="menuitem"{if $space.id == $data.current} aria-current="true"{/if}>
 							<i class="ic ic-{space.icon}" aria-hidden="true"></i>
 							<span class="workspace-pick-text">
 								<span class="workspace-pick-title">{space.title}</span>

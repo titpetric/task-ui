@@ -105,5 +105,6 @@
 /settings/projects/new">Add a git repository</a><?php }else{?>
 Add a git repository in Settings<?php }?>. Put a folder with jobs under the root.</div>
 <?php }?>
-				<div class="empty" data-workspace-empty hidden>No projects in this workspace.</div>
+				<div class="empty" data-workspace-empty<?php if($_v['chrome']['workspacePicker']['selected'] && $_v['chrome']['workspacePicker']['selected']['projects'] > 0){?>
+ hidden<?php }?>>No projects in this workspace.</div>
 			</nav>

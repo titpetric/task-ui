@@ -6,5 +6,5 @@
 {else}
 				<div class="empty">No folders yet. {if $chrome.can['project/edit']}<a href="{base}/settings/projects/new">Add a git repository</a>{else}Add a git repository in Settings{/if}. Put a folder with jobs under the root.</div>
 {/foreach}
-				<div class="empty" data-workspace-empty hidden>No projects in this workspace.</div>
+				<div class="empty" data-workspace-empty{if $chrome.workspacePicker.selected && $chrome.workspacePicker.selected.projects > 0} hidden{/if}>No projects in this workspace.</div>
 			</nav>
