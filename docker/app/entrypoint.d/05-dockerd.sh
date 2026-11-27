@@ -27,7 +27,8 @@ if grep -q " /var/run/docker.sock " /proc/self/mountinfo; then
 	exit 0
 fi
 
-rm -f /var/run/docker.sock
+# A restart keeps the filesystem: the stale pid file names this boot's process.
+rm -f /var/run/docker.sock /var/run/docker.pid
 
 dockerd >/var/log/dockerd.log 2>&1 &
 
