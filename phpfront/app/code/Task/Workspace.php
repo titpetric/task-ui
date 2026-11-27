@@ -52,7 +52,7 @@ class Workspace {
 
 	/** folders is the folder of every named workspace, in the sidebar's order. */
 	function folders() {
-		return $this->store->folders();
+		return Host::workspaces($this->store->folders());
 	}
 
 	/**
@@ -64,7 +64,7 @@ class Workspace {
 	 * workspace's do, and the settings count the rows themselves.
 	 */
 	function names() {
-		return $this->store->names();
+		return Host::workspaces($this->store->names());
 	}
 
 	/**

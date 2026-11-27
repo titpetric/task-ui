@@ -117,6 +117,14 @@ func Bind(rt *runner.Runtime, opts Options, static *assets.Tree) {
 		return job(opts.Host.Job(ctx, folder, dir, id)), nil
 	})
 
+	// Workspaces lists the named workspaces of the root, the folders found there included.
+	rt.RegisterFunc(HostClass+"::workspaces", func(ctx context.Context, named any) (*model.Array, error) {
+		if opts.Host == nil {
+			return texts(nil), nil
+		}
+		return texts(opts.Host.Workspaces(ctx, names(named))), nil
+	})
+
 	// The directories right inside a named workspace's src, as folder IDs.
 	// A checkout with no pipeline file is in no catalogue and still has a
 	// page, and the sidebar lists it beside the catalogue's folders. The

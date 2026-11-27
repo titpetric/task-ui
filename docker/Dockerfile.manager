@@ -53,11 +53,11 @@ COPY usr/local/bin/manager-entrypoint.sh /usr/local/bin/manager-entrypoint.sh
 COPY usr/local/bin/task-ui-dev /usr/local/bin/task-ui-dev
 COPY etc/ssh/ssh_config /etc/ssh/ssh_config
 
-RUN mkdir -p /work/src /work/home /data /keys /app/.docker /app/bin /app/run \
+RUN mkdir -p /work/titpetric/src /work/home /data /keys /app/.docker /app/bin /app/run \
 	&& chmod 700 /keys /app/.docker \
 	&& printf 'export PATH=/go/bin:$PATH\n' > /etc/profile.d/go-path.sh
 
-# /work/src/task-ui is the mounted checkout. A .tpl edit is read from it on
+# /work/titpetric/src/task-ui is the mounted checkout. A .tpl edit is read from it on
 # the next request; task-ui-dev reload rebuilds the binary and restarts.
 ENV HOME=/app \
 	GOPATH=/go \
@@ -68,15 +68,15 @@ ENV HOME=/app \
 	TASK_UI_WORKSPACE=/work \
 	TASK_UI_DATA=/data \
 	TASK_UI_SSH_DIR=/keys \
-	TASK_UI_PHP_FRONT=/work/src/task-ui/phpfront/app \
+	TASK_UI_PHP_FRONT=/work/titpetric/src/task-ui/phpfront/app \
 	TASK_UI_URL=https://task.localhost \
-	TASK_UI_CHECKOUT=/work/src/task-ui \
+	TASK_UI_CHECKOUT=/work/titpetric/src/task-ui \
 	TASK_UI_HOST_DATA=/data \
 	GIT_CONFIG_GLOBAL=/data/gitconfig \
 	COMPOSER_ALLOW_SUPERUSER=1 \
 	COMPOSER_HOME=/go/composer
 
-WORKDIR /work/src/task-ui
+WORKDIR /work/titpetric/src/task-ui
 
 EXPOSE 3000
 

@@ -44,6 +44,10 @@ func (h *host) Projects(_ context.Context, workspace string) []string {
 	return []string{"malta/deploy"}
 }
 
+func (h *host) Workspaces(_ context.Context, named []string) []string {
+	return named
+}
+
 func (h *host) FolderDir(_ context.Context, id string, workspaces []string) string {
 	if id == "infra" {
 		return "/src/infra"

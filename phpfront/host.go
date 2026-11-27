@@ -32,6 +32,9 @@ type Host interface {
 	// checkout with no pipeline file is in no catalogue and still has a page.
 	Projects(ctx context.Context, workspace string) []string
 
+	// Workspaces lists the named workspaces, the folders found under the root included.
+	Workspaces(ctx context.Context, named []string) []string
+
 	// FolderDir is the directory a folder ID names: the one the catalogue
 	// holds for it, else where the layout puts the project. Empty on an
 	// instance with no root. The named workspaces say which first segment

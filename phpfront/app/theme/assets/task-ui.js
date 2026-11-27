@@ -4172,6 +4172,12 @@
       });
       if (listed) openCheckout(listed.getAttribute("href"), listed.dataset.file);
     }
+
+    // A README opens on load, the home's on a workspace page: the place says what it is without a click.
+    if (!fileHash) {
+      var readme = document.querySelector('#home a[data-file="README.md"]') || document.querySelector('a[data-file="README.md"]');
+      if (readme) openCheckout(readme.getAttribute("href"), readme.dataset.file);
+    }
   }
 
   // View on a workflow run opens its pipeline in a window: the run's page,
@@ -5069,9 +5075,8 @@
   window.taskUI.bell = { refresh: bellRefresh };
 
   // The header's place, as data-prompt-* names it, is where the orb's prompts
-  // go: a folder or a directory in it, a run, or the root, _. The header's own
-  // box is the search, and its page starts the run; this keeps taskUI.ask for
-  // the orb and follows the thread over the notes topic.
+  // go: a folder or a directory in it, a run, or the root, _. taskUI.ask starts
+  // the run, and this follows the thread over the notes topic.
   var headerTop = document.querySelector("header.top[data-prompt-folder]");
   if (headerTop) {
     var here = {

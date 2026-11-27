@@ -139,7 +139,7 @@ func (c *Catalogue) Home(dir string) string {
 		return ""
 	}
 	named, _ := c.Workspaces.Folders(context.Background())
-	workspace, ok := folder.Workspace(root, named, dir)
+	workspace, ok := folder.Workspace(root, folder.ScanWorkspaces(root, named), dir)
 	if !ok {
 		return ""
 	}

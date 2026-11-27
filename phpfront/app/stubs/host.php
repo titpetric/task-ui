@@ -859,6 +859,11 @@ class Host {
 	 * $workspaces is the folder of each workspace row, in the order the
 	 * settings list them.
 	 */
+	/** The named workspaces of the root, the folders found under it included. */
+	static function workspaces($named) {
+		return $named;
+	}
+
 	static function entries($workspaces) {
 		return self::$entries;
 	}

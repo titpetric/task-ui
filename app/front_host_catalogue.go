@@ -100,6 +100,14 @@ func (h *FrontHost) FolderDir(_ context.Context, id string, workspaces []string)
 	return folder.Dir(h.Root, workspaces, id)
 }
 
+// Workspaces returns the named workspaces of the root, the folders found there included.
+func (h *FrontHost) Workspaces(_ context.Context, named []string) []string {
+	if h.Root == "" {
+		return named
+	}
+	return folder.ScanWorkspaces(h.Root, named)
+}
+
 // FolderDirs is FolderDir of every ID a tree draws, in one crossing: the
 // catalogue's list is indexed once and the layout answers the IDs no folder of
 // it holds, so a tree of fifty rows costs one scan.

@@ -17,11 +17,12 @@ services:
       caddy: task.localhost
       caddy.reverse_proxy: "{{upstreams 3000}}"
     volumes:
-    - ..:/work/src/task-ui
+    - ..:/work/titpetric/src/task-ui
     - ${HOME}/.ssh:/root/.ssh:ro
     - ../data:/data
     - ../keys:/keys
     - manager-home:/work/home
+    - manager-workspace:/work/titpetric/home
     - manager-go:/go
     - manager-dockerlib:/var/lib/docker
     environment:
@@ -33,5 +34,6 @@ networks:
 
 volumes:
   manager-home:
+  manager-workspace:
   manager-go:
   manager-dockerlib:

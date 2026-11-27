@@ -28,6 +28,14 @@ git config --file /data/gitconfig --replace-all core.pager cat
 # A run's environment may not carry GIT_CONFIG_GLOBAL, so it reads this copy.
 cp /data/gitconfig /etc/gitconfig
 
+# The workspace home says what the workspace is: the repository the checkout came from.
+home_dir="$TASK_UI_WORKSPACE/titpetric/home"
+mkdir -p "$home_dir"
+if [ ! -d "$home_dir/.git" ]; then
+	git clone --depth 1 https://github.com/titpetric/task-ui.git "$home_dir" ||
+		echo "manager: the workspace home clone failed; /f/titpetric has no README" >&2
+fi
+
 bin=/app/bin/task-ui
 next=/app/bin/task-ui.next
 reload=/app/run/reload

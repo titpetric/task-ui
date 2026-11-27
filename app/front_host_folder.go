@@ -309,7 +309,7 @@ func frontTime(at time.Time) string {
 	if at.IsZero() {
 		return ""
 	}
-	return at.Format(frontStamp)
+	return at.UTC().Format(frontStamp)
 }
 
 // ModTime is when a directory last changed, as Task\Clock reads a stamp.

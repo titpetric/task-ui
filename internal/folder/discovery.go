@@ -123,8 +123,7 @@ func (d *Discovery) HoursOf(workspace string) string {
 	return d.hours()[workspace]
 }
 
-// named returns the folders of the named workspaces, which tell a
-// workspace's project from a project of _ with a folder inside it.
+// named returns the folders of the named workspaces, the ones found under the root included.
 func (d *Discovery) named() []string {
 	var named []string
 	for _, cfg := range d.Workspaces {
@@ -132,7 +131,7 @@ func (d *Discovery) named() []string {
 			named = append(named, cfg.ID)
 		}
 	}
-	return named
+	return ScanWorkspaces(d.Root, named)
 }
 
 // configured loads the folder a configuration names: a directory, a

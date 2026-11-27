@@ -439,7 +439,7 @@ func (m *Manager) dirOf(ctx context.Context, id string) string {
 	if m.opts.Workspaces != nil {
 		named, _ = m.opts.Workspaces.Folders(ctx)
 	}
-	return folder.Dir(m.opts.Root, named, id)
+	return folder.Dir(m.opts.Root, folder.ScanWorkspaces(m.opts.Root, named), id)
 }
 
 // workspaceID returns the ID of the workspace row of a folder, "" for

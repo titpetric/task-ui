@@ -31,6 +31,15 @@ func (c catalogue) Find(id string) *folder.Folder {
 }
 
 // Whoami is the name the Guard resolved; nobody signed in is "".
+// TestFrontTime holds the stamp Task\Clock reads: a zone name, never a numeric one.
+func TestFrontTime(t *testing.T) {
+	t.Parallel()
+	at, err := time.Parse(time.RFC3339, "2026-11-27T20:57:57+01:00")
+	assert.NoError(t, err)
+	assert.Equal(t, "2026-11-27 19:57:57 +0000 UTC", frontTime(at))
+	assert.Equal(t, "", frontTime(time.Time{}))
+}
+
 func TestFrontHost_Whoami(t *testing.T) {
 	t.Parallel()
 
