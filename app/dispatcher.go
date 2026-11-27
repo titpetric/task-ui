@@ -49,7 +49,7 @@ func (d *Dispatcher) Dispatch(ctx context.Context, root, comment, action, folder
 	}
 	// model.Default is the root folder, where a prompt with no folder of
 	// its own runs: a module is not a checkout and has no folder.
-	asked, err := d.Board.AskAs(ctx, user, "", model.Default, body, note.Spoken{}, "", origin(root, action))
+	asked, err := d.Board.AskAs(ctx, user, "", model.Default, body, note.Spoken{}, "", origin(root))
 	if err != nil {
 		return "", err
 	}
@@ -77,11 +77,8 @@ func (d *Dispatcher) prompt(root, comment, action, folder string) (string, error
 	return strings.Join(parts, "\n\n"), nil
 }
 
-// origin returns search for the header's question and module:<name> for any other action.
-func origin(root, action string) string {
-	if filepath.Base(action) == "search.md" {
-		return "search"
-	}
+// origin returns module:<name> for the module whose prompt a run reads.
+func origin(root string) string {
 	return "module:" + filepath.Base(filepath.Clean(root))
 }
 

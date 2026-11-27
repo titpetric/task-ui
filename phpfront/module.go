@@ -16,7 +16,7 @@ var ErrName = errors.New("a module name is vendor/plugin")
 // ModuleRule is the permission a module's sidebar row needs unless it sets one.
 const ModuleRule = "module"
 
-// Module is what a modinfo.php registers: the name that decides its link and
+// Module is the value a modinfo.php registers: the name that decides its link and
 // its row in the module table, the directory holding it, and what the sidebar
 // shows. A PHP script builds one with `new Task\Module` and fills it through
 // the setters, so every field has one.
@@ -47,10 +47,12 @@ type Module struct {
 
 	// Sidebar is whether the module's row belongs in the sidebar, and
 	// SidebarHref the link it opens. SidebarRule is the permission the row
-	// needs. A module that never enables one is served but not listed.
-	Sidebar     bool
-	SidebarHref string
-	SidebarRule string
+	// needs, and SidebarNeeds the configuration it waits for. A module that
+	// never enables one is served but not listed.
+	Sidebar      bool
+	SidebarHref  string
+	SidebarRule  string
+	SidebarNeeds string
 }
 
 // NewModule returns the empty module `new Task\Module` builds, which names
@@ -98,6 +100,9 @@ func (m *Module) SetSideBarHref(href string) { m.SidebarHref = strings.TrimSpace
 // SetSideBarRule sets the permission the sidebar row needs.
 func (m *Module) SetSideBarRule(rule string) { m.SidebarRule = strings.TrimSpace(rule) }
 
+// SetSideBarNeeds sets the configuration the sidebar row waits for: claude, beszel or empty.
+func (m *Module) SetSideBarNeeds(needs string) { m.SidebarNeeds = strings.TrimSpace(needs) }
+
 // GetSidebar reports whether the module enabled a sidebar row.
 func (m *Module) GetSidebar() bool { return m.Sidebar }
 
@@ -111,6 +116,9 @@ func (m *Module) GetSideBarHref() string {
 
 // GetSideBarRule returns the permission the sidebar row needs.
 func (m *Module) GetSideBarRule() string { return m.SidebarRule }
+
+// GetSideBarNeeds returns the configuration the sidebar row waits for.
+func (m *Module) GetSideBarNeeds() string { return m.SidebarNeeds }
 
 // GetTitle returns the title of the sidebar row.
 func (m *Module) GetTitle() string { return m.Label() }
@@ -137,8 +145,8 @@ func (m *Module) Href() string {
 	return ""
 }
 
-// ProjectLimit is how long a migration project name may be: the column
-// mig records one in holds sixteen characters.
+// ProjectLimit bounds a migration project name: the column mig records one in
+// holds sixteen characters.
 const ProjectLimit = 16
 
 // Project is the migration project name the module's schema is applied under.

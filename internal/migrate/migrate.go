@@ -8,6 +8,7 @@
 // Each file lives with the code that owns its table, and nowhere else:
 //
 //	phpfront/app/modules/<name>/schema/   the tables a module's pages own
+//	feature/search/schema/                the documentation index
 //	keystore/schema/                      the keys and who may read them
 //	phpfront/schema/                      the module registry
 //

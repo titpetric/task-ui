@@ -47,7 +47,7 @@ type App struct {
 	Board *note.Board
 	// Meetings are the rooms of the orb.
 	Meetings *meeting.Service
-	// Search indexes documentation and job targets for the search page and MCP.
+	// Search indexes documentation and job targets for the API and MCP.
 	Search *search.Indexer
 	// UsersFile is the password file, nil when there is none.
 	UsersFile *UsersFile
@@ -200,6 +200,9 @@ func (a *App) Serve(ctx context.Context, ln net.Listener) error {
 	slog.Info("task-ui listening", "addr", addr, "root", a.Config.Root)
 
 	go a.Scheduler.Run(ctx)
+	if err := a.Search.Trigger(ctx); err != nil {
+		slog.Error("the search index did not start", "err", err)
+	}
 	a.Meetings.Start(ctx)
 	if a.UsersFile != nil {
 		go a.UsersFile.Watch(ctx, a.Storage.Users, a.Storage.Passwords, func(err error) { slog.Error("re-reading the password file", "err", err) })

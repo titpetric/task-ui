@@ -18,6 +18,7 @@ class Module {
 	public $sidebar = false;
 	public $sidebarHref = "";
 	public $sidebarRule = "module";
+	public $sidebarNeeds = "";
 
 	function setName($name) {
 		$half = explode("/", $name);
@@ -57,6 +58,10 @@ class Module {
 		$this->sidebarRule = trim($rule);
 	}
 
+	function setSideBarNeeds($needs) {
+		$this->sidebarNeeds = trim($needs);
+	}
+
 	function getSidebar() {
 		return $this->sidebar;
 	}
@@ -67,6 +72,10 @@ class Module {
 
 	function getSideBarRule() {
 		return $this->sidebarRule;
+	}
+
+	function getSideBarNeeds() {
+		return $this->sidebarNeeds;
 	}
 
 	function getTitle() {

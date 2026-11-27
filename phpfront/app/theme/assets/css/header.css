@@ -110,37 +110,6 @@ header.top .spacer {
   flex: 1;
 }
 
-/* The header's search takes the width the prompt took, and posts to the search page. */
-header.top .header-search {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  align-self: stretch;
-  margin: 0 0.75rem;
-
-  & input {
-    width: 100%;
-    min-width: 0;
-    padding: 0.35rem 0.75rem;
-    border: 1px solid var(--line-2);
-    border-radius: var(--radius);
-    background: var(--ink-1);
-    color: var(--text);
-    font-family: var(--font);
-    font-size: var(--fs-sm);
-
-    &:focus {
-      border-color: var(--signal);
-      outline: 2px solid var(--signal-wash);
-    }
-
-    &::placeholder {
-      color: var(--text-faint);
-    }
-  }
-}
-
 /* header.login-top centres the bar on the page that has nobody signed in. */
 header.login-top {
   justify-content: center;

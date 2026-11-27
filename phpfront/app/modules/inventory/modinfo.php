@@ -10,6 +10,7 @@ $module->setIcon("server");
 $module->enableSideBar();
 $module->setSideBarHref("/inventory");
 $module->setSideBarRule("");
+$module->setSideBarNeeds("beszel");
 $module->setTables(["host"]);
 
 return $module;

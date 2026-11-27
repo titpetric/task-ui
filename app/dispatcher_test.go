@@ -18,8 +18,7 @@ func TestNewDispatcher(t *testing.T) {
 // A module's prompt records the page its action names.
 func TestOrigin(t *testing.T) {
 	t.Parallel()
-	assert.Equal(t, "search", origin("/x/app", "prompts/search.md"))
-	assert.Equal(t, "module:refinement", origin("/x/modules/refinement/", "prompts/refinement.md"))
+	assert.Equal(t, "module:refinement", origin("/x/modules/refinement/"))
 }
 
 // Dispatch starts nothing on an instance with no board.

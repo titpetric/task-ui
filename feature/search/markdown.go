@@ -1,5 +1,5 @@
-// Package search indexes documentation and job targets for the search page and
-// the MCP tools that answer from them.
+// Package search indexes documentation and job targets for the API and the MCP
+// tools that answer from them.
 package search
 
 import (

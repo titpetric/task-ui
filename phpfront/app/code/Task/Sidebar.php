@@ -58,7 +58,7 @@ class Sidebar {
 		$out = [];
 
 		foreach (self::listing($this->modules, $this->all()) as $row) {
-			if ($row["hidden"] || !self::sees($row["rule"], $access, $settings)) {
+			if ($row["hidden"] || !self::ready($row["needs"]) || !self::sees($row["rule"], $access, $settings)) {
 				continue;
 			}
 
@@ -146,6 +146,7 @@ class Sidebar {
 				"title" => $module->getTitle(),
 				"icon" => self::icon($module->getIcon()),
 				"rule" => $module->getSideBarRule(),
+				"needs" => $module->getSideBarNeeds(),
 				"hidden" => $row !== null && $row->getHidden(),
 				"position" => $row === null ? 1000 + $index : $row->getPosition(),
 				"order" => $index,
@@ -215,6 +216,30 @@ class Sidebar {
 		}
 
 		return $access !== null && $access->allowed($rule);
+	}
+
+	/** ready reports whether the configuration a row waits for is in place. */
+	static function ready($needs) {
+		if ($needs === "") {
+			return true;
+		}
+
+		if ($needs === "claude") {
+			return Host::claude();
+		}
+
+		return self::configured($needs);
+	}
+
+	/** configured reports whether the named integration has every required setting. */
+	static function configured($id) {
+		foreach (Host::integrations() as $service) {
+			if ($service["id"] === $id) {
+				return $service["configured"];
+			}
+		}
+
+		return false;
 	}
 
 	/** settings reports whether any step of the settings opens for a user. */

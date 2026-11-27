@@ -1,10 +1,6 @@
 # Search
 
-The header field and the Search page ask an agent over the documentation and job targets of every project you can see.
-
-![Search](https://cdn.si/titpetric/task-ui/docs/assets/search-dark.png)
-
-The field follows the name at the top of every page. Type a question and press Enter: task-ui starts a Claude run that searches the index and lands on the [thread](notes.md) that answers it, where the working state and the cited answer follow as they do on any thread. The Search page, in the sidebar, is the same box with a line on what it does. Both take `prompt/edit`, `prompt/view` and `note/view`, and a Claude model configured on the Instance page.
+The index covers the documentation and job targets of every project you can see. Agents read it through the four `search_` MCP tools; `GET /api/search` answers the same over HTTP.
 
 ## What is indexed
 
@@ -27,8 +23,6 @@ The run gets the `task` MCP server as every prompt run does, with four tools:
 | `search_outline` | `id`             | A document's headings in order, with the section numbers, and no paragraph text                                  |
 | `search_read`    | `id`, `section`  | One section of a document, whole                                                                                 |
 | `search_browse`  | `path`           | The folders, documents and job targets directly under a path, which is how the folder structure is read          |
-
-The instructions the Search page dispatches are [`prompts/search.md`](https://github.com/titpetric/task-ui/blob/main/phpfront/app/prompts/search.md): answer from the tools, cite the path and heading, quote under three lines, and say plainly when the index holds nothing.
 
 The tools take `prompt/view`, and every result is filtered to the folders the user sees. `GET /api/search`, `/api/search/browse`, `/api/search/documents/{id}` and `/api/search/documents/{id}/sections/{ordinal}` answer the same, and `POST /api/search/reindex` starts an index run for an admin (see [API](../api.md)).
 

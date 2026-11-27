@@ -3,6 +3,7 @@ package app
 import (
 	"io/fs"
 
+	"github.com/titpetric/task-ui/feature/search"
 	"github.com/titpetric/task-ui/integration/ssh/keystore"
 	"github.com/titpetric/task-ui/internal/migrate"
 	"github.com/titpetric/task-ui/phpfront"
@@ -15,6 +16,7 @@ func Migrations() fs.FS {
 		phpfront.Migrations(),
 		keystore.Migrations(),
 		phpfront.ModuleMigrations(),
+		search.Migrations(),
 	)
 	if err != nil {
 		panic(err)
