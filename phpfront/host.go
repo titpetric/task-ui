@@ -201,6 +201,9 @@ type Host interface {
 	// always empty: nothing of the root's own listing opens a file.
 	RootTree(ctx context.Context, named bool, seen []string) []Entry
 
+	// Readme is the text of a directory's README.md, empty when it has none.
+	Readme(ctx context.Context, dir string) string
+
 	// ModTime is when a directory last changed, as Task\Clock reads a stamp:
 	// for a folder under a folder that the listing of the one above does not
 	// hold, which the Files panel lists as a row of its own.

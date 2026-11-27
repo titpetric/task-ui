@@ -312,6 +312,35 @@ func frontTime(at time.Time) string {
 	return at.UTC().Format(frontStamp)
 }
 
+// frontReadmeMax caps the README a page reads.
+const frontReadmeMax = 256 << 10
+
+// Readme returns the text of a directory's README.md, empty when it has none.
+func (h *FrontHost) Readme(_ context.Context, dir string) string {
+	if dir == "" {
+		return ""
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return ""
+	}
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.EqualFold(entry.Name(), "README.md") {
+			continue
+		}
+		info, err := entry.Info()
+		if err != nil || info.Size() > frontReadmeMax {
+			return ""
+		}
+		text, err := os.ReadFile(filepath.Join(dir, entry.Name()))
+		if err != nil {
+			return ""
+		}
+		return string(text)
+	}
+	return ""
+}
+
 // ModTime is when a directory last changed, as Task\Clock reads a stamp.
 func (h *FrontHost) ModTime(_ context.Context, dir string) string {
 	if dir == "" {

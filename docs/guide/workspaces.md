@@ -23,7 +23,7 @@ Every run in a workspace gets the workspace's home as `HOME`, always: the server
 
 The convention for a home repository is a repository named like the organisation: `malta/malta` is the home of the workspace `malta`. The [Forgejo integration](settings.md#forgejo) follows it when it syncs a git host, and a workspace made by hand does well to. The tooling of an organisation then has one obvious place.
 
-The workspace's page, `/f/malta`, lists the home's files in its **Home** section, in the table of the Files section: a directory opens its page, a file opens in the preview window, a dot file and `.git` list sealed and never open. The home is a folder of its own, `malta/home`, with the jobs of its `atkins.yml` when it has one, and `@git:pull` runs on it as on any checkout; the home is no project: the Projects list, the sidebar and the pins leave it out.
+The workspace's page, `/f/malta`, lists the home's files in its **Home** section, in the table of the Files section: a directory opens its page, a file opens in the preview window, a dot file and `.git` list sealed and never open. The home's `README.md` draws inline on that page, and a project's `README.md` draws inline on the project's page, as a repository's page shows its README. The home is a folder of its own, `malta/home`, with the jobs of its `atkins.yml` when it has one, and `@git:pull` runs on it as on any checkout; the home is no project: the Projects list, the sidebar and the pins leave it out.
 
 ![The acme workspace's page: its Home section lists the home's files](https://cdn.si/titpetric/task-ui/docs/assets/workspace-home-dark.png)
 

@@ -615,6 +615,12 @@ play<?php }?>" aria-hidden="true"></i><span><?php echo htmlspecialchars($_v['dat
 </table>
 </div>
 </section>
+<?php }?><?php if($_v['data']['readme']){?>
+<section class="block folder-readme">
+	<h3>README</h3>
+	<article class="markdown"><?php echo $_v['data']['readme']['html'];?>
+</article>
+</section>
 <?php }?><?php if($_v['data']['detail']){?>
 <div class="grid-2">
 <section class="block">

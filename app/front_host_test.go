@@ -2,6 +2,8 @@ package app
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 	"time"
@@ -31,6 +33,17 @@ func (c catalogue) Find(id string) *folder.Folder {
 }
 
 // Whoami is the name the Guard resolved; nobody signed in is "".
+// TestFrontHost_Readme reads README.md in any case, and nothing from a directory without one.
+func TestFrontHost_Readme(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	host := &FrontHost{}
+	assert.Equal(t, "", host.Readme(t.Context(), dir))
+	assert.Equal(t, "", host.Readme(t.Context(), ""))
+	assert.NoError(t, os.WriteFile(filepath.Join(dir, "readme.md"), []byte("# Hi\n"), 0o644))
+	assert.Equal(t, "# Hi\n", host.Readme(t.Context(), dir))
+}
+
 // TestFrontTime holds the stamp Task\Clock reads: a zone name, never a numeric one.
 func TestFrontTime(t *testing.T) {
 	t.Parallel()

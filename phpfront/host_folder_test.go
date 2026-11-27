@@ -139,6 +139,8 @@ func (h *host) Status(context.Context, string) phpfront.Status {
 	return phpfront.Status{}
 }
 
+func (h *host) Readme(context.Context, string) string { return "" }
+
 func (h *host) Checkout(context.Context, string) phpfront.Checkout {
 	return phpfront.Checkout{}
 }

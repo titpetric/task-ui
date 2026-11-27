@@ -254,6 +254,7 @@ class mod_folder implements Module {
 		$tree = $this->chrome->allowed("project/view") ? Task\Host::rootTree($named, Task\Folders::ids($folders)) : [];
 		$files = Task\Files::root($tree, $this->workspaces, $subs, $this->named($subs));
 		$home = $named ? $this->home($id, $folders) : null;
+		$readme = $home === null ? null : $this->readme(Task\Host::folderDir(Task\Row::text($home, "folder"), $this->workspaces));
 		$prompt = null;
 
 		if ($named) {
@@ -271,6 +272,7 @@ class mod_folder implements Module {
 			"prompt" => $prompt,
 			"files" => count($files["rows"]) === 0 ? null : ["note" => self::ROOT, "panel" => $files],
 			"home" => $home,
+			"readme" => $readme,
 			"detail" => null,
 		];
 		$this->view->page($scope, "folder.tpl");
@@ -323,6 +325,24 @@ class mod_folder implements Module {
 		}
 
 		return $out;
+	}
+
+	/**
+	 * readme is a folder's README.md rendered for the page, null when it has
+	 * none: the checkout says what it is without a click into Files.
+	 */
+	function readme($dir) {
+		if ($dir === "") {
+			return null;
+		}
+
+		$text = Task\Host::readme($dir);
+
+		if (trim($text) === "") {
+			return null;
+		}
+
+		return ["html" => Task\Host::markdown($text, "", $dir)];
 	}
 
 	/**
@@ -399,6 +419,14 @@ class mod_folder implements Module {
 		$up = $this->up($id);
 		$files = Task\Files::panel($tree, $id, $this->workspaces, $up, $subs);
 		$home = $where->workspace ? $this->home($id, $folders) : null;
+		$readme = null;
+
+		if ($home !== null) {
+			$readme = $this->readme(Task\Host::folderDir(Task\Row::text($home, "folder"), $this->workspaces));
+		} else {
+			$readme = $this->readme(Task\Row::text($place, "dir"));
+		}
+
 		$notes = new Task\Seen($this->chrome);
 		$open = $where->workspace;
 		$errors = Task\Row::items($place, "errors");
@@ -414,6 +442,7 @@ class mod_folder implements Module {
 			"prompt" => Task\Prompt::inPlace($this->chrome, $id, "", $open, $notes),
 			"files" => ["note" => $id . "/", "panel" => $files],
 			"home" => $home,
+			"readme" => $readme,
 			"detail" => $this->detail($id, $place, $checkout),
 		];
 		$this->view->page($scope, "folder.tpl");
@@ -473,6 +502,7 @@ class mod_folder implements Module {
 			"prompt" => Task\Prompt::inPlace($this->chrome, $id, $rel, false, $notes),
 			"files" => ["note" => $where . "/", "panel" => $files],
 			"home" => null,
+			"readme" => null,
 			"detail" => null,
 		];
 		$this->view->page($scope, "folder.tpl");

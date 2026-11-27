@@ -419,6 +419,14 @@ func Bind(rt *runner.Runtime, opts Options, static *assets.Tree) {
 		}
 		return entries(opts.Host.RootTree(ctx, named, names(seen))), nil
 	})
+	// Readme reads a directory's README.md, for the page that draws it inline.
+	rt.RegisterFunc(HostClass+"::readme", func(ctx context.Context, dir string) (string, error) {
+		if opts.Host == nil {
+			return "", nil
+		}
+		return opts.Host.Readme(ctx, dir), nil
+	})
+
 	rt.RegisterFunc(HostClass+"::modTime", func(ctx context.Context, dir string) (string, error) {
 		if opts.Host == nil {
 			return "", nil

@@ -601,6 +601,11 @@ class Host {
 		return isset(self::$modTimes[$dir]) ? self::$modTimes[$dir] : "";
 	}
 
+	/** The text of a directory's README.md, empty when it has none. */
+	static function readme($dir) {
+		return "";
+	}
+
 	/**
 	 * What git reports of the checkout a place is in: the `checkout` under
 	 * the root, its `branch` or the commit it is `detached` at, the

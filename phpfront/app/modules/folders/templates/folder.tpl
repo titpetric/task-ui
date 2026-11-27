@@ -14,6 +14,10 @@
 {/if}{if $data.home}<section class="block folder-home" id="home">
 	<h3>Home <small>{data.home.note}</small></h3>
 {eval $data_files = $data.home.panel}{include components/file-table.tpl}</section>
+{/if}{if $data.readme}<section class="block folder-readme">
+	<h3>README</h3>
+	<article class="markdown">{data.readme.html|raw}</article>
+</section>
 {/if}{if $data.detail}<div class="grid-2">
 <section class="block">
 	<h3>Folder</h3>

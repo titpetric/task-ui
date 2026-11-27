@@ -4172,12 +4172,6 @@
       });
       if (listed) openCheckout(listed.getAttribute("href"), listed.dataset.file);
     }
-
-    // A README opens on load, the home's on a workspace page: the place says what it is without a click.
-    if (!fileHash) {
-      var readme = document.querySelector('#home a[data-file="README.md"]') || document.querySelector('a[data-file="README.md"]');
-      if (readme) openCheckout(readme.getAttribute("href"), readme.dataset.file);
-    }
   }
 
   // View on a workflow run opens its pipeline in a window: the run's page,
