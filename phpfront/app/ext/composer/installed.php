@@ -3,7 +3,7 @@
         'name' => 'titpetric/task-ui-front',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '1f536507bdddb4fcae66cfae1827af7f3ec03b9e',
+        'reference' => 'bdc9e44661a414f0079b01131551763a939f997b',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'titpetric/mdedit' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '6943b8d88d513e61affb750f382aebabb4042116',
+            'reference' => '39d7e14b626ba4d88b308b3289022124811e6979',
             'type' => 'mdedit-asset',
             'install_path' => __DIR__ . '/../titpetric/mdedit',
             'aliases' => array(
@@ -33,7 +33,7 @@
         'titpetric/task-ui-front' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '1f536507bdddb4fcae66cfae1827af7f3ec03b9e',
+            'reference' => 'bdc9e44661a414f0079b01131551763a939f997b',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
