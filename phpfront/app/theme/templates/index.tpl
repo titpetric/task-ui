@@ -37,6 +37,11 @@
 {/if}
 	<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 {eval $data = $chrome}
-{include components/footer.tpl}
+	<script src="{data.assets}/theme/ext/xterm.js?v={data.assetVersion}" defer></script>
+	<script src="{data.assets}/theme/ext/addon-fit.js?v={data.assetVersion}" defer></script>
+	<script src="{data.assets}/mdedit/mdedit.global.js?v={data.assetVersion}" defer></script>
+	<script src="{data.assets}/theme/task-ui.js?v={data.assetVersion}" defer></script>
+	<script src="{data.assets}/theme/voice/orbs.js?v={data.assetVersion}" defer></script>
+	<script src="{data.assets}/theme/voice/voice.js?v={data.assetVersion}" defer></script>
 </body>
 </html>

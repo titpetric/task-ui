@@ -118,7 +118,7 @@ func TestStylesheetLinks(t *testing.T) {
 
 	theme := phpfront.ThemeAssets()
 	found := 0
-	for _, tpl := range []string{"theme/templates/components/head.tpl", "theme/templates/components/footer.tpl", "theme/templates/index.tpl"} {
+	for _, tpl := range []string{"theme/templates/components/head.tpl", "theme/templates/index.tpl"} {
 		data, err := fs.ReadFile(phpfront.App(), tpl)
 		assert.NoError(t, err, tpl)
 		for _, ref := range themeRefs(string(data)) {

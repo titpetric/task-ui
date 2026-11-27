@@ -484,8 +484,8 @@ class Chrome {
 
 	/**
 	 * anonymous is the scope of a page nobody is signed in for: the head, the
-	 * body's attributes, the content and the footer, and none of the sidebar,
-	 * the folder tree, the workflows or the recents.
+	 * body's attributes and the content, and none of the sidebar, the folder
+	 * tree, the workflows or the recents.
 	 *
 	 * The shell draws none of those for a null user, so reading them would cost
 	 * a reader who cannot see them a directory, a git status and a commit per

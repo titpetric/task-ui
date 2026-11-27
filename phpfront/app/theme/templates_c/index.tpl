@@ -96,13 +96,7 @@ view<?php }?>">
 				<a href="<?php echo htmlspecialchars($_v['data']['base'], ENT_QUOTES);?>
 /settings"><i class="ic ic-settings" aria-hidden="true"></i>Settings</a>
 				<?php }?>
-				<?php if($_v['data']['loginRequired']){?>
-
 				<form method="post" action="/logout"><button type="submit"><i class="ic ic-logout" aria-hidden="true"></i>Logout</button></form>
-				<?php }else{?>
-
-				<div class="who"><span>auto login, no logout</span></div>
-				<?php }?>
 			</div>
 		</details>
 	</header>
@@ -508,15 +502,6 @@ Runs it started<?php }?>"><?php echo htmlspecialchars($_v['entry']['children'], 
 	<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 <?php $_v['data'] = $_v['chrome'];?>
 
-	<footer>
-		<span class="credit">
-			<a class="wordmark" href="https://github.com/titpetric/task-ui">task-ui</a>
-			<span class="sep" aria-hidden="true">|</span>
-			<span>pipelines by <a href="https://github.com/titpetric">@titpetric</a></span>
-			<span class="sep" aria-hidden="true">|</span>
-			<a href="https://blacksky.digital/products/task-ui">blacksky.digital</a>
-		</span>
-	</footer>
 	<script src="<?php echo htmlspecialchars($_v['data']['assets'], ENT_QUOTES);?>
 /theme/ext/xterm.js?v=<?php echo htmlspecialchars($_v['data']['assetVersion'], ENT_QUOTES);?>
 " defer></script>
@@ -535,9 +520,5 @@ Runs it started<?php }?>"><?php echo htmlspecialchars($_v['entry']['children'], 
 	<script src="<?php echo htmlspecialchars($_v['data']['assets'], ENT_QUOTES);?>
 /theme/voice/voice.js?v=<?php echo htmlspecialchars($_v['data']['assetVersion'], ENT_QUOTES);?>
 " defer></script>
-<?php if(!empty($_v['data']['scripts']))foreach($_v['data']['scripts'] as $_v['script']){?>	<script src="<?php echo htmlspecialchars($_v['script'], ENT_QUOTES);?>
-" defer></script>
-<?php }?>
-
 </body>
 </html>
