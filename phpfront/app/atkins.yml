@@ -32,6 +32,8 @@ jobs:
     desc: "Update the front end's composer dependencies"
     steps:
       - composer update --no-interaction
+      # A vendored package ships its .phpt suite, which has no autoloader here.
+      - find ext -name '*.phpt' -delete
 
   # phpscript fmt writes array() and the semgrep rule under semgrep/ writes
   # []; tools/fmt.sh applies both and hashes the files across them.
@@ -63,7 +65,7 @@ jobs:
     desc: "Migrate a test database and run the test fixtures"
     steps:
       - bash tools/testdb.sh
-      - phpscript test ./tests/...
+      - phpscript test ./...
 
   # Rewrites code/Task/Model from the same schema.yml mig gen reads for the Go
   # types, then writes the pair the fmt job holds it to. It runs from the
