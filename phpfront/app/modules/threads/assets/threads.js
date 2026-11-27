@@ -284,6 +284,15 @@
     }
   }
 
+  // Writing in the pane's own composer gives it the screen, as New thread does.
+  if (pane) {
+    pane.addEventListener("focusin", function (event) {
+      if (event.target.closest(".composer")) {
+        viewing(true);
+      }
+    });
+  }
+
   // queueReload reads the pane once however many events ask for it: a run
   // settles with a note, a result and a status in the same tick.
   var reloadTimer = null;
