@@ -1,0 +1,84 @@
+# The development image: the release runtime plus the Go toolchain, git,
+# PHP and composer, with the checkout mounted at build and run time.
+FROM docker:29-cli AS docker
+FROM docker:29-dind AS dind
+
+FROM golang:1.27-bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+		bash \
+		ca-certificates \
+		colordiff \
+		curl \
+		git \
+		iptables \
+		mailcap \
+		make \
+		openssh-client \
+		php-cli \
+		php-curl \
+		php-mbstring \
+		php-xml \
+		php-zip \
+		python3 \
+		python3-pip \
+		sqlite3 \
+		tzdata \
+		unzip \
+		vim-tiny \
+	&& rm -rf /var/lib/apt/lists/*
+
+# Composer, for the front end's dependencies. The phar is a script for php.
+RUN curl -fsSL https://getcomposer.org/installer -o /tmp/composer-setup.php \
+	&& php /tmp/composer-setup.php --install-dir=/usr/local/bin --filename=composer --quiet \
+	&& rm -f /tmp/composer-setup.php
+
+# The lint and fmt jobs of both pipelines call semgrep.
+RUN pip3 install --break-system-packages --no-cache-dir semgrep==1.181.0
+
+COPY --from=docker /usr/local/bin/docker /usr/local/bin
+COPY --from=docker /usr/local/libexec/docker/cli-plugins /usr/local/libexec/docker/cli-plugins
+COPY --from=dind \
+	/usr/local/bin/dockerd \
+	/usr/local/bin/containerd-shim-runc-v2 \
+	/usr/local/bin/runc \
+	/usr/local/bin/docker-init \
+	/usr/local/bin/docker-proxy \
+	/usr/local/bin/modprobe \
+	/usr/local/bin/
+
+COPY app/entrypoint.d/ /app/entrypoint.d/
+COPY manager/entrypoint.d/ /app/entrypoint.d/
+COPY usr/local/bin/manager-entrypoint.sh /usr/local/bin/manager-entrypoint.sh
+COPY usr/local/bin/task-ui-dev /usr/local/bin/task-ui-dev
+COPY etc/ssh/ssh_config /etc/ssh/ssh_config
+
+RUN mkdir -p /work/src /work/home /data /keys /app/.docker /app/bin /app/run \
+	&& chmod 700 /keys /app/.docker \
+	&& printf 'export PATH=/go/bin:$PATH\n' > /etc/profile.d/go-path.sh
+
+# /work/src/task-ui is the mounted checkout. A .tpl edit is read from it on
+# the next request; task-ui-dev reload rebuilds the binary and restarts.
+ENV HOME=/app \
+	GOPATH=/go \
+	GOCACHE=/go/cache \
+	PATH=/go/bin:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+	TASK_UI_LISTEN=:3000 \
+	TASK_UI_DOCKER=dind \
+	TASK_UI_WORKSPACE=/work \
+	TASK_UI_DATA=/data \
+	TASK_UI_SSH_DIR=/keys \
+	TASK_UI_PHP_FRONT=/work/src/task-ui/phpfront/app \
+	TASK_UI_AUTOLOGIN=admin \
+	TASK_UI_URL=https://task.localhost \
+	TASK_UI_CHECKOUT=/work/src/task-ui \
+	TASK_UI_HOST_DATA=/data \
+	GIT_CONFIG_GLOBAL=/data/gitconfig \
+	COMPOSER_ALLOW_SUPERUSER=1 \
+	COMPOSER_HOME=/go/composer
+
+WORKDIR /work/src/task-ui
+
+EXPOSE 3000
+
+ENTRYPOINT ["/usr/local/bin/docker-init", "-g", "--", "/usr/local/bin/manager-entrypoint.sh"]

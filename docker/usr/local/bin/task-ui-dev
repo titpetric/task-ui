@@ -1,0 +1,22 @@
+#!/bin/sh
+# task-ui-dev reload precompiles and rebuilds the checkout and restarts the server.
+set -eu
+
+case "${1:-reload}" in
+reload)
+	if [ -f /app/run/task-ui.pid ]; then
+		kill -TERM "$(cat /app/run/task-ui.pid)" 2>/dev/null || true
+	fi
+	touch /app/run/reload
+	;;
+build)
+	cd "$TASK_UI_CHECKOUT" && CGO_ENABLED=0 go build -buildvcs=false -o /app/bin/task-ui .
+	;;
+shell)
+	exec bash -l
+	;;
+*)
+	echo "usage: task-ui-dev [reload|build|shell]" >&2
+	exit 2
+	;;
+esac

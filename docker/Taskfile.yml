@@ -28,3 +28,33 @@ tasks:
     dir: '{{ .root }}/docker'
     cmds:
       - docker compose up
+
+  manager:
+    desc: "Build and start the local instance at https://task.localhost"
+    dir: '{{ .root }}'
+    cmds:
+      - docker compose -f docker/docker-compose.manager.yml up -d --build
+
+  manager:reload:
+    desc: "Precompile templates, rebuild Go and restart the server"
+    dir: '{{ .root }}'
+    cmds:
+      - docker compose -f docker/docker-compose.manager.yml exec -T manager task-ui-dev reload
+
+  manager:shell:
+    desc: "Work on the checkout inside the container"
+    dir: '{{ .root }}'
+    cmds:
+      - docker compose -f docker/docker-compose.manager.yml exec manager bash -l
+
+  manager:logs:
+    desc: "Follow the manager's log"
+    dir: '{{ .root }}'
+    cmds:
+      - docker compose -f docker/docker-compose.manager.yml logs -f manager
+
+  manager:down:
+    desc: "Stop the local instance"
+    dir: '{{ .root }}'
+    cmds:
+      - docker compose -f docker/docker-compose.manager.yml down

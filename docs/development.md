@@ -71,6 +71,18 @@ It is run by name and never from `default` or `lint`. The tree is not at zero, s
 
 git decides which files vale reads, `git ls-files --cached --others --exclude-standard`, because `.gitignore` already names the composer `vendor/` trees and the agent worktrees.
 
+## Local instance in Docker
+
+`task docker:manager` builds `docker/Dockerfile.manager` and serves the checkout at https://task.localhost through the machine's caddy. The service declares only `caddy` labels on the `projects-ingress` network, publishes no host port and runs docker in docker for the jobs that call docker.
+
+The checkout is mounted at `/work/src/task-ui` and served as the `task-ui` project of the `internal` workspace. The UI lists the repository's own atkins and Taskfile jobs. `@shell` opens in the checkout. `/work/home` is HOME; the data, keys and docker state are named volumes.
+
+A `mod_*.php` edit and an edited top-level `.tpl` show on the next request. A component template, a `code/Task` class, a new `@route`, an asset change or a Go change need `task docker:manager:reload`: it precompiles the templates, rebuilds the binary and restarts the server. `task docker:manager:shell` opens a shell in the container and `task docker:manager:down` stops it; `docker compose -f docker/docker-compose.manager.yml down -v` drops the volumes too.
+
+Inside a job, a `docker` bind mount uses `$PWD`. The inner daemon resolves it in the container. `TASK_UI_HOST_PWD` names a path on the machine that the daemon cannot see.
+
+Git reads `/data/gitconfig`, seeded on the first boot as `task-ui dev <dev@localhost>` and overridable with `TASK_UI_GIT_NAME` and `TASK_UI_GIT_EMAIL`. The host's `~/.ssh` is mounted read-only. A commit made in the container uses the same key as the host.
+
 ## Layout
 
 Packages are the bounded contexts, one per domain, singular. The dependency runs one way: `app` to everything, `api` and `frontend` to the domains, the domains to `model` and `storage`, `model` to nothing of ours.
