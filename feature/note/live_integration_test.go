@@ -58,6 +58,7 @@ func fakeLiveClaude(t *testing.T) string {
 	path := filepath.Join(t.TempDir(), "claude")
 	body := `#!/bin/sh
 while IFS= read -r line; do
+printf '%s\n' "$line" >> "$TASK_UI_LIVE_DIR/input.log"
 echo '{"type":"assistant","message":{"id":"m1","content":[{"type":"text","text":"ok"}]}}'
 echo '{"type":"result","result":"answered"}'
 done
@@ -83,6 +84,10 @@ func TestLiveSessions_Dispatch(t *testing.T) {
 	assert.Len(t, replies[thread.ID], 1)
 	assert.Equal(t, "answered", replies[thread.ID][0].Body)
 
+	sent, err := os.ReadFile(filepath.Join(board.Root, "infra", "input.log"))
+	assert.NoError(t, err)
+	assert.Contains(t, string(sent), `"content":"ops:\nfirst"`)
+
 	session, err := liveStore.Session(ctx, thread.ID)
 	assert.NoError(t, err)
 	assert.NotEqual(t, "", session.ClaudeSession)
@@ -93,6 +98,11 @@ func TestLiveSessions_Dispatch(t *testing.T) {
 	replies, err = board.Notes.Replies(ctx, []string{thread.ID})
 	assert.NoError(t, err)
 	assert.Len(t, replies[thread.ID], 3, "the second question and its answer follow the first")
+
+	sent, err = os.ReadFile(filepath.Join(board.Root, "infra", "input.log"))
+	assert.NoError(t, err)
+	assert.Contains(t, string(sent), `"content":"ops:\nsecond"`)
+
 	live.Stop(thread.ID)
 }
 

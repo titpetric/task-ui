@@ -32,8 +32,8 @@ func TestLiveRecord(t *testing.T) {
 func TestLiveSessions_prompt(t *testing.T) {
 	t.Parallel()
 	live := NewLiveSessions(nil, &Board{})
-	answer := &model.Note{ID: "a1", ParentID: "th1", UserName: "ann", Body: "again"}
-	assert.Equal(t, "ann:\nagain", live.prompt(answer, &liveProcess{root: &model.Note{ID: "th1"}}))
+	question := &model.Note{ID: "q1", ParentID: "th1", UserName: "ann", Body: "first"}
+	assert.Equal(t, "ann:\nfirst", live.prompt(question))
 }
 
 // A turn's run row names the run, the folder and the Claude session.

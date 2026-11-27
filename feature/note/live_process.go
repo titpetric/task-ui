@@ -87,12 +87,18 @@ func (l *LiveSessions) send(proc *liveProcess) {
 			l.wake(proc)
 			continue
 		}
+		question, err := l.board.Notes.Get(context.Background(), turn.QuestionID)
+		if err != nil {
+			_ = l.store.Failed(context.Background(), turn.ID, "the question is not there")
+			l.wake(proc)
+			continue
+		}
 		proc.mu.Lock()
 		proc.current, proc.answer, proc.runID, proc.seq = turn, answer, answer.RunID, 0
 		proc.last = time.Now()
 		proc.mu.Unlock()
 		l.begin(answer, proc)
-		line, _ := json.Marshal(liveInput{Type: "user", Message: liveMessage{Role: "user", Content: l.prompt(answer, proc)}, UUID: claudesession.UUID(turn.ID)})
+		line, _ := json.Marshal(liveInput{Type: "user", Message: liveMessage{Role: "user", Content: l.prompt(question)}, UUID: claudesession.UUID(turn.ID)})
 		if _, err := proc.stdin.Write(append(line, '\n')); err != nil {
 			l.endTurn(proc, turn, "The live session could not take the turn: "+err.Error(), false)
 			continue
@@ -103,8 +109,8 @@ func (l *LiveSessions) send(proc *liveProcess) {
 }
 
 // prompt is the text a turn sends: the question, the session holding the thread.
-func (l *LiveSessions) prompt(answer *model.Note, proc *liveProcess) string {
-	return answer.UserName + ":\n" + answer.Body
+func (l *LiveSessions) prompt(question *model.Note) string {
+	return question.UserName + ":\n" + question.Body
 }
 
 // begin creates the run row of a turn and publishes it.
