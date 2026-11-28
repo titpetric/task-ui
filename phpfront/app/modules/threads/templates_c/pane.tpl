@@ -117,7 +117,7 @@
 /runs/<?php echo htmlspecialchars($_v['data_message']['run'], ENT_QUOTES);?>
 " title="The run this message comes from">run <?php echo htmlspecialchars($_v['data_message']['short'], ENT_QUOTES);?>
 </a>
-<?php if(!$_v['data_message']['working'] && $_v['chrome']['can']['prompt/edit']){?>
+<?php if(!$_v['data_message']['working'] && $_v['data_message']['can_rerun']){?>
 			<button class="btn-icon" type="button" data-rerun="<?php echo htmlspecialchars($_v['data_message']['run'], ENT_QUOTES);?>
 " title="Run this question again" aria-label="Run this question again"><i class="ic ic-rotate" aria-hidden="true"></i></button>
 <?php }?><?php }?>	</header>

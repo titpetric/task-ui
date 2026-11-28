@@ -32,9 +32,13 @@ func (h *Handlers) rerunRun(w http.ResponseWriter, r *http.Request) {
 	h.start(w, r, RerunRequest(run))
 }
 
-// askAgain runs a prompt's question again in its thread, as the caller.
+// askAgain runs the question a prompt or a note's agent answered again in its thread, as the caller.
 func (h *Handlers) askAgain(w http.ResponseWriter, r *http.Request, run *model.Run) {
-	if !h.require(w, r, "prompt/edit") {
+	if run.IsNote() {
+		if !h.require(w, r, "note/edit") {
+			return
+		}
+	} else if !h.require(w, r, "prompt/edit") {
 		return
 	}
 	if access.FromRun(r.Context()) {
@@ -50,8 +54,13 @@ func (h *Handlers) askAgain(w http.ResponseWriter, r *http.Request, run *model.R
 		fail(w, http.StatusNotFound, "the question this run answered is gone")
 		return
 	}
-	question := h.questionOfRun(r.Context(), run, thread)
-	again, err := h.opts.Board.Retry(r.Context(), access.UserFrom(r.Context()), thread, question)
+	var again *model.Note
+	if run.IsNote() {
+		again, err = h.opts.Board.RetryNote(r.Context(), access.UserFrom(r.Context()), thread, run.UserName)
+	} else {
+		question := h.questionOfRun(r.Context(), run, thread)
+		again, err = h.opts.Board.Retry(r.Context(), access.UserFrom(r.Context()), thread, question)
+	}
 	if err != nil {
 		failErr(w, err)
 		return

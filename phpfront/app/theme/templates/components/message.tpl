@@ -5,7 +5,7 @@
 		{if $data_message.agent}			<span class="badge agent" title="The agent's answer">agent</span>
 {/if}{if $data_message.state}			<span class="badge note-state {data_message.state}">{data_message.state}</span>
 {/if}{if $data_message.run}			<a class="faint mono" href="{base}/runs/{data_message.run}" title="The run this message comes from">run {data_message.short}</a>
-{if !$data_message.working && $chrome.can['prompt/edit']}			<button class="btn-icon" type="button" data-rerun="{data_message.run}" title="Run this question again" aria-label="Run this question again"><i class="ic ic-rotate" aria-hidden="true"></i></button>
+{if !$data_message.working && $data_message.can_rerun}			<button class="btn-icon" type="button" data-rerun="{data_message.run}" title="Run this question again" aria-label="Run this question again"><i class="ic ic-rotate" aria-hidden="true"></i></button>
 {/if}{/if}	</header>
 {if $data_message.body}	<div class="said-body prose">{data_message.body|raw}</div>
 {/if}{if $data_message.working}{eval $data_working = $data_message.working_view}{include components/working.tpl}

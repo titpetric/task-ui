@@ -215,6 +215,9 @@ class Talk {
 			$run = "";
 		}
 
+		// A note's run repeats under note/edit, a prompt's under prompt/edit.
+		$rule = $note->getWorkspaceId() === "" ? "note/edit" : "prompt/edit";
+
 		return [
 			"id" => $note->getId(),
 			"className" => self::className($mine, $agent, $working),
@@ -227,6 +230,7 @@ class Talk {
 			"agent" => $agent,
 			"run" => $run,
 			"short" => substr($run, 0, 8),
+			"can_rerun" => $run !== "" && $chrome->allowed($rule),
 			"work" => [],
 			"working_view" => [],
 			"ago" => \Task\Clock::ago($note->getCreatedAt()),
