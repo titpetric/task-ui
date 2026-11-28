@@ -10,6 +10,7 @@ Input scope: `data_files`, from `Task\Files::panel()`, `::home()` or `::root()`.
 | `rows[].dir`     | bool   | Whether it is a directory                            |
 | `rows[].sealed`  | bool   | Whether task-ui lists it without opening it          |
 | `rows[].exec`    | bool   | Whether the file runs, by its mode or its shebang    |
+| `rows[].editable`| bool   | Whether the file's extension opens in the editor     |
 | `rows[].href`    | string | What opens it; empty leaves the name plain           |
 | `rows[].path`    | string | The path the preview window reads, under the folder  |
 | `rows[].size`    | string | How big the file is, worded; empty for a directory   |

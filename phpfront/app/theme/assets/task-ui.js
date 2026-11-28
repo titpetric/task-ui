@@ -3904,7 +3904,7 @@
     };
     // openCheckout opens a file of a folder's checkout: its link is where
     // it opens on its own, and the API answers the same path.
-    var openCheckout = function (href, rel, keepPush) {
+    var openCheckout = function (href, rel, keepPush, edit) {
       closeEditing();
       if (!keepPush) {
         previewPush.hidden = true;
@@ -3926,6 +3926,7 @@
         }
         showView(res.data, href);
         previewEdit.hidden = !(fileEdits && (res.data.kind === "text" || res.data.kind === "markdown"));
+        if (edit && !previewEdit.hidden) editCheckout(href, rel);
       });
     };
     var openFile = function (rel, version) {
@@ -4140,6 +4141,12 @@
 
     document.addEventListener("click", function (event) {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+      var editFile = event.target.closest("[data-edit-file]");
+      if (editFile) {
+        event.preventDefault();
+        openCheckout(editFile.dataset.editFile, editFile.dataset.file, false, true);
+        return;
+      }
       var artifact = event.target.closest("a[data-artifact]");
       if (artifact) {
         event.preventDefault();

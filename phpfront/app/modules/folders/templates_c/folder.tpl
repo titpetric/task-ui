@@ -472,7 +472,12 @@ play<?php }?>" aria-hidden="true"></i><span><?php echo htmlspecialchars($_v['dat
 			<td class="hide-sm nowrap" title="<?php echo htmlspecialchars($_v['row']['stamp'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['row']['ago'], ENT_QUOTES);?>
 </td>
-			<td class="actions"><?php if($_v['row']['menu']){ $_v['data_menu'] = $_v['row']['menu']; if(!$_v['data_menu']['empty']){?>
+			<td class="actions"><?php if($_v['row']['editable'] && $_v['chrome']['can']['project/edit']){?>
+<button type="button" class="btn-icon" data-edit-file="<?php echo htmlspecialchars($_v['row']['href'], ENT_QUOTES);?>
+" data-file="<?php echo htmlspecialchars($_v['row']['path'], ENT_QUOTES);?>
+" title="Edit <?php echo htmlspecialchars($_v['row']['name'], ENT_QUOTES);?>
+" aria-label="Edit <?php echo htmlspecialchars($_v['row']['name'], ENT_QUOTES);?>
+"><i class="ic ic-edit" aria-hidden="true"></i></button><?php }?><?php if($_v['row']['menu']){ $_v['data_menu'] = $_v['row']['menu']; if(!$_v['data_menu']['empty']){?>
 <details class="more-menu">
 	<summary class="btn-icon" aria-haspopup="menu" aria-expanded="false" title="<?php echo htmlspecialchars($_v['data_menu']['label'], ENT_QUOTES);?>
 " aria-label="<?php echo htmlspecialchars($_v['data_menu']['label'], ENT_QUOTES);?>
@@ -565,7 +570,12 @@ play<?php }?>" aria-hidden="true"></i><span><?php echo htmlspecialchars($_v['dat
 			<td class="hide-sm nowrap" title="<?php echo htmlspecialchars($_v['row']['stamp'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['row']['ago'], ENT_QUOTES);?>
 </td>
-			<td class="actions"><?php if($_v['row']['menu']){ $_v['data_menu'] = $_v['row']['menu']; if(!$_v['data_menu']['empty']){?>
+			<td class="actions"><?php if($_v['row']['editable'] && $_v['chrome']['can']['project/edit']){?>
+<button type="button" class="btn-icon" data-edit-file="<?php echo htmlspecialchars($_v['row']['href'], ENT_QUOTES);?>
+" data-file="<?php echo htmlspecialchars($_v['row']['path'], ENT_QUOTES);?>
+" title="Edit <?php echo htmlspecialchars($_v['row']['name'], ENT_QUOTES);?>
+" aria-label="Edit <?php echo htmlspecialchars($_v['row']['name'], ENT_QUOTES);?>
+"><i class="ic ic-edit" aria-hidden="true"></i></button><?php }?><?php if($_v['row']['menu']){ $_v['data_menu'] = $_v['row']['menu']; if(!$_v['data_menu']['empty']){?>
 <details class="more-menu">
 	<summary class="btn-icon" aria-haspopup="menu" aria-expanded="false" title="<?php echo htmlspecialchars($_v['data_menu']['label'], ENT_QUOTES);?>
 " aria-label="<?php echo htmlspecialchars($_v['data_menu']['label'], ENT_QUOTES);?>

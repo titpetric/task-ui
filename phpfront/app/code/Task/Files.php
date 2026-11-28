@@ -19,6 +19,43 @@ class Files {
 	/** FILES is where a file of a checkout answers, at the root and outside the mount. */
 	const FILES = "/files/";
 
+	/** EDITABLE is the extensions a checkout file opens in the editor. */
+	const EDITABLE = [
+		"md",
+		"markdown",
+		"txt",
+		"go",
+		"php",
+		"js",
+		"mjs",
+		"ts",
+		"css",
+		"html",
+		"htm",
+		"json",
+		"yml",
+		"yaml",
+		"toml",
+		"ini",
+		"conf",
+		"sh",
+		"bash",
+		"py",
+		"rb",
+		"rs",
+		"java",
+		"c",
+		"h",
+		"hpp",
+		"cpp",
+		"sql",
+		"xml",
+		"svg",
+		"mod",
+		"sum",
+		"lock",
+	];
+
 	/**
 	 * panel is the table of a place: a folder's own directory, or a directory
 	 * inside one, with the folders of the catalogue inside it linked to their
@@ -146,6 +183,7 @@ class Files {
 			"dir" => $dir,
 			"sealed" => Row::flag($entry, "sealed"),
 			"exec" => Row::flag($entry, "exec"),
+			"editable" => !$dir && $href !== "" && self::editable(Row::text($entry, "name")),
 			"href" => $href,
 			"path" => $path === "" ? "" : $prefix . $path,
 			"size" => $dir ? "" : Size::bytes(Row::number($entry, "size")),
@@ -159,6 +197,17 @@ class Files {
 		}
 
 		return $row;
+	}
+
+	/** editable reports whether a file's extension opens in the editor. */
+	static function editable($name) {
+		$at = strrpos($name, ".");
+
+		if ($at !== false) {
+			return in_array(strtolower(substr($name, $at + 1)), self::EDITABLE, true);
+		}
+
+		return in_array($name, ["Makefile", "Dockerfile", "LICENSE", "README", "Taskfile", "atkins"], true);
 	}
 
 	/** menu is the [...] of a file: when it changed, and the way to open it. */
