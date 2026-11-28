@@ -46,6 +46,9 @@ class Chrome {
 	/** rail draws the recents beside the page, which only the dashboard sets. */
 	var $rail = false;
 
+	/** workspacesOnly draws the sidebar as the workspace choices alone, which only the dashboard sets. */
+	var $workspacesOnly = false;
+
 	/** catalogue, discovered and named are read once a request, by several readers each. */
 	var $catalogue = null;
 	var $discovered = null;
@@ -567,6 +570,7 @@ class Chrome {
 			"loginRequired" => Host::login(),
 			"settings" => Sidebar::settings($this->access),
 			"sidebar" => $sidebar->items($this->access, $path),
+			"workspacesOnly" => $this->workspacesOnly,
 			"folders" => $this->folderTree(),
 			"workspacePicker" => $this->spaces(),
 			"workflows" => $this->workflows(),

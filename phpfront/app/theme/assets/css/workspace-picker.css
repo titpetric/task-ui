@@ -83,6 +83,40 @@
   box-shadow: var(--shadow-pop);
 }
 
+/* .workspaces is the dashboard's sidebar: every workspace as a row to open. */
+.workspaces {
+  padding-top: 0.4rem;
+
+  & .section-title {
+    margin: 0.4rem 1.1rem 0.5rem;
+  }
+}
+
+.workspace-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 1.1rem;
+  border-inline-start: 2px solid transparent;
+  color: var(--text-dim);
+
+  & > .ic {
+    width: 1.05rem;
+    height: 1.05rem;
+    color: var(--text-faint);
+  }
+
+  &:hover {
+    background: var(--ink-2);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  &:hover > .ic {
+    color: var(--text);
+  }
+}
+
 .workspace-option {
   display: flex;
   align-items: center;
