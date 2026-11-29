@@ -226,3 +226,26 @@ func TestGuard_MCPToken(t *testing.T) {
 		assert.Equal(t, each.want, w.Code, each.path)
 	}
 }
+
+// A run token signs in as its user on the MCP server and the agent model
+// proxy, and as nobody anywhere else.
+func TestGuard_RunTokenAtMCP(t *testing.T) {
+	sessions, user, _ := newSessions(t, time.Hour, 24*time.Hour)
+	tokens := access.NewRunTokens()
+	token, revoke, err := tokens.Issue(user.ID, "thread-1")
+	assert.NoError(t, err)
+	defer revoke()
+
+	guard := &access.Guard{Sessions: sessions, Users: sessions.Users, RunTokens: tokens, LoginPath: "/login"}
+	at := func(path string) *model.User {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		req.Header.Set("Authorization", "Bearer "+token)
+		return guard.User(req)
+	}
+
+	reader := at("/api/mcp")
+	assert.NotNil(t, reader, "the run's token signs in the MCP server")
+	assert.Equal(t, user.ID, reader.ID, "as the run's user")
+	assert.NotNil(t, at("/api/agent/openai/v1/models"), "and the agent model proxy")
+	assert.Nil(t, at("/api/artifacts"), "and no other route")
+}
