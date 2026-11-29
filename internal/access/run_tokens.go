@@ -10,8 +10,9 @@ import (
 // when the run starts and revoked when it ends, held in memory alone, never
 // listed among the user's tokens and never shown.
 //
-// A run token signs in with its user's own permissions, MCP access or not.
-// It names the thread the run answers, where what the run starts reports.
+// A run token signs in with its user's own permissions, MCP access or not,
+// and it signs in one path: the MCP server, at MCPPath. It names the thread
+// the run answers, where what the run starts reports.
 type RunTokens struct {
 	mu     sync.Mutex
 	tokens map[string]runToken // token hash -> its run

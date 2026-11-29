@@ -94,7 +94,7 @@ func (a *App) wire(version string) error {
 		Users:         store.Users,
 		Backlog:       &runner.Backlog{Settings: store.Settings},
 		Environment:   &runner.Environment{Settings: store.Settings},
-		APIURL:        func() string { return strings.TrimSuffix(MCPURL(a.Addr()), "/mcp") },
+		APIURL:        func() string { return apiURL(a.Addr()) },
 		Tooling:       toolSummary(store.Tools),
 	})
 	hostRuns := &hostrun.Starter{Catalogue: a.Catalogue, Hosts: svc.Hosts, SSH: svc.SSH, Runner: a.Runner, Held: store.Hosts.Names}
@@ -294,8 +294,10 @@ func (a *App) wire(version string) error {
 	// Spotify sends the browser back with the session cookie withheld
 	// (SameSite=Strict); the page hands it on to the route behind the Guard.
 	r.Get(spotify.CallbackPath, api.SpotifyCallback)
-	r.Mount("/api/mcp", a.Guard.Require(access.RequireMCP(access.SameOrigin(server))))
-	r.Mount("/api", a.Guard.Require(access.SameOrigin(routes)))
+	// The mount is the one path a run token signs in, which the guard reads
+	// from the same constant.
+	r.Mount(access.MCPPath, a.Guard.Require(access.RequireMCP(access.SameOrigin(server))))
+	r.Mount(access.APIPath, a.Guard.Require(access.SameOrigin(routes)))
 	// The front end, which answers at the root. Its static files sit beside the
 	// pages and not under them, so an asset URL is the same name whatever holds
 	// the root.

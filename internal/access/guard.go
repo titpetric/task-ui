@@ -15,6 +15,24 @@ import (
 // Cookie is the name of the session cookie.
 const Cookie = "task_ui_session"
 
+// APIPath is where the JSON API answers, and MCPPath beside it is where the
+// MCP server does, the one path a run token signs in. The composition mounts
+// both from these, so the guard, the mounts and the run's own environment
+// cannot drift apart.
+const (
+	APIPath = "/api"
+	MCPPath = APIPath + "/mcp"
+)
+
+// RunTokenPath reports whether a run token may sign in a request to path.
+// A run's Claude reaches task-ui through the MCP server alone: the run's own
+// secret is read through RunSecret, which takes the token itself, so a run
+// token on any other path of the API signs in nobody. A front end or a
+// second mount that read the path differently cannot widen it.
+func RunTokenPath(path string) bool {
+	return path == MCPPath || strings.HasPrefix(path, MCPPath+"/")
+}
+
 // Guard resolves the user of a request and keeps the ones without one
 // out. Login is the only way in. A bearer token decides alone: one that
 // signs in nobody leaves the request without a user, and the request's
@@ -48,7 +66,7 @@ func (g *Guard) User(r *http.Request) *model.User {
 // resolve is User, with the signing token's ID, and renews the cookie on a writer.
 func (g *Guard) resolve(w http.ResponseWriter, r *http.Request) (*model.User, string, error) {
 	if token := BearerToken(r); token != "" {
-		return g.bearer(r.Context(), token)
+		return g.bearer(r.Context(), r.URL.Path, token)
 	}
 	cookie, err := r.Cookie(Cookie)
 	if err != nil {
@@ -86,9 +104,14 @@ func cookie(r *http.Request, token string, maxAge int) *http.Cookie {
 	}
 }
 
-// bearer resolves the user of a token and records its use.
-func (g *Guard) bearer(ctx context.Context, token string) (*model.User, string, error) {
+// bearer resolves the user of a token and records its use. A run token signs
+// in the MCP server alone; on any other path it is no token, and the request
+// carries no user.
+func (g *Guard) bearer(ctx context.Context, path, token string) (*model.User, string, error) {
 	if id, ok := g.RunTokens.User(token); ok {
+		if !RunTokenPath(path) {
+			return nil, "", nil
+		}
 		user, err := g.Users.Get(ctx, id)
 		if err != nil {
 			return nil, "", nil
