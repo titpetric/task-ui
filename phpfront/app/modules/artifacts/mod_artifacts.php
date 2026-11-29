@@ -13,7 +13,9 @@ require "ext/autoload.php";
 // behind them take, and the record of every version, newest first.
 //
 // The page reads and does not write. The buttons that remove something post to
-// /api/artifacts, which the script reads and then reloads the page.
+// /api/artifacts, which the script reads and then reloads the page. Emptying
+// the tree posts to /api/artifacts/empty with the phrase the window asks for,
+// and the route takes nothing less.
 //
 // The files themselves are not pages and are not here: a file of the tree, and
 // the .tgz of a directory of it, are byte streams Go serves at the root of the
@@ -130,7 +132,8 @@ class mod_artifacts implements Module {
 	static function actions() {
 		$menu = new Task\Menu("Actions on every artifact");
 		$menu->danger("trash", "Delete all", [
-			"data-delete" => self::API,
+			"data-empty-tree" => self::API . "/empty",
+			"data-confirm-phrase" => "delete all artifacts",
 			"data-confirm" => "Delete all artifacts? This removes every file, its history and the record of every version.",
 			"data-confirm-ok" => "Delete all",
 			"data-next" => "reload",

@@ -71,7 +71,7 @@ func (h *Handlers) Routes() http.Handler {
 	r.Handle("/runs/{id}/attach", h.attach())
 
 	r.Get("/artifacts", h.listArtifacts)
-	r.Delete("/artifacts", h.emptyArtifacts)
+	r.Post("/artifacts/empty", h.emptyArtifacts)
 	r.Get("/artifacts/tree", h.artifactTree)
 	r.Get("/artifacts/tree/*", h.artifactTree)
 	r.Get("/artifacts/files/*", h.viewArtifactFile)

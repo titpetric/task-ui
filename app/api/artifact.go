@@ -115,10 +115,30 @@ func (h *Handlers) deleteArtifact(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// emptyPhrase is what a caller writes to empty the tree: the request does what
+// the body says, word for word, so a `DELETE /api/artifacts` that meant one
+// file and emptied everything cannot happen again.
+const emptyPhrase = "delete all artifacts"
+
 // emptyArtifacts deletes every artifact, the files and their history with
-// them. Takes artifact/delete.
+// them. It is a POST to /artifacts/empty, not a DELETE of /artifacts: a
+// delete of the collection reads like a delete of one entry, and nothing in
+// the request's path says the whole tree goes, so the body carries the
+// phrase and a caller that does not mean it is refused. Takes
+// artifact/delete.
 func (h *Handlers) emptyArtifacts(w http.ResponseWriter, r *http.Request) {
 	if !h.require(w, r, "artifact/delete") {
+		return
+	}
+	var req struct {
+		Confirm string `json:"confirm"`
+	}
+	if err := readJSON(r, &req); err != nil {
+		fail(w, http.StatusBadRequest, `a body is needed: {"confirm":"`+emptyPhrase+`"}`)
+		return
+	}
+	if req.Confirm != emptyPhrase {
+		fail(w, http.StatusBadRequest, `confirm must be "`+emptyPhrase+`"`)
 		return
 	}
 	if err := h.opts.Runner.EmptyArtifacts(r.Context()); err != nil {
