@@ -1,0 +1,53 @@
+/* .dash-tabs is the two views of the dashboard, under the page head. */
+.dash-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: var(--gap, 1rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.dash-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: -1px;
+  padding: 0.4rem 0.75rem;
+  border-bottom: 2px solid transparent;
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+  text-decoration: none;
+
+  &:hover { color: var(--text); }
+
+  &.active {
+    color: var(--text);
+    border-bottom-color: var(--signal);
+  }
+}
+
+/* .dash-group is one workspace or user: its heading, badge and table. */
+.dash-group + .dash-group {
+  margin-top: 1.5rem;
+}
+
+/* .dash-stats counts the last day and week beside the heading, in the space its row has left. */
+.dash-stats {
+  margin-left: auto;
+  color: var(--text-dim);
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  & b {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  & .bad { color: var(--bad); }
+}
+
+.dash-sep {
+  margin: 0 0.2rem;
+  color: var(--line-2);
+}

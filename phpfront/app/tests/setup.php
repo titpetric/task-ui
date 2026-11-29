@@ -62,3 +62,17 @@ $db->replace("live_session", [
 	"thread_id" => "fx-th-live",
 	"state" => "active",
 ]);
+
+// Runs inside the day, inside the week and outside it, for dashboard.phpt.
+$runs = [
+	["id" => "fx-dash-r1", "folder" => "internal", "job" => "build", "dir" => "", "user_name" => "fx-dash-ann", "state" => "ok", "ago" => "-3600s"],
+	["id" => "fx-dash-r2", "folder" => "internal", "job" => "build", "dir" => "", "user_name" => "fx-dash-ann", "state" => "failed", "ago" => "-7200s"],
+	["id" => "fx-dash-r3", "folder" => "atlas/src/app", "job" => "test", "dir" => "", "user_name" => "fx-dash-bob", "state" => "ok", "ago" => "-172800s"],
+	["id" => "fx-dash-r4", "folder" => "atlas/src/app", "job" => "test", "dir" => "", "user_name" => "fx-dash-bob", "state" => "ok", "ago" => "-691200s"],
+];
+
+foreach ($runs as $run) {
+	$run["started_at"] = \DateTime::now()->add(\Time\Duration::parse($run["ago"]))->format(Task\Clock::STORED);
+	unset($run["ago"]);
+	$db->replace("run", $run);
+}

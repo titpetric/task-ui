@@ -20,6 +20,7 @@ return array(
     'Task\\Control' => $baseDir . '/code/Task/Control.php',
     'Task\\Copy' => $baseDir . '/code/Task/Copy.php',
     'Task\\DB' => $baseDir . '/code/Task/DB.php',
+    'Task\\Dashboard\\Stats' => $baseDir . '/modules/dashboard/storage/Stats.php',
     'Task\\Editor' => $baseDir . '/code/Task/Editor.php',
     'Task\\Files' => $baseDir . '/code/Task/Files.php',
     'Task\\Findings' => $baseDir . '/code/Task/Findings.php',

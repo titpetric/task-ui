@@ -146,40 +146,169 @@
 </a><?php }?>. <?php echo htmlspecialchars($_v['data']['note']['lists'], ENT_QUOTES);?>
  them.</div>
 <?php }?>
-<div data-sse="runs" data-dashboard>
-<section class="block" data-processes-block<?php if(!$_v['data']['runs']){?>
- hidden<?php }?>>
-	<h3>Processes <small>one row per run in progress; the task opens where the work is done</small></h3>
-	<div class="table-wrap">
-	<table class="table">
-		<thead><tr><th>PID</th><th>User</th><th>Stat</th><th>Start</th><th>Time</th><th>Task</th><th>Command</th></tr></thead>
-		<tbody data-processes>
-<?php if(!empty($_v['data']['runs']))foreach($_v['data']['runs'] as $_v['run']){?>			<tr data-run-id="<?php echo htmlspecialchars($_v['run']['id'], ENT_QUOTES);?>
-">
-				<td class="mono nowrap"><a href="<?php echo htmlspecialchars($_v['run']['run_href'], ENT_QUOTES);?>
-" title="<?php echo htmlspecialchars($_v['run']['id'], ENT_QUOTES);?>
-"><?php echo htmlspecialchars($_v['run']['pid'], ENT_QUOTES);?>
-</a></td>
-				<td class="nowrap"><a href="<?php echo htmlspecialchars($_v['run']['user_href'], ENT_QUOTES);?>
-"><?php echo htmlspecialchars($_v['run']['user'], ENT_QUOTES);?>
-</a></td>
-				<td class="nowrap"><span class="state"><i class="dot <?php echo htmlspecialchars($_v['run']['state'], ENT_QUOTES);?>
-"></i><?php echo htmlspecialchars($_v['run']['state'], ENT_QUOTES);?>
-</span></td>
-				<td class="mono nowrap"><?php echo htmlspecialchars($_v['run']['start'], ENT_QUOTES);?>
-</td>
-				<td class="mono nowrap" data-took data-started="<?php echo htmlspecialchars($_v['run']['started'], ENT_QUOTES);?>
-"><?php echo htmlspecialchars($_v['run']['time'], ENT_QUOTES);?>
-</td>
-				<td class="key"><?php if($_v['run']['href']){?>
-<a href="<?php echo htmlspecialchars($_v['run']['href'], ENT_QUOTES);?>
-"><?php echo htmlspecialchars($_v['run']['task'], ENT_QUOTES);?>
-</a><?php }else{ echo htmlspecialchars($_v['run']['task'], ENT_QUOTES); }?></td>
-				<td class="desc"><?php echo htmlspecialchars($_v['run']['command'], ENT_QUOTES);?>
-</td>
-			</tr>
-<?php }?>		</tbody>
-	</table>
+<nav class="dash-tabs" aria-label="Dashboard views">
+<?php if(!empty($_v['data']['tabs']))foreach($_v['data']['tabs'] as $_v['tab']){?>	<a class="dash-tab<?php if($_v['tab']['active']){?>
+ active<?php }?>" href="<?php echo htmlspecialchars($_v['tab']['href'], ENT_QUOTES);?>
+"<?php if($_v['tab']['active']){?>
+ aria-current="page"<?php }?>><i class="ic ic-<?php echo htmlspecialchars($_v['tab']['icon'], ENT_QUOTES);?>
+" aria-hidden="true"></i> <?php echo htmlspecialchars($_v['tab']['label'], ENT_QUOTES);?>
+</a>
+<?php }?></nav>
+<?php if($_v['data']['tab'] === "users"){if(!empty($_v['data']['users']))foreach($_v['data']['users'] as $_v['user']){?>
+<section class="dash-group">
+	<div class="block-head">
+		<h3><?php $_v['data_user'] = $_v['user']['who'];?>
+<span class="user-ref"><?php if($_v['data_user']['href']){?>
+<a class="user-link" href="<?php echo htmlspecialchars($_v['data_user']['href'], ENT_QUOTES);?>
+"><?php $_v['data_avatar'] = $_v['data_user'];?>
+<span class="avatar sm<?php if($_v['data_avatar']['role']){?>
+ role-<?php echo htmlspecialchars($_v['data_avatar']['role'], ENT_QUOTES); }?>" title="<?php echo htmlspecialchars($_v['data_avatar']['name'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['data_avatar']['initials'], ENT_QUOTES);?>
+</span> <span class="user-name"><?php echo htmlspecialchars($_v['data_user']['name'], ENT_QUOTES);?>
+</span></a><?php }else{ $_v['data_avatar'] = $_v['data_user'];?>
+<span class="avatar sm<?php if($_v['data_avatar']['role']){?>
+ role-<?php echo htmlspecialchars($_v['data_avatar']['role'], ENT_QUOTES); }?>" title="<?php echo htmlspecialchars($_v['data_avatar']['name'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['data_avatar']['initials'], ENT_QUOTES);?>
+</span> <span class="user-name"><?php echo htmlspecialchars($_v['data_user']['name'], ENT_QUOTES);?>
+</span><?php }?></span>
+</h3>
+		<span class="dash-stats" title="<?php echo htmlspecialchars($_v['user']['stats']['title'], ENT_QUOTES);?>
+">24h <b><?php echo htmlspecialchars($_v['user']['stats']['day'], ENT_QUOTES);?>
+</b><?php if($_v['user']['stats']['day_bad']){?>
+<span class="bad">/<?php echo htmlspecialchars($_v['user']['stats']['day_bad'], ENT_QUOTES);?>
+</span><?php }?> <span class="dash-sep">|</span> 7d <b><?php echo htmlspecialchars($_v['user']['stats']['week'], ENT_QUOTES);?>
+</b><?php if($_v['user']['stats']['week_bad']){?>
+<span class="bad">/<?php echo htmlspecialchars($_v['user']['stats']['week_bad'], ENT_QUOTES);?>
+</span><?php }?></span>
 	</div>
-</section>
+<?php $_v['data_rows'] = $_v['user']['runs'];?>
+<div class="table-wrap">
+<table class="table">
+	<thead><tr><th>Started</th><th>Task</th><th>Place</th><th>By</th><th>Took</th><th>Result</th></tr></thead>
+	<tbody>
+<?php if(!empty($_v['data_rows']))foreach($_v['data_rows'] as $_v['row']){?>		<tr data-run-id="<?php echo htmlspecialchars($_v['row']['id'], ENT_QUOTES);?>
+">
+			<td class="nowrap" title="<?php echo htmlspecialchars($_v['row']['stamp'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['row']['ago'], ENT_QUOTES);?>
+</td>
+			<td class="key" title="<?php echo htmlspecialchars($_v['row']['command'], ENT_QUOTES);?>
+"><?php if($_v['row']['href']){?>
+<a href="<?php echo htmlspecialchars($_v['row']['href'], ENT_QUOTES);?>
+"><?php if($_v['row']['icon']){?>
+<i class="ic ic-<?php echo htmlspecialchars($_v['row']['icon'], ENT_QUOTES);?>
+" aria-hidden="true"></i> <?php }?><?php echo htmlspecialchars($_v['row']['task'], ENT_QUOTES);?>
+</a><?php }else{ if($_v['row']['icon']){?>
+<i class="ic ic-<?php echo htmlspecialchars($_v['row']['icon'], ENT_QUOTES);?>
+" aria-hidden="true"></i> <?php }?><?php echo htmlspecialchars($_v['row']['task'], ENT_QUOTES); }?></td>
+			<td><?php if($_v['row']['place_href']){?>
+<a href="<?php echo htmlspecialchars($_v['row']['place_href'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['row']['place'], ENT_QUOTES);?>
+</a><?php }else{ echo htmlspecialchars($_v['row']['place'], ENT_QUOTES); }?></td>
+			<td><?php $_v['data_user'] = $_v['row']['who']['user'];?>
+<span class="user-ref"><?php if($_v['data_user']['href']){?>
+<a class="user-link" href="<?php echo htmlspecialchars($_v['data_user']['href'], ENT_QUOTES);?>
+"><?php $_v['data_avatar'] = $_v['data_user'];?>
+<span class="avatar sm<?php if($_v['data_avatar']['role']){?>
+ role-<?php echo htmlspecialchars($_v['data_avatar']['role'], ENT_QUOTES); }?>" title="<?php echo htmlspecialchars($_v['data_avatar']['name'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['data_avatar']['initials'], ENT_QUOTES);?>
+</span> <span class="user-name"><?php echo htmlspecialchars($_v['data_user']['name'], ENT_QUOTES);?>
+</span></a><?php }else{ $_v['data_avatar'] = $_v['data_user'];?>
+<span class="avatar sm<?php if($_v['data_avatar']['role']){?>
+ role-<?php echo htmlspecialchars($_v['data_avatar']['role'], ENT_QUOTES); }?>" title="<?php echo htmlspecialchars($_v['data_avatar']['name'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['data_avatar']['initials'], ENT_QUOTES);?>
+</span> <span class="user-name"><?php echo htmlspecialchars($_v['data_user']['name'], ENT_QUOTES);?>
+</span><?php }?></span>
+</td>
+			<td class="nowrap"><?php echo htmlspecialchars($_v['row']['took'], ENT_QUOTES);?>
+</td>
+			<td><?php $_v['data_state'] = $_v['row']['state']; if($_v['data_state']['id']){?>
+<span class="state" data-run-id="<?php echo htmlspecialchars($_v['data_state']['id'], ENT_QUOTES);?>
+"<?php if($_v['data_state']['ended']){?>
+ data-finished="true"<?php }?>><i class="dot <?php echo htmlspecialchars($_v['data_state']['state'], ENT_QUOTES);?>
+"></i><?php echo htmlspecialchars($_v['data_state']['state'], ENT_QUOTES); if($_v['data_state']['code'] !== ""){?>
+ <span class="faint">(<?php echo htmlspecialchars($_v['data_state']['code'], ENT_QUOTES);?>
+)</span><?php }?></span><?php }else{?>
+<span class="faint">never run</span><?php }?>
+</td>
+		</tr>
+<?php }else{?>
+		<tr class="empty"><td colspan="6">No runs.</td></tr>
+<?php }?>	</tbody>
+</table>
 </div>
+
+</section>
+<?php } }else{if(!empty($_v['data']['workspaces']))foreach($_v['data']['workspaces'] as $_v['ws']){?>
+<section class="dash-group">
+	<div class="block-head">
+		<h3><i class="ic ic-<?php echo htmlspecialchars($_v['ws']['icon'], ENT_QUOTES);?>
+" aria-hidden="true"></i> <a href="<?php echo htmlspecialchars($_v['ws']['href'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['ws']['title'], ENT_QUOTES);?>
+</a></h3>
+		<span class="dash-stats" title="<?php echo htmlspecialchars($_v['ws']['stats']['title'], ENT_QUOTES);?>
+">24h <b><?php echo htmlspecialchars($_v['ws']['stats']['day'], ENT_QUOTES);?>
+</b><?php if($_v['ws']['stats']['day_bad']){?>
+<span class="bad">/<?php echo htmlspecialchars($_v['ws']['stats']['day_bad'], ENT_QUOTES);?>
+</span><?php }?> <span class="dash-sep">|</span> 7d <b><?php echo htmlspecialchars($_v['ws']['stats']['week'], ENT_QUOTES);?>
+</b><?php if($_v['ws']['stats']['week_bad']){?>
+<span class="bad">/<?php echo htmlspecialchars($_v['ws']['stats']['week_bad'], ENT_QUOTES);?>
+</span><?php }?></span>
+	</div>
+<?php $_v['data_rows'] = $_v['ws']['runs'];?>
+<div class="table-wrap">
+<table class="table">
+	<thead><tr><th>Started</th><th>Task</th><th>Place</th><th>By</th><th>Took</th><th>Result</th></tr></thead>
+	<tbody>
+<?php if(!empty($_v['data_rows']))foreach($_v['data_rows'] as $_v['row']){?>		<tr data-run-id="<?php echo htmlspecialchars($_v['row']['id'], ENT_QUOTES);?>
+">
+			<td class="nowrap" title="<?php echo htmlspecialchars($_v['row']['stamp'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['row']['ago'], ENT_QUOTES);?>
+</td>
+			<td class="key" title="<?php echo htmlspecialchars($_v['row']['command'], ENT_QUOTES);?>
+"><?php if($_v['row']['href']){?>
+<a href="<?php echo htmlspecialchars($_v['row']['href'], ENT_QUOTES);?>
+"><?php if($_v['row']['icon']){?>
+<i class="ic ic-<?php echo htmlspecialchars($_v['row']['icon'], ENT_QUOTES);?>
+" aria-hidden="true"></i> <?php }?><?php echo htmlspecialchars($_v['row']['task'], ENT_QUOTES);?>
+</a><?php }else{ if($_v['row']['icon']){?>
+<i class="ic ic-<?php echo htmlspecialchars($_v['row']['icon'], ENT_QUOTES);?>
+" aria-hidden="true"></i> <?php }?><?php echo htmlspecialchars($_v['row']['task'], ENT_QUOTES); }?></td>
+			<td><?php if($_v['row']['place_href']){?>
+<a href="<?php echo htmlspecialchars($_v['row']['place_href'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['row']['place'], ENT_QUOTES);?>
+</a><?php }else{ echo htmlspecialchars($_v['row']['place'], ENT_QUOTES); }?></td>
+			<td><?php $_v['data_user'] = $_v['row']['who']['user'];?>
+<span class="user-ref"><?php if($_v['data_user']['href']){?>
+<a class="user-link" href="<?php echo htmlspecialchars($_v['data_user']['href'], ENT_QUOTES);?>
+"><?php $_v['data_avatar'] = $_v['data_user'];?>
+<span class="avatar sm<?php if($_v['data_avatar']['role']){?>
+ role-<?php echo htmlspecialchars($_v['data_avatar']['role'], ENT_QUOTES); }?>" title="<?php echo htmlspecialchars($_v['data_avatar']['name'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['data_avatar']['initials'], ENT_QUOTES);?>
+</span> <span class="user-name"><?php echo htmlspecialchars($_v['data_user']['name'], ENT_QUOTES);?>
+</span></a><?php }else{ $_v['data_avatar'] = $_v['data_user'];?>
+<span class="avatar sm<?php if($_v['data_avatar']['role']){?>
+ role-<?php echo htmlspecialchars($_v['data_avatar']['role'], ENT_QUOTES); }?>" title="<?php echo htmlspecialchars($_v['data_avatar']['name'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['data_avatar']['initials'], ENT_QUOTES);?>
+</span> <span class="user-name"><?php echo htmlspecialchars($_v['data_user']['name'], ENT_QUOTES);?>
+</span><?php }?></span>
+</td>
+			<td class="nowrap"><?php echo htmlspecialchars($_v['row']['took'], ENT_QUOTES);?>
+</td>
+			<td><?php $_v['data_state'] = $_v['row']['state']; if($_v['data_state']['id']){?>
+<span class="state" data-run-id="<?php echo htmlspecialchars($_v['data_state']['id'], ENT_QUOTES);?>
+"<?php if($_v['data_state']['ended']){?>
+ data-finished="true"<?php }?>><i class="dot <?php echo htmlspecialchars($_v['data_state']['state'], ENT_QUOTES);?>
+"></i><?php echo htmlspecialchars($_v['data_state']['state'], ENT_QUOTES); if($_v['data_state']['code'] !== ""){?>
+ <span class="faint">(<?php echo htmlspecialchars($_v['data_state']['code'], ENT_QUOTES);?>
+)</span><?php }?></span><?php }else{?>
+<span class="faint">never run</span><?php }?>
+</td>
+		</tr>
+<?php }else{?>
+		<tr class="empty"><td colspan="6">No runs.</td></tr>
+<?php }?>	</tbody>
+</table>
+</div>
+
+</section>
+<?php } }?>

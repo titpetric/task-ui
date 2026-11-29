@@ -1,10 +1,11 @@
-name: Dashboard processes
+name: Dashboard work
 description: >
-  A run in progress is one row of the dashboard's process table: its PID, who
-  started it, its state and start, what it runs, and where its work is read -
-  the thread of a prompt, a host's page, or the page of its job.
+  The dashboard counts the day and the week per workspace and per user, and
+  lists the latest runs of each with the place drawn relative to the workspace.
 ---
 <?php
+
+require "ext/autoload.php";
 
 require "modules/dashboard/mod_dashboard.php";
 
@@ -15,17 +16,17 @@ function at($time) {
 	return "2026-11-02 " . $time . " +0000 UTC";
 }
 
-// run makes a run row: the table holds the state, the runner names the title.
-function run($id, $folder, $job, $state, $title = "", $from = "", $to = "") {
+// run makes a run row for the table.
+function run($id, $folder, $job, $state, $from = "", $to = "") {
 	return new Task\Model\Run([
 		"id" => $id,
 		"folder" => $folder,
 		"dir" => "",
 		"job" => $job,
 		"args" => "[]",
-		"user_name" => "fx-db-ann",
+		"user_name" => "fx-dash-ann",
 		"state" => $state,
-		"title" => $title,
+		"title" => "",
 		"started_at" => $from === "" ? "" : $from,
 		"finished_at" => $to === "" ? "" : $to,
 	]);
@@ -40,50 +41,63 @@ class DashNotes {
 	}
 }
 
-function note($id, $body) {
-	return new Task\Model\Note(["id" => $id, "body" => $body, "parent_id" => ""]);
-}
-
 $threads = new DashNotes;
-$threads->threads["fx-db-prompt-0001"] = note("fx-db-note-0001", "why is the build red");
-$threads->threads["fx-db-prompt-0002"] = note("fx-db-note-0001", "why is the build red");
-$threads->threads["fx-db-note-run-0001"] = note("fx-db-note-0003", "noted");
+$threads->threads["fx-dash-prompt-1"] = new Task\Model\Note(["id" => "fx-dash-note-1", "body" => "why is the build red", "parent_id" => ""]);
+$access = new Task\Access(null);
+$who = new Task\Who($access, ["fx-dash-ann" => "runner"]);
 
-// line is a row as the template reads it, minus the length of a live run,
-// which counts from the process clock.
+// line is a row as the table reads it.
 function line($row) {
-	return implode("|", [$row["pid"], $row["user"], $row["state"], $row["start"], $row["task"], $row["href"], $row["command"]]);
+	return implode("|", [$row["task"], $row["href"], $row["place"], $row["took"], $row["who"]["user"]["name"]]);
 }
 
-// A job's row opens the page of the job, and its length reads to the tenth.
-$job = $mod->process(run("fx-db-job-0001", "fx-db", "build", "running", "building the image", at("10:01:00.000"), at("10:01:02.500")), $threads, true, []);
+// A job's row opens the page of the job and reads its place as the folder.
+$job = $mod->work(run("fx-dash-job-1", "fx-dash", "build", "running", at("10:01:00.000"), at("10:01:02.500")), $who, $threads, true, [], "internal");
+echo line($job), "\n";
 
-echo line($job), " ", $job["time"], "\n";
+// A run of a named workspace drops the workspace from its place.
+$app = $mod->work(run("fx-dash-app-1", "atlas/src/app", "test", "ok", at("10:02:00.000"), at("10:02:01.000")), $who, $threads, true, ["atlas"], "atlas");
+echo line($app), "\n";
 
-// A prompt's row opens its thread, and the command is the question.
-echo line($mod->process(run("fx-db-prompt-0001", "internal", "@claude-prompt", "running", "", at("10:02:00.000")), $threads, true, [])), "\n";
-
-// A reply's run opens the thread it answers, whose question is the command.
-echo line($mod->process(run("fx-db-prompt-0002", "internal", "@claude-prompt", "running", "", at("10:03:00.000")), $threads, true, [])), "\n";
-
-// The Notes agent's run answers the note it was asked.
-echo line($mod->process(run("fx-db-note-run-0001", "internal", "@claude-note", "running", "", at("10:04:00.000")), $threads, true, [])), "\n";
+// A prompt's row opens its thread, and one the reader may not read opens none.
+$prompt = run("fx-dash-prompt-1", "internal", "@claude-prompt", "running", at("10:03:00.000"), at("10:03:00.000"));
+echo line($mod->work($prompt, $who, $threads, true, [], "internal")), "\n";
+echo line($mod->work($prompt, $who, $threads, false, [], "internal")), "\n";
 
 // A command on a host opens the host's page.
-echo line($mod->process(run("fx-db-host-0001", "internal", "@host:db1", "running", "uptime", at("10:05:00.000")), $threads, true, [])), "\n";
+$host = $mod->work(run("fx-dash-host-1", "internal", "@host:db1", "running", at("10:04:00.000"), at("10:04:00.000")), $who, $threads, true, [], "internal");
+echo line($host), "\n";
 
-// A reader who may read no thread gets no link to one.
-echo line($mod->process(run("fx-db-prompt-0001", "internal", "@claude-prompt", "running", "", at("10:02:00.000")), $threads, false, [])), "\n";
+// The counts are a sum per folder, job and user, over the last seven days.
+$stats = new Task\Dashboard\Stats;
+$found = array_values(array_filter($stats->totals(), function($row) {
+	return strpos(Task\Row::text($row, "user_name"), "fx-dash-") === 0;
+}));
+usort($found, function($one, $other) {
+	$left = Task\Row::text($one, "folder") . "/" . Task\Row::text($one, "job");
+	$right = Task\Row::text($other, "folder") . "/" . Task\Row::text($other, "job");
 
-// A queued run has no start and no length.
-$queued = $mod->process(run("fx-db-queued-0001", "fx-db", "test", "queued"), $threads, true, []);
+	return strcmp($left, $right);
+});
 
-echo "[", $queued["start"], "] [", $queued["started"], "] [", $queued["time"], "]\n";
+foreach ($found as $row) {
+	echo $row["folder"], "/", $row["job"], " ", $row["day_runs"], "/", $row["day_failed"], " ", $row["week_runs"], "/", $row["week_failed"], "\n";
+}
+
+// A workspace and a user are the sum of their rows, and the badge names both windows.
+$sums = $mod->totals($found, ["atlas"]);
+$space = $sums["spaces"]["internal"];
+$badge = mod_dashboard::badge($space);
+echo "space ", $space["day_runs"], "/", $space["day_failed"], " ", $space["week_runs"], "/", $space["week_failed"], " ", $badge["title"], "\n";
+$user = $sums["users"]["fx-dash-bob"];
+echo "user ", $user["day_runs"], "/", $user["day_failed"], " ", $user["week_runs"], "/", $user["week_failed"], "\n";
 ---
-fx-db-jo|fx-db-ann|running|10:01|fx-db / build|/f/internal/fx-db/build|building the image 2.5s
-fx-db-pr|fx-db-ann|running|10:02|@claude-prompt|/threads/fx-db-note-0001|why is the build red
-fx-db-pr|fx-db-ann|running|10:03|@claude-prompt|/threads/fx-db-note-0001|why is the build red
-fx-db-no|fx-db-ann|running|10:04|@claude-note|/threads/fx-db-note-0003|noted
-fx-db-ho|fx-db-ann|running|10:05|@host:db1|/inventory/hosts/db1|uptime
-fx-db-pr|fx-db-ann|running|10:02|@claude-prompt||why is the build red
-[] [] [0.0s]
+build|/f/internal/fx-dash/build|fx-dash|2.5s|fx-dash-ann
+test|/f/atlas/src/app/test|src/app|1.0s|fx-dash-ann
+@fx-dash-ann|/threads/fx-dash-note-1||0.0s|fx-dash-ann
+@fx-dash-ann|||0.0s|fx-dash-ann
+@host:db1|/inventory/hosts/db1||0.0s|fx-dash-ann
+atlas/src/app/test 0/0 1/0
+internal/build 2/1 2/1
+space 2/1 2/1 Last 24 hours: 2 runs, 1 failed. Last 7 days: 2 runs, 1 failed.
+user 0/0 1/0

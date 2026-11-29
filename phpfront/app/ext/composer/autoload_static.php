@@ -43,6 +43,7 @@ class ComposerStaticInit39923e1d69df8bede3d4f74d4bb35bda
         'Task\\Control' => __DIR__ . '/../..' . '/code/Task/Control.php',
         'Task\\Copy' => __DIR__ . '/../..' . '/code/Task/Copy.php',
         'Task\\DB' => __DIR__ . '/../..' . '/code/Task/DB.php',
+        'Task\\Dashboard\\Stats' => __DIR__ . '/../..' . '/modules/dashboard/storage/Stats.php',
         'Task\\Editor' => __DIR__ . '/../..' . '/code/Task/Editor.php',
         'Task\\Files' => __DIR__ . '/../..' . '/code/Task/Files.php',
         'Task\\Findings' => __DIR__ . '/../..' . '/code/Task/Findings.php',
