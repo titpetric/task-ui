@@ -178,6 +178,88 @@ func (h *Handlers) streamArtifactArchive(w http.ResponseWriter, r *http.Request)
 	_ = zw.Close()
 }
 
+// StreamFolderArchive writes a directory of a folder's checkout as a gzipped tar of its source.
+func (h *Handlers) StreamFolderArchive(w http.ResponseWriter, r *http.Request) {
+	_ = h.streamFolderArchive(w, r)
+}
+
+// streamFolderArchive writes the archive, an error when the tar could not be written.
+func (h *Handlers) streamFolderArchive(w http.ResponseWriter, r *http.Request) error {
+	rel := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/f/"), ".tgz")
+	f, inner := folder.Resolve(h.opts.Catalogue, rel)
+	if f == nil || !access.UserFrom(r.Context()).CanSee(f.ID) {
+		http.NotFound(w, r)
+		return nil
+	}
+	dir, ok := f.Path(inner)
+	if !ok {
+		http.NotFound(w, r)
+		return nil
+	}
+	if info, err := os.Stat(dir); err != nil || !info.IsDir() {
+		http.NotFound(w, r)
+		return nil
+	}
+	root := path.Base(rel)
+	if root == "." || root == "/" || root == "" {
+		root = "folder"
+	}
+	name := strings.ReplaceAll(strings.Trim(rel, "/"), "/", "-")
+	if name == "" {
+		name = "folder"
+	}
+	w.Header().Set("Content-Type", "application/gzip")
+	w.Header().Set("Content-Disposition", `attachment; filename="`+strings.ReplaceAll(name, `"`, "")+`.tgz"`)
+	zw := gzip.NewWriter(w)
+	tw := tar.NewWriter(zw)
+	walked := filepath.WalkDir(dir, func(p string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		relFile, err := filepath.Rel(dir, p)
+		if err != nil || relFile == "." {
+			return nil
+		}
+		slash := filepath.ToSlash(relFile)
+		if folder.SealedPath(slash, entry.IsDir()) {
+			if entry.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !entry.Type().IsRegular() {
+			return nil
+		}
+		return addSourceToTar(tw, p, path.Join(root, slash))
+	})
+	closed := tw.Close()
+	if err := zw.Close(); closed == nil {
+		closed = err
+	}
+	if walked != nil {
+		return walked
+	}
+	return closed
+}
+
+// addSourceToTar writes a file to an archive with its own mode, so a source tree keeps what runs.
+func addSourceToTar(tw *tar.Writer, file, name string) error {
+	open, err := os.Open(file)
+	if err != nil {
+		return nil
+	}
+	defer open.Close()
+	info, err := open.Stat()
+	if err != nil || !info.Mode().IsRegular() {
+		return nil
+	}
+	if err := tw.WriteHeader(&tar.Header{Name: name, Mode: int64(info.Mode().Perm()), Size: info.Size(), ModTime: info.ModTime(), Typeflag: tar.TypeReg}); err != nil {
+		return err
+	}
+	_, err = io.Copy(tw, open)
+	return err
+}
+
 // streamFile writes a file as its type says, inline unless ?download.
 func streamFile(w http.ResponseWriter, r *http.Request, rel, contentType string, modified time.Time, content io.ReadSeeker) {
 	disposition := "inline"

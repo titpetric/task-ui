@@ -331,10 +331,24 @@ func (a *App) wire(version string) error {
 		a.handler = svc.Telemetry.Middleware(r)
 		return nil
 	}
-	r.Mount("/", ported)
+	// A folder's source downloads as a .tgz at the root, like the other byte
+	// streams; the front's page answers the same path without the suffix.
+	archive := a.Guard.Require(http.HandlerFunc(apiHandlers.StreamFolderArchive))
+	r.Mount("/", folderArchive(archive, ported))
 	// The middleware wraps every route above, so one trace holds a request
 	// and everything it ran: a handler's own spans, and the spans of a
 	// module's PHP, which reports into the same tracer.
 	a.handler = svc.Telemetry.Middleware(r)
 	return nil
+}
+
+// folderArchive answers GET /f/<folder>[/<dir>].tgz with the folder source, and every other request with next.
+func folderArchive(archive, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/f/") && strings.HasSuffix(r.URL.Path, ".tgz") {
+			archive.ServeHTTP(w, r)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
