@@ -969,14 +969,32 @@
   var confirmDialog = document.getElementById("confirm-dialog");
   var confirmResolve = null;
 
-  // confirm asks in a dialog of our own, and resolves to the answer.
-  function confirm(text, okLabel) {
+  // confirm asks in a dialog of our own, and resolves to the answer. A
+  // phrase asks the reader to type it, for a change nothing undoes and no
+  // window's Cancel brings back: OK stays off until the words match.
+  var confirmPhraseField = document.getElementById("confirm-phrase-field");
+  var confirmPhraseInput = document.getElementById("confirm-phrase");
+
+  function confirm(text, okLabel, phrase) {
     if (!confirmDialog || typeof confirmDialog.showModal !== "function") {
+      if (phrase) return Promise.resolve(window.prompt(text + " Type " + phrase + " to go ahead") === phrase);
       return Promise.resolve(window.confirm(text));
     }
     document.getElementById("confirm-text").textContent = text;
-    document.getElementById("confirm-ok").textContent = okLabel || "Delete";
+    var ok = document.getElementById("confirm-ok");
+    ok.textContent = okLabel || "Delete";
+    ok.disabled = false;
+    if (confirmPhraseField) {
+      confirmPhraseField.hidden = !phrase;
+      if (phrase) {
+        document.getElementById("confirm-phrase-text").textContent = phrase;
+        confirmPhraseInput.value = "";
+        ok.disabled = true;
+        confirmPhraseInput.dataset.phrase = phrase;
+      }
+    }
     confirmDialog.showModal();
+    if (phrase && confirmPhraseInput) confirmPhraseInput.focus();
     return new Promise(function (resolve) { confirmResolve = resolve; });
   }
 
@@ -988,6 +1006,18 @@
       confirmDialog.close();
       if (resolve) resolve(true);
     });
+    if (confirmPhraseInput) {
+      confirmPhraseInput.addEventListener("input", function () {
+        var phrase = confirmPhraseInput.dataset.phrase || "";
+        document.getElementById("confirm-ok").disabled = confirmPhraseInput.value.trim() !== phrase;
+      });
+      // Enter in the field is the button, once the words match.
+      confirmPhraseInput.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        if (!document.getElementById("confirm-ok").disabled) document.getElementById("confirm-ok").click();
+      });
+    }
     confirmDialog.addEventListener("close", function () {
       var resolve = confirmResolve;
       confirmResolve = null;
@@ -5815,7 +5845,7 @@
   // --------------------------------------------------------------- clicks
 
   document.addEventListener("click", function (event) {
-    var btn = event.target.closest("[data-run], [data-rerun], [data-attach], [data-replay], [data-stop], [data-kill], [data-delete], [data-copy], [data-summarize-run]");
+    var btn = event.target.closest("[data-run], [data-rerun], [data-attach], [data-replay], [data-stop], [data-kill], [data-delete], [data-empty-tree], [data-copy], [data-summarize-run]");
     if (!btn) return;
     // A link inside the element matched is a link: it navigates, it does
     // not run or attach for the element around it.
@@ -5834,6 +5864,22 @@
         api("DELETE", btn.dataset.delete).then(function (res) {
           if (res.status >= 300) fail(btn, res);
           else next(btn.dataset.next, btn, "DELETE");
+        });
+      });
+      return;
+    }
+
+    // data-empty-tree empties the whole artifact tree. It asks for the phrase
+    // the route wants before it posts: the words a reader types are the only
+    // thing between a click and every file, its history and the records.
+    if (btn.hasAttribute("data-empty-tree")) {
+      event.preventDefault();
+      var phrase = btn.dataset.confirmPhrase || "delete all artifacts";
+      confirm(btn.dataset.confirm || "Empty the artifact tree?", btn.dataset.confirmOk, phrase).then(function (ok) {
+        if (!ok) return;
+        api("POST", btn.dataset.emptyTree, { confirm: phrase }).then(function (res) {
+          if (res.status >= 300) fail(btn, res);
+          else next(btn.dataset.next, btn, "POST");
         });
       });
       return;
