@@ -63,3 +63,37 @@ func TestIsHTTPS(t *testing.T) {
 	r.Header.Set("X-Forwarded-Proto", "HTTPS")
 	assert.True(t, access.IsHTTPS(r))
 }
+
+// A run token signs in the MCP server alone: the path the guard reads is the
+// one the composition mounts the server at, and nothing beside it.
+func TestRunTokenPath(t *testing.T) {
+	t.Parallel()
+	assert.True(t, access.RunTokenPath("/api/mcp"))
+	assert.True(t, access.RunTokenPath("/api/mcp/"))
+	assert.Equal(t, access.MCPPath, "/api/mcp")
+	assert.False(t, access.RunTokenPath("/api/artifacts"))
+	assert.False(t, access.RunTokenPath("/api"))
+	assert.False(t, access.RunTokenPath("/api/mcp-tool"))
+	assert.False(t, access.RunTokenPath("/artifacts"))
+	assert.False(t, access.RunTokenPath("/"))
+}
+
+// A live run token on a route that is not the MCP server signs in nobody, so
+// Require answers the API with 401 rather than the user's own permissions.
+func TestGuard_RunTokenSignsInMCPAlone(t *testing.T) {
+	t.Parallel()
+	tokens := access.NewRunTokens()
+	token, revoke, err := tokens.Issue("user-1", "thread-1")
+	assert.NoError(t, err)
+	defer revoke()
+
+	guard := &access.Guard{RunTokens: tokens, LoginPath: "/login"}
+	req := httptest.NewRequest(http.MethodGet, "/api/artifacts", nil)
+	req.Header.Set("Authorization", "Bearer "+token)
+
+	assert.Nil(t, guard.User(req), "a run token signs in no route but the MCP server")
+
+	w := httptest.NewRecorder()
+	guard.Require(http.NotFoundHandler()).ServeHTTP(w, req)
+	assert.Equal(t, http.StatusUnauthorized, w.Code)
+}
