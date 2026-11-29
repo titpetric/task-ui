@@ -35,6 +35,14 @@ func TestConfig_Apply(t *testing.T) {
 	}
 }
 
+func TestWorkspaceConfigsOf(t *testing.T) {
+	t.Parallel()
+	configs := WorkspaceConfigsOf([]model.Workspace{{Folder: "acme", Shallow: true, Hours: "9-17"}})
+	if len(configs) != 1 || configs[0].ID != "acme" || !configs[0].Shallow || configs[0].Hours != "9-17" {
+		t.Fatalf("workspaces: %+v", configs)
+	}
+}
+
 func TestConfigOf(t *testing.T) {
 	t.Parallel()
 	project := &model.Project{

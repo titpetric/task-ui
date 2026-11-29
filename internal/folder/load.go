@@ -18,16 +18,30 @@ func Load(id, dir string, kinds ...string) *Folder {
 				f.Sources = append(f.Sources, loose)
 			}
 		}
+		f.Sources = appendBake(dir, f.Sources)
 	}
 	finish(f)
 	return f
 }
 
-// firstSource keeps the one convention that reads a folder: the first
-// there is, in the order of detector.Detectors: Atkins first, then a
-// Taskfile, a Makefile, package scripts, and the scripts folder only
-// when nothing names the jobs. A project's sources name others on
-// purpose.
+// appendBake adds a docker bake file beside the source that reads the folder.
+func appendBake(dir string, sources []*detector.Source) []*detector.Source {
+	d, ok := detector.ByKind(detector.BakeKind)
+	if !ok {
+		return sources
+	}
+	for _, source := range sources {
+		if source.Kind == d.Kind() {
+			return sources
+		}
+	}
+	if source := d.Detect(dir); source != nil {
+		return append(sources, source)
+	}
+	return sources
+}
+
+// firstSource keeps the one convention that reads a folder, in detector order.
 func firstSource(sources []*detector.Source) []*detector.Source {
 	if len(sources) > 1 {
 		return sources[:1]
@@ -47,16 +61,13 @@ func LoadFile(id, path string) *Folder {
 	return f
 }
 
-// finish fills the folder from its sources: title and description from
-// the first that has them, the job list with IDs that stay apart across
-// sources, and the merged include list.
+// finish fills the folder from its sources: title, description, jobs and includes.
 func finish(f *Folder) {
 	var failures []string
-	// A source aside keeps its targets' names; the others take their
-	// kind in front when there is more than one.
+	// A source aside keeps its targets' names; named sources take their kind in front.
 	named := 0
 	for _, source := range f.Sources {
-		if !source.Aside {
+		if !source.Aside && source.Kind != detector.BakeKind {
 			named++
 		}
 	}
@@ -80,7 +91,7 @@ func finish(f *Folder) {
 				Kind:   source.Kind,
 				Source: source.File,
 			}
-			if named > 1 && !source.Aside {
+			if (named > 1 && !source.Aside) || source.Kind == detector.BakeKind {
 				job.ID = source.Kind + ":" + target.Name
 			}
 			job.Command = append(append([]string{}, source.Command...), target.Argv()...)

@@ -6,10 +6,9 @@ import (
 	"strings"
 )
 
-// Detector reads one convention out of a folder. It returns nil when the
-// folder does not follow the convention, and a Source with Error set when
-// it does but the file does not parse, so the folder still lists what is
-// wrong.
+// Detector reads one convention out of a folder. A folder without the
+// convention answers nil; a folder whose file cannot be parsed answers a
+// Source with Error set, so the page still lists the fault.
 type Detector interface {
 	// Kind names the convention, as Source.Kind spells it.
 	Kind() string
@@ -17,15 +16,16 @@ type Detector interface {
 	Detect(dir string) *Source
 }
 
-// Detectors are the conventions task-ui knows, in the order they read a
-// folder: the first that reads the folder names its source. Pipelines first,
-// then build files, then the scripts folder.
+// Detectors lists the conventions task-ui knows, in the order a folder reads
+// them: the first one present names its source. Pipelines first, build files
+// next, the scripts folder last.
 var Detectors = []Detector{
 	atkinsDetector{},
 	pipelineDetector{kind: "task", names: taskfileNames},
 	makeDetector{},
 	npmDetector{},
 	composerDetector{},
+	bakeDetector{},
 	scriptDetector{},
 }
 
@@ -34,12 +34,12 @@ var Detectors = []Detector{
 // A folder with one lists only its targets.
 var PipelineKinds = []string{"atkins", "task"}
 
-// Pipeline reports whether a kind is a pipeline convention.
+// Pipeline reports whether kind is a pipeline convention.
 func Pipeline(kind string) bool {
 	return contains(PipelineKinds, kind)
 }
 
-// HasPipeline reports whether a folder has a pipeline file, an atkins pipeline or a Taskfile, by its name alone.
+// HasPipeline reports a pipeline file in the folder, by name alone.
 func HasPipeline(dir string) bool {
 	if pipelineFile(dir) != "" {
 		return true
@@ -62,7 +62,7 @@ func ByKind(kind string) (Detector, bool) {
 	return nil, false
 }
 
-// Any reports whether a folder follows at least one convention, the atkins pipeline by its file name alone.
+// Any reports a folder following at least one convention, atkins by name alone.
 func Any(dir string) bool {
 	if pipelineFile(dir) != "" {
 		return true
@@ -125,8 +125,7 @@ func contains(list []string, item string) bool {
 	return false
 }
 
-// describeFromComment returns the text of a leading comment line, the way
-// scripts and Makefiles document a target: `# text` or `## text`.
+// describeFromComment returns the text of a leading `# text` or `## text` line.
 func describeFromComment(line string) (string, bool) {
 	line = strings.TrimSpace(line)
 	if !strings.HasPrefix(line, "#") {

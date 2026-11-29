@@ -15,7 +15,7 @@ such as `note` stands for its rules `note/view`, `note/edit` and
 A folder is a directory under the root with something to run, and a
 project is a folder at the top, most often a git checkout. task-ui reads
 the jobs from the folder's sources, atkins (`atkins.yml`), Taskfile,
-make, npm, composer and `scripts/*`, and does not edit them itself. The
+make, npm, composer, docker bake and `scripts/*`, and does not edit them itself. The
 jobs it runs, and Claude in a run, work in the folder and may change its
 files when asked to. A pipeline
 file speaks for its folder. **Recursive**, on by default, lists the

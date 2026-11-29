@@ -118,6 +118,34 @@ func TestAppendUnique(t *testing.T) {
 	}
 }
 
+// A docker-bake file lists its build and push beside the pipeline's jobs.
+func TestLoad_Bake(t *testing.T) {
+	dir := t.TempDir()
+	write(t, filepath.Join(dir, "atkins.yml"), "jobs:\n  test:\n    desc: Test\n")
+	write(t, filepath.Join(dir, "docker-bake.hcl"), "group \"default\" { targets = [\"app\"] }\n")
+	f := Load("app", dir)
+	ids := []string{}
+	for _, job := range f.Jobs {
+		ids = append(ids, job.ID)
+	}
+	if want := []string{"test", "bake:build", "bake:push"}; !slices.Equal(ids, want) {
+		t.Fatalf("ids: %v", ids)
+	}
+	if build := f.Job("bake:build"); !slices.Equal(build.Command, []string{"docker", "buildx", "bake", "-f", "docker-bake.hcl"}) {
+		t.Fatalf("build: %+v", build)
+	}
+	if push := f.Job("bake:push"); !slices.Equal(push.Command, []string{"docker", "buildx", "bake", "-f", "docker-bake.hcl", "--push"}) {
+		t.Fatalf("push: %+v", push)
+	}
+
+	bake := t.TempDir()
+	write(t, filepath.Join(bake, "docker-bake.hcl"), "group \"default\" { targets = [\"app\"] }\n")
+	only := Load("image", bake)
+	if len(only.Sources) != 1 || only.Sources[0].Kind != "bake" || only.Job("bake:build") == nil {
+		t.Fatalf("bake alone: %+v", only.Sources)
+	}
+}
+
 // A scripts folder with a pipeline lists its loose scripts beside the
 // pipeline's jobs, every job under its own name.
 func TestLoad_LooseScripts(t *testing.T) {

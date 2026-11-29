@@ -35,6 +35,20 @@ func TestFile(t *testing.T) {
 	assert.Nil(t, detector.File(dir, "missing"))
 }
 
+// FromFile reads a named pipeline file, whatever convention its name follows.
+func TestFromFile(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	assert.NoError(t, os.WriteFile(filepath.Join(dir, "jobs.yml"), []byte("jobs:\n  sync:\n    desc: Sync\n"), 0o644))
+	assert.NoError(t, os.WriteFile(filepath.Join(dir, "Taskfile.yml"), []byte("tasks:\n  build:\n    desc: Build\n"), 0o644))
+	assert.NoError(t, os.WriteFile(filepath.Join(dir, "notes.txt"), []byte("text\n"), 0o644))
+
+	assert.Equal(t, "atkins", detector.FromFile(filepath.Join(dir, "jobs.yml")).Kind)
+	assert.Equal(t, "task", detector.FromFile(filepath.Join(dir, "Taskfile.yml")).Kind)
+	assert.Nil(t, detector.FromFile(filepath.Join(dir, "notes.txt")))
+	assert.Nil(t, detector.FromFile(filepath.Join(dir, "missing.yml")))
+}
+
 // A shebang is the first line's interpreter and arguments.
 func TestShebang(t *testing.T) {
 	t.Parallel()

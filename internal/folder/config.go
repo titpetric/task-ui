@@ -20,7 +20,7 @@ type Config struct {
 	Command  string            `yaml:"command"`
 	Commands map[string]string `yaml:"commands"`
 	// Sources limits the conventions read in the folder, by kind:
-	// atkins, task, make, npm, composer, script. Empty reads them all.
+	// atkins, task, make, npm, composer, bake, script. Empty reads them all.
 	Sources []string `yaml:"sources"`
 	// Jobs narrows who may run single jobs: job ID to users or roles.
 	Jobs map[string][]string `yaml:"jobs"`
@@ -33,9 +33,7 @@ type Config struct {
 	Shallow bool `yaml:"shallow"`
 }
 
-// dir returns the directory the configuration names: its Path, under
-// root unless absolute, or the directory of its ID among the named
-// workspaces.
+// dir returns the directory the configuration names.
 func (c Config) dir(root string, named []string) string {
 	if c.Path == "" {
 		return Dir(root, named, c.ID)

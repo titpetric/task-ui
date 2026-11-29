@@ -23,7 +23,7 @@ func TestDetectors(t *testing.T) {
 		var _ Detector = d
 		kinds = append(kinds, d.Kind())
 	}
-	if want := []string{"atkins", "task", "make", "npm", "composer", "script"}; !slices.Equal(kinds, want) {
+	if want := []string{"atkins", "task", "make", "npm", "composer", "bake", "script"}; !slices.Equal(kinds, want) {
 		t.Fatalf("kinds: %v", kinds)
 	}
 }
