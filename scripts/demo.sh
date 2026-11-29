@@ -425,15 +425,6 @@ for theme in dark light; do
 done
 shot mobile-actions-dark "/settings/users#actions=2" dark 390x844
 
-# Two pins of the admin: the api's docs directory, which the sidebar
-# lists under acme/api, and its ./serve file, a run item under the
-# project.
-api POST /pins -d '{"folder":"acme/api/docs"}'
-api POST /pins -d '{"folder":"acme/api","job":"./serve"}'
-for theme in dark light; do
-  shot "sidebar-pin-${theme}" /f/acme/api "$theme" 1440x1900
-done
-
 mkdir -p docs/assets
 # A filtered run only overwrites the shots it took.
 if [ -z "${TASK_UI_SHOT_FILTER:-}" ]; then

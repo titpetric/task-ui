@@ -55,7 +55,6 @@ var migrations = []string{
 	"permission_policy.up.sql",
 	"permission_policy_meeting.up.sql",
 	"permission_policy_runner_artifact.up.sql",
-	"pin.up.sql",
 	"project.up.sql",
 	"project_hours_drop.up.sql",
 	"project_root_only.up.sql",

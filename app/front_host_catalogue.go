@@ -154,8 +154,7 @@ func (h *FrontHost) FolderDirs(ctx context.Context, ids []string, workspaces []s
 	return out
 }
 
-// IsDir reports whether rel exists under the folder id names, the check a
-// pinned directory resolves against.
+// IsDir reports whether rel exists under the folder id names.
 func (h *FrontHost) IsDir(_ context.Context, id, rel string) bool {
 	if h.Catalogue == nil {
 		return false

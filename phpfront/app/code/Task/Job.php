@@ -103,8 +103,7 @@ class Job {
 	/**
 	 * head is the heading and the actions on the right: the job's name, its
 	 * kind and whether it takes keyboard input, then the Attach of a run in
-	 * progress or the Run of a reader who may start one, with the Pin after
-	 * either.
+	 * progress or the Run of a reader who may start one.
 	 *
 	 * The div on the right is drawn however empty it is, and the paragraph
 	 * under the heading however little the job says of itself, because that is
@@ -128,12 +127,6 @@ class Job {
 			$buttons->whenDanger($can, "", "Kill", ["data-kill" => $id]);
 		} elseif ($can) {
 			$head->run($control->runButtons($place, $job));
-		}
-
-		if ($this->chrome->user !== null) {
-			$pins = $this->chrome->pins();
-
-			Pin::button($buttons, $pins, Row::text($place, "id"), Row::text($job, "id"), Row::text($job, "dir"), Row::text($job, "name"));
 		}
 
 		$head->buttons($buttons->data());

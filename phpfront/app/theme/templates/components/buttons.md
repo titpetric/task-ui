@@ -23,8 +23,7 @@ This is the buttons of a head and nothing around them: the head writes the
 `<div class="actions">` that holds them, because one head holds both a row of
 buttons and a `[...]` and they sit in one div together. A page head writes
 them full size, `block-head` writes them small, and one button of a full size
-row is small on its own where the page says so: a job's page draws its Pin
-small beside an Attach that is not.
+row is small on its own where the page says so.
 
 The items are the same shape as a menu's, so one place validates an attribute
 name and escapes its value, and `attrs` is drawn raw.

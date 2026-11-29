@@ -8,7 +8,7 @@ Input scope: `data_cc`, from `Task\Control::button()`.
 | `folder`   | string | The folder the job runs as                            |
 | `job`      | string | The job's ID, which a run names                       |
 | `name`     | string | The job's name, which a confirmation names            |
-| `label`    | string | What the button says: the name, or the ID where the two differ |
+| `label`    | string | What the button says: the job's name with the kind prefix dropped |
 | `last`     | string | The colour the last run gives it: `never`, `ok` or `bad` |
 | `can`      | bool   | Whether the reader may run it                         |
 | `dir`      | string | The directory inside the folder it runs in; empty for the folder's own |
@@ -17,7 +17,6 @@ Input scope: `data_cc`, from `Task\Control::button()`.
 | `confirm`  | string | What it asks before it runs; empty asks nothing       |
 | `path`     | string | The file a job of a file runs; empty for every other kind |
 | `terminal` | bool   | Whether it takes a terminal, which the glyph and the hover say |
-| `pinned`   | bool   | Whether the reader pinned it, which outlines the button        |
 | `what`     | string | `folder[/dir] / name`, the title the run is listed under |
 | `run`      | string | The run in progress; empty draws the Run instead      |
 | `href`     | string | The job's own page, where a reader who may not run it goes |

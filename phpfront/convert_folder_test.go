@@ -94,7 +94,7 @@ func TestGroups(t *testing.T) {
 	assert.Equal(t, "weekdays 09-17", text(t, folder, "hours"))
 
 	job := at(t, list(t, row, "jobs"), 0)
-	assert.Equal(t, "infra/build", text(t, job, "key"), "what a pin and a schedule are written with")
+	assert.Equal(t, "infra/build", text(t, job, "key"), "what a schedule is written with")
 	assert.Equal(t, "build the image", text(t, job, "description"))
 	assert.True(t, flag(t, job, "interactive"))
 	assert.True(t, flag(t, job, "takes_args"))

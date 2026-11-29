@@ -9,10 +9,7 @@ import (
 	"github.com/titpetric/task-ui/internal/permission"
 )
 
-// every returns the catalogue a target resolves through: Steps, every
-// folder with a job, so a folder the workspace or project settings hide
-// from the listings still takes a run, a pin or a workflow step; the
-// user's own folders still bound it. Without Steps, Catalogue.
+// every returns the catalogue a target resolves through: Steps when set, else Catalogue.
 func (h *Handlers) every() folder.Catalogue {
 	if h.opts.Steps != nil {
 		return h.opts.Steps
@@ -38,14 +35,12 @@ func (h *Handlers) permissions(r *http.Request) permission.Set {
 	return h.opts.Users.Permissions(r.Context(), user)
 }
 
-// can reports whether the user of a request may do what a path of
-// `config/permissions.yml` names.
+// can reports whether the request's user may do what a path of config/permissions.yml names.
 func (h *Handlers) can(r *http.Request, path string) bool {
 	return h.permissions(r).Allowed(path)
 }
 
-// require answers a request whose user may not do what a path names
-// with 403, naming the path, and reports whether the user may.
+// require refuses a request with 403 unless the user may do path, and reports whether they may.
 func (h *Handlers) require(w http.ResponseWriter, r *http.Request, path string) bool {
 	if h.can(r, path) {
 		return true
@@ -54,8 +49,7 @@ func (h *Handlers) require(w http.ResponseWriter, r *http.Request, path string) 
 	return false
 }
 
-// canRun reports whether the user of a request may run a job of a
-// folder: a shell job takes the shell permission besides.
+// canRun reports whether the request's user may run a job; a shell job needs shell.
 func (h *Handlers) canRun(r *http.Request, f *folder.Folder, job *folder.Job) bool {
 	set := h.permissions(r)
 	if job.IsShell() && !set.Allowed("shell") {
@@ -69,27 +63,18 @@ func (h *Handlers) canRun(r *http.Request, f *folder.Folder, job *folder.Job) bo
 	return f != nil && job != nil && set.Run(f.ID, f.Allow, job.Allow)
 }
 
-// target resolves the folder and job a request names, as the user may
-// see them. The third result says what is wrong when it cannot.
+// target resolves the folder and job a request names; a problem says why not.
 func (h *Handlers) target(r *http.Request, folderID, jobID string) (*folder.Folder, *folder.Job, string) {
 	f, job, _, problem := h.targetIn(r, folderID, "", jobID)
 	return f, job, problem
 }
 
-// targetIn resolves a job of a directory inside a folder, as target
-// does: dir is a slash path inside the folder, and the job one of the
-// targets Folder.Sub reads there, or a skill atkins applies there. It
-// returns the folder itself, whose rules and checkout the run takes, the
-// job, and the directory the job runs in, its own Dir, "" for the
-// folder's: a skill matched in a parent runs in that parent. A directory
-// Path refuses, sealed, through .git or out by a symlink, is no such
-// directory.
+// targetIn resolves a job of dir inside a folder, returning the folder, job, run dir and a problem.
 func (h *Handlers) targetIn(r *http.Request, folderID, dir, jobID string) (*folder.Folder, *folder.Job, string, string) {
 	return jobIn(h.visibleFolder(access.UserFrom(r.Context()), folderID), dir, jobID)
 }
 
-// jobIn resolves a job of a directory inside a folder already resolved
-// for the user, as targetIn says; a nil folder is no such folder.
+// jobIn resolves a job of dir in a folder already resolved; a nil folder is none.
 func jobIn(f *folder.Folder, dir, jobID string) (*folder.Folder, *folder.Job, string, string) {
 	if f == nil {
 		return nil, nil, "", "no such folder"

@@ -82,6 +82,17 @@
   gap: 0.3rem;
 }
 
+/* A row of targets reads as one combo: [test | summarize | introspection]. */
+.cc-row.combo {
+  gap: 0;
+}
+
+.cc-row.combo .cc-sep {
+  padding: 0 0.18rem;
+  color: var(--text-faint);
+  font-size: var(--fs-button);
+}
+
 .cc-kill:hover {
   --cc: var(--bad);
   --cc-line: var(--bad);
@@ -182,13 +193,6 @@
 
   &.never {
     --cc: var(--text-faint);
-  }
-
-  /* A pin outlines the cell and leaves .ok and .bad their colour. */
-  &.pinned {
-    --cc-line: var(--pin);
-
-    border-width: 2px;
   }
 
   &:hover {

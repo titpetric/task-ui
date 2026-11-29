@@ -1106,7 +1106,7 @@
     var last = id.slice(id.lastIndexOf("/") + 1);
     var to = pick.value === "internal" ? last : pick.value + "/" + last;
     var left = pick.dataset.moveLeft;
-    form.dataset.confirm = "Move " + id + " to " + to + "? The checkout, the project, the users' folder access and the pins move with it; earlier runs stay under " + id + ". " +
+    form.dataset.confirm = "Move " + id + " to " + to + "? The checkout, the project and the users' folder access move with it; earlier runs stay under " + id + ". " +
       (left ? "These still point to " + id + " and won't move: " + left + "." : "Nothing else points to " + id + ".");
     form.dataset.confirmOk = "Move";
     form.dataset.next = mount() + "/settings/projects?notice=" + encodeURIComponent("Moved to " + to);
@@ -5910,7 +5910,7 @@
       force: btn.hasAttribute("data-force"),
       summarize: btn.hasAttribute("data-summarize"),
     };
-    // A pinned job in the sidebar runs with the args it was pinned with.
+    // A button may carry the args its run starts with.
     if (btn.dataset.runArgs) {
       try { spec.args = JSON.parse(btn.dataset.runArgs); } catch (e) { spec.args = []; }
     }
@@ -6216,40 +6216,6 @@
   }
   var sideTree = document.querySelector("nav.folders");
   if (sideTree) bindFolds(sideTree);
-
-  // Pin and Unpin, items of a [...] menu, put a folder or a job in the
-  // sidebar or take it out, then draw the sidebar's tree again from the
-  // page, and every Pin item of the page with it, so the next click
-  // undoes the last.
-  document.addEventListener("click", function (event) {
-    var btn = event.target.closest("button[data-pin-folder]");
-    if (!btn) return;
-    event.preventDefault();
-    var call = btn.dataset.pinId
-      ? api("DELETE", "/api/pins/" + encodeURIComponent(btn.dataset.pinId))
-      : api("POST", "/api/pins", { folder: btn.dataset.pinFolder, job: btn.dataset.pinJob || "", dir: btn.dataset.pinDir || "" });
-    btn.disabled = true;
-    call.then(function (res) {
-      btn.disabled = false;
-      if (res.status >= 300) { fail(btn, res); return; }
-      return fetch(location.pathname + location.search, { credentials: "same-origin" })
-        .then(function (r) { return r.text(); })
-        .then(function (text) {
-          var fresh = new DOMParser().parseFromString(text, "text/html");
-          var tree = fresh.querySelector("nav.folders");
-          if (sideTree && tree) {
-            sideTree.innerHTML = tree.innerHTML;
-            bindFolds(sideTree);
-            document.dispatchEvent(new CustomEvent("taskui:folders"));
-          }
-          document.querySelectorAll("button[data-pin-key]").forEach(function (old) {
-            var key = old.dataset.pinKey;
-            var now = Array.prototype.find.call(fresh.querySelectorAll("button[data-pin-key]"), function (b) { return b.dataset.pinKey === key; });
-            if (now) old.replaceWith(document.importNode(now, true));
-          });
-        });
-    });
-  });
 
   // A block with data-fold shows and hides its body on the toggle in
   // its heading. The folded blocks are remembered in this browser per

@@ -15,20 +15,13 @@ import (
 	"github.com/titpetric/task-ui/runner"
 )
 
-// ProjectMoved answers a move: the project row under its new ID, the
-// pins that followed it, and the rows that still name the old one.
-// Those stay behind, as do the runs, under the old ID.
+// ProjectMoved answers a move: the project under its new ID and the rows that still name the old one.
 type ProjectMoved struct {
 	*model.Project
-	// Pins counts the pins, of every user, that name the new ID now:
-	// the project's, and those of the folders and jobs inside it.
-	Pins int               `json:"pins"`
 	Left []model.FolderRef `json:"left"`
 }
 
-// moveTarget returns the ID a project takes in a workspace, its own ID
-// for the workspace that holds it. A problem says why it may not move, with
-// the status to answer.
+// moveTarget returns the ID a project takes in a workspace, or why it may not move.
 func (h *Handlers) moveTarget(r *http.Request, id, ws string) (string, int, string) {
 	ctx := r.Context()
 	if ws == "" {
@@ -73,10 +66,7 @@ func (h *Handlers) moveTarget(r *http.Request, id, ws string) (string, int, stri
 	return to, 0, ""
 }
 
-// moveProject moves a project's checkout and row to a new ID, and the
-// user folder grants and the pins with them. The runs of the project stay out while
-// it moves; one running refuses the move. A step that fails puts back
-// what the steps before it did.
+// moveProject moves a project's checkout, row and folder grants; a failed step is undone.
 func (h *Handlers) moveProject(w http.ResponseWriter, r *http.Request, project *model.Project, to string) {
 	ctx, from := r.Context(), project.Folder
 	if h.opts.Runner != nil {
@@ -125,14 +115,6 @@ func (h *Handlers) moveProject(w http.ResponseWriter, r *http.Request, project *
 			return
 		}
 	}
-	pins := 0
-	if h.opts.Pins != nil {
-		n, err := h.opts.Pins.MoveFolder(ctx, from, to)
-		if err != nil {
-			slog.Warn("moving the pins of a moved project", "folder", from, "err", err)
-		}
-		pins = n
-	}
 	left := []model.FolderRef{}
 	if h.opts.FolderRefs != nil {
 		refs, err := h.opts.FolderRefs.Under(ctx, from)
@@ -142,8 +124,8 @@ func (h *Handlers) moveProject(w http.ResponseWriter, r *http.Request, project *
 			left = refs
 		}
 	}
-	slog.Info("project moved", "from", from, "to", to, "pins", pins, "left", len(left))
-	writeJSON(w, http.StatusOK, ProjectMoved{Project: project, Pins: pins, Left: left})
+	slog.Info("project moved", "from", from, "to", to, "left", len(left))
+	writeJSON(w, http.StatusOK, ProjectMoved{Project: project, Left: left})
 }
 
 // saveProject writes a project row back by its ID, or makes it.

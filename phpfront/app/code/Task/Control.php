@@ -9,10 +9,10 @@ namespace Task;
 // A button is a Run, an eye on the run in progress, or a #! to the job's page
 // for a reader who may not run it, and it takes the colour of the job's last
 // run. What a row leaves out sits in its [...]: Run and summarize, the last
-// run and its summary, History, Pin, Run force and Kill.
+// run and its summary, History, Run force and Kill.
 //
-// A row reads nothing for itself. Every run, every summary and every pin the
-// table draws is read here, once, however many jobs the page lists.
+// A row reads nothing for itself. Every run and every summary the table draws
+// is read here, once, however many jobs the page lists.
 class Control {
 	/** NEVER, OK and BAD are the colour a button takes from the last run. */
 	const NEVER = "never";
@@ -33,12 +33,6 @@ class Control {
 	/** summaries is where the summary of a job's last run is linked, by key. */
 	var $summaries = [];
 
-	/** pins are the reader's, which decide whether a Pin item pins or unpins. */
-	var $pins = [];
-
-	/** pinning says whether a row's [...] carries a Pin at all. */
-	var $pinning = false;
-
 	/** summarizing says whether a Run offers Claude's summary beside it. */
 	var $summarizing = false;
 
@@ -47,22 +41,20 @@ class Control {
 		$this->db = $chrome->db;
 		$this->access = $chrome->access;
 		$this->workspaces = $chrome->workspaces();
-		$this->pinning = $chrome->user !== null;
 		$this->summarizing = $chrome->allowed("prompt/edit") && Host::claude();
 	}
 
 	/**
 	 * of is the rows of the table, one per group, in the groups' order.
 	 *
-	 * The runs, the summaries and the pins are read first and read once: a
-	 * folder's page draws a couple of hundred buttons and asks the database for
-	 * three statements, whatever they say.
+	 * The runs and the summaries are read first and read once: a folder's
+	 * page draws a couple of hundred buttons and asks the database for two
+	 * statements, whatever they say.
 	 */
 	function of($groups) {
 		$this->last = $this->latest($groups);
 		$this->live = $this->chrome->liveRuns();
 		$this->summaries = $this->summarized($groups);
-		$this->pins = $this->pinning ? $this->chrome->pins() : [];
 
 		$out = [];
 
@@ -154,11 +146,13 @@ class Control {
 		$empty = "";
 
 		if (Row::flag($group, "targets")) {
+			$id = Row::text($folder, "id");
 			$dir = Row::text($group, "dir");
-			$source = Row::text($group, "source");
-			$label = $dir === "" ? $source : $dir . "/" . $source;
-			$title = Row::text($group, "kind") . " " . Row::text($group, "note");
-			$href = Route::href(Route::placeHref(Row::text($folder, "id"), Row::text($folder, "rel"), $this->workspaces));
+			$where = $dir === "" ? Row::text($folder, "rel") : $dir;
+			$name = Folders::nameOf($id) . ($where === "" ? "" : "/" . $where);
+			$label = self::kindName(Row::text($group, "kind")) . " | " . $name;
+			$title = Row::text($group, "kind") . " " . Row::text($group, "note") . " · " . Row::text($group, "source");
+			$href = Route::href(Route::placeHref($id, Row::text($folder, "rel"), $this->workspaces));
 			$empty = count($jobs) > 0 ? "" : Row::text($group, "empty");
 		}
 
@@ -187,8 +181,8 @@ class Control {
 	 * button is one job of a row: what it says, what a click starts, and the
 	 * one of the three shapes it takes.
 	 *
-	 * A job whose ID is not its name says its ID, which is what tells two
-	 * sources that share a name apart, as the sidebar does.
+	 * The label drops the kind a source's ID puts in front of a target name:
+	 * the row already names the kind.
 	 */
 	function button($folder, $job) {
 		$id = Row::text($job, "id");
@@ -207,7 +201,7 @@ class Control {
 			"folder" => Row::text($folder, "id"),
 			"job" => $id,
 			"name" => $name,
-			"label" => $id === $name ? $name : $id,
+			"label" => self::shortName($id, $name),
 			"last" => $this->colour($key),
 			"can" => $can,
 			"dir" => $dir,
@@ -216,7 +210,6 @@ class Control {
 			"confirm" => Row::text($job, "confirm"),
 			"path" => Row::text($job, "kind") === "file" ? Row::text($job, "source") : "",
 			"terminal" => $terminal,
-			"pinned" => Pin::of($this->pins, Row::text($folder, "id"), $id, $dir) !== null,
 			"what" => $what,
 			"run" => $run === null ? "" : $run->getId(),
 			"kills" => $run !== null && $can,
@@ -279,6 +272,31 @@ class Control {
 		return $place . " / " . Row::text($job, "name");
 	}
 
+	/** kindName is what a source's kind is called on a row: taskfile for a Taskfile, makefile for a Makefile. */
+	static function kindName($kind) {
+		switch ($kind) {
+			case "task":
+				return "taskfile";
+			case "make":
+				return "makefile";
+			case "bake":
+				return "docker bake";
+			default:
+				return $kind;
+		}
+	}
+
+	/** shortName is a job's ID without the kind in front of it. */
+	static function shortName($id, $name) {
+		$cut = strpos($id, ":");
+
+		if ($cut !== false) {
+			return substr($id, $cut + 1);
+		}
+
+		return $id === $name ? $name : $id;
+	}
+
 	/** describes is a job's description where it says more than its name, "" otherwise. */
 	static function describes($job) {
 		$desc = Row::text($job, "description");
@@ -288,8 +306,8 @@ class Control {
 
 	/**
 	 * menu is a row's [...]: per job, Run and summarize, its last run and the
-	 * summary of it, History, Pin, Run force and Kill, each job's items a group
-	 * of their own.
+	 * summary of it, History, Run force and Kill, each job's items a group of
+	 * their own.
 	 */
 	function menu($label, $folder, $jobs) {
 		$menu = new Menu("Actions on " . $label);
@@ -333,10 +351,6 @@ class Control {
 		}
 
 		$menu->item("list", "History of " . $job_id, ["href" => Route::href(Route::placeHref($id, $dir, $this->workspaces) . "/" . $job_id)]);
-
-		if ($this->pinning) {
-			Pin::item($menu, $this->pins, $id, $job_id, $dir, $job_id);
-		}
 
 		if ($idle && $can && $hours !== "") {
 			$forced = ["data-force" => "", "title" => "Run out of hours, with a reason"];

@@ -5,9 +5,9 @@ description: Task\Folders asks the host for the directory of every row of a tree
 
 require "ext/autoload.php";
 
-// The tree asks about every row it draws, which is every pin and every project
-// of every workspace. The answers are the host's, so the fixture states them,
-// and the number of crossings is what the batch is for.
+// The tree asks about every row it draws, which is every folder and every
+// project of every workspace. The answers are the host's, so the fixture states
+// them, and the number of crossings is what the batch is for.
 Task\Host::$folderDirs = [
 	"infra" => "/src/infra",
 	"malta/deploy" => "/src/malta/src/deploy",
@@ -44,8 +44,8 @@ echo $folders->dirOf("infra"), " ", $folders->dirOf("malta/deploy/api"), " ", $f
 echo "[", $folders->dirOf("nowhere"), "] ", Task\Host::$folderDirCalls, "\n";
 
 // A second batch asks only about what is not held yet, and nothing at all
-// where the tree holds every ID already: the tree is decided in two steps and
-// the pins of the second may name a folder no default listed.
+// where the tree holds every ID already: a later batch may name a folder no
+// default listed.
 $folders->warm($folders->places($side));
 
 echo Task\Host::$folderDirCalls, "\n";

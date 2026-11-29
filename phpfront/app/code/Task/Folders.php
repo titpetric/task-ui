@@ -8,9 +8,8 @@ namespace Task;
 //
 // What it lists is the catalogue the reader sees together with the checkouts
 // right inside each named workspace's src, less the projects set not to show
-// there and the homes, each workspace cut to its sidebar limit, with the
-// reader's pins placed among them. A row reads nothing for itself: the whole
-// tree is one scope and the components walk it.
+// there and the homes, each workspace cut to its sidebar limit. A row reads
+// nothing for itself: the whole tree is one scope and the components walk it.
 class Folders {
 	/** HOME is the folder of a workspace's home, which the tree leaves out. */
 	const HOME = "home";
@@ -39,12 +38,6 @@ class Folders {
 	 * ID alone does not say, and the tree read the rows already.
 	 */
 	var $rows = [];
-
-	/**
-	 * held is the reader's pins as they were read, which a Jobs row's [...]
-	 * reads to know whether its Pin unpins.
-	 */
-	var $held = [];
 
 	/** dirs is the directory of a folder, asked of the host once for each. */
 	var $dirs = [];
@@ -75,17 +68,13 @@ class Folders {
 		$this->here = $here;
 		$this->running = $this->runs();
 
-		// The directories are asked for in two batches, because the tree is
-		// decided in two steps: the limit of a workspace orders its projects
-		// by their last commit, and a pin can put a folder in the tree that no
-		// default listed. One crossing each, not one per row; see warm.
+		// The directories are asked for before the limit, which orders a
+		// workspace's projects by their last commit: one crossing, not one per row.
 		$side = $this->defaults($folders);
 		$this->warm($this->places($side));
 
-		$limited = $this->limited($side);
-		$pins = $this->pins($folders);
-		$placed = $this->placed($limited, $pins);
-		$this->warm($this->places($placed));
+		$placed = $this->limited($side);
+		usort($placed, ["Task\\Folders", "byName"]);
 		$this->counts = $this->tally($placed);
 
 		$groups = $this->group($placed, 0, true);
@@ -126,8 +115,8 @@ class Folders {
 	}
 
 	/**
-	 * defaults is what the sidebar lists with no pins: the folders the reader
-	 * sees, then the checkouts right inside a named workspace's src that no
+	 * defaults is what the sidebar lists: the folders the reader sees, then
+	 * the checkouts right inside a named workspace's src that no
 	 * folder of the catalogue covers, which is a checkout with no pipeline
 	 * file in it. Anything at or under a hidden project or a home stays out.
 	 */
@@ -180,7 +169,7 @@ class Folders {
 
 	/**
 	 * homes is the home folder of the root and of each named workspace, which
-	 * the tree leaves out and where a pin stays out of it too.
+	 * the tree leaves out.
 	 */
 	function homes() {
 		$out = [self::HOME => true];
@@ -303,82 +292,6 @@ class Folders {
 	}
 
 	/**
-	 * pins is the reader's pins as the sidebar resolves them, in the order
-	 * they were made.
-	 *
-	 * A pin resolves against the catalogue the reader sees, so a pin of a
-	 * folder that is gone, or of one the reader no longer sees, is no pin.
-	 */
-	function pins($folders) {
-		$out = [];
-
-		if ($this->access->user === null) {
-			return $out;
-		}
-
-		$store = new Folders\Pins($this->db);
-
-		$this->held = $store->ofUser($this->access->user->getName());
-
-		foreach ($this->held as $pin) {
-			$held = $this->pin($folders, $pin);
-
-			if ($held !== null) {
-				$out[] = $held;
-			}
-		}
-
-		return $out;
-	}
-
-	/**
-	 * pin is one pin as the sidebar holds it, or null for one it cannot
-	 * place: the folder of the catalogue the pin sits in, the job it names
-	 * where it names one, and the arguments it runs with.
-	 *
-	 * A pin of a directory inside a folder is a folder of its own, titled
-	 * after the directory; the directory has to be there. A pin of a job
-	 * needs the job itself, which the catalogue resolves under its folder.
-	 */
-	function pin($folders, $pin) {
-		$place = $pin->getFolder();
-		$folder = self::resolve($folders, $place);
-
-		if ($folder === null) {
-			return null;
-		}
-
-		$id = Row::text($folder, "id");
-		$rest = $place === $id ? "" : substr($place, strlen($id) + 1);
-
-		if ($pin->getJob() !== "") {
-			if ($rest !== "") {
-				return null;
-			}
-
-			$job = Host::job($id, $pin->getDir(), $pin->getJob());
-
-			if (!Row::flag($job, "found")) {
-				return null;
-			}
-
-			return self::held($pin, $folder, $job);
-		}
-
-		if ($rest === "") {
-			return self::held($pin, $folder, null);
-		}
-
-		if (!Host::isDir($id, $rest)) {
-			return null;
-		}
-
-		$own = self::bare($place);
-
-		return self::held($pin, $own, null);
-	}
-
-	/**
 	 * resolve is the folder of the catalogue a place sits in: the folder
 	 * itself for its own ID, else the longest one the place is under.
 	 */
@@ -404,121 +317,9 @@ class Folders {
 		return $best;
 	}
 
-	/** held is a resolved pin: the folder it sits in, the job it names, and what its row says and runs with. */
-	static function held($pin, $folder, $job) {
-		$args = Text::items($pin->getArgs());
-		$written = count($args) === 0 ? "" : $pin->getArgs();
-
-		return [
-			"folder" => $folder,
-			"job" => $job,
-			"named" => $pin->getJob(),
-			"dir" => $pin->getDir(),
-			"args" => $args,
-			"argsJSON" => $written,
-			"label" => self::label($pin, $args),
-		];
-	}
-
-	/** label is what a pinned job's row says: its directory before it, the arguments it runs with after. */
-	static function label($pin, $args) {
-		$out = $pin->getJob();
-
-		if ($pin->getDir() !== "") {
-			$out = $pin->getDir() . "/ " . $out;
-		}
-
-		if (count($args) > 0) {
-			$out .= " " . implode(" ", $args);
-		}
-
-		return $out;
-	}
-
-	/**
-	 * placed is the default folders with the pins among them: the folder a pin
-	 * names, with the workspace and the project above it, so the sidebar draws
-	 * the project of a folder no default listed. A pin in a home stays out, as
-	 * the tree leaves a home out.
-	 *
-	 * The folders come back by ID, ignoring case, which is the order the
-	 * sidebar lists them in whether a pin put one there or not.
-	 */
-	function placed($side, $pins) {
-		$folders = $side;
-		$at = [];
-
-		foreach ($folders as $index => $folder) {
-			$at[Row::text($folder, "id")] = $index;
-		}
-
-		$homes = $this->homes();
-		$kept = [];
-
-		foreach ($pins as $pin) {
-			if (!self::under($homes, Row::text($pin["folder"], "id"))) {
-				$kept[] = $pin;
-			}
-		}
-
-		foreach ($kept as $pin) {
-			$id = Row::text($pin["folder"], "id");
-
-			if ($pin["job"] !== null || isset($at[$id])) {
-				continue;
-			}
-
-			$at[$id] = count($folders);
-			$folders[] = $pin["folder"];
-		}
-
-		foreach ($kept as $pin) {
-			if ($pin["job"] === null) {
-				continue;
-			}
-
-			$id = Row::text($pin["folder"], "id");
-
-			if (!isset($at[$id])) {
-				$bare = $pin["folder"];
-				$bare["jobs"] = [];
-				$at[$id] = count($folders);
-				$folders[] = $bare;
-			}
-		}
-
-		foreach ($kept as $pin) {
-			foreach (self::above(Row::text($pin["folder"], "id"), $this->workspaces) as $id) {
-				if (isset($at[$id])) {
-					continue;
-				}
-
-				$at[$id] = count($folders);
-				$folders[] = self::bare($id);
-			}
-		}
-
-		usort($folders, ["Task\\Folders", "byName"]);
-
-		return $folders;
-	}
-
 	/** byName orders the tree's folders by ID, ignoring case. */
 	static function byName($one, $other) {
 		return strcmp(strtolower(Row::text($one, "id")), strtolower(Row::text($other, "id")));
-	}
-
-	/** above is the workspace and the project a folder is in, those above it. */
-	static function above($id, $workspaces) {
-		$parts = explode("/", $id);
-		$levels = in_array($parts[0], $workspaces, true) ? 2 : 1;
-		$out = [];
-
-		for ($i = 1; $i <= $levels && $i < count($parts); $i++) {
-			$out[] = implode("/", array_slice($parts, 0, $i));
-		}
-
-		return $out;
 	}
 
 	/** under reports whether a set holds a folder or one above it. */
@@ -996,8 +797,7 @@ class Folders {
 
 	/**
 	 * bare is a folder the catalogue does not hold: a checkout with no
-	 * pipeline file in it, or one standing above a pin. It is titled after
-	 * its last segment and lists nothing.
+	 * pipeline file in it. It is titled after its last segment and lists nothing.
 	 */
 	static function bare($id) {
 		return [

@@ -1,0 +1,101 @@
+/* The folder page's pipeline graph: one force drawing per pipeline file. */
+.folder-graphs .dag {
+  margin-block: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ink-2);
+  overflow: hidden;
+}
+
+.folder-graphs .dag-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.7rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.folder-graphs .dag-svg {
+  display: block;
+  width: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.folder-graphs .dag-svg:active {
+  cursor: grabbing;
+}
+
+.dag-node circle {
+  fill: var(--ink-1);
+  stroke: var(--line-2);
+  stroke-width: 1.2;
+}
+
+.dag-node.dag-file circle {
+  fill: var(--signal-wash);
+  stroke: var(--signal);
+  stroke-width: 2;
+}
+
+.dag-node.dag-standalone circle {
+  fill: var(--ok-wash);
+  stroke: var(--ok);
+  stroke-dasharray: 4 3;
+  stroke-width: 1.5;
+}
+
+.dag-node.dag-external circle {
+  fill: transparent;
+  stroke: var(--line-2);
+  stroke-dasharray: 2 2;
+}
+
+.dag-node.has-href {
+  cursor: pointer;
+}
+
+.dag-node.has-href:hover circle,
+.dag-node.has-href:focus circle {
+  fill: var(--signal-wash);
+  stroke: var(--signal);
+}
+
+.dag-node:focus {
+  outline: none;
+}
+
+.dag-label {
+  fill: var(--text);
+  font-size: 11px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.dag-sub {
+  fill: var(--text-faint);
+  font-size: 9px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.dag-link {
+  fill: none;
+  stroke-width: 1.2;
+}
+
+.dag-link.root {
+  stroke: var(--line-2);
+  opacity: 0.5;
+}
+
+.dag-link.invoke {
+  stroke: var(--signal);
+  opacity: 0.85;
+}
+
+.dag-link.standalone {
+  stroke: var(--ok);
+  stroke-dasharray: 5 4;
+  opacity: 0.8;
+}

@@ -217,6 +217,18 @@
 <?php }?><?php if($_v['data']['error']){?>
 <div class="alert bad"><b>Could not read a source.</b> <?php echo htmlspecialchars($_v['data']['error'], ENT_QUOTES);?>
 </div>
+<?php }?><?php if($_v['data']['graphs']){?>
+<section class="block folder-graphs">
+	<h3>Pipelines <small>a file, its targets, and what each target invokes</small></h3>
+<?php if(!empty($_v['data']['graphs']))foreach($_v['data']['graphs'] as $_v['graph']){?>	<div class="dag" data-graph='<?php echo $_v['graph']['json'];?>
+'>
+		<div class="dag-head"><span class="badge"><?php echo htmlspecialchars($_v['graph']['label'], ENT_QUOTES);?>
+</span> <span class="faint"><?php echo htmlspecialchars($_v['graph']['file'], ENT_QUOTES);?>
+</span></div>
+		<svg class="dag-svg" role="img" aria-label="Targets of <?php echo htmlspecialchars($_v['graph']['file'], ENT_QUOTES);?>
+"></svg>
+	</div>
+<?php }?></section>
 <?php }?><?php if($_v['data']['control']){?>
 <section class="block" data-live>
 	<h3>Jobs <small>a row per job source, then files, skills and terminals</small></h3>
@@ -236,7 +248,8 @@
 			<td colspan="1"><?php if($_v['row']['empty']){?>
 <span class="faint"><?php echo htmlspecialchars($_v['row']['empty'], ENT_QUOTES);?>
 </span><?php }else{?>
-<div class="cc-row"><?php if(!empty($_v['row']['jobs']))foreach($_v['row']['jobs'] as $_v['job']){?><?php $_v['data_cc'] = $_v['job'];?>
+<div class="cc-row combo"><?php if(!empty($_v['row']['jobs']))foreach($_v['row']['jobs'] as $_v['i'] => $_v['job']){?><?php if($_v['i'] > 0){?>
+<span class="cc-sep" aria-hidden="true">|</span><?php }?><?php $_v['data_cc'] = $_v['job'];?>
 <span class="cc-slot" data-cc="<?php echo htmlspecialchars($_v['data_cc']['key'], ENT_QUOTES);?>
 " data-folder="<?php echo htmlspecialchars($_v['data_cc']['folder'], ENT_QUOTES);?>
 " data-job="<?php echo htmlspecialchars($_v['data_cc']['job'], ENT_QUOTES);?>
@@ -256,8 +269,7 @@
  data-path="<?php echo htmlspecialchars($_v['data_cc']['path'], ENT_QUOTES);?>
 "<?php }?><?php if($_v['data_cc']['terminal']){?>
  data-interactive<?php }?>><?php if($_v['data_cc']['run']){?>
-<a class="cc named<?php if($_v['data_cc']['pinned']){?>
- pinned<?php }?> running" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
+<a class="cc named running" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
 /runs/<?php echo htmlspecialchars($_v['data_cc']['run'], ENT_QUOTES);?>
 " data-attach="<?php echo htmlspecialchars($_v['data_cc']['run'], ENT_QUOTES);?>
 " title="<?php echo htmlspecialchars($_v['data_cc']['title'], ENT_QUOTES);?>
@@ -267,8 +279,7 @@
 " title="Kill <?php echo htmlspecialchars($_v['data_cc']['label'], ENT_QUOTES);?>
  and everything it started" aria-label="Kill <?php echo htmlspecialchars($_v['data_cc']['label'], ENT_QUOTES);?>
 "><i class="ic ic-trash" aria-hidden="true"></i></button><?php }?><?php }elseif($_v['data_cc']['can']){?>
-<button type="button" class="cc named<?php if($_v['data_cc']['pinned']){?>
- pinned<?php }?> <?php echo htmlspecialchars($_v['data_cc']['last'], ENT_QUOTES);?>
+<button type="button" class="cc named <?php echo htmlspecialchars($_v['data_cc']['last'], ENT_QUOTES);?>
 " data-run data-folder="<?php echo htmlspecialchars($_v['data_cc']['folder'], ENT_QUOTES);?>
 "<?php if($_v['data_cc']['dir']){?>
  data-dir="<?php echo htmlspecialchars($_v['data_cc']['dir'], ENT_QUOTES);?>
@@ -284,8 +295,7 @@
 terminal<?php }else{?>
 play<?php }?>" aria-hidden="true"></i><span><?php echo htmlspecialchars($_v['data_cc']['label'], ENT_QUOTES);?>
 </span></button><?php }else{?>
-<a class="cc named<?php if($_v['data_cc']['pinned']){?>
- pinned<?php }?> idle <?php echo htmlspecialchars($_v['data_cc']['last'], ENT_QUOTES);?>
+<a class="cc named idle <?php echo htmlspecialchars($_v['data_cc']['last'], ENT_QUOTES);?>
 " href="<?php echo htmlspecialchars($_v['data_cc']['href'], ENT_QUOTES);?>
 " title="<?php echo htmlspecialchars($_v['data_cc']['title'], ENT_QUOTES);?>
 "><i class="shebang" aria-hidden="true">#!</i><span><?php echo htmlspecialchars($_v['data_cc']['label'], ENT_QUOTES);?>

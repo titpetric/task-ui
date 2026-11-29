@@ -256,7 +256,7 @@
   border-inline-start-color: var(--signal);
 }
 
-/* A folder with no pinned job under it opens onto nothing. */
+/* A folder with nothing below it opens onto nothing. */
 .folders details.folder.leaf summary {
   cursor: default;
 }

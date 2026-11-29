@@ -1,14 +1,33 @@
 package api_test
 
 import (
+	"encoding/json"
 	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/titpetric/task-ui/app/api"
 	"github.com/titpetric/task-ui/app/model"
+	"github.com/titpetric/task-ui/internal/access"
 	"github.com/titpetric/task-ui/internal/assert"
 	"github.com/titpetric/task-ui/internal/folder"
 )
+
+// apiCall sends a request to an API route as a user.
+func apiCall(t *testing.T, h http.Handler, user *model.User, method, path, body string) (int, map[string]any) {
+	t.Helper()
+	req := httptest.NewRequest(method, path, strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	if user != nil {
+		req = req.WithContext(access.WithUser(req.Context(), user))
+	}
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	out := map[string]any{}
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	return rec.Code, out
+}
 
 // stepFixture returns the workflow routes over a folder the listings
 // show, infra, and one the steps' catalogue alone lists, infra/hidden.
@@ -39,7 +58,7 @@ func TestWorkflow_JobStep(t *testing.T) {
 	limited := &model.User{Name: "limited", Role: model.RoleAdmin, Folders: model.EncodeList([]string{"infra"})}
 	h := stepFixture(true)
 
-	code, out := pinCall(t, h, ops, http.MethodPost, "/workflows", `{"name":"x","steps":[{"folder":"infra/hidden","job":"nope"}]}`)
+	code, out := apiCall(t, h, ops, http.MethodPost, "/workflows", `{"name":"x","steps":[{"folder":"infra/hidden","job":"nope"}]}`)
 	assert.Equal(t, http.StatusBadRequest, code)
 	assert.Equal(t, "step 1: infra/hidden / nope: no such job", out["error"], "the hidden folder is there, its job is not")
 
@@ -48,17 +67,17 @@ func TestWorkflow_JobStep(t *testing.T) {
 		`{"name":"x","steps":[{"folder":"infra","job":"plan"},{"folder":"internal","job":"plan"}]}`:       "step 2: the root / plan: Internal has no jobs at its root",
 		`{"name":"x","steps":[{"folder":"infra/hidden","job":"deploy"},{"folder":"internal","job":"x"}]}`: "step 2: the root / x: Internal has no jobs at its root",
 	} {
-		code, out = pinCall(t, h, ops, http.MethodPost, "/workflows", body)
+		code, out = apiCall(t, h, ops, http.MethodPost, "/workflows", body)
 		assert.Equal(t, http.StatusBadRequest, code, body)
 		assert.Equal(t, want, out["error"], body)
 	}
 
-	code, out = pinCall(t, h, limited, http.MethodPost, "/workflows", `{"name":"x","steps":[{"folder":"infra/hidden","job":"deploy"}]}`)
+	code, out = apiCall(t, h, limited, http.MethodPost, "/workflows", `{"name":"x","steps":[{"folder":"infra/hidden","job":"deploy"}]}`)
 	assert.Equal(t, http.StatusBadRequest, code)
 	assert.Equal(t, "step 1: infra/hidden / deploy: Internal has no folder infra/hidden", out["error"], "a folder outside the user's own")
 
 	// Without a steps' catalogue the listings decide.
-	code, out = pinCall(t, stepFixture(false), ops, http.MethodPost, "/workflows", `{"name":"x","steps":[{"folder":"infra/hidden","job":"deploy"}]}`)
+	code, out = apiCall(t, stepFixture(false), ops, http.MethodPost, "/workflows", `{"name":"x","steps":[{"folder":"infra/hidden","job":"deploy"}]}`)
 	assert.Equal(t, http.StatusBadRequest, code)
 	assert.Equal(t, "step 1: infra/hidden / deploy: Internal has no folder infra/hidden", out["error"])
 }

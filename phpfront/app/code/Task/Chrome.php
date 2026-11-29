@@ -403,16 +403,6 @@ class Chrome {
 	}
 
 	/**
-	 * pins is the reader's pins as the tree read them, which a Jobs row's
-	 * [...] reads to know whether its Pin unpins.
-	 */
-	function pins() {
-		$this->folderTree();
-
-		return $this->built->held;
-	}
-
-	/**
 	 * asks is where the header's prompt asks on this page: a folder and a
 	 * directory inside it, which a folder's page, a directory's, a job's and a
 	 * workspace's settings each name.

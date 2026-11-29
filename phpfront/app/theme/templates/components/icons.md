@@ -11,6 +11,6 @@ as anything else.
 The names: `back`, `bell`, `box`, `chev`, `clock`, `collapse`, `copy`, `down`,
 `download`, `edit`, `expand`, `eye`, `file`, `flow`, `folder`, `folder-open`,
 `grid`, `grip`, `key`, `list`, `logout`, `magnifier`, `menu`, `mic`, `more`,
-`note`, `pin`, `play`, `plug`, `plus`, `project`, `prompt`, `pulse`, `rotate`,
+`note`, `play`, `plug`, `plus`, `project`, `prompt`, `pulse`, `rotate`,
 `script`, `secret`, `send`, `server`, `settings`, `stop`, `summary`, `terminal`,
 `trash`, `up`, `upload`, `users`, `x`.

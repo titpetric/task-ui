@@ -50,7 +50,6 @@ class mod_folder implements Module {
 		return [
 			"workspace",
 			"schedule",
-			"pin",
 			"run",
 			"run_summary",
 			"note",
@@ -248,7 +247,7 @@ class mod_folder implements Module {
 			$place = Task\Place::root();
 			$place->projects = count($subs);
 			$head->buttons($place->buttons($this->chrome));
-			$head->menu($place->menu($this->chrome, $title, [], [], true));
+			$head->menu($place->menu($this->chrome, $title, [], true));
 		}
 
 		$tree = $this->chrome->allowed("project/view") ? Task\Host::rootTree($named, Task\Folders::ids($folders)) : [];
@@ -268,6 +267,7 @@ class mod_folder implements Module {
 			"git" => null,
 			"error" => "",
 			"control" => [],
+			"graphs" => [],
 			"nothing" => false,
 			"prompt" => $prompt,
 			"files" => count($files["rows"]) === 0 ? null : ["note" => self::ROOT, "panel" => $files],
@@ -405,13 +405,12 @@ class mod_folder implements Module {
 		$where->pull = Task\Place::pull($groups);
 		$where->projects = count($subs);
 
-		$pins = $this->chrome->user === null ? [] : $this->chrome->pins();
 		$head = new Task\Head($title);
 		$head->said(Task\Row::text($place, "description"));
 		$head->icon("folder-open");
 		$head->always();
 		$head->buttons($where->buttons($this->chrome));
-		$head->menu($where->menu($this->chrome, $title, $pins, $checkout, false));
+		$head->menu($where->menu($this->chrome, $title, $checkout, false));
 
 		$control = new Task\Control($this->chrome);
 		$rows = $control->of($groups);
@@ -438,6 +437,7 @@ class mod_folder implements Module {
 			"git" => Task\Place::git($status),
 			"error" => $error,
 			"control" => $rows,
+			"graphs" => Task\Graph::of($groups, $this->workspaces),
 			"nothing" => count($groups) === 0 && count($subs) === 0,
 			"prompt" => Task\Prompt::inPlace($this->chrome, $id, "", $open, $notes),
 			"files" => ["note" => $id . "/", "panel" => $files],
@@ -479,13 +479,6 @@ class mod_folder implements Module {
 		$head->icon("folder-open");
 		$head->always();
 
-		if ($this->chrome->user !== null) {
-			$menu = new Task\Menu("Actions on " . $where);
-
-			Task\Pin::item($menu, $this->chrome->pins(), $where, "", "", "folder");
-			$head->menu($menu->data());
-		}
-
 		$control = new Task\Control($this->chrome);
 		$rows = $control->of($groups);
 		$tree = Task\Host::listing($id, $rel, Task\Folders::ids($folders));
@@ -498,6 +491,7 @@ class mod_folder implements Module {
 			"git" => Task\Place::git($status),
 			"error" => count($sources) === 0 ? "" : Task\Row::text($place, "error"),
 			"control" => $rows,
+			"graphs" => Task\Graph::of($groups, $this->workspaces),
 			"nothing" => false,
 			"prompt" => Task\Prompt::inPlace($this->chrome, $id, $rel, false, $notes),
 			"files" => ["note" => $where . "/", "panel" => $files],

@@ -4,17 +4,9 @@ import (
 	"context"
 )
 
-// Host answers what is not a row of the instance's database: what is derived
-// from the filesystem, held in memory by a running process, or owned by a Go
-// package for a reason. Every row is ported into code/Task instead.
-//
-// A nil Host answers every call empty.
-//
-// The shapes it answers with are grouped the way the bindings and the
-// converters are: a folder's and the catalogue's in host_folder.go, the
-// Inventory's in host_inventory.go, the tooling statistics' in
-// host_tooling.go, the settings' in host_settings.go and the live runs' in
-// host_run.go.
+// Host answers what is not a row of the database: filesystem facts, live
+// process state and Go-owned packages. A nil Host answers every call empty.
+// Each shape's converters live beside it in host_*.go.
 type Host interface {
 	// Whoami is the name the Guard resolved, "" when nobody is signed in.
 	Whoami(ctx context.Context) string
@@ -48,15 +40,14 @@ type Host interface {
 	// present and empty.
 	//
 	// The folder tree of the chrome asks about every row it draws, which is
-	// every pin and every project of every workspace, and one call each was
+	// every folder and every project of every workspace, and one call each was
 	// 102ms of the 151ms the tree cost on every page: the crossing converts
 	// the workspace list again per call, for an answer that is a map lookup
 	// behind it.
 	FolderDirs(ctx context.Context, ids []string, workspaces []string) map[string]string
 
-	// IsDir reports whether a directory inside a folder is there, which is
-	// what a pin of a directory is resolved against. The folders sit outside
-	// the directory the PHP may open.
+	// IsDir reports whether a directory inside a folder is there. The folders
+	// sit outside the directory the PHP may open.
 	IsDir(ctx context.Context, folder, rel string) bool
 
 	// Commit is the time of the last commit in a directory, in the shape a

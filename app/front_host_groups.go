@@ -7,9 +7,7 @@ import (
 	"github.com/titpetric/task-ui/phpfront"
 )
 
-// frontPlace is what the rows of a Jobs table run as: the folder or the
-// directory inside it the reader is at, the skills that apply there and the
-// terminals the reader's permissions allow.
+// frontPlace is the folder or directory a Jobs table runs at.
 type frontPlace struct {
 	place  *folder.Folder
 	skills []*folder.Skill
@@ -17,9 +15,7 @@ type frontPlace struct {
 	claude *folder.Job
 }
 
-// frontGroups groups what runs at a place: its sources, the files at the top of
-// f that run, the skills, the terminals, then the sources of the directories
-// inside.
+// frontGroups groups a place's sources, files, skills and terminals.
 func (h *FrontHost) frontGroups(f *folder.Folder, at *frontPlace, files []*folder.Job, dirs []*folder.Folder) []phpfront.Group {
 	out := make([]phpfront.Group, 0, len(dirs)+len(files)+1)
 	if at != nil {
@@ -56,8 +52,7 @@ func (h *FrontHost) frontGroups(f *folder.Folder, at *frontPlace, files []*folde
 	return out
 }
 
-// rel is the directory the place browses inside its folder, with its slash,
-// and "" for the folder itself.
+// rel is the place's directory inside its folder, with its slash.
 func (p *frontPlace) rel() string {
 	if p == nil || p.place == nil || p.place.Rel == "" {
 		return ""
@@ -65,8 +60,7 @@ func (p *frontPlace) rel() string {
 	return p.place.Rel + "/"
 }
 
-// frontSources is a group per job source of at, its targets in order; dir names
-// a directory inside the place the targets run in.
+// frontSources returns a group per job source of at, its targets in order.
 func (h *FrontHost) frontSources(at *folder.Folder, dir string) []phpfront.Group {
 	out := make([]phpfront.Group, 0, len(at.Sources))
 	for _, source := range at.Sources {
@@ -87,8 +81,7 @@ func (h *FrontHost) frontSources(at *folder.Folder, dir string) []phpfront.Group
 	return out
 }
 
-// frontGroup is one group of the Jobs table: the folder its rows run as, and
-// each row's job with what it asks before it runs.
+// frontGroup is one Jobs row: its folder and each job's front shape.
 func (h *FrontHost) frontGroup(group phpfront.Group, at *folder.Folder, skill *folder.Skill, jobs []*folder.Job) phpfront.Group {
 	if at != nil {
 		group.Folder = phpfront.Where{ID: at.ID, Rel: at.Rel, Allow: at.Allow, Hours: at.Hours}
@@ -97,13 +90,29 @@ func (h *FrontHost) frontGroup(group phpfront.Group, at *folder.Folder, skill *f
 	for _, job := range jobs {
 		target := frontFullJob(job)
 		target.Confirm = h.frontConfirm(skill, job)
+		target.Depends = frontDepends(at, job)
 		group.Jobs = append(group.Jobs, target)
 	}
 	return group
 }
 
-// frontConfirm is what a job of a skill asks before it runs, or "": up and down
-// of the compose project task-ui runs in stop the instance itself.
+// frontDepends resolves a job's targets to the jobs of its folder, for the graph.
+func frontDepends(at *folder.Folder, job *folder.Job) []phpfront.Depends {
+	if at == nil || job == nil || len(job.DependsOn) == 0 {
+		return nil
+	}
+	out := make([]phpfront.Depends, 0, len(job.DependsOn))
+	for _, text := range job.DependsOn {
+		dep := phpfront.Depends{Text: text}
+		if first := at.Job(text); first != nil {
+			dep.Found, dep.ID, dep.Name, dep.Dir = true, first.ID, first.Name, first.Dir
+		}
+		out = append(out, dep)
+	}
+	return out
+}
+
+// frontConfirm is the question a compose up or down of task-ui asks, else "".
 func (h *FrontHost) frontConfirm(skill *folder.Skill, job *folder.Job) string {
 	if h.Compose == "" || skill == nil || job == nil || skill.ID != "compose" || skill.Project != h.Compose {
 		return ""

@@ -106,7 +106,7 @@ if (PHP_SAPI === "http") {
 
 `Module` names five methods and an interface here inherits nothing, so each one is written out. `tables()` is what the generated docs read.
 
-**`tables()` is the module body's own read set, not the chrome's.** Every page draws the chrome, and `Task\Chrome` reads `user`, `workspace`, `sidebar`, `pin`, `workflow`, `workflow_step`, `key_info`, `key_role`, `key_user` and the recents' `run` and `note` — eleven tables on every page in the tree. Naming them in each `tables()` would draw the same eleven-table diagram fourteen times and the per-module diagram would stop telling modules apart, which is the only thing it is for. So a module names what its own body queries, the directory's data model is what its pages name together, and a module that queries nothing names nothing: `tools/docs.php` then writes no `schema.puml`, deletes a stale one, and the README says in words that the chrome does the reading. `modules/dashboard/` is the one that does, and it is the one with no `schema/` and no `storage/` either.
+**`tables()` is the module body's own read set, not the chrome's.** Every page draws the chrome, and `Task\Chrome` reads `user`, `workspace`, `sidebar`, `workflow`, `workflow_step`, `key_info`, `key_role`, `key_user` and the recents' `run` and `note` — ten tables on every page in the tree. Naming them in each `tables()` would draw the same ten-table diagram fourteen times and the per-module diagram would stop telling modules apart, which is the only thing it is for. So a module names what its own body queries, the directory's data model is what its pages name together, and a module that queries nothing names nothing: `tools/docs.php` then writes no `schema.puml`, deletes a stale one, and the README says in words that the chrome does the reading. `modules/dashboard/` is the one that does, and it is the one with no `schema/` and no `storage/` either.
 
 A path is written without the mount. `Task\Host::base()` answers it and the templates write it as `{base}`, which is the empty string now that the ported pages hold the root; nothing in the tree spells a prefix of its own, and nothing spells the Go pages' `/legacy` either. `phpfront/app/semgrep/` refuses both literals.
 
@@ -226,7 +226,7 @@ All fifty-seven of them, in the order `phpfront/bind.go` registers them. Calls s
 | `job($folder, $dir, $id)`                       | the job a run names, read off that directory's own Taskfile                          |
 | `projects($workspace)`                          | the directories under a workspace's `src`, a walk of the filesystem                  |
 | `folderDir($id, $workspaces)`                   | the directory a folder ID names, the catalogue's or the layout's                     |
-| `isDir($folder, $rel)`                          | whether a directory a pin names is there, outside the PHP root                       |
+| `isDir($folder, $rel)`                          | whether a directory inside a folder is there, outside the PHP root                   |
 | `commit($dir)`                                  | git's last commit time, through the cache both front ends read                       |
 | `running()`                                     | the runner's memory, where a run lives until it ends                                 |
 | `flows()`                                       | the workflow runner's memory, by the workflow each run is of                         |

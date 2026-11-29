@@ -34,7 +34,6 @@ type AppStorage struct {
 	Search       *storage.SearchStorage
 	Meetings     *storage.MeetingStorage
 	Chats        *storage.ChatStorage
-	Pins         *storage.PinStorage
 	Hosts        *storage.HostStorage
 	Settings     *storage.SettingStorage
 	EnvFiles     *storage.EnvFileStorage
@@ -75,7 +74,6 @@ func NewAppStorage(db storage.DB) *AppStorage {
 		Search:       storage.NewSearchStorage(db),
 		Meetings:     storage.NewMeetingStorage(db),
 		Chats:        storage.NewChatStorage(db),
-		Pins:         storage.NewPinStorage(db),
 		Hosts:        storage.NewHostStorage(db),
 		Settings:     storage.NewSettingStorage(db),
 		EnvFiles:     storage.NewEnvFileStorage(db),

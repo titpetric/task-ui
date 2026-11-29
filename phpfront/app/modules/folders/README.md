@@ -72,59 +72,49 @@ Note
 | `updated_at`            | `timestamp` |         |
 | `about_run_id`          | `text`      | indexed |
 | `about_workflow_run_id` | `text`      | indexed |
+| `agent`                 | `text`      | indexed |
 | `area`                  | `text`      |         |
 | `edited_at`             | `timestamp` |         |
+| `fork_of`               | `text`      |         |
+| `origin`                | `text`      | indexed |
 | `deleted_at`            | `timestamp` | indexed |
 | `audio_path`            | `text`      |         |
 | `spoken`                | `text`      |         |
 | `workspace_id`          | `text`      | indexed |
 | `dir`                   | `text`      | indexed |
 
-### `pin`
-
-Pin
-
-| Column       | Type        | Key     |
-|--------------|-------------|---------|
-| `id`         | `text`      | primary |
-| `user_name`  | `text`      | indexed |
-| `folder`     | `text`      | indexed |
-| `job`        | `text`      | indexed |
-| `dir`        | `text`      | indexed |
-| `args`       | `text`      | indexed |
-| `created_at` | `timestamp` |         |
-
 ### `run`
 
 Run
 
-| Column        | Type        | Key     |
-|---------------|-------------|---------|
-| `id`          | `text`      | primary |
-| `folder`      | `text`      | indexed |
-| `job`         | `text`      | indexed |
-| `user_id`     | `text`      | indexed |
-| `user_name`   | `text`      |         |
-| `state`       | `TEXT`      | indexed |
-| `exit_code`   | `integer`   |         |
-| `forced`      | `integer`   |         |
-| `scheduled`   | `integer`   |         |
-| `term_cols`   | `integer`   |         |
-| `term_rows`   | `integer`   |         |
-| `cast_path`   | `text`      |         |
-| `reason`      | `text`      |         |
-| `started_at`  | `timestamp` | indexed |
-| `finished_at` | `timestamp` |         |
-| `created_at`  | `timestamp` |         |
-| `updated_at`  | `timestamp` |         |
-| `dir`         | `text`      |         |
-| `args`        | `text`      |         |
-| `target`      | `text`      |         |
-| `batch_id`    | `text`      | indexed |
-| `message`     | `text`      |         |
-| `title`       | `text`      |         |
-| `parent_id`   | `text`      | indexed |
-| `parent_kind` | `text`      |         |
+| Column           | Type        | Key     |
+|------------------|-------------|---------|
+| `id`             | `text`      | primary |
+| `folder`         | `text`      | indexed |
+| `job`            | `text`      | indexed |
+| `user_id`        | `text`      | indexed |
+| `user_name`      | `text`      |         |
+| `state`          | `TEXT`      | indexed |
+| `exit_code`      | `integer`   |         |
+| `forced`         | `integer`   |         |
+| `scheduled`      | `integer`   |         |
+| `term_cols`      | `integer`   |         |
+| `term_rows`      | `integer`   |         |
+| `cast_path`      | `text`      |         |
+| `reason`         | `text`      |         |
+| `started_at`     | `timestamp` | indexed |
+| `finished_at`    | `timestamp` |         |
+| `created_at`     | `timestamp` |         |
+| `updated_at`     | `timestamp` |         |
+| `dir`            | `text`      |         |
+| `args`           | `text`      |         |
+| `target`         | `text`      |         |
+| `batch_id`       | `text`      | indexed |
+| `message`        | `text`      |         |
+| `title`          | `text`      |         |
+| `parent_id`      | `text`      | indexed |
+| `parent_kind`    | `text`      |         |
+| `claude_session` | `text`      |         |
 
 ### `run_summary`
 
@@ -198,13 +188,7 @@ Workspace
 
 ## Operations
 
-### `Pins`
-
-Pins reads the pin table: what a reader asked the sidebar to list besides the folders it lists anyway. The table is this module's. A pin names a folder, a directory inside one, or a job of either with the arguments it runs with; what the sidebar does with one is Task\Folders, and what a page draws of one is Task\Pin.
-
-| Method          | What it does                                                    |
-|-----------------|-----------------------------------------------------------------|
-| `ofUser($name)` | ofUser is every pin of one reader, in the order they were made. |
+This module owns no data model of its own. It reads the instance's tables through `code/Task`.
 
 ---
 

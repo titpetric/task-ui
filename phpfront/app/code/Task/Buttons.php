@@ -45,7 +45,7 @@ class Buttons {
 
 	/**
 	 * small adds a button that is small in a row that is not, which is how a
-	 * job's page draws its Pin beside an Attach of full size.
+	 * job's page draws its Run beside an Attach of full size.
 	 */
 	function small($icon, $label, $attrs = []) {
 		return $this->add($icon, $label, $attrs, false, false, false, true);

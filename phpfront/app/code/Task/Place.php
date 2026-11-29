@@ -8,7 +8,7 @@ namespace Task;
 //
 // A folder of the catalogue is one of three things, and the three draw
 // different actions: a named workspace, a project inside one or at the root,
-// or a folder deeper than that, which pins and nothing else. The depth of the
+// or a folder deeper than that, which nothing but its page names. The depth of the
 // ID decides, against the named workspaces.
 class Place {
 	/** WORKSPACES, PROJECTS, SECRETS and SCHEDULES are the pages the actions open. */
@@ -76,7 +76,7 @@ class Place {
 		return $place;
 	}
 
-	/** kind names what the place is a folder of, which is what a pin records. */
+	/** kind names what the place is a folder of. */
 	function kind() {
 		if ($this->workspace) {
 			return "workspace";
@@ -124,16 +124,16 @@ class Place {
 
 	/**
 	 * menu is the [...] of the head of a place's page: the settings of a
-	 * workspace or a project, a workspace's keys and secrets, the pin, a
-	 * schedule, a pull of the checkout and the removal of it, each behind the
+	 * workspace or a project, a workspace's keys and secrets, a schedule,
+	 * a pull of the checkout and the removal of it, each behind the
 	 * reader's own permission.
 	 *
 	 * title is what the page calls the place, checkout what git answered of
-	 * the directory, and root says the page is the root's own: the root pins
-	 * nothing and schedules nothing, because its jobs are the instance's and
-	 * not a project's.
+	 * the directory, and root says the page is the root's own: the root
+	 * schedules nothing, because its jobs are the instance's and not a
+	 * project's.
 	 */
-	function menu($chrome, $title, $pins, $checkout, $root) {
+	function menu($chrome, $title, $checkout, $root) {
 		$menu = new Menu("Actions on " . $title);
 		$edits = $chrome->allowed("project/edit");
 		$reads = $chrome->allowed("workspace/view");
@@ -142,10 +142,6 @@ class Place {
 		$menu->when($this->workspace && $reads, "key", "SSH keys", ["href" => $this->keysPage()]);
 		$menu->when($this->workspace && $chrome->allowed("secret/view"), "secret", "Secrets", ["href" => $this->secretsPage()]);
 		$menu->when($this->project && $chrome->allowed("project/view"), "edit", "Edit project", ["href" => $this->settings()]);
-
-		if (!$root && $chrome->user !== null) {
-			Pin::item($menu, $pins, $this->id, "", "", $this->kind());
-		}
 
 		$placed = $this->workspace || $this->project;
 		$menu->when(!$root && $placed && $chrome->allowed("schedule/edit"), "clock", "Add schedule", ["href" => $this->schedulesPage()]);

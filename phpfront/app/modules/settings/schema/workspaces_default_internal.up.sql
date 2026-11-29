@@ -6,7 +6,6 @@ UPDATE project SET folder = 'internal' WHERE folder = '_';
 UPDATE run SET folder = 'internal' WHERE folder = '_';
 UPDATE schedule SET folder = 'internal' WHERE folder = '_';
 UPDATE artifact SET folder = 'internal' WHERE folder = '_';
-UPDATE pin SET folder = 'internal' WHERE folder = '_';
 UPDATE env_file SET folder = 'internal' WHERE folder = '_';
 UPDATE secret_read SET folder = 'internal' WHERE folder = '_';
 UPDATE workflow_step SET folder = 'internal' WHERE folder = '_';
