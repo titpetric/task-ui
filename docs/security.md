@@ -154,11 +154,11 @@ On top of the rules, an admin may limit a user to some folders, and a folder or 
 |----------------------|----------------------------------|-------------------------------------------------------------|---------------------------------------|--------------------------------------|
 | Session cookie       | a browser                        | `TASK_UI_SESSION_TTL`                                       | SHA-256 hash                          | the user                             |
 | MCP token, `tui_...` | a user with **MCP agent user**   | 30 days, then a rotation (`access/token.go`, `MCPTokenTTL`) | SHA-256 hash                          | the user, over `/api` and `/api/mcp` |
-| Run token            | a Claude run that task-ui starts | the run                                                     | memory alone (`access/run_tokens.go`) | the run's user, its thread           |
+| Run token            | a Claude run that task-ui starts | the run                                                     | memory alone (`access/run_tokens.go`) | the run's user, its thread, `/api/mcp` alone |
 
 An admin turns on **MCP agent user**; a user then makes, rotates and turns off their own token, and the token shows once, in the response that makes it (`api/user_mcp.go`). `/api/mcp` refuses a user without the flag unless a run token signed the request in (`access/handler.go`, `RequireMCP`).
 
-A run token exists for `@claude-prompt` and `@claude-note` runs. The board mints it at start, writes it into an MCP configuration file in a `0700` directory of its own, and revokes it and removes the directory when the run ends (`note/board_mcp.go`). It signs in as the run's user with only that user's permissions. It cannot start a prompt: `POST /api/prompts` answers `409` to it (`api/prompt.go`). A Claude run does not spawn more Claude runs.
+A run token exists for `@claude-prompt` and `@claude-note` runs. The board mints it at start, writes it into an MCP configuration file in a `0700` directory of its own, and revokes it and removes the directory when the run ends (`note/board_mcp.go`). It signs in as the run's user with only that user's permissions, and it signs in the MCP server alone: the guard reads `access.MCPPath`, so a run token on any other route of the API carries no user, and the tools are the run's whole reach. It cannot start a prompt: the `ask_prompt` tool answers `409` to it, as `POST /api/prompts` does on the run's context (`api/prompt.go`). A Claude run does not spawn more Claude runs. `TASK_UI_RUN_TOKEN` outside MCP signs in `GET /api/run/secrets/{name}`, whose handler takes the token itself, mounted beside the guard.
 
 ### Interactive input
 
@@ -289,7 +289,7 @@ What a workspace keeps apart: which variables enter a run's environment and whic
 Claude Code runs inside task-ui in three ways: `@claude`, an interactive terminal; `@claude-prompt`, a prompt from a page, the API or `ask_prompt`; and `@claude-note`, a note to the agent. All three start Claude Code with `--dangerously-skip-permissions` (`agent/shell.go`, `agent/claude.go`): Claude runs commands without asking. What bounds it:
 
 - **The user.** A prompt runs as the asking user, with that user's folders, keys and secrets. Claude's system prompt names the user, the role and the permissions (`agent/claude.go`, `context`), and its MCP connection is the run token, with that user's permissions.
-- **The token.** The run token lives for the run, signs in as one user, and cannot start another prompt.
+- **The token.** The run token lives for the run, signs in as one user over the MCP server alone, and cannot start another prompt.
 - **The session.** A prompt's conversation is Claude Code's session in `data/claude/<user>_<id>`, mode `0700`, while its run goes. It holds the thread and every tool call and result, so it is as sensitive as the run's terminal. The directory is removed when its run ends, and an unclaimed one at the next startup; it survives a restart's kill only so the resuming run can continue it.
 - **The container.** Claude runs as root in the task container, with `docker.sock`. Inside the container only the user's own keys and secrets bound it, and those only by convention (see [Stance](#stance-and-threat-model)).
 
