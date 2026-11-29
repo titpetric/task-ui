@@ -202,7 +202,10 @@ class mod_dashboard implements Module {
 		$titles = $store->titles();
 		$out = [];
 
-		foreach ($store->names() as $space) {
+		// The default workspace has no row on every instance, and its projects are still its own.
+		$order = array_values(array_unique(array_merge([Task\Route::INTERNAL], $store->names())));
+
+		foreach ($order as $space) {
 			$folders = $this->folders($chrome, $space, $named);
 
 			if ($space !== Task\Route::INTERNAL && count($folders) === 0 && !isset($sums[$space])) {
