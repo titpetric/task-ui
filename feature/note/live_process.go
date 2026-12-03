@@ -329,9 +329,17 @@ func (l *LiveSessions) endTurn(proc *liveProcess, turn *model.LiveTurn, body str
 	proc.mu.Lock()
 	answer := proc.answer
 	runID := proc.runID
+	// The process outlives the turn that started it, so its thread note is
+	// the one from that turn. Read it with the run this turn answers, or the
+	// answer would carry the first turn's run and the pane would show its
+	// work in place of the turn's own.
+	root := *proc.root
 	proc.current, proc.answer, proc.runID = nil, nil, ""
 	proc.last = time.Now()
 	proc.mu.Unlock()
+	if runID != "" {
+		root.RunID = runID
+	}
 	state := model.NoteDone
 	if failed || strings.TrimSpace(body) == "" {
 		state = model.NoteFailed
@@ -350,7 +358,7 @@ func (l *LiveSessions) endTurn(proc *liveProcess, turn *model.LiveTurn, body str
 		}
 	}
 	if answer != nil {
-		l.board.finish(ctx, proc.root, state, body, answer)
+		l.board.finish(ctx, &root, state, body, answer)
 	}
 	if err := l.store.Answered(ctx, turn.ID, "", ""); err != nil {
 		_ = l.store.Failed(ctx, turn.ID, "the turn ended")

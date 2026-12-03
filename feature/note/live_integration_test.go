@@ -106,6 +106,40 @@ func TestLiveSessions_Dispatch(t *testing.T) {
 	live.Stop(thread.ID)
 }
 
+// Every turn's answer names the run that wrote it, not the run the session
+// was started on: a second note of a live thread keeps its own answer and
+// its own work, so the pane never reads it as the first turn's.
+func TestLiveSessions_SecondTurnNamesItsRun(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	board, live, _, ops := liveBoard(t)
+	events, cancel := board.Events.Subscribe(note.Topic)
+	defer cancel()
+
+	thread, err := board.Ask(ctx, ops, "", "infra", "first", note.Spoken{})
+	assert.NoError(t, err)
+	settles(t, events, thread.ID)
+
+	_, err = board.Ask(ctx, ops, thread.ID, "", "second", note.Spoken{})
+	assert.NoError(t, err)
+	settles(t, events, thread.ID)
+
+	replies, err := board.Notes.Replies(ctx, []string{thread.ID})
+	assert.NoError(t, err)
+	assert.Len(t, replies[thread.ID], 3, "an answer, a question and its answer")
+
+	first, second := replies[thread.ID][0], replies[thread.ID][2]
+	assert.True(t, first.RunID != "", "the first answer names its run")
+	assert.True(t, second.RunID != "", "the second answer names its run")
+	assert.True(t, first.RunID != second.RunID, "each turn keeps the run that wrote it")
+
+	thread, err = board.Notes.Get(ctx, thread.ID)
+	assert.NoError(t, err)
+	assert.Equal(t, second.RunID, thread.RunID, "the thread holds the latest run")
+
+	live.Stop(thread.ID)
+}
+
 // Stop keeps the Claude session, and the startup cleanup lists it.
 func TestLiveSessions_SessionIDs(t *testing.T) {
 	t.Parallel()
