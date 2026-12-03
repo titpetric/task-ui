@@ -22,7 +22,6 @@ import (
 
 	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/feature/inventory/hostrun"
-	"github.com/titpetric/task-ui/feature/meeting"
 	"github.com/titpetric/task-ui/feature/note"
 	"github.com/titpetric/task-ui/feature/recording"
 	"github.com/titpetric/task-ui/feature/secret"
@@ -98,20 +97,6 @@ func (h *Handlers) Routes() http.Handler {
 	r.Get("/workflow-runs/{id}/summary", h.workflowRunSummary)
 	r.Post("/workflow-runs/{id}/summary", h.summarizeWorkflowRun)
 	r.Get("/sse/{topic}", h.sse)
-
-	r.Get("/meetings", h.listMeetings)
-	r.Post("/meetings", h.createMeeting)
-	r.Get("/meetings/{id}", h.getMeeting)
-	r.Delete("/meetings/{id}", h.deleteMeeting)
-	r.Post("/meetings/{id}/join", h.joinMeeting)
-	r.Post("/meetings/{id}/leave", h.leaveMeeting)
-	r.Post("/meetings/{id}/heartbeat", h.heartbeatMeeting)
-	r.Post("/meetings/{id}/finish", h.finishMeeting)
-	r.Post("/meetings/{id}/agent", h.setMeetingAgent)
-	r.Get("/meetings/{id}/summary", h.meetingSummary)
-	r.Post("/meetings/{id}/summary", h.summarizeMeeting)
-	r.Get("/meetings/{id}/channels/{user}", h.meetingChannel)
-	r.Handle("/meetings/{id}/pipe", h.meetingPipe())
 
 	r.Put("/retention", h.saveRetention)
 	r.Get("/telemetry", h.listTelemetry)
@@ -280,12 +265,6 @@ func statusOf(err error) int {
 	switch {
 	case errors.Is(err, recording.ErrExpired):
 		return http.StatusGone
-	case errors.Is(err, meeting.ErrEnded), errors.Is(err, meeting.ErrOpen):
-		return http.StatusConflict
-	case errors.Is(err, meeting.ErrNotHost):
-		return http.StatusForbidden
-	case errors.Is(err, meeting.ErrTitle), errors.Is(err, meeting.ErrAgent):
-		return http.StatusBadRequest
 	case errors.Is(err, storage.ErrNotFound), errors.Is(err, runner.ErrNotFound), errors.Is(err, fs.ErrNotExist), errors.Is(err, note.ErrNoPrompt), errors.Is(err, note.ErrChatOff):
 		return http.StatusNotFound
 	case errors.Is(err, runner.ErrBusy), errors.Is(err, runner.ErrMoving), errors.Is(err, runner.ErrQueueFull):

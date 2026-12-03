@@ -1,5 +1,5 @@
 /* .prose styles rendered markdown wherever a page draws it: a note's body,
-   a refinement thread's request and the report a run wrote. The renderer is
+   a thread's request and the report a run wrote. The renderer is
    one, markdown.Render through Task::markdown and Task::message, so the
    marks it writes are styled once here. */
 .prose {

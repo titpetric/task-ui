@@ -34,10 +34,6 @@ var migrations = []string{
 	"key_user.up.sql",
 	"live_session.up.sql",
 	"live_turn.up.sql",
-	"meeting.up.sql",
-	"meeting_agent.up.sql",
-	"meeting_line.up.sql",
-	"meeting_participant.up.sql",
 	"module.up.sql",
 	"note.up.sql",
 	"note_about_run.up.sql",
@@ -53,17 +49,12 @@ var migrations = []string{
 	"note_thread.up.sql",
 	"note_workspace.up.sql",
 	"permission_policy.up.sql",
-	"permission_policy_meeting.up.sql",
 	"permission_policy_runner_artifact.up.sql",
 	"project.up.sql",
 	"project_hours_drop.up.sql",
 	"project_root_only.up.sql",
 	"project_root_only_shallow.up.sql",
 	"project_sidebar.up.sql",
-	"refinement_artifact.up.sql",
-	"refinement_comment.up.sql",
-	"refinement_correction.up.sql",
-	"refinement_thread.up.sql",
 	"run.up.sql",
 	"run_dir_args.up.sql",
 	"run_summary.up.sql",
@@ -87,7 +78,6 @@ var migrations = []string{
 	"setting.up.sql",
 	"setting_parent_env.up.sql",
 	"sidebar.up.sql",
-	"sidebar_refinement.up.sql",
 	"sidebar_threads.up.sql",
 	"ssh_key_policy.up.sql",
 	"ssh_key_user.up.sql",
@@ -171,15 +161,3 @@ func TestMigrationsCoverEveryOwner(t *testing.T) {
 	}
 }
 
-// The two columns an ALTER added while the phpscript module owned the
-// refinement tables are declared in the CREATE TABLE. A database that already
-// holds the table fails that ALTER a second time, and SQLite has no ADD COLUMN
-// IF NOT EXISTS to soften it, so the column belongs where every statement of
-// these four files is conditional.
-func TestMigrationsRefinementColumnsAreDeclared(t *testing.T) {
-	t.Parallel()
-	data, err := fs.ReadFile(app.Migrations(), "refinement_comment.up.sql")
-	assert.NoError(t, err)
-	assert.Contains(t, string(data), "kind TEXT NOT NULL DEFAULT ''")
-	assert.Contains(t, string(data), "collapsed_into CHAR(26) NOT NULL DEFAULT ''")
-}

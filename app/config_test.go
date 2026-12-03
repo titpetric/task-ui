@@ -177,7 +177,6 @@ func TestConfig_Validate(t *testing.T) {
 	cfg := &app.Config{Root: t.TempDir(), DataDir: "d", SessionTTL: time.Hour}
 	assert.NoError(t, cfg.Validate())
 	assert.Equal(t, filepath.Join("d", "task-ui.db"), cfg.DB)
-	assert.Equal(t, filepath.Join("d", "meetings"), cfg.MeetingsDir())
 	assert.Equal(t, filepath.Join("d", "modules"), cfg.ModulesDir())
 	assert.Equal(t, filepath.Join("d", ".htpasswd"), cfg.Htpasswd)
 	assert.Nil(t, cfg.Import)

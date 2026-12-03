@@ -179,7 +179,7 @@ phpscript run precompile.php   # a script, end to end
 
 Two trees hold fixtures and each roots them at its own `phpscript.yml`: a module's, and `phpfront/app`, [the front end being ported](phpfront.md), whose `atkins` runs the same jobs over its own. `scripts/test-coverage.sh` runs both as the `php` suite, from their own directories.
 
-A fixture is a `.phpt` file: front matter with a `name` and a `description`, the PHP, and the output it must print, each part separated by a `---` line.
+A fixture is a `.phpt` file: front matter with a `name` and a `description`, the PHP, and the output it must print, each part separated by a `---` line. The example is the archived refinement module's, under `task-ui-archive/refinement/`.
 
 ```text
 name: RefinementManager::title
@@ -229,7 +229,7 @@ So a fixture covers what stands on its own, which is most of what a module decid
 | the stamp functions, over the runtime's own `DateTime`                                 |                                                      |
 | MiniTPL: compiling a template, rendering one with data                                 |                                                      |
 
-Naming a class is not constructing one, which is why the static side is static: `RefinementManager::title` and `RefinementPrompt::flatten` are called straight off the class, and the fixture never reaches the constructor that wants a `Database`.
+Naming a class is not constructing one, which is why the static side is static: the archived `RefinementManager::title` and `RefinementPrompt::flatten` are called straight off the class, and the fixture never reaches the constructor that wants a `Database`.
 
 For what cannot run, `stubs/` holds PHP declarations of the bindings. They are for `phpscript lint --include`, so the linter knows the names; nothing requires them at runtime and they do not make a binding callable.
 

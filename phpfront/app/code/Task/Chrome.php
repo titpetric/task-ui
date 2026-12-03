@@ -487,7 +487,7 @@ class Chrome {
 		return $out;
 	}
 
-	/** contacts is who the orb may chat with: every user but the reader, by name. */
+	/** contacts is who the reader may chat with: every user but the reader, by name. */
 	function contacts() {
 		if (!$this->allowed("note/edit") || !$this->allowed("note/view")) {
 			return [];

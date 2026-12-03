@@ -7,7 +7,6 @@ import (
 	"github.com/titpetric/task-ui/event"
 	"github.com/titpetric/task-ui/feature/artifacts"
 	"github.com/titpetric/task-ui/feature/inventory/hostrun"
-	"github.com/titpetric/task-ui/feature/meeting"
 	"github.com/titpetric/task-ui/feature/note"
 	"github.com/titpetric/task-ui/feature/recording"
 	"github.com/titpetric/task-ui/feature/secret"
@@ -70,8 +69,6 @@ type Options struct {
 	Root string
 	// Board is the notes board and the chat; nil turns them off.
 	Board *note.Board
-	// Meetings are the rooms of the orb; nil turns their routes off.
-	Meetings *meeting.Service
 	// Integrations keep the integrations' settings, and Hosts reads what
 	// Beszel reports of a host. HostRows is the inventory itself, the list
 	// the Inventory page keeps and writes; nil answers the hub alone.
@@ -82,7 +79,7 @@ type Options struct {
 	// Spotify routes off.
 	Spotify *spotify.Service
 	// STT transcribes a dictated clip on this machine; nil answers the
-	// transcribe route with 503 and the orb keeps the clip instead.
+	// transcribe route with 503 and the button keeps the clip instead.
 	STT *stt.Service
 	// HostRuns start the runs of @host:<host>, a command on hosts of the
 	// inventory. Nil runs on no host.

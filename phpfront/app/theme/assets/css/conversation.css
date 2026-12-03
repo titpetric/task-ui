@@ -959,10 +959,6 @@ body:has(.chat-shell) aside.rail {
     max-width: 100%;
   }
 
-  body:has(form[data-send]) .voice-orb {
-    display: none;
-  }
-
   /* One column: the thread list takes the pane, and a picked thread takes it back. */
   body:has(.chat-shell) .chat-pane {
     height: auto;

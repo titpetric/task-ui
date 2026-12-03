@@ -47,9 +47,8 @@ A module is a plugin written in PHP, run inside the binary by
 [phpscript](https://github.com/titpetric/phpscript) and served at
 `/m/<vendor>/<name>` as an ordinary page: the layout is the instance's,
 the body is the module's, and nothing loads in an iframe. A directory
-with a `modinfo.php` in it is a module. `titpetric/refinement` ships
-with it: a thread of comments, each one a Claude run that writes
-artifacts and the `README.md` that indexes them.
+with a `modinfo.php` in it is a module. The modules that once shipped
+with the instance are archived under `task-ui-archive/`.
 
 The look follows [oida](https://github.com/titpetric/oida): hairlines,
 one amber accent, dark and light from `prefers-color-scheme`. The type is

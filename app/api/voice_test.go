@@ -44,7 +44,7 @@ func voiceDo(h http.Handler, user *model.User, method, path, body string) *httpt
 }
 
 // A clip posted while dictating comes back as words, and the server says
-// it transcribes before the orb posts anything.
+// it transcribes before the button posts anything.
 func TestVoice_Transcribe(t *testing.T) {
 	t.Parallel()
 	h := voiceRoutes(t, "[BLANK_AUDIO]\n Deploy the api.\n")
@@ -75,7 +75,7 @@ func TestVoice_Transcribe(t *testing.T) {
 	assert.Contains(t, rec.Body.String(), `"audio":""`)
 }
 
-// A server with no transcriber answers 503, and the orb stops posting on
+// A server with no transcriber answers 503, and the button stops posting on
 // it. A reader who may not ask Claude transcribes nothing.
 func TestVoice_Off(t *testing.T) {
 	t.Parallel()

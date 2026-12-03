@@ -6,7 +6,7 @@ Generated from the module by `atkins docs`. DO NOT EDIT.
 
 mod_threads is the timeline: every board thread the reader may see, newest first, the chats the reader is in, and the box that starts a note.
 
-A thread is a note of the board, a prompt asked from a page, a question put to the orb, or a chat with another user: one table, one list, one page per thread. The list is rows and not the threads themselves, because a thread is read on its own page, where the messages take sides and a recording plays.
+A thread is a note of the board, a prompt asked from a page, or a chat with another user: one table, one list, one page per thread. The list is rows and not the threads themselves, because a thread is read on its own page, where the messages take sides and a recording plays.
 
 The page reads and does not write. The box holds data-note-form, which the script posts to /api/notes, and a chat's reply form posts to /api/threads; either refreshes the list in place.
 

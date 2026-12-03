@@ -1,12 +1,11 @@
 package note
 
-// Spoken is what the orb heard: Audio is the recording the message was
-// spoken into, a path of the artifact tree, and Text the transcription of
-// it.
+// Spoken holds a dictated message: Audio is the clip's artifact path and
+// Text its transcription.
 //
-// A prompt's body carries more than was said - where the clip is, and the
-// brief the session opens on - so Text is what a thread shows and Body
-// what the agent reads. A typed message leaves both empty.
+// A prompt's body also carries where the clip is and the brief the session
+// opens on. Text is the sentence a thread shows, Body the sentence the agent
+// reads. A typed message leaves both empty.
 type Spoken struct {
 	Audio string
 	Text  string

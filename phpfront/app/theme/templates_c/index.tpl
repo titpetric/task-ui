@@ -24,7 +24,7 @@
 /theme/task-ui.css?v=<?php echo htmlspecialchars($_v['data']['assetVersion'], ENT_QUOTES);?>
 ">
 	<link rel="stylesheet" href="<?php echo htmlspecialchars($_v['data']['assets'], ENT_QUOTES);?>
-/theme/voice/voice.css?v=<?php echo htmlspecialchars($_v['data']['assetVersion'], ENT_QUOTES);?>
+/theme/voice/dictate.css?v=<?php echo htmlspecialchars($_v['data']['assetVersion'], ENT_QUOTES);?>
 ">
 <?php if(!empty($_v['data']['styles']))foreach($_v['data']['styles'] as $_v['style']){?>	<link rel="stylesheet" href="<?php echo htmlspecialchars($_v['style'], ENT_QUOTES);?>
 ">
@@ -66,7 +66,7 @@ view<?php }?>">
 <details class="notes-bell" id="notes-bell" data-notes-bell>
 	<summary class="btn-icon bell-icon" aria-label="Chats" aria-haspopup="menu" title="Chats"><i class="ic ic-bell" aria-hidden="true"></i><span class="bell-count" id="notes-bell-count" hidden></span></summary>
 	<div class="notes-bell-menu" role="menu">
-		<p class="notes-bell-empty faint">No chat yet. Pick someone in the orb to start one.</p>
+		<p class="notes-bell-empty faint">No chat yet. Pick someone on a thread to start one.</p>
 		<div class="notes-bell-items" id="notes-bell-items"></div>
 	</div>
 </details>
@@ -428,7 +428,6 @@ Runs it started<?php }?>"><?php echo htmlspecialchars($_v['entry']['children'], 
 			<button type="button" class="btn" id="run-attach" hidden>Attach</button>
 			<button type="button" class="btn" id="run-again" hidden>Run again</button>
 			<button type="button" class="btn" id="run-take" aria-pressed="false" title="Send your keystrokes to the run, to answer a prompt it waits on" hidden>Take input</button>
-			<button type="button" class="btn-icon" id="run-mic" aria-haspopup="dialog" title="Dictate into the run" aria-label="Dictate into the run" hidden><i class="ic ic-mic" aria-hidden="true"></i></button>
 			<button type="button" class="btn" id="run-stop" hidden>Stop</button>
 			<button type="button" class="btn btn-danger" id="run-kill" hidden>Kill</button>
 			<button type="button" class="btn" id="run-pause" hidden>Pause</button>
@@ -508,61 +507,6 @@ Runs it started<?php }?>"><?php echo htmlspecialchars($_v['entry']['children'], 
 		</div>
 	</dialog>
 
-	<button type="button" class="voice-orb" id="voice-orb" aria-haspopup="dialog" title="Dictate" aria-label="Dictate" hidden><i class="ic ic-mic" aria-hidden="true"></i></button>
-	<dialog class="voice on-dark" id="voice-overlay" aria-label="Dictate"<?php if($_v['chrome']['claude']){?>
- data-claude<?php }?><?php if($_v['chrome']['can']['note/edit']){?>
- data-note-edit<?php }?><?php if($_v['chrome']['contacts']){?>
- data-chat<?php }?>>
-		<div class="voice-who">
-<?php if($_v['chrome']['agents'] && $_v['chrome']['claude']){?>
-			<label for="voice-agent">Talking to</label>
-			<select id="voice-agent" class="voice-agent" aria-label="Talking to">
-				<option value=""><?php echo htmlspecialchars($_v['chrome']['user']['name'], ENT_QUOTES);?>
- (you)</option>
-<?php if(!empty($_v['chrome']['agents']))foreach($_v['chrome']['agents'] as $_v['agent']){?>				<option value="<?php echo htmlspecialchars($_v['agent'], ENT_QUOTES);?>
-">@<?php echo htmlspecialchars($_v['agent'], ENT_QUOTES);?>
-</option>
-<?php }?>			</select>
-<?php }?><?php if($_v['chrome']['contacts']){?>
-			<label for="voice-chat">Chat</label>
-			<select id="voice-chat" class="voice-chat" aria-label="Chat with">
-				<option value="">No one</option>
-<?php if(!empty($_v['chrome']['contacts']))foreach($_v['chrome']['contacts'] as $_v['contact']){?>				<option value="<?php echo htmlspecialchars($_v['contact']['name'], ENT_QUOTES);?>
-"><?php echo htmlspecialchars($_v['contact']['name'], ENT_QUOTES);?>
-</option>
-<?php }?>			</select>
-<?php }?>			<button type="button" class="voice-wake" id="voice-wake" aria-pressed="false" title="Start recording when you say a name" aria-label="Start recording when you say a name" hidden><i class="ic ic-pulse" aria-hidden="true"></i>Wake</button>
-		</div>
-		<button type="button" class="voice-stage" id="voice-stage" aria-pressed="false" title="Record" aria-label="Record" autofocus>
-			<span class="voice-well" aria-hidden="true"></span>
-			<svg class="voice-field" viewBox="0 0 320 320" aria-hidden="true" focusable="false">
-				<defs>
-					<filter id="voice-gravity" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-						<feImage id="voice-well-map" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="field"/>
-						<feDisplacementMap in="SourceGraphic" in2="field" scale="54" xChannelSelector="R" yChannelSelector="G"/>
-					</filter>
-				</defs>
-			</svg>
-			<canvas class="voice-avatar" id="voice-avatar" width="256" height="256" aria-hidden="true"></canvas>
-			<span class="voice-rec" aria-hidden="true"><i></i>Recording</span>
-		</button>
-		<p class="voice-said" id="voice-said" role="status" aria-live="polite"></p>
-		<p class="voice-where" id="voice-where"></p>
-		<div class="voice-quiz" id="voice-quiz" hidden>
-			<p class="voice-quiz-count" id="voice-quiz-count"></p>
-			<p class="voice-quiz-ask" id="voice-quiz-ask" role="status" aria-live="polite"></p>
-			<div class="voice-quiz-picks" id="voice-quiz-picks" role="group" aria-labelledby="voice-quiz-ask"></div>
-			<p class="voice-quiz-help" id="voice-quiz-help"></p>
-			<div class="voice-quiz-acts">
-				<button type="button" class="btn" id="voice-quiz-cancel">Cancel</button>
-				<button type="button" class="btn btn-primary" id="voice-quiz-submit">Submit</button>
-			</div>
-		</div>
-		<div class="voice-acts">
-			<button type="button" class="voice-act discard" id="voice-discard" title="Back" aria-label="Back"><i class="ic ic-back" aria-hidden="true"></i></button>
-		</div>
-	</dialog>
-
 <?php }else{?>
 
 	<header class="top login-top">
@@ -590,10 +534,7 @@ Runs it started<?php }?>"><?php echo htmlspecialchars($_v['entry']['children'], 
 /theme/task-ui.js?v=<?php echo htmlspecialchars($_v['data']['assetVersion'], ENT_QUOTES);?>
 " defer></script>
 	<script src="<?php echo htmlspecialchars($_v['data']['assets'], ENT_QUOTES);?>
-/theme/voice/orbs.js?v=<?php echo htmlspecialchars($_v['data']['assetVersion'], ENT_QUOTES);?>
-" defer></script>
-	<script src="<?php echo htmlspecialchars($_v['data']['assets'], ENT_QUOTES);?>
-/theme/voice/voice.js?v=<?php echo htmlspecialchars($_v['data']['assetVersion'], ENT_QUOTES);?>
+/theme/voice/dictate.js?v=<?php echo htmlspecialchars($_v['data']['assetVersion'], ENT_QUOTES);?>
 " defer></script>
 <?php if(!empty($_v['data']['scripts']))foreach($_v['data']['scripts'] as $_v['script']){?>	<script src="<?php echo htmlspecialchars($_v['script'], ENT_QUOTES);?>
 " defer></script>

@@ -1,6 +1,6 @@
 # Asks
 
-A fenced block whose first word is `ask` renders as a form in a note's reply. Its one button runs a job, or answers the agent that asked. The same block in a reply to [a dictation session](voice.md#questions-back) becomes the question card the orb asks on, one field at a time.
+A fenced block whose first word is `ask` renders as a form in a note's reply. Its one button runs a job, or answers the agent that asked.
 
 The fence is three backticks and the word `ask`, and between them:
 
@@ -49,7 +49,7 @@ The block is yaml and an unknown key is refused. A typo is an error naming the f
 | Key                   | What it is                                                                  |
 |-----------------------|-----------------------------------------------------------------------------|
 | `key`                 | names it in the submission and in `submit.prompt`; `[a-z0-9_-]`, and unique |
-| `label`               | what it is called beside its input, and the question the orb asks           |
+| `label`               | what it is called beside its input, and the question it asks                |
 | `component`           | which input is drawn, from the list below                                   |
 | `kind`                | an askhuman question kind, which names the component where it says none     |
 | `axis`                | what the question settles, kept in the decision record                      |

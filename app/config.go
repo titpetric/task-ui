@@ -272,11 +272,6 @@ func (c *Config) RecordingsDir() string {
 	return filepath.Join(c.DataDir, "recordings")
 }
 
-// MeetingsDir is where each participant's speech is kept, a PCM file per room and user.
-func (c *Config) MeetingsDir() string {
-	return filepath.Join(c.DataDir, "meetings")
-}
-
 // ClaudeDir is where each live Claude Code session keeps its transcript, one directory per prompt run.
 func (c *Config) ClaudeDir() string {
 	return filepath.Join(c.DataDir, "claude")

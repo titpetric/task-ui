@@ -77,7 +77,7 @@ class Step {
 	/**
 	 * added is a blank step of a kind, as the editor's template for that kind
 	 * holds it: a prompt or a summary asks in the root, a check looks for the
-	 * marker a refinement prompt writes, and a script is a job step of
+	 * marker a prompt writes, and a script is a job step of
 	 * SCRIPT_JOB.
 	 */
 	static function added($kind) {

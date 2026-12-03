@@ -17,7 +17,7 @@ import (
 )
 
 // Dispatcher starts the Claude runs of a module, behind
-// `Task::dispatch($comment, "action/refinement.md")` and the front end's
+// `Task::dispatch($comment, "action/report.md")` and the front end's
 // `Task\Host::dispatch`.
 //
 // A dispatch is an ordinary prompt: the same board, the same run, the same

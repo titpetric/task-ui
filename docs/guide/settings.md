@@ -252,7 +252,7 @@ The services task-ui talks to, with their API keys and tokens, a card per integr
 - **Forgejo**: the git host's URL and a token, for the sync that makes workspaces of its organisations and users and projects of their repositories, see [Forgejo](#forgejo) below.
 - **Beszel**: the hub's URL, as task-ui reaches it, and a token, for the [Inventory](inventory.md) page. task-ui reads the collections `systems`, `system_stats`, the latest minute of each host and its records of eight or two hours for the charts, `containers`, the containers each host runs, and `container_stats`, their records, the newest minute on a hub without `containers`. A read-only user reads them all.
 - **Spotify**: the Client ID and Client secret of an app at developer.spotify.com, **Access** and **Who**; the redirect URI is the instance's own and takes no input. See [Spotify](#spotify) below.
-- **Speech to text**: the `whisper-cli` binary and the ggml model that the `setup` job of the `stt` folder builds, and how many threads one clip takes. With it the voice orb's words come from this instance while the reader is still talking; without it a browser that cannot transcribe sends the clip alone. See [Dictation](voice.md).
+- **Speech to text**: the `whisper-cli` binary and the ggml model that the `setup` job of the `stt` folder builds, and how many threads one clip takes. With it the microphone's words come from this instance; without it the clip comes back empty and the prompt stays as it was. See [Dictation](voice.md).
 
 ### Spotify
 

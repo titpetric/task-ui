@@ -32,7 +32,6 @@
     pause: document.getElementById("run-pause"),
     restart: document.getElementById("run-restart"),
     take: document.getElementById("run-take"),
-    mic: document.getElementById("run-mic"),
     input: document.getElementById("run-input"),
     chain: document.getElementById("run-chain"),
     prev: document.getElementById("run-prev"),
@@ -348,13 +347,6 @@
     els.pause.hidden = !opts.pause;
     els.restart.hidden = !opts.restart;
     els.take.hidden = !opts.take;
-    // Whether the run would take dictation. Whether the browser transcribes
-    // on the device is the voice module's half, so that module owns the
-    // button's visibility and reads this when the event below fires.
-    if (els.mic) {
-      els.mic.dataset.allowed = opts.mic ? "1" : "";
-      dialog.dispatchEvent(new CustomEvent("run-buttons"));
-    }
   }
 
   // taking shows whether the window holds input on a run of a job that
@@ -587,7 +579,7 @@
     // A window that sees its run end follows the chain of the run on.
     s.follow = true;
     setState("running", "attaching");
-    buttons({ stop: run.can_run, kill: run.can_run, take: run.can_input, mic: run.can_run });
+    buttons({ stop: run.can_run, kill: run.can_run, take: run.can_input });
     taking(s, false, run.input_by || "");
     els.hint.textContent = run.can_run ? "" : "You're watching. You don't have permission to type into this run or end it.";
 
@@ -4498,14 +4490,6 @@
     });
   }
   chatRead();
-  // The reply box's microphone opens the voice window on a reply to the
-  // thread; voice.js owns the recording from there.
-  document.addEventListener("click", function (event) {
-    var button = event.target.closest("[data-voice-reply]");
-    if (!button) return;
-    event.preventDefault();
-    if (window.taskUI.voice) window.taskUI.voice.reply(button.dataset.parent || "", button.dataset.channel || "");
-  });
 
   // The new-thread microphone drafts a prompt: the words and the clip come
   // back together, and the reader edits either before Send.
@@ -4986,7 +4970,7 @@
 
   // The bell lists the chats with a count of what is unread; a message from
   // a thread the page is not reading raises a toast. The list is redrawn from
-  // /api/threads, and a chat item opens in the orb where the window has one.
+  // /api/threads, and a chat item opens its thread page.
   var bell = document.querySelector("[data-notes-bell]");
   var bellCount = document.getElementById("notes-bell-count");
   var bellItems = document.getElementById("notes-bell-items");
@@ -5072,9 +5056,9 @@
   }
   window.taskUI.bell = { refresh: bellRefresh };
 
-  // The header's place, as data-prompt-* names it, is where the orb's prompts
-  // go: a folder or a directory in it, a run, or the root, _. taskUI.ask starts
-  // the run, and this follows the thread over the notes topic.
+  // The header's place, as data-prompt-* names it, is where the header's
+  // prompts go: a folder or a directory in it, a run, or the root, _. taskUI.ask
+  // starts the run, and this follows the thread over the notes topic.
   var headerTop = document.querySelector("header.top[data-prompt-folder]");
   if (headerTop) {
     var here = {
@@ -5134,14 +5118,14 @@
     var ask = function (text, parent, user, heard, agent) {
       unfollow();
       var body = { prompt: text };
-      // What the orb recorded rides with the prompt: the thread plays the
+      // What was dictated rides with the prompt: the thread plays the
       // clip and shows the words, where the prompt itself also carries
       // where the clip is and the brief the session opens on.
       if (heard && heard.audio) body.audio = heard.audio;
       if (heard && heard.spoken) body.spoken = heard.spoken;
       if (parent) body.parent = parent;
       else if (here.run) body.run = here.run;
-      else { body.folder = here.folder; body.dir = here.dir; body.origin = "orb"; }
+      else { body.folder = here.folder; body.dir = here.dir; body.origin = "header"; }
       if (!parent && user) body.user = user;
       if (!parent && agent) body.agent = agent;
       api("POST", "/api/prompts", body).then(function (res) {

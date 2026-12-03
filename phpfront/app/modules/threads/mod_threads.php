@@ -11,8 +11,8 @@ require "ext/autoload.php";
 // mod_threads is the messenger: every thread the reader may see down the left,
 // newest first, and the selected conversation on the right.
 //
-// A thread is a note of the board, a prompt asked from a page, a question put
-// to the orb, or a chat with another user: one table, one split. The selection
+// A thread is a note of the board, a prompt asked from a page, or a chat with
+// another user: one table, one split. The selection
 // is the `id` parameter, and a reader with none gets the box that starts a
 // thread. The right pane is the same template the thread page draws, and the
 // script swaps it through /threads/{id}?pane=1 without leaving the page.
@@ -22,7 +22,7 @@ require "ext/autoload.php";
 // pane in place.
 class mod_threads implements Module {
 	/** LEAD is the sentence under the heading, as HTML: it names a tag. */
-	const LEAD = 'Everything said on this instance: a note to someone with <code>@name</code>, a prompt asked from a page, and what the orb heard. If you can run jobs, a note is an instruction to the people it names, and naming several splits one request between them.';
+	const LEAD = 'Everything said on this instance: a note to someone with <code>@name</code>, a prompt asked from a page, and a chat with another user. If you can run jobs, a note is an instruction to the people it names, and naming several splits one request between them.';
 
 	/** AGENT is what the sentence says further where an agent answers notes. */
 	const AGENT = ' Name <span class="mention">@%s</span> to start the agent on a thread, and reply to follow up: a reply goes to it without naming it again.';

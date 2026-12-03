@@ -153,7 +153,7 @@ func TestRerun_Permission(t *testing.T) {
 
 // A prompt's run and the Notes agent's take the board's path and not the
 // job's: POST /api/runs refuses the job either of them runs under, so a
-// rerun that took it would refuse every run of the Orb.
+// rerun that took it would refuse every run of a live thread.
 //
 // With no board there is nothing to ask, which is 404 and not the job's
 // 400. The question this answers is covered where a board is real.

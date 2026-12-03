@@ -32,7 +32,6 @@
 	</div>
 {include components/dialog.tpl}
 {include components/confirm.tpl}
-{include components/voice.tpl}
 {else}
 	<header class="top login-top">
 		<h1><a href="{base}/"><span>TaskUI</span>{include components/logo.tpl}</a></h1>
@@ -46,8 +45,7 @@
 	<script src="{data.assets}/theme/ext/d3.min.js?v={data.assetVersion}" defer></script>
 	<script src="{data.assets}/mdedit/mdedit.global.js?v={data.assetVersion}" defer></script>
 	<script src="{data.assets}/theme/task-ui.js?v={data.assetVersion}" defer></script>
-	<script src="{data.assets}/theme/voice/orbs.js?v={data.assetVersion}" defer></script>
-	<script src="{data.assets}/theme/voice/voice.js?v={data.assetVersion}" defer></script>
+	<script src="{data.assets}/theme/voice/dictate.js?v={data.assetVersion}" defer></script>
 {foreach $data.scripts as $script}	<script src="{script}" defer></script>
 {/foreach}</body>
 </html>

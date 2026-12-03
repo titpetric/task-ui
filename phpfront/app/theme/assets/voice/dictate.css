@@ -1,0 +1,11 @@
+/* .recording marks the composer's microphone while a clip is captured. */
+.btn-icon.recording {
+  color: var(--bad);
+  animation: dictate-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes dictate-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}

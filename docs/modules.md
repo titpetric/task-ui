@@ -27,7 +27,7 @@ A module declares no routes of its own. `index.php` reads `$_SERVER['REQUEST_URI
 
 **A module writes classes, not functions, and autoloads them.** `composer.json` carries a classmap over `code/`, `composer install` writes `ext/`, and `index.php` requires `ext/autoload.php` and nothing else: naming a class is what loads it. Free functions in a shared include are what this stops — a module is one page's worth of PHP and a handful of types, and the types are easier to read and to test than a namespace full of `module_thing_verb()`.
 
-The refinement module is four: `RefinementStore` holds every statement, `RefinementManager` decides what to ask the store for, `RefinementPrompt` composes what a run is sent, and `RefinementPage` routes and draws. The shape is phpscript's own and Go's: a manager over a store, made once per request.
+The archived refinement module is the worked example: `RefinementStore` holds every statement, `RefinementManager` decides what to ask the store for, `RefinementPrompt` composes what a run is sent, and `RefinementPage` routes and draws. Its source is under `task-ui-archive/refinement/`. The shape is phpscript's own and Go's: a manager over a store, made once per request.
 
 A path in a `require` is read from the module's root, the directory `modinfo.php` sits in, whatever file the `require` is written in: the runtime roots the module there and nothing above it resolves.
 

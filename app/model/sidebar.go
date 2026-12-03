@@ -31,7 +31,6 @@ func SidebarDefaults() []Sidebar {
 		{Kind: SidebarView, Title: "Inventory", Href: "/inventory", Icon: "server"},
 		{Kind: SidebarView, Title: "Workflows", Href: "/workflows", Icon: "flow"},
 		{Kind: SidebarView, Title: "Threads", Href: "/threads", Icon: "note"},
-		{Kind: SidebarView, Title: "Refinement", Href: "/refinement", Icon: "flow", Rule: RuleModule},
 		{Kind: SidebarView, Title: "Artifacts", Href: "/artifacts", Icon: "box"},
 		{Kind: SidebarView, Title: "Scheduled", Href: "/schedules", Icon: "clock"},
 		{Kind: SidebarView, Title: "Settings", Href: "/settings", Icon: "settings", Rule: RuleSettings},

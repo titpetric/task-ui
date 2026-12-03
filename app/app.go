@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/titpetric/task-ui/app/model"
-	"github.com/titpetric/task-ui/feature/meeting"
 	"github.com/titpetric/task-ui/feature/note"
 	"github.com/titpetric/task-ui/feature/scheduler"
 	"github.com/titpetric/task-ui/feature/search"
@@ -45,8 +44,6 @@ type App struct {
 	Guard     *access.Guard
 	// Board is the notes board and the chat.
 	Board *note.Board
-	// Meetings are the rooms of the orb.
-	Meetings *meeting.Service
 	// Search indexes documentation and job targets for the API and MCP.
 	Search *search.Indexer
 	// UsersFile is the password file, nil when there is none.
@@ -94,7 +91,7 @@ func New(ctx context.Context, cfg *Config, version string) (*App, error) {
 
 // openStorage makes the data directories and opens the database.
 func openStorage(ctx context.Context, cfg *Config) (storage.DB, error) {
-	for _, dir := range []string{cfg.DataDir, cfg.RecordingsDir(), cfg.ArtifactsDir(), cfg.MeetingsDir()} {
+	for _, dir := range []string{cfg.DataDir, cfg.RecordingsDir(), cfg.ArtifactsDir()} {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return nil, err
 		}
@@ -211,7 +208,6 @@ func (a *App) Serve(ctx context.Context, ln net.Listener) error {
 	if err := a.Search.Trigger(ctx); err != nil {
 		slog.Error("the search index did not start", "err", err)
 	}
-	a.Meetings.Start(ctx)
 	if a.UsersFile != nil {
 		go a.UsersFile.Watch(ctx, a.Storage.Users, a.Storage.Passwords, func(err error) { slog.Error("re-reading the password file", "err", err) })
 	}

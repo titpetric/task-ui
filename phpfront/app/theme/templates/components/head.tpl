@@ -10,6 +10,6 @@
 	<link rel="stylesheet" href="{data.assets}/theme/ext/xterm.css?v={data.assetVersion}">
 	<link rel="stylesheet" href="{data.assets}/mdedit/mdedit.min.css?v={data.assetVersion}">
 	<link rel="stylesheet" href="{data.assets}/theme/task-ui.css?v={data.assetVersion}">
-	<link rel="stylesheet" href="{data.assets}/theme/voice/voice.css?v={data.assetVersion}">
+	<link rel="stylesheet" href="{data.assets}/theme/voice/dictate.css?v={data.assetVersion}">
 {foreach $data.styles as $style}	<link rel="stylesheet" href="{style}">
 {/foreach}</head>

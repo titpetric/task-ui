@@ -159,24 +159,6 @@ tools, run it and fix it. Page: `/workflows`; API:
 `create_workflow`, `update_workflow`, `run_workflow`,
 `list_workflow_runs`.
 
-## Meetings (`meeting`)
-
-A meeting is a room in the orb: a signed-in user opens it and others
-join it with the Join button and its link. Each browser captures its
-microphone at 16 kHz mono and sends chunks a quarter second long over a
-WebSocket to task-ui, which appends them to that speaker's channel and
-relays them to every other participant, with no WebRTC and no
-signalling. Each speaker's speech is one file, and a transcript line
-plays that speaker alone. The browser's speech recogniser writes the
-live transcript, one line under the name of the speaker, among the
-system lines of join, part and rejoin. Leaving stops the microphone and
-keeps the page. A room ends on its button, at one hour, or a minute
-after everyone leaves. Claude then summarises the transcript under four
-headings: the topics, the action items, the decisions and what is still
-open, above an expandable transcript. Opening a room takes
-`meeting/edit`; reading it, its audio and its summary takes
-`meeting/view`. Page: `/orb`; API: `/api/meetings`.
-
 ## Schedules (`schedule`)
 
 A schedule runs a job, or a workflow, on a cron expression, in the
@@ -239,27 +221,13 @@ start out of the trees `app.Migrations` merges; a module declares none.
 run whose prompt is that file, the folder of the artifact tree to work
 in, the comment and the run's own environment, which is what a prompt
 from a page sends too. A module that keeps pieces of work apart names a
-folder per piece and the run writes only there; refinement names one per
-thread, so a new thread starts on an empty directory. The run is the
+folder per piece and the run writes only there. The run is the
 asking user's, so a module does nothing its user may not. `module` is the one rule: opening a
 module is a capability and not a section: a plugin is installed by
 putting its directory under a root, so there is nothing to edit. The
 sidebar row of each is in the `sidebar` table, ordered and hidden from
 `/settings/sidebar`, and `POST /api/modules/reload` reads the roots again
-for an admin. The
-module that ships with the instance is `titpetric/refinement`: a thread
-whose first comment designs an artifact and whose every later comment is
-a rule the artifact has to satisfy. Each one starts a run over the
-thread's own folder, which writes the artifacts, a `README.md` reporting
-what the design is, and a `SCRATCHPAD.md`, the run's own scratch pad,
-naming the tools and the scripts that regenerate each artifact. A rule can be deleted, and deleting the
-design deletes the thread. **Apply all** folds the design and every
-surviving rule into one request and runs it once over the artifacts that
-are there, rather than one run per rule, and folds the requests it
-carried. **Fork** opens a thread on another subject carrying the same
-rules, on an empty folder. The page shows the images the report embeds
-and folds its prose behind **show thinking**, because a refinement is
-reviewed by looking at it. Every request carries the folder's git
+for an admin. Every request carries the folder's git
 history, so a correction can ask for a rollback and the run reads the
 file at that commit. Page: `/m/<vendor>/<name>`, `/settings/sidebar`;
 API: `/api/modules`, `/api/sidebar`.

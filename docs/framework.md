@@ -48,7 +48,7 @@ A span the server leaves empty is filled once over `GET /api/runs/{id}`, because
 <span class="state" data-run-id="{{ .ID }}"{{ if ended .State }} data-finished="true"{{ end }}>{{ template "state" . }}</span>
 ```
 
-A module has whatever its dispatch recorded. `Task::run($note)` answers the run a dispatch turned into, or `""` for one that has not started yet, so the refinement module draws its label as:
+A module has whatever its dispatch recorded. `Task::run($note)` answers the run a dispatch turned into, or `""` for one that has not started yet, so a module draws its label as:
 
 ```php
 {if $comment.run}<span class="state" data-run-id="{$comment.run}"></span>{/if}
@@ -66,11 +66,11 @@ It is not a progress bar. A run reports two things over the stream, that it star
 
 ## A page a run rewrites
 
-A label says how a run is going. A page whose *content* the run writes needs the page again: the refinement thread draws the report out of the artifact tree as it stood when the page rendered, and the run that ends has written another one.
+A label says how a run is going. A page whose *content* the run writes needs the page again: the thread page draws the report out of the artifact tree as it stood when the page rendered, and the run that ends has written another one.
 
 ```php
-<ol class="refinement-thread" data-reload-on-note>
-	<li class="refinement-comment" data-note-id="{entry.comment.note_id}">
+<ol class="thread-report" data-reload-on-note>
+	<li class="thread-entry" data-note-id="{entry.comment.note_id}">
 ```
 
 | Attribute             | What it does                                                                    |

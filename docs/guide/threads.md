@@ -1,6 +1,6 @@
 # Threads
 
-Every prompt is a thread. A question from a folder's **Prompt** box, a run's page, the orb, a workflow step or `ask_prompt` starts one, and the page at `/threads/<id>` holds the question, what Claude did and its answer.
+Every prompt is a thread. A question from a folder's **Prompt** box, a run's page, a workflow step or `ask_prompt` starts one, and the page at `/threads/<id>` holds the question, what Claude did and its answer.
 
 ## Asking
 

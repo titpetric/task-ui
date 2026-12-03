@@ -8,7 +8,7 @@ import (
 	"github.com/titpetric/task-ui/internal/assert"
 )
 
-// The orb's body names the thread, the words and the clip.
+// The dictation body names the thread, the words and the clip.
 func TestVoiceNoteRequest(t *testing.T) {
 	t.Parallel()
 	var req api.VoiceNoteRequest

@@ -171,7 +171,7 @@ Where the element the script reads is server-drawn, the server names the URL and
 
 ### Writes
 
-**A page of the instance writes through `/api`, and a module's page writes itself.** Of the 57 routes ported so far, 49 are `GET` and 8 are `POST`: every form of a page of the instance posts to `/api`, which is Go and stays Go. A module is the exception the Go router already makes for the same reason - `frontend/frontend.go` wraps a module's pages in `access.SameOrigin` because a module's forms post to itself - and `modules/refinement` holds five of the eight. The other three are `modules/inventory`, which owns the `host` table: a page that owns a table writes it, and nothing of it is in `/api`.
+**A page of the instance writes through `/api`, and a module's page writes itself.** Of the 52 routes ported so far, 49 are `GET` and 3 are `POST`: every form of a page of the instance posts to `/api`, which is Go and stays Go. A module is the exception the Go router already makes for the same reason - `frontend/frontend.go` wraps a module's pages in `access.SameOrigin` because a module's forms post to itself - and the three are `modules/inventory`, which owns the `host` table: a page that owns a table writes it, and nothing of it is in `/api`.
 
 A handler validates and the storage class writes. One statement where that does, and a transaction inside the storage class where it does not. A handler that changed something answers with a redirect, `Task\Route::go("/notes")`, so a reload does not repeat the work.
 

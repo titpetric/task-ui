@@ -83,7 +83,7 @@ func (h *Handlers) voiceClip(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"audio": audio})
 }
 
-// voiceReady reports whether the server transcribes, so the orb knows whether to post.
+// voiceReady reports whether the server transcribes, so the button knows whether to post.
 func (h *Handlers) voiceReady(w http.ResponseWriter, r *http.Request) {
 	if !h.voiceAllowed(w, r) {
 		return
