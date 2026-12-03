@@ -26,16 +26,20 @@ class Sidebar {
 	/** modules is the front's own modules, read once when the block is drawn. */
 	var $modules;
 
-	function __construct($db = null, $modules = null) {
+	/** user is whose order the block reads, "" for the instance's own. */
+	var $user;
+
+	function __construct($db = null, $modules = null, $user = "") {
 		require_once dirname(__DIR__) . "/modules.php";
 
 		$this->store = new Settings\Sidebars($db);
 		$this->modules = $modules === null ? task_modules() : $modules;
+		$this->user = $user;
 	}
 
-	/** all is every row, hidden ones included, in the order the table holds. */
+	/** all is every row, hidden ones included, in the reader's order. */
 	function all() {
-		return $this->store->all();
+		return $this->store->mine($this->user);
 	}
 
 	/** byHref is one row by its link, or null. */
@@ -43,9 +47,13 @@ class Sidebar {
 		return $this->store->byHref($href);
 	}
 
-	/** order writes the position and the hidden flag of each link. */
+	/** order writes the reader's position and hidden flag of each link. */
 	function order($hrefs, $hidden) {
-		return $this->store->order($hrefs, $hidden);
+		if ($this->user === "") {
+			return $this->store->order($hrefs, $hidden);
+		}
+
+		return $this->store->orderUser($this->user, $hrefs, $hidden);
 	}
 
 	/**

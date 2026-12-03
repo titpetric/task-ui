@@ -137,22 +137,19 @@
 </details><?php }}?>	</div>
 <?php }?></div>
 
-<form class="form sidebar-form" <?php if($_v['data']['admin']){?>
-data-api="/api/sidebar" data-method="PUT" data-next="reload" data-notice="Sidebar saved" data-sidebar<?php }?> novalidate>
+<form class="form sidebar-form" data-api="/api/sidebar" data-method="PUT" data-next="reload" data-notice="Sidebar saved" data-sidebar novalidate>
 <section class="block">
-	<h3>The modules <small>a row per module, the order the sidebar reads</small></h3>
+	<h3>The sidebar <small>the order it reads, and what it leaves out</small></h3>
 	<div class="table-wrap">
-	<table class="table sidebar-rows"<?php if($_v['data']['admin']){?>
- data-sort-rows<?php }?>>
+	<table class="table sidebar-rows" data-sort-rows>
 		<thead><tr><th class="num">Order</th><th>Module</th><th>Link</th><th class="num">Show in sidebar</th><th></th></tr></thead>
 		<tbody>
 <?php if(!empty($_v['data']['rows']))foreach($_v['data']['rows'] as $_v['row']){?>			<tr data-row data-href="<?php echo htmlspecialchars($_v['row']['href'], ENT_QUOTES);?>
 ">
 				<td class="num">
-<?php if($_v['data']['admin']){?>
 					<button type="button" class="grip" data-row-grip title="Drag to move the item, or focus it and press the up and down arrows" aria-label="Move <?php echo htmlspecialchars($_v['row']['title'], ENT_QUOTES);?>
 "><i class="ic ic-grip" aria-hidden="true"></i></button>
-<?php }?>					<span class="mono" data-row-num><?php echo htmlspecialchars($_v['row']['number'], ENT_QUOTES);?>
+					<span class="mono" data-row-num><?php echo htmlspecialchars($_v['row']['number'], ENT_QUOTES);?>
 </span>
 				</td>
 				<td class="key">
@@ -171,14 +168,12 @@ Listed in the sidebar<?php }?>">
 						<input type="checkbox" data-row-shown="<?php if($_v['row']['hidden']){?>
 false<?php }else{?>
 true<?php }?>"<?php if(!$_v['row']['hidden']){?>
- checked<?php }?><?php if(!$_v['data']['admin']){?>
- disabled<?php }?> aria-label="Show <?php echo htmlspecialchars($_v['row']['title'], ENT_QUOTES);?>
+ checked<?php }?> aria-label="Show <?php echo htmlspecialchars($_v['row']['title'], ENT_QUOTES);?>
  in the sidebar">
 						<i aria-hidden="true"></i>
 					</label>
 				</td>
 				<td class="row-actions">
-<?php if($_v['data']['admin']){?>
 					<?php $_v['data_menu'] = $_v['row']['menu']; if(!$_v['data_menu']['empty']){?>
 <details class="more-menu">
 	<summary class="btn-icon" aria-haspopup="menu" aria-expanded="false" title="<?php echo htmlspecialchars($_v['data_menu']['label'], ENT_QUOTES);?>
@@ -220,12 +215,13 @@ true<?php }?>"<?php if(!$_v['row']['hidden']){?>
 <?php }?><?php }?><?php }?>
 		</div>
 	</div>
-</details><?php }}?>				</td>
+</details><?php }?>
+
+				</td>
 			</tr>
 <?php }?>		</tbody>
 	</table>
 	</div>
-<?php if($_v['data']['admin']){?>
 	<div class="form-foot">
 		<span class="faint" data-sidebar-changed>No changes yet.</span>
 		<a class="btn" href="<?php echo htmlspecialchars($_v['data']['cancel'], ENT_QUOTES);?>
@@ -233,7 +229,7 @@ true<?php }?>"<?php if(!$_v['row']['hidden']){?>
 		<button class="btn btn-primary" type="submit">Save</button>
 	</div>
 	<p class="wf-live" aria-live="polite" data-rows-live></p>
-<?php }?></section>
+</section>
 </form>
 <?php if($_v['data']['trail']){ $_v['data_trail'] = $_v['data']['trail'];?>
 <nav class="setup-trail" aria-label="Setup steps">

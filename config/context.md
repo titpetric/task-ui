@@ -225,8 +225,8 @@ folder per piece and the run writes only there. The run is the
 asking user's, so a module does nothing its user may not. `module` is the one rule: opening a
 module is a capability and not a section: a plugin is installed by
 putting its directory under a root, so there is nothing to edit. The
-sidebar row of each is in the `sidebar` table, ordered and hidden from
-`/settings/sidebar`, and `POST /api/modules/reload` reads the roots again
+sidebar row of each is in the `sidebar` table, and each user orders and
+hides rows for themself from `/settings/sidebar`; `POST /api/modules/reload` reads the roots again
 for an admin. Every request carries the folder's git
 history, so a correction can ask for a rollback and the run reads the
 file at that commit. Page: `/m/<vendor>/<name>`, `/settings/sidebar`;

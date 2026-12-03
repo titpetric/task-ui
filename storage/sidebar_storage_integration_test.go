@@ -51,6 +51,35 @@ func TestSidebarStorage_EnsureDefaults(t *testing.T) {
 	assert.True(t, rows[0].Hidden)
 }
 
+// A user's order and hidden flags sit over the instance's rows, and another
+// user keeps the instance's own.
+func TestSidebarStorage_OrderFor(t *testing.T) {
+	t.Parallel()
+	s := storage.NewSidebarStorage(newDB(t))
+	ctx := context.Background()
+	assert.NoError(t, s.EnsureDefaults(ctx, model.SidebarDefaults()))
+
+	assert.NoError(t, s.OrderFor(ctx, "u1",
+		[]string{"/threads", "/", "/inventory", "/workflows", "/artifacts", "/schedules", "/settings"},
+		map[string]bool{"/threads": true}))
+
+	rows, err := s.ListFor(ctx, "u1")
+	assert.NoError(t, err)
+	assert.Equal(t, []string{"/threads", "/", "/inventory", "/workflows", "/artifacts", "/schedules", "/settings"}, hrefs(rows))
+	assert.True(t, rows[0].Hidden, "the switch writes the user's hidden flag")
+
+	rows, err = s.ListFor(ctx, "u2")
+	assert.NoError(t, err)
+	assert.Equal(t, []string{"/", "/inventory", "/workflows", "/threads", "/artifacts", "/schedules", "/settings"}, hrefs(rows))
+	assert.False(t, rows[0].Hidden)
+
+	// A link the instance's table does not hold is skipped and changes nothing.
+	assert.NoError(t, s.OrderFor(ctx, "u1", []string{"/gone"}, nil))
+	rows, err = s.ListFor(ctx, "u1")
+	assert.NoError(t, err)
+	assert.Len(t, rows, 7)
+}
+
 // Save keeps the position and the hidden flag of a link already there, so
 // a module registering on every start does not walk to the end of the
 // sidebar or come back shown after the user hid it.

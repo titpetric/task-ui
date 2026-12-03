@@ -1941,6 +1941,48 @@
     - name: idx_user_session_user_id
       columns:
         - user_id
+- name: user_sidebar
+  comment: User Sidebar
+  columns:
+    - name: user_id
+      type: text
+      key: PRI
+      comment: User ID
+      datatype: char(26)
+    - name: href
+      type: text
+      key: PRI
+      comment: Href
+      datatype: varchar
+    - name: position
+      type: integer
+      key: MUL
+      comment: Position
+      datatype: bigint
+      size: 8
+    - name: hidden
+      type: boolean
+      comment: Hidden
+      datatype: boolean
+    - name: created_at
+      type: timestamp
+      comment: Created At
+      datatype: datetime
+    - name: updated_at
+      type: timestamp
+      comment: Updated At
+      datatype: datetime
+  indexes:
+    - name: sqlite_autoindex_user_sidebar_1
+      columns:
+        - user_id
+        - href
+      primary: true
+      unique: true
+    - name: idx_user_sidebar_position
+      columns:
+        - user_id
+        - position
 - name: workflow
   comment: Workflow
   columns:

@@ -22,6 +22,19 @@ func (s *SidebarStorage) List(ctx context.Context) ([]model.Sidebar, error) {
 	return client(s.db).Select[model.Sidebar](ctx, "SELECT * FROM sidebar ORDER BY position, title")
 }
 
+// ListFor returns the sidebar as one user sees it: the instance's rows, with
+// the user's own position and hidden flag over each link the user saved.
+func (s *SidebarStorage) ListFor(ctx context.Context, userID string) ([]model.Sidebar, error) {
+	return client(s.db).Select[model.Sidebar](ctx,
+		`SELECT s.id, s.kind, s.href, s.title, s.icon,
+		        COALESCE(u.position, s.position) AS position,
+		        CASE WHEN u.user_id IS NULL THEN s.hidden ELSE u.hidden END AS hidden,
+		        s.rule, s.created_at, s.updated_at
+		 FROM sidebar s
+		 LEFT JOIN user_sidebar u ON u.href = s.href AND u.user_id = ?
+		 ORDER BY position, s.title`, userID)
+}
+
 // Get returns the item of a link.
 func (s *SidebarStorage) Get(ctx context.Context, href string) (*model.Sidebar, error) {
 	row, err := client(s.db).Get[model.Sidebar](ctx, "SELECT * FROM sidebar WHERE href = ?", href)
@@ -84,6 +97,32 @@ func (s *SidebarStorage) Order(ctx context.Context, hrefs []string, hidden map[s
 		for i, href := range hrefs {
 			err := c.Exec(ctx, "UPDATE sidebar SET position = ?, hidden = ?, updated_at = ? WHERE href = ?",
 				int64(i), hidden[href], now, href)
+			if err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// OrderFor writes one user's order and hidden flags, in one transaction. A
+// link the instance's table does not hold is skipped, as Order does.
+func (s *SidebarStorage) OrderFor(ctx context.Context, userID string, hrefs []string, hidden map[string]bool) error {
+	return inTx(ctx, s.db, func(c conn) error {
+		now := stamp()
+		for i, href := range hrefs {
+			err := c.Exec(ctx, "UPDATE user_sidebar SET position = ?, hidden = ?, updated_at = ? WHERE user_id = ? AND href = ?",
+				int64(i), hidden[href], now, userID, href)
+			if err != nil {
+				return err
+			}
+			if c.RowsAffected() > 0 {
+				continue
+			}
+			err = c.Exec(ctx,
+				"INSERT OR IGNORE INTO user_sidebar (user_id, href, position, hidden, created_at, updated_at)"+
+					" SELECT ?, href, ?, ?, ?, ? FROM sidebar WHERE href = ?",
+				userID, int64(i), hidden[href], now, now, href)
 			if err != nil {
 				return err
 			}

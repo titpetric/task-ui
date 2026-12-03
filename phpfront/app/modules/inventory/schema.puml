@@ -29,8 +29,11 @@ entity "note" {
   + updated_at : timestamp
   + about_run_id : text
   + about_workflow_run_id : text
+  + agent : text
   + area : text
   + edited_at : timestamp
+  + fork_of : text
+  + origin : text
   + deleted_at : timestamp
   + audio_path : text
   + spoken : text
@@ -64,6 +67,7 @@ entity "run" {
   + title : text
   + parent_id : text
   + parent_kind : text
+  + claude_session : text
 }
 
 entity "user" {

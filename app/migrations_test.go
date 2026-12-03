@@ -90,6 +90,7 @@ var migrations = []string{
 	"user_email.up.sql",
 	"user_flags.up.sql",
 	"user_session.up.sql",
+	"user_sidebar.up.sql",
 	"workflow.up.sql",
 	"workflow_description.up.sql",
 	"workflow_prompt.up.sql",

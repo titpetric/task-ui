@@ -66,6 +66,7 @@ entity "run" {
   + title : text
   + parent_id : text
   + parent_kind : text
+  + claude_session : text
 }
 
 entity "schedule" {
@@ -149,6 +150,15 @@ entity "user" {
   + agent_reply : boolean
 }
 
+entity "user_sidebar" {
+  * user_id : text
+  * href : text
+  + position : integer
+  + hidden : boolean
+  + created_at : timestamp
+  + updated_at : timestamp
+}
+
 entity "workflow" {
   * id : text
   + name : text
@@ -202,6 +212,7 @@ schedule }o--|| user : user_id
 schedule }o--|| workflow : workflow_id
 secret_read }o--|| secret : secret_id
 secret_read }o--|| run : run_id
+user_sidebar }o--|| user : user_id
 workflow }o--|| user : user_id
 workflow_step }o--|| workflow : workflow_id
 @enduml

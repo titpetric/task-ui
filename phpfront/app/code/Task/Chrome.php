@@ -540,7 +540,7 @@ class Chrome {
 			return $this->anonymous($path);
 		}
 
-		$sidebar = new Sidebar($this->db);
+		$sidebar = new Sidebar($this->db, null, $this->user->getId());
 
 		return [
 			"base" => Host::base(),

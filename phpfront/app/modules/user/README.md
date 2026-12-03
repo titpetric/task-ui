@@ -11,6 +11,7 @@ Generated from the module by `atkins docs`. DO NOT EDIT.
 | `GET`  | `/login`             | [`mod_login.php`](mod_login.php)         |
 | `GET`  | `/keys`              | [`mod_my_keys.php`](mod_my_keys.php)     |
 | `GET`  | `/users/{name}`      | [`mod_profile.php`](mod_profile.php)     |
+| `GET`  | `/setup`             | [`mod_setup.php`](mod_setup.php)         |
 | `GET`  | `/users/{name}/edit` | [`mod_user_edit.php`](mod_user_edit.php) |
 
 ## The data model
@@ -34,8 +35,11 @@ Note
 | `updated_at`            | `timestamp` |         |
 | `about_run_id`          | `text`      | indexed |
 | `about_workflow_run_id` | `text`      | indexed |
+| `agent`                 | `text`      | indexed |
 | `area`                  | `text`      |         |
 | `edited_at`             | `timestamp` |         |
+| `fork_of`               | `text`      |         |
+| `origin`                | `text`      | indexed |
 | `deleted_at`            | `timestamp` | indexed |
 | `audio_path`            | `text`      |         |
 | `spoken`                | `text`      |         |
@@ -59,33 +63,34 @@ Permission Policy
 
 Run
 
-| Column        | Type        | Key     |
-|---------------|-------------|---------|
-| `id`          | `text`      | primary |
-| `folder`      | `text`      | indexed |
-| `job`         | `text`      | indexed |
-| `user_id`     | `text`      | indexed |
-| `user_name`   | `text`      |         |
-| `state`       | `TEXT`      | indexed |
-| `exit_code`   | `integer`   |         |
-| `forced`      | `integer`   |         |
-| `scheduled`   | `integer`   |         |
-| `term_cols`   | `integer`   |         |
-| `term_rows`   | `integer`   |         |
-| `cast_path`   | `text`      |         |
-| `reason`      | `text`      |         |
-| `started_at`  | `timestamp` | indexed |
-| `finished_at` | `timestamp` |         |
-| `created_at`  | `timestamp` |         |
-| `updated_at`  | `timestamp` |         |
-| `dir`         | `text`      |         |
-| `args`        | `text`      |         |
-| `target`      | `text`      |         |
-| `batch_id`    | `text`      | indexed |
-| `message`     | `text`      |         |
-| `title`       | `text`      |         |
-| `parent_id`   | `text`      | indexed |
-| `parent_kind` | `text`      |         |
+| Column           | Type        | Key     |
+|------------------|-------------|---------|
+| `id`             | `text`      | primary |
+| `folder`         | `text`      | indexed |
+| `job`            | `text`      | indexed |
+| `user_id`        | `text`      | indexed |
+| `user_name`      | `text`      |         |
+| `state`          | `TEXT`      | indexed |
+| `exit_code`      | `integer`   |         |
+| `forced`         | `integer`   |         |
+| `scheduled`      | `integer`   |         |
+| `term_cols`      | `integer`   |         |
+| `term_rows`      | `integer`   |         |
+| `cast_path`      | `text`      |         |
+| `reason`         | `text`      |         |
+| `started_at`     | `timestamp` | indexed |
+| `finished_at`    | `timestamp` |         |
+| `created_at`     | `timestamp` |         |
+| `updated_at`     | `timestamp` |         |
+| `dir`            | `text`      |         |
+| `args`           | `text`      |         |
+| `target`         | `text`      |         |
+| `batch_id`       | `text`      | indexed |
+| `message`        | `text`      |         |
+| `title`          | `text`      |         |
+| `parent_id`      | `text`      | indexed |
+| `parent_kind`    | `text`      |         |
+| `claude_session` | `text`      |         |
 
 ### `user`
 
@@ -217,4 +222,4 @@ Connect is how a client is told to connect with a token it has just been given: 
 
 ---
 
-The tables come from `tables()` on `mod_login`, `mod_my_keys`, `mod_profile`, `mod_user_edit`. The operations are the classes of `storage/`, which hold every statement this module runs.
+The tables come from `tables()` on `mod_login`, `mod_my_keys`, `mod_profile`, `mod_setup`, `mod_user_edit`. The operations are the classes of `storage/`, which hold every statement this module runs.

@@ -17,6 +17,7 @@ The reader's hosts permission goes into that call, because it is what makes task
 | `GET`  | `/inventory/hosts/{name}`      | [`mod_host.php`](mod_host.php)           |
 | `POST` | `/inventory/hosts`             | [`mod_host_add.php`](mod_host_add.php)   |
 | `POST` | `/inventory/hosts/{id}/delete` | [`mod_host_drop.php`](mod_host_drop.php) |
+| `GET`  | `/inventory/hosts/new`         | [`mod_host_new.php`](mod_host_new.php)   |
 | `GET`  | `/inventory`                   | [`mod_inventory.php`](mod_inventory.php) |
 
 ## The data model
@@ -54,8 +55,11 @@ Note
 | `updated_at`            | `timestamp` |         |
 | `about_run_id`          | `text`      | indexed |
 | `about_workflow_run_id` | `text`      | indexed |
+| `agent`                 | `text`      | indexed |
 | `area`                  | `text`      |         |
 | `edited_at`             | `timestamp` |         |
+| `fork_of`               | `text`      |         |
+| `origin`                | `text`      | indexed |
 | `deleted_at`            | `timestamp` | indexed |
 | `audio_path`            | `text`      |         |
 | `spoken`                | `text`      |         |
@@ -66,33 +70,34 @@ Note
 
 Run
 
-| Column        | Type        | Key     |
-|---------------|-------------|---------|
-| `id`          | `text`      | primary |
-| `folder`      | `text`      | indexed |
-| `job`         | `text`      | indexed |
-| `user_id`     | `text`      | indexed |
-| `user_name`   | `text`      |         |
-| `state`       | `TEXT`      | indexed |
-| `exit_code`   | `integer`   |         |
-| `forced`      | `integer`   |         |
-| `scheduled`   | `integer`   |         |
-| `term_cols`   | `integer`   |         |
-| `term_rows`   | `integer`   |         |
-| `cast_path`   | `text`      |         |
-| `reason`      | `text`      |         |
-| `started_at`  | `timestamp` | indexed |
-| `finished_at` | `timestamp` |         |
-| `created_at`  | `timestamp` |         |
-| `updated_at`  | `timestamp` |         |
-| `dir`         | `text`      |         |
-| `args`        | `text`      |         |
-| `target`      | `text`      |         |
-| `batch_id`    | `text`      | indexed |
-| `message`     | `text`      |         |
-| `title`       | `text`      |         |
-| `parent_id`   | `text`      | indexed |
-| `parent_kind` | `text`      |         |
+| Column           | Type        | Key     |
+|------------------|-------------|---------|
+| `id`             | `text`      | primary |
+| `folder`         | `text`      | indexed |
+| `job`            | `text`      | indexed |
+| `user_id`        | `text`      | indexed |
+| `user_name`      | `text`      |         |
+| `state`          | `TEXT`      | indexed |
+| `exit_code`      | `integer`   |         |
+| `forced`         | `integer`   |         |
+| `scheduled`      | `integer`   |         |
+| `term_cols`      | `integer`   |         |
+| `term_rows`      | `integer`   |         |
+| `cast_path`      | `text`      |         |
+| `reason`         | `text`      |         |
+| `started_at`     | `timestamp` | indexed |
+| `finished_at`    | `timestamp` |         |
+| `created_at`     | `timestamp` |         |
+| `updated_at`     | `timestamp` |         |
+| `dir`            | `text`      |         |
+| `args`           | `text`      |         |
+| `target`         | `text`      |         |
+| `batch_id`       | `text`      | indexed |
+| `message`        | `text`      |         |
+| `title`          | `text`      |         |
+| `parent_id`      | `text`      | indexed |
+| `parent_kind`    | `text`      |         |
+| `claude_session` | `text`      |         |
 
 ### `user`
 
@@ -146,4 +151,4 @@ Hosts reads and writes the host table: the machines of the inventory, the ones a
 
 ---
 
-The tables come from `tables()` on `mod_host`, `mod_host_add`, `mod_host_drop`, `mod_inventory`. The operations are the classes of `storage/`, which hold every statement this module runs.
+The tables come from `tables()` on `mod_host`, `mod_host_add`, `mod_host_drop`, `mod_host_new`, `mod_inventory`. The operations are the classes of `storage/`, which hold every statement this module runs.

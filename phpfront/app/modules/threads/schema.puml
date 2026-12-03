@@ -5,6 +5,37 @@ hide empty members
 skinparam linetype ortho
 skinparam shadowing false
 skinparam backgroundColor transparent
+entity "live_session" {
+  * thread_id : text
+  + user_id : text
+  + user_name : text
+  + claude_session : text
+  + dir : text
+  + workspace_id : text
+  + state : TEXT
+  + error : text
+  + started_at : timestamp
+  + last_turn_at : timestamp
+  + idle_at : timestamp
+  + created_at : timestamp
+  + updated_at : timestamp
+}
+
+entity "live_turn" {
+  * id : text
+  + thread_id : text
+  + question_id : text
+  + answer_id : text
+  + user_id : text
+  + user_name : text
+  + state : TEXT
+  + claude_uuid : text
+  + error : text
+  + created_at : timestamp
+  + sent_at : timestamp
+  + answered_at : timestamp
+}
+
 entity "note" {
   * id : text
   + channel : TEXT
@@ -19,13 +50,29 @@ entity "note" {
   + updated_at : timestamp
   + about_run_id : text
   + about_workflow_run_id : text
+  + agent : text
   + area : text
   + edited_at : timestamp
+  + fork_of : text
+  + origin : text
   + deleted_at : timestamp
   + audio_path : text
   + spoken : text
   + workspace_id : text
   + dir : text
+}
+
+entity "note_event" {
+  * id : text
+  + note_id : text
+  + run_id : text
+  + question_id : text
+  + seq : integer
+  + kind : TEXT
+  + tool_id : text
+  + body : text
+  + data : text
+  + created_at : timestamp
 }
 
 entity "note_participant" {
@@ -62,6 +109,7 @@ entity "run" {
   + title : text
   + parent_id : text
   + parent_kind : text
+  + claude_session : text
 }
 
 entity "user" {
@@ -76,8 +124,12 @@ entity "user" {
   + agent_reply : boolean
 }
 
+live_session }o--|| user : user_id
+live_turn }o--|| user : user_id
 note }o--|| user : user_id
 note }o--|| run : run_id
+note_event }o--|| note : note_id
+note_event }o--|| run : run_id
 note_participant }o--|| note : note_id
 note_participant }o--|| user : user_id
 run }o--|| user : user_id

@@ -93,33 +93,34 @@ Project
 
 Run
 
-| Column        | Type        | Key     |
-|---------------|-------------|---------|
-| `id`          | `text`      | primary |
-| `folder`      | `text`      | indexed |
-| `job`         | `text`      | indexed |
-| `user_id`     | `text`      | indexed |
-| `user_name`   | `text`      |         |
-| `state`       | `TEXT`      | indexed |
-| `exit_code`   | `integer`   |         |
-| `forced`      | `integer`   |         |
-| `scheduled`   | `integer`   |         |
-| `term_cols`   | `integer`   |         |
-| `term_rows`   | `integer`   |         |
-| `cast_path`   | `text`      |         |
-| `reason`      | `text`      |         |
-| `started_at`  | `timestamp` | indexed |
-| `finished_at` | `timestamp` |         |
-| `created_at`  | `timestamp` |         |
-| `updated_at`  | `timestamp` |         |
-| `dir`         | `text`      |         |
-| `args`        | `text`      |         |
-| `target`      | `text`      |         |
-| `batch_id`    | `text`      | indexed |
-| `message`     | `text`      |         |
-| `title`       | `text`      |         |
-| `parent_id`   | `text`      | indexed |
-| `parent_kind` | `text`      |         |
+| Column           | Type        | Key     |
+|------------------|-------------|---------|
+| `id`             | `text`      | primary |
+| `folder`         | `text`      | indexed |
+| `job`            | `text`      | indexed |
+| `user_id`        | `text`      | indexed |
+| `user_name`      | `text`      |         |
+| `state`          | `TEXT`      | indexed |
+| `exit_code`      | `integer`   |         |
+| `forced`         | `integer`   |         |
+| `scheduled`      | `integer`   |         |
+| `term_cols`      | `integer`   |         |
+| `term_rows`      | `integer`   |         |
+| `cast_path`      | `text`      |         |
+| `reason`         | `text`      |         |
+| `started_at`     | `timestamp` | indexed |
+| `finished_at`    | `timestamp` |         |
+| `created_at`     | `timestamp` |         |
+| `updated_at`     | `timestamp` |         |
+| `dir`            | `text`      |         |
+| `args`           | `text`      |         |
+| `target`         | `text`      |         |
+| `batch_id`       | `text`      | indexed |
+| `message`        | `text`      |         |
+| `title`          | `text`      |         |
+| `parent_id`      | `text`      | indexed |
+| `parent_kind`    | `text`      |         |
+| `claude_session` | `text`      |         |
 
 ### `schedule`
 
@@ -229,6 +230,19 @@ User
 | `admin`       | `boolean`   |         |
 | `mcp`         | `boolean`   |         |
 | `agent_reply` | `boolean`   |         |
+
+### `user_sidebar`
+
+User Sidebar
+
+| Column       | Type        | Key     |
+|--------------|-------------|---------|
+| `user_id`    | `text`      | primary |
+| `href`       | `text`      | primary |
+| `position`   | `integer`   | indexed |
+| `hidden`     | `boolean`   |         |
+| `created_at` | `timestamp` |         |
+| `updated_at` | `timestamp` |         |
 
 ### `workflow`
 
@@ -356,14 +370,16 @@ Settings reads the setting table: the instance's own values, by name. The table 
 
 ### `Sidebars`
 
-Sidebars reads and writes the sidebar table: the top block of the sidebar, in its order, and the rows the Sidebar settings page edits. The table is this module's. What a row draws and who sees it is Task\Sidebar.
+Sidebars reads and writes the sidebar table and each user's own order of it: the top block of the sidebar, and the rows the Sidebar settings page edits. The tables are this module's. What a row draws and who sees it is Task\Sidebar.
 
-| Method                   | What it does                                                                    |
-|--------------------------|---------------------------------------------------------------------------------|
-| `all()`                  | all is every row, hidden ones included, in the order the table holds.           |
-| `byHref($href)`          | byHref is one row by its link, or null.                                         |
-| `ensure($rows)`          | ensure writes a row for each link the table does not hold.                      |
-| `order($hrefs, $hidden)` | order writes the position and the hidden flag of each link, in one transaction. |
+| Method                                | What it does                                                                                                                                                                           |
+|---------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `all()`                               | all is every row, hidden ones included, in the order the table holds.                                                                                                                  |
+| `mine($userID)`                       | mine is the sidebar as one user sees it: the instance's rows, with the user's own position and hidden flag over each link the user saved. An empty user is the instance's order alone. |
+| `byHref($href)`                       | byHref is one row by its link, or null.                                                                                                                                                |
+| `ensure($rows)`                       | ensure writes a row for each link the table does not hold.                                                                                                                             |
+| `order($hrefs, $hidden)`              | order writes the position and the hidden flag of each link, in one transaction.                                                                                                        |
+| `orderUser($userID, $hrefs, $hidden)` | orderUser writes one reader's order and hidden flags, in one transaction. A link the instance's table does not hold is skipped.                                                        |
 
 ### `Tools`
 

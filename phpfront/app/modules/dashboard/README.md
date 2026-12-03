@@ -8,13 +8,13 @@ The two tabs read the run table: a section lists the runs of the last seven days
 
 ## Pages
 
-| Method | Path | Answered by |
-|--------|------|-------------|
-| `GET` | `/` | [`mod_dashboard.php`](mod_dashboard.php) |
+| Method | Path | Answered by                              |
+|--------|------|------------------------------------------|
+| `GET`  | `/`  | [`mod_dashboard.php`](mod_dashboard.php) |
+
 ## The data model
 
-No page of this module reads a table of its own. The chrome every page
-draws reads the instance's, which `docs/phpfront.md` lists once.
+No page of this module reads a table of its own. The chrome every page draws reads the instance's, which `docs/phpfront.md` lists once.
 
 ## Operations
 
@@ -22,10 +22,10 @@ draws reads the instance's, which `docs/phpfront.md` lists once.
 
 Stats sums the run table for the dashboard: one row per folder, job and user that ran in the last seven days, with the day and the week counted. The sums are SQL and the permission filter is the page's, because the rule that hides a run reads three columns and the grouping keeps them.
 
-| Method | What it does |
-|--------|--------------|
+| Method     | What it does                                                                                                                          |
+|------------|---------------------------------------------------------------------------------------------------------------------------------------|
 | `totals()` | totals is one row per folder, job, user and name started in the window: the runs and the failures of the last day and the last seven. |
+
 ---
 
-The tables come from `tables()` on `mod_dashboard`. The operations are the classes of
-`storage/`, which hold every statement this module runs.
+The tables come from `tables()` on `mod_dashboard`. The operations are the classes of `storage/`, which hold every statement this module runs.

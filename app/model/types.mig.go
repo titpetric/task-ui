@@ -3274,6 +3274,74 @@ var UserSessionFields = []string{"id", "user_id", "hash", "expires_at", "used_at
 // UserSessionPrimaryFields are the primary key fields in the DB table.
 var UserSessionPrimaryFields = []string{"id"}
 
+// UserSidebar generated for db table `user_sidebar`.
+//
+// User Sidebar.
+type UserSidebar struct {
+	// User ID
+	UserID string `db:"user_id" json:"user_id"`
+
+	// Href
+	Href string `db:"href" json:"href"`
+
+	// Position
+	Position int64 `db:"position" json:"position"`
+
+	// Hidden
+	Hidden bool `db:"hidden" json:"hidden"`
+
+	// Created At
+	CreatedAt *time.Time `db:"created_at" json:"created_at"`
+
+	// Updated At
+	UpdatedAt *time.Time `db:"updated_at" json:"updated_at"`
+}
+
+// GetUserID will return the value of UserID.
+func (u *UserSidebar) GetUserID() string { return u.UserID }
+
+// SetUserID sets UserID to the provided value.
+func (u *UserSidebar) SetUserID(val string) { u.UserID = val }
+
+// GetHref will return the value of Href.
+func (u *UserSidebar) GetHref() string { return u.Href }
+
+// SetHref sets Href to the provided value.
+func (u *UserSidebar) SetHref(val string) { u.Href = val }
+
+// GetPosition will return the value of Position.
+func (u *UserSidebar) GetPosition() int64 { return u.Position }
+
+// SetPosition sets Position to the provided value.
+func (u *UserSidebar) SetPosition(val int64) { u.Position = val }
+
+// GetHidden will return the value of Hidden.
+func (u *UserSidebar) GetHidden() bool { return u.Hidden }
+
+// SetHidden sets Hidden to the provided value.
+func (u *UserSidebar) SetHidden(val bool) { u.Hidden = val }
+
+// GetCreatedAt will return the value of CreatedAt.
+func (u *UserSidebar) GetCreatedAt() *time.Time { return u.CreatedAt }
+
+// SetCreatedAt sets CreatedAt to the provided value.
+func (u *UserSidebar) SetCreatedAt(stamp time.Time) { u.CreatedAt = &stamp }
+
+// GetUpdatedAt will return the value of UpdatedAt.
+func (u *UserSidebar) GetUpdatedAt() *time.Time { return u.UpdatedAt }
+
+// SetUpdatedAt sets UpdatedAt to the provided value.
+func (u *UserSidebar) SetUpdatedAt(stamp time.Time) { u.UpdatedAt = &stamp }
+
+// UserSidebarTable is the name of the table in the DB.
+const UserSidebarTable = "`user_sidebar`"
+
+// UserSidebarFields is a list of all columns in the DB table.
+var UserSidebarFields = []string{"user_id", "href", "position", "hidden", "created_at", "updated_at"}
+
+// UserSidebarPrimaryFields are the primary key fields in the DB table.
+var UserSidebarPrimaryFields = []string{"user_id", "href"}
+
 // Workflow generated for db table `workflow`.
 type Workflow struct {
 	// ID
@@ -6078,6 +6146,67 @@ func (u *UserSession) Update(opts ...QueryOption) string {
 // Delete starts building a DELETE query.
 func (u *UserSession) Delete(opts ...QueryOption) string {
 	cfg := (&QueryConfig{Table: UserSessionTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Insert starts building an INSERT INTO query.
+func (u *UserSidebar) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: UserSidebarTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := UserSidebarFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (u *UserSidebar) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: UserSidebarTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (u *UserSidebar) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: UserSidebarTable}).Apply(opts...)
+	cols := UserSidebarFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (u *UserSidebar) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: UserSidebarTable}).Apply(opts...)
 	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
 	if cfg.Where != "" {
 		query += " WHERE " + cfg.Where

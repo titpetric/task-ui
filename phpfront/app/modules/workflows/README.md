@@ -80,8 +80,11 @@ Note
 | `updated_at`            | `timestamp` |         |
 | `about_run_id`          | `text`      | indexed |
 | `about_workflow_run_id` | `text`      | indexed |
+| `agent`                 | `text`      | indexed |
 | `area`                  | `text`      |         |
 | `edited_at`             | `timestamp` |         |
+| `fork_of`               | `text`      |         |
+| `origin`                | `text`      | indexed |
 | `deleted_at`            | `timestamp` | indexed |
 | `audio_path`            | `text`      |         |
 | `spoken`                | `text`      |         |
@@ -92,33 +95,34 @@ Note
 
 Run
 
-| Column        | Type        | Key     |
-|---------------|-------------|---------|
-| `id`          | `text`      | primary |
-| `folder`      | `text`      | indexed |
-| `job`         | `text`      | indexed |
-| `user_id`     | `text`      | indexed |
-| `user_name`   | `text`      |         |
-| `state`       | `TEXT`      | indexed |
-| `exit_code`   | `integer`   |         |
-| `forced`      | `integer`   |         |
-| `scheduled`   | `integer`   |         |
-| `term_cols`   | `integer`   |         |
-| `term_rows`   | `integer`   |         |
-| `cast_path`   | `text`      |         |
-| `reason`      | `text`      |         |
-| `started_at`  | `timestamp` | indexed |
-| `finished_at` | `timestamp` |         |
-| `created_at`  | `timestamp` |         |
-| `updated_at`  | `timestamp` |         |
-| `dir`         | `text`      |         |
-| `args`        | `text`      |         |
-| `target`      | `text`      |         |
-| `batch_id`    | `text`      | indexed |
-| `message`     | `text`      |         |
-| `title`       | `text`      |         |
-| `parent_id`   | `text`      | indexed |
-| `parent_kind` | `text`      |         |
+| Column           | Type        | Key     |
+|------------------|-------------|---------|
+| `id`             | `text`      | primary |
+| `folder`         | `text`      | indexed |
+| `job`            | `text`      | indexed |
+| `user_id`        | `text`      | indexed |
+| `user_name`      | `text`      |         |
+| `state`          | `TEXT`      | indexed |
+| `exit_code`      | `integer`   |         |
+| `forced`         | `integer`   |         |
+| `scheduled`      | `integer`   |         |
+| `term_cols`      | `integer`   |         |
+| `term_rows`      | `integer`   |         |
+| `cast_path`      | `text`      |         |
+| `reason`         | `text`      |         |
+| `started_at`     | `timestamp` | indexed |
+| `finished_at`    | `timestamp` |         |
+| `created_at`     | `timestamp` |         |
+| `updated_at`     | `timestamp` |         |
+| `dir`            | `text`      |         |
+| `args`           | `text`      |         |
+| `target`         | `text`      |         |
+| `batch_id`       | `text`      | indexed |
+| `message`        | `text`      |         |
+| `title`          | `text`      |         |
+| `parent_id`      | `text`      | indexed |
+| `parent_kind`    | `text`      |         |
+| `claude_session` | `text`      |         |
 
 ### `schedule`
 
@@ -267,17 +271,17 @@ Workspace
 
 Runs reads the workflow_run table and its steps: the runs of every workflow, newest first, one workflow's own a page at a time, and which folders a run touched. The table is this module's, as are the workflow and its steps, which Task\Workflows\Workflows reads.
 
-| Method                                   | What it does                                                                                                                                                                                                                                                                                                                                                                        |
-|------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `get($id)`                               | get is one workflow run by ID, or null.                                                                                                                                                                                                                                                                                                                                             |
-| `latest($limit = 20)`                    | latest is the runs of every workflow, newest first.                                                                                                                                                                                                                                                                                                                                 |
-| `listByWorkflow($id, $filter = array())` | listByWorkflow is one workflow's runs, newest first, a page at a time: limit of them, older than the run `before` names or newer than the one `after` names. A page read after a cursor reads up from it, oldest first, and is turned back over here: the rows either side of a cursor are the newer ones, and LIMIT takes from the top. A cursor on a row that is gone keeps none. |
-| `steps($id)`                             | steps is a workflow run's steps, in order.                                                                                                                                                                                                                                                                                                                                          |
-| `sees($user, $id, $depth = 0)`           | sees reports whether a user sees every folder a workflow run ran in, through the steps of the workflow runs it started. A user who sees every folder is answered without a query: the rail reads a few hundred runs and the recursion is one statement per run.                                                                                                                     |
-| `visible($user, $limit)`                 | visible is the latest runs a user sees, newest first, at most limit of them.                                                                                                                                                                                                                                                                                                        |
-| `byUser($viewer, $name, $limit)`         | byUser is the latest workflow runs one user started that another sees, newest first, at most limit of them, which a profile lists. The user is not a column of the query but a test over the window, as the Go page reads it: the window is the latest SCAN runs by anyone, and a user who started none of them has an empty list rather than an older run of theirs.               |
-| `rows($found)`                           | rows turns what the database answered into workflow runs.                                                                                                                                                                                                                                                                                                                           |
-| `hydrate($row)`                          | hydrate is one row as a workflow run, its timestamps the text the column holds.                                                                                                                                                                                                                                                                                                     |
+| Method                              | What it does                                                                                                                                                                                                                                                                                                                                                                        |
+|-------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `get($id)`                          | get is one workflow run by ID, or null.                                                                                                                                                                                                                                                                                                                                             |
+| `latest($limit = 20)`               | latest is the runs of every workflow, newest first.                                                                                                                                                                                                                                                                                                                                 |
+| `listByWorkflow($id, $filter = [])` | listByWorkflow is one workflow's runs, newest first, a page at a time: limit of them, older than the run `before` names or newer than the one `after` names. A page read after a cursor reads up from it, oldest first, and is turned back over here: the rows either side of a cursor are the newer ones, and LIMIT takes from the top. A cursor on a row that is gone keeps none. |
+| `steps($id)`                        | steps is a workflow run's steps, in order.                                                                                                                                                                                                                                                                                                                                          |
+| `sees($user, $id, $depth = 0)`      | sees reports whether a user sees every folder a workflow run ran in, through the steps of the workflow runs it started. A user who sees every folder is answered without a query: the rail reads a few hundred runs and the recursion is one statement per run.                                                                                                                     |
+| `visible($user, $limit)`            | visible is the latest runs a user sees, newest first, at most limit of them.                                                                                                                                                                                                                                                                                                        |
+| `byUser($viewer, $name, $limit)`    | byUser is the latest workflow runs one user started that another sees, newest first, at most limit of them, which a profile lists. The user is not a column of the query but a test over the window, as the Go page reads it: the window is the latest SCAN runs by anyone, and a user who started none of them has an empty list rather than an older run of theirs.               |
+| `rows($found)`                      | rows turns what the database answered into workflow runs.                                                                                                                                                                                                                                                                                                                           |
+| `hydrate($row)`                     | hydrate is one row as a workflow run, its timestamps the text the column holds.                                                                                                                                                                                                                                                                                                     |
 
 ### `Workflows`
 

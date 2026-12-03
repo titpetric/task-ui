@@ -7,29 +7,18 @@ import (
 	"github.com/titpetric/task-ui/internal/access"
 )
 
-// SidebarRequest is the Sidebar settings page's form: the links in the
-// order the table listed them, and whether each one is shown.
-//
-// The order is the array's order and no row carries a number, the way a
-// workflow's steps post: a number per row and an array both saying the
-// same thing is a pair that can disagree.
-//
-// Shown and not hidden, because the switch on the page reads "Shown". A
-// link the map leaves out keeps whatever it had: the page names every
-// row, and a caller that names one row changes one row rather than
-// hiding the rest by saying nothing about them.
+// SidebarRequest is the Sidebar settings page's form: the links in order,
+// and whether each one is shown. A link the map leaves out keeps its flag.
 type SidebarRequest struct {
 	Items []string        `json:"items"`
 	Shown map[string]bool `json:"shown"`
 }
 
-// saveSidebar writes the order of the sidebar and what it leaves out, for
-// admins alone, as the page's form sends it. A link the table does not
-// hold is left alone rather than added. It answers the rows as they
-// stand.
+// saveSidebar writes the reader's own order of the sidebar and answers its rows.
 func (h *Handlers) saveSidebar(w http.ResponseWriter, r *http.Request) {
-	if !access.UserFrom(r.Context()).CanAdmin() {
-		fail(w, http.StatusForbidden, "only an admin orders the sidebar")
+	user := access.UserFrom(r.Context())
+	if user == nil {
+		fail(w, http.StatusUnauthorized, "a sidebar belongs to a user")
 		return
 	}
 	if h.opts.Sidebar == nil {
@@ -45,7 +34,7 @@ func (h *Handlers) saveSidebar(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "the sidebar takes the links in the order to list them")
 		return
 	}
-	rows, err := h.opts.Sidebar.List(r.Context())
+	rows, err := h.opts.Sidebar.ListFor(r.Context(), user.ID)
 	if err != nil {
 		failErr(w, err)
 		return
@@ -60,11 +49,11 @@ func (h *Handlers) saveSidebar(w http.ResponseWriter, r *http.Request) {
 	for href, shown := range req.Shown {
 		hidden[href] = !shown
 	}
-	if err := h.opts.Sidebar.Order(r.Context(), req.Items, hidden); err != nil {
+	if err := h.opts.Sidebar.OrderFor(r.Context(), user.ID, req.Items, hidden); err != nil {
 		failErr(w, err)
 		return
 	}
-	rows, err = h.opts.Sidebar.List(r.Context())
+	rows, err = h.opts.Sidebar.ListFor(r.Context(), user.ID)
 	if err != nil {
 		failErr(w, err)
 		return
@@ -83,9 +72,7 @@ type SidebarView struct {
 	Rule     string `json:"rule,omitempty"`
 }
 
-// sidebarViews is the rows as the API answers them. The identifier and
-// the dates are left out: a row is addressed by its link, which is what
-// the page posts and what the table's unique index holds.
+// sidebarViews answers the rows by link, without an identifier.
 func sidebarViews(rows []model.Sidebar) []SidebarView {
 	out := make([]SidebarView, 0, len(rows))
 	for _, row := range rows {
@@ -97,14 +84,18 @@ func sidebarViews(rows []model.Sidebar) []SidebarView {
 	return out
 }
 
-// listSidebar answers the sidebar's rows, in its order, for a user who
-// may see a step of the settings.
+// listSidebar answers the sidebar's rows as the reader ordered them.
 func (h *Handlers) listSidebar(w http.ResponseWriter, r *http.Request) {
 	if h.opts.Sidebar == nil {
 		writeJSON(w, http.StatusOK, map[string]any{"sidebar": []SidebarView{}})
 		return
 	}
-	rows, err := h.opts.Sidebar.List(r.Context())
+	user := access.UserFrom(r.Context())
+	if user == nil {
+		fail(w, http.StatusUnauthorized, "a sidebar belongs to a user")
+		return
+	}
+	rows, err := h.opts.Sidebar.ListFor(r.Context(), user.ID)
 	if err != nil {
 		failErr(w, err)
 		return
