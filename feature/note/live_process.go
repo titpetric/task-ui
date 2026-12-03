@@ -128,7 +128,13 @@ func (l *LiveSessions) send(proc *liveProcess) {
 		l.begin(answer, proc)
 		line, _ := json.Marshal(liveInput{Type: "user", Message: liveMessage{Role: "user", Content: l.prompt(question)}, UUID: claudesession.UUID(turn.ID)})
 		if _, err := proc.stdin.Write(append(line, '\n')); err != nil {
-			l.endTurn(proc, turn, "The live session could not take the turn: "+err.Error(), false)
+			proc.mu.Lock()
+			reason := proc.endReason
+			proc.mu.Unlock()
+			if reason == "" {
+				reason = "The live session could not take the turn: " + err.Error()
+			}
+			l.endTurn(proc, turn, reason, true)
 			continue
 		}
 		_ = l.store.Turn(context.Background(), turn.ID)
@@ -339,6 +345,10 @@ func liveUsageOf(event liveEvent) (input, output, cached, created int, cost floa
 func (l *LiveSessions) endTurn(proc *liveProcess, turn *model.LiveTurn, body string, failed bool) {
 	ctx := context.Background()
 	proc.mu.Lock()
+	if proc.current != turn {
+		proc.mu.Unlock()
+		return
+	}
 	answer := proc.answer
 	runID := proc.runID
 	// The process outlives the turn that started it, so its thread note is
@@ -430,16 +440,3 @@ func (p *liveProcess) shutdown() {
 	}
 }
 
-// liveInput is the stream-json line a turn sends.
-type liveInput struct {
-	Type            string      `json:"type"`
-	Message         liveMessage `json:"message"`
-	ParentToolUseID any         `json:"parent_tool_use_id"`
-	UUID            string      `json:"uuid"`
-}
-
-// liveMessage is the message of a turn.
-type liveMessage struct {
-	Role    string `json:"role"`
-	Content string `json:"content"`
-}

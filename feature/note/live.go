@@ -333,3 +333,17 @@ func (l *LiveSessions) idle(proc *liveProcess) {
 	_ = l.store.Idle(context.Background(), proc.threadID)
 	proc.shutdown()
 }
+
+// liveInput is the stream-json line a turn sends.
+type liveInput struct {
+	Type            string      `json:"type"`
+	Message         liveMessage `json:"message"`
+	ParentToolUseID any         `json:"parent_tool_use_id"`
+	UUID            string      `json:"uuid"`
+}
+
+// liveMessage is the message of a turn.
+type liveMessage struct {
+	Role    string `json:"role"`
+	Content string `json:"content"`
+}
