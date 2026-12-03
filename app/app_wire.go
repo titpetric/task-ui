@@ -85,8 +85,9 @@ func (a *App) wire(version string) error {
 		ArtifactRoot:  cfg.ArtifactsDir(),
 		ArtifactStore: svc.Artifacts,
 		Integrations:  svc.Integrations,
-		Grace:         cfg.Grace,
-		KillTimeout:   cfg.Grace + 5*time.Second,
+		Grace:            cfg.Grace,
+		AgentMemoryLimit: cfg.AgentMemoryLimit,
+		KillTimeout:      cfg.Grace + 5*time.Second,
 		Keep:          cfg.Keep,
 		Now:           cfg.Clock(),
 		Root:          cfg.Root,
@@ -117,6 +118,7 @@ func (a *App) wire(version string) error {
 		Recordings: svc.Recordings, Events: svc.Events, Root: cfg.Root, ClaudeDir: cfg.ClaudeDir(), Workspaces: store.Workspaces, Artifacts: svc.Artifacts,
 		Hosts: promptHosts(svc.Hosts, svc.SSH, store.Hosts.Names), BaseURL: cfg.URL,
 		RunTokens: a.Guard.RunTokens, MCPURL: func() string { return MCPURL(a.Addr()) },
+		AgentMemoryLimit: cfg.AgentMemoryLimit, Crashed: a.crashed,
 	}
 	a.Board.Live = note.NewLiveSessions(store.Live, a.Board)
 	a.Workflows.Prompter = a.Board

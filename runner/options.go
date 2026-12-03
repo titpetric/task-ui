@@ -40,6 +40,8 @@ type Options struct {
 	ArtifactStore *artifactstore.Store
 	// Grace is how long a stopped process gets before SIGKILL.
 	Grace time.Duration
+	// AgentMemoryLimit caps a Claude run's process group; zero caps none.
+	AgentMemoryLimit int64
 	// KillTimeout bounds how long Run force waits for the previous run.
 	KillTimeout time.Duration
 	// Keep is how long a finished session stays attachable in memory

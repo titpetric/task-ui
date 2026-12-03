@@ -268,6 +268,42 @@ func TestBoard_RecoverResumesPrompt(t *testing.T) {
 	assert.True(t, os.IsNotExist(err), "a session no run holds is removed")
 }
 
+// A crashed server fails a cut prompt instead of resuming it.
+func TestBoard_RecoverCrashedPrompt(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	board, runs, notes, ops, claudeDir, seen := resumingBoard(t)
+	board.Crashed = true
+
+	id := model.NewID()
+	old := &model.Run{ID: model.NewID(), Folder: "infra", Job: model.PromptJob, UserName: ops.Name, UserID: ops.ID, State: model.StateKilled, ClaudeSession: id}
+	assert.NoError(t, runs.Create(ctx, old))
+	assert.NoError(t, os.MkdirAll(claudesession.Dir(claudeDir, ops.Name, id), 0o700))
+
+	thread := &model.Note{UserName: ops.Name, UserID: ops.ID, Body: "do the work", WorkspaceID: "infra", Dir: "infra", State: model.NoteWorking, RunID: old.ID}
+	assert.NoError(t, notes.Create(ctx, thread))
+	answer := &model.Note{ParentID: thread.ID, UserName: "claude", Agent: "claude", RunID: old.ID, State: model.NoteWorking}
+	assert.NoError(t, notes.CreateAnswer(ctx, answer))
+
+	assert.NoError(t, board.Recover(ctx))
+	time.Sleep(200 * time.Millisecond)
+	_, err := os.Stat(seen)
+	assert.True(t, os.IsNotExist(err), "a crashed prompt is not started again")
+
+	got, err := notes.Get(ctx, thread.ID)
+	assert.NoError(t, err)
+	assert.Equal(t, model.NoteFailed, got.State)
+	assert.Equal(t, old.ID, got.RunID)
+
+	saved, err := notes.Get(ctx, answer.ID)
+	assert.NoError(t, err)
+	assert.Equal(t, model.NoteFailed, saved.State)
+	assert.Equal(t, old.ID, saved.RunID, "the reply keeps the run the restart icon repeats")
+
+	_, err = os.Stat(claudesession.Dir(claudeDir, ops.Name, id))
+	assert.NoError(t, err, "the cut session stays on disk for a manual restart")
+}
+
 // A shutdown leaves a prompt's note working and its session on disk, for Recover.
 func TestBoard_CloseKeepsSession(t *testing.T) {
 	t.Parallel()

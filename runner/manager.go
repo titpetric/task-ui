@@ -22,6 +22,7 @@ import (
 	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/event"
 	"github.com/titpetric/task-ui/internal/folder"
+	"github.com/titpetric/task-ui/internal/memwatch"
 )
 
 // The errors a start or an attach can end in.
@@ -378,8 +379,33 @@ func (m *Manager) execute(ctx context.Context, session *Session) Status {
 		})
 		defer limit.Stop()
 	}
+	stopWatch := m.watchMemory(session, proc, run)
 	pump(proc, session)
+	if stopWatch != nil {
+		stopWatch()
+	}
 	return session.outcome(proc.Wait())
+}
+
+// watchMemory caps a Claude run's process group; ordinary jobs and @claude are not capped.
+func (m *Manager) watchMemory(session *Session, proc *Process, run *model.Run) func() {
+	if m.opts.AgentMemoryLimit <= 0 || !(run.IsPrompt() || run.IsNote()) {
+		return nil
+	}
+	stop, started := memwatch.Watch(memwatch.Options{
+		Pgid:  proc.PID(),
+		Limit: m.opts.AgentMemoryLimit,
+		Kill: func(rss, limit uint64) {
+			msg := fmt.Sprintf("Claude went over the %s memory limit (%s resident); killed",
+				memwatch.FormatSize(limit), memwatch.FormatSize(rss))
+			slog.Warn("claude over memory limit", "run", run.ID, "rss", rss, "limit", limit)
+			session.KillForMemory(msg, m.opts.Grace)
+		},
+	})
+	if !started {
+		return nil
+	}
+	return stop
 }
 
 // workspace returns the folder and the directory of the request's

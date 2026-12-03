@@ -15,6 +15,7 @@ import (
 	"github.com/spf13/pflag"
 
 	"github.com/titpetric/task-ui/app/model"
+	"github.com/titpetric/task-ui/internal/killswitch"
 )
 
 // Config is the instance configuration. Every field comes from a TASK_UI_*
@@ -77,6 +78,10 @@ type Config struct {
 	// before it squashes to one. TASK_UI_ARTIFACT_HISTORY, default 50; 0
 	// keeps every version.
 	ArtifactHistory int
+	// AgentMemoryLimit caps a Claude process group's resident memory, a
+	// prompt's, the Notes agent's or a live thread's. TASK_UI_AGENT_MEM_LIMIT,
+	// default 6GiB, off or 0 for none.
+	AgentMemoryLimit int64
 	// Now pins the clock the hours gate and the pages read, for the
 	// screenshot scripts. TASK_UI_NOW, RFC 3339. Empty is the real time.
 	Now time.Time
@@ -194,6 +199,9 @@ func NewConfigAt(base string, args []string) (*Config, error) {
 	if cfg.ArtifactHistory, err = envInt("TASK_UI_ARTIFACT_HISTORY", 50); err != nil {
 		return nil, err
 	}
+	if cfg.AgentMemoryLimit, err = envSize("TASK_UI_AGENT_MEM_LIMIT", 6<<30); err != nil {
+		return nil, err
+	}
 	if value := os.Getenv("TASK_UI_NOW"); value != "" {
 		if cfg.Now, err = time.Parse(time.RFC3339, value); err != nil {
 			return nil, fmt.Errorf("TASK_UI_NOW: %w", err)
@@ -274,6 +282,11 @@ func (c *Config) ClaudeDir() string {
 	return filepath.Join(c.DataDir, "claude")
 }
 
+// RunStateFile returns the path a running instance marks itself with.
+func (c *Config) RunStateFile() string {
+	return filepath.Join(c.DataDir, "run.state")
+}
+
 // ArtifactTree is the tree every run's artifacts go into, a git repository.
 func (c *Config) ArtifactTree() string {
 	return filepath.Join(c.ArtifactsDir(), "tree")
@@ -287,6 +300,22 @@ func (c *Config) ArtifactsDir() string {
 // ModulesDir is DataDir/modules, where the binary's modules extract to and the first directory walked for a modinfo.php; the workspace folder is walked after it.
 func (c *Config) ModulesDir() string {
 	return filepath.Join(c.DataDir, "modules")
+}
+
+// envSize reads a byte size, with "off" or "0" for none.
+func envSize(name string, fallback int64) (int64, error) {
+	value := strings.TrimSpace(os.Getenv(name))
+	if value == "" {
+		return fallback, nil
+	}
+	if value == "0" || strings.EqualFold(value, "off") {
+		return 0, nil
+	}
+	n, err := killswitch.ParseSize(value)
+	if err != nil {
+		return 0, fmt.Errorf("%s: %w", name, err)
+	}
+	return n, nil
 }
 
 // envInt reads a whole number from the environment, or the fallback.

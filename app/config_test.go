@@ -35,6 +35,8 @@ func TestNewConfig(t *testing.T) {
 	assert.Equal(t, filepath.Join(root, "data", "artifacts"), cfg.ArtifactsDir())
 	assert.Equal(t, filepath.Join(root, "data", "artifacts", "tree"), cfg.ArtifactTree())
 	assert.Equal(t, 7, cfg.ArtifactHistory)
+	assert.EqualValues(t, int64(6<<30), cfg.AgentMemoryLimit)
+	assert.Equal(t, filepath.Join(root, "data", "run.state"), cfg.RunStateFile())
 	assert.Equal(t, time.Hour, cfg.SessionTTL)
 	assert.Equal(t, 30*24*time.Hour, cfg.SessionMax, "the default ceiling, with no variable set")
 	assert.Equal(t, 2*time.Minute, cfg.Keep)
@@ -189,4 +191,28 @@ func TestConfig_Validate(t *testing.T) {
 func TestConfig_ClaudeDir(t *testing.T) {
 	t.Parallel()
 	assert.Equal(t, filepath.Join("d", "claude"), (&app.Config{DataDir: "d"}).ClaudeDir())
+	assert.Equal(t, filepath.Join("d", "run.state"), (&app.Config{DataDir: "d"}).RunStateFile())
+}
+
+// The Claude memory ceiling reads a size, with off and 0 for none.
+func TestNewConfig_AgentMemoryLimit(t *testing.T) {
+	t.Setenv("TASK_UI_RUN_ID", "")
+	t.Setenv("TASK_UI_WORKSPACE", t.TempDir())
+	for _, tc := range []struct {
+		value string
+		want  int64
+	}{
+		{"2GiB", 2 << 30},
+		{"512MiB", 512 << 20},
+		{"off", 0},
+		{"0", 0},
+	} {
+		t.Setenv("TASK_UI_AGENT_MEM_LIMIT", tc.value)
+		cfg, err := app.NewConfig(nil)
+		assert.NoError(t, err)
+		assert.EqualValues(t, tc.want, cfg.AgentMemoryLimit, tc.value)
+	}
+	t.Setenv("TASK_UI_AGENT_MEM_LIMIT", "8GB")
+	_, err := app.NewConfig(nil)
+	assert.ErrorContains(t, err, "TASK_UI_AGENT_MEM_LIMIT")
 }

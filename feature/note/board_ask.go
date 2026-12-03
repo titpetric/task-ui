@@ -155,6 +155,9 @@ func (b *Board) reask(ctx context.Context, note *model.Note) {
 
 // dispatchPrompt starts a thread's prompt run and fills its answer when the run ends.
 func (b *Board) dispatchPrompt(thread, question *model.Note, req runner.Request, again *model.Note) {
+	if b.closing.Load() {
+		return
+	}
 	if question == nil {
 		question = thread
 	}

@@ -98,7 +98,15 @@ func (b *Board) Recover(ctx context.Context) error {
 		}
 		if note.IsPrompt() && b.Live != nil && b.Live.has(ctx, note.ID) {
 			turn, cut := b.Live.Interrupted(ctx, note.ID)
-			b.Live.Fail(ctx, note.ID, "task-ui restarted while the turn was going.")
+			reason := "task-ui restarted while the turn was going."
+			if b.Crashed {
+				reason = "task-ui was killed while the turn was going; restart it to continue."
+			}
+			b.Live.Fail(ctx, note.ID, reason)
+			if b.Crashed {
+				b.failCut(ctx, &note, reason, b.turnAnswer(ctx, turn, &note))
+				continue
+			}
 			if cut {
 				if retry, ok := b.retryLive(ctx, &note, turn); ok {
 					b.discardAnswer(ctx, b.replyNote(ctx, turn.AnswerID))
@@ -107,38 +115,88 @@ func (b *Board) Recover(ctx context.Context) error {
 				}
 			}
 			b.dropAnswers(ctx, &note)
-			b.finishEach(ctx, &note, model.NoteFailed, "task-ui restarted while the turn was going.", nil)
+			b.finishEach(ctx, &note, model.NoteFailed, reason, nil)
 			continue
 		}
 		if note.IsPrompt() {
+			if b.Crashed {
+				b.keepSession(ctx, &note, keep)
+				b.failCut(ctx, &note, "task-ui was killed while the prompt was going; restart it to continue.", b.working(ctx, &note))
+				continue
+			}
 			if resume, ok := b.resumePrompt(ctx, &note, seen, keep); ok {
 				resumes = append(resumes, resume)
 				continue
 			}
 		}
-		b.finishEach(ctx, &note, model.NoteFailed, "task-ui restarted while the run was going.", b.working(ctx, &note))
+		message := "task-ui restarted while the run was going."
+		if b.Crashed {
+			message = "task-ui was killed while the run was going."
+		}
+		b.finishEach(ctx, &note, model.NoteFailed, message, b.working(ctx, &note))
 	}
 	// Before any run starts: a directory a re-asked prompt is about to make is not an orphan.
 	b.cleanSessions(keep)
-	for _, resume := range resumes {
-		b.dispatchPrompt(resume.note, nil, resume.req, nil)
-	}
-	for _, retry := range retries {
-		b.dispatchPrompt(retry.thread, retry.question, retry.req, nil)
-	}
-	for i := range open {
-		if open[i].RunID != "" {
-			continue
+	if !b.Crashed {
+		for _, resume := range resumes {
+			b.dispatchPrompt(resume.note, nil, resume.req, nil)
 		}
-		b.dispatchFor(&open[i], b.threadAgents(ctx, &open[i]), nil)
+		for _, retry := range retries {
+			b.dispatchPrompt(retry.thread, retry.question, retry.req, nil)
+		}
+		for i := range open {
+			if open[i].RunID != "" {
+				continue
+			}
+			b.dispatchFor(&open[i], b.threadAgents(ctx, &open[i]), nil)
+		}
 	}
 	for i := range prompts {
-		if prompts[i].RunID == "" {
-			b.dropAnswers(ctx, &prompts[i])
-			b.reask(ctx, &prompts[i])
+		if prompts[i].RunID != "" {
+			continue
 		}
+		b.dropAnswers(ctx, &prompts[i])
+		if b.Crashed {
+			b.finishEach(ctx, &prompts[i], model.NoteFailed, "task-ui was killed before this prompt ran; ask again.", nil)
+			continue
+		}
+		b.reask(ctx, &prompts[i])
 	}
 	return nil
+}
+
+// turnAnswer returns the reply a cut turn was writing, else the thread's working reply.
+func (b *Board) turnAnswer(ctx context.Context, turn *model.LiveTurn, thread *model.Note) *model.Note {
+	if turn != nil {
+		if reply := b.replyNote(ctx, turn.AnswerID); reply != nil {
+			return reply
+		}
+	}
+	return b.working(ctx, thread)
+}
+
+// failCut marks a cut run's reply failed, keeping the run id the rerun control reads.
+func (b *Board) failCut(ctx context.Context, note *model.Note, body string, reply *model.Note) {
+	if reply != nil && body != "" {
+		runID := reply.RunID
+		if runID == "" {
+			runID = note.RunID
+		}
+		if err := b.Notes.Answer(ctx, reply.ID, body, model.NoteFailed, runID); err != nil {
+			slog.Warn("cut answer not failed", "note", reply.ID, "err", err)
+		}
+	}
+	b.settle(ctx, note, model.NoteFailed)
+}
+
+// keepSession keeps a cut prompt's Claude session on disk for a manual restart.
+func (b *Board) keepSession(ctx context.Context, note *model.Note, keep map[string]bool) {
+	if b.Runs == nil || note.RunID == "" {
+		return
+	}
+	if old, err := b.Runs.Get(ctx, note.RunID); err == nil && old.ClaudeSession != "" {
+		keep[old.ClaudeSession] = true
+	}
 }
 
 // dropAnswers removes the empty replies a crash left before a prompt started.

@@ -2,12 +2,16 @@ package note
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"sync"
+	"sync/atomic"
+	"syscall"
 	"time"
 
 	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/internal/claudesession"
+	"github.com/titpetric/task-ui/internal/memwatch"
 	"github.com/titpetric/task-ui/runner"
 	"github.com/titpetric/task-ui/storage"
 )
@@ -22,18 +26,30 @@ const liveCheck = 30 * time.Second
 type LiveSessions struct {
 	board *Board
 	store *storage.LiveStorage
+	// Grace is how long a stopped live process gets before SIGKILL.
+	Grace time.Duration
 	mu    sync.Mutex
 	procs map[string]*liveProcess
+	// closing says Shutdown has begun: start no process and settle no turn.
+	closing atomic.Bool
 }
 
 // NewLiveSessions returns the live sessions of a store over a board.
 func NewLiveSessions(store *storage.LiveStorage, board *Board) *LiveSessions {
-	return &LiveSessions{board: board, store: store, procs: map[string]*liveProcess{}}
+	return &LiveSessions{board: board, store: store, procs: map[string]*liveProcess{}, Grace: 2 * time.Second}
+}
+
+// grace returns the stop grace, a default when unset.
+func (l *LiveSessions) grace() time.Duration {
+	if l.Grace > 0 {
+		return l.Grace
+	}
+	return 2 * time.Second
 }
 
 // Dispatch queues a turn for a thread's session, starting the process when it is not up.
 func (l *LiveSessions) Dispatch(thread, question *model.Note, req runner.Request, again *model.Note) bool {
-	if l == nil || l.store == nil || l.board == nil || thread == nil || again == nil || req.User == nil {
+	if l == nil || l.closing.Load() || l.store == nil || l.board == nil || thread == nil || again == nil || req.User == nil {
 		return false
 	}
 	proc := l.process(thread.ID)
@@ -90,6 +106,30 @@ func (l *LiveSessions) Remove(ctx context.Context, threadID string) {
 	if live != nil && l.board.ClaudeDir != "" {
 		_ = claudesession.Remove(claudesession.Dir(l.board.ClaudeDir, live.UserName, live.ClaudeSession))
 	}
+}
+
+// Shutdown stops every live process and waits for them.
+func (l *LiveSessions) Shutdown() {
+	if l == nil {
+		return
+	}
+	l.closing.Store(true)
+	l.mu.Lock()
+	procs := make([]*liveProcess, 0, len(l.procs))
+	for _, proc := range l.procs {
+		procs = append(procs, proc)
+	}
+	l.procs = map[string]*liveProcess{}
+	l.mu.Unlock()
+	var wg sync.WaitGroup
+	for _, proc := range procs {
+		wg.Add(1)
+		go func(proc *liveProcess) {
+			defer wg.Done()
+			proc.shutdown()
+		}(proc)
+	}
+	wg.Wait()
 }
 
 // SessionIDs returns the Claude sessions the live threads hold, for the startup cleanup.
@@ -205,16 +245,41 @@ func (l *LiveSessions) start(thread *model.Note, req runner.Request) (*liveProce
 		cleanup()
 		return nil, err
 	}
+	if cmd.SysProcAttr == nil {
+		cmd.SysProcAttr = &syscall.SysProcAttr{}
+	}
+	cmd.SysProcAttr.Setsid = true
 	if err := cmd.Start(); err != nil {
 		closeMCP()
 		cleanup()
 		return nil, err
 	}
+	pid := cmd.Process.Pid
 	proc := &liveProcess{
 		threadID: thread.ID, root: thread, userID: req.User.ID, userName: req.User.Name, session: req.ClaudeSession,
-		folder: req.Folder.ID, dir: req.Job.Dir, cmd: cmd,
+		folder: req.Folder.ID, dir: req.Job.Dir, cmd: cmd, pgid: pid, grace: l.grace(),
 		stdin: stdin, cleanup: func() { closeMCP(); cleanup() },
 		wake: make(chan struct{}, 1), done: make(chan struct{}), last: time.Now(), resumed: resumed,
+	}
+	if pgid, err := syscall.Getpgid(pid); err == nil && pgid == pid {
+		proc.ownGroup = true
+	} else {
+		slog.Warn("live session is not its own process group", "thread", thread.ID, "err", err)
+	}
+	if limit := l.board.AgentMemoryLimit; limit > 0 && proc.ownGroup {
+		stop, started := memwatch.Watch(memwatch.Options{
+			Pgid:  pid,
+			Limit: limit,
+			Kill: func(rss, over uint64) {
+				reason := fmt.Sprintf("The live session went over the %s memory limit (%s resident) and was stopped.",
+					memwatch.FormatSize(over), memwatch.FormatSize(rss))
+				slog.Warn("live session over memory limit", "thread", thread.ID, "rss", rss, "limit", over)
+				go proc.stopGroup(reason)
+			},
+		})
+		if started {
+			proc.watch = stop
+		}
 	}
 	if err := l.store.Put(ctx, &model.LiveSession{
 		ThreadID: thread.ID, UserID: req.User.ID, UserName: req.User.Name,

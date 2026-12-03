@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/titpetric/task-ui/app/model"
@@ -26,16 +27,22 @@ type liveProcess struct {
 	cmd      interface{ Wait() error }
 	stdin    io.WriteCloser
 	cleanup  func()
-	wake     chan struct{}
-	done     chan struct{}
-	stop     sync.Once
-	mu       sync.Mutex
-	current  *model.LiveTurn
-	answer   *model.Note
-	runID    string
-	seq      int64
-	last     time.Time
-	resumed  bool
+	wake      chan struct{}
+	done      chan struct{}
+	stopOnce  sync.Once
+	watchOnce sync.Once
+	watch     func()
+	pgid      int
+	ownGroup  bool
+	grace     time.Duration
+	endReason string
+	mu        sync.Mutex
+	current   *model.LiveTurn
+	answer    *model.Note
+	runID     string
+	seq       int64
+	last      time.Time
+	resumed   bool
 }
 
 // liveEvent is the part of a stream-json line a live turn reads.
@@ -181,12 +188,17 @@ func (l *LiveSessions) read(r io.Reader, proc *liveProcess) {
 			l.endTurn(proc, turn, event.Result, event.IsError)
 		}
 	}
+	proc.stopWatch()
 	_ = proc.cmd.Wait()
 	proc.mu.Lock()
-	cut := proc.current
+	cut, reason := proc.current, proc.endReason
+	closing := l.closing.Load()
 	proc.mu.Unlock()
-	if cut != nil {
-		l.endTurn(proc, cut, "The live session stopped before it answered.", true)
+	if cut != nil && !closing {
+		if reason == "" {
+			reason = "The live session stopped before it answered."
+		}
+		l.endTurn(proc, cut, reason, true)
 	}
 	_ = l.store.Idle(context.Background(), proc.threadID)
 	close(proc.done)
@@ -366,16 +378,56 @@ func (l *LiveSessions) endTurn(proc *liveProcess, turn *model.LiveTurn, body str
 	l.wake(proc)
 }
 
-// shutdown closes the process once, waiting for its reader to end.
-func (p *liveProcess) shutdown() {
-	p.stop.Do(func() {
-		_ = p.stdin.Close()
-		select {
-		case <-p.done:
-		case <-time.After(10 * time.Second):
-			<-p.done
+// signalGroup sends sig to the process group, never the server's.
+func (p *liveProcess) signalGroup(sig syscall.Signal) {
+	if p.ownGroup && p.pgid > 1 {
+		_ = syscall.Kill(-p.pgid, sig)
+	}
+}
+
+// stopWatch stops the memory watcher once.
+func (p *liveProcess) stopWatch() {
+	p.watchOnce.Do(func() {
+		if p.watch != nil {
+			p.watch()
 		}
 	})
+}
+
+// stopGroup closes stdin and signals the group once, without waiting.
+func (p *liveProcess) stopGroup(reason string) {
+	p.stopOnce.Do(func() {
+		if reason != "" {
+			p.mu.Lock()
+			p.endReason = reason
+			p.mu.Unlock()
+		}
+		p.stopWatch()
+		_ = p.stdin.Close()
+		p.signalGroup(syscall.SIGHUP)
+		p.signalGroup(syscall.SIGTERM)
+		go func() {
+			select {
+			case <-p.done:
+			case <-time.After(p.grace):
+				p.signalGroup(syscall.SIGKILL)
+			}
+		}()
+	})
+}
+
+// shutdown stops the process and waits for it within a bounded time.
+func (p *liveProcess) shutdown() {
+	p.stopGroup("")
+	select {
+	case <-p.done:
+	case <-time.After(p.grace):
+		p.signalGroup(syscall.SIGKILL)
+		select {
+		case <-p.done:
+		case <-time.After(time.Second):
+		}
+	}
 }
 
 // liveInput is the stream-json line a turn sends.

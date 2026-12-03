@@ -98,6 +98,10 @@ type Board struct {
 	// Live keeps one Claude session open per prompt thread; nil starts a
 	// run per turn instead.
 	Live *LiveSessions
+	// AgentMemoryLimit caps a live thread's Claude process group; zero caps none.
+	AgentMemoryLimit int64
+	// Crashed says the previous process did not shut down cleanly.
+	Crashed bool
 	// Artifacts keeps a spoken message's clip and raw transcript under
 	// threads/<id>/voice/; nil leaves the clip where the dictation put it.
 	Artifacts *artifactstore.Store

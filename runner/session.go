@@ -89,10 +89,11 @@ type Session struct {
 	sinks    []io.Writer
 	status   Status
 	// slot says the run takes one of the instance's slots while it runs.
-	slot    bool
-	stopped bool
-	killed  bool
-	done    chan struct{}
+	slot        bool
+	stopped     bool
+	killed      bool
+	killMessage string
+	done        chan struct{}
 }
 
 // NewSession returns the session of a run whose process has not started, for windows to attach to.
@@ -366,7 +367,7 @@ func (s *Session) outcome(exitCode int) Status {
 	defer s.mu.Unlock()
 	switch {
 	case s.killed:
-		return Status{State: model.StateKilled, ExitCode: exitCode}
+		return Status{State: model.StateKilled, ExitCode: exitCode, Message: s.killMessage}
 	case s.stopped:
 		return Status{State: model.StateStopped, ExitCode: exitCode}
 	case exitCode != 0:

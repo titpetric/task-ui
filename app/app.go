@@ -60,6 +60,8 @@ type App struct {
 
 	// setupOn is true while the default admin waits for the setup page.
 	setupOn atomic.Bool
+	// crashed says the previous process did not shut down cleanly.
+	crashed bool
 
 	handler http.Handler
 	addr    atomic.Pointer[string]
@@ -109,6 +111,10 @@ func openStorage(ctx context.Context, cfg *Config) (storage.DB, error) {
 
 // prepare reads the users, adds the default workspace and settles what the previous process left.
 func (a *App) prepare(ctx context.Context) error {
+	crashed, err := markRunning(a.Config.RunStateFile())
+	if err != nil {
+		return fmt.Errorf("run state: %w", err)
+	}
 	if err := a.seed(ctx); err != nil {
 		return err
 	}
@@ -131,6 +137,8 @@ func (a *App) prepare(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	// A killed run with no marker is an upgrade or a lost marker: treat it as a crash too.
+	a.crashed = crashed || n > 0
 	if n > 0 {
 		slog.Warn("runs left running by the previous process marked killed", "count", n)
 	}
@@ -224,9 +232,16 @@ func (a *App) shutdown(server *http.Server) error {
 	ctx, cancel := context.WithTimeout(context.Background(), a.Config.Grace+5*time.Second)
 	defer cancel()
 	a.Board.Close()
+	if a.Board.Live != nil {
+		a.Board.Live.Shutdown()
+	}
 	a.Runner.Shutdown(ctx)
-	if err := server.Shutdown(ctx); err != nil && !errors.Is(err, context.DeadlineExceeded) {
-		return err
+	stopErr := server.Shutdown(ctx)
+	if err := clearRunning(a.Config.RunStateFile()); err != nil {
+		slog.Warn("run state not cleared", "err", err)
+	}
+	if stopErr != nil && !errors.Is(stopErr, context.DeadlineExceeded) {
+		return stopErr
 	}
 	return nil
 }

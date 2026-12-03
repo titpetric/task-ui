@@ -4,9 +4,14 @@ package note_test
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
+	"syscall"
 	"testing"
+	"time"
 
 	_ "modernc.org/sqlite"
 
@@ -31,6 +36,12 @@ func (liveIntegrations) Env(context.Context, string, string) (map[string]string,
 // liveBoard is a board whose prompts run a fake Claude that answers every turn.
 func liveBoard(t *testing.T) (*note.Board, *note.LiveSessions, *storage.LiveStorage, *model.User) {
 	t.Helper()
+	return liveBoardWith(t, fakeLiveClaude(t))
+}
+
+// liveBoardWith is liveBoard with the fake claude a test names.
+func liveBoardWith(t *testing.T, claude string) (*note.Board, *note.LiveSessions, *storage.LiveStorage, *model.User) {
+	t.Helper()
 	ctx := context.Background()
 	db, err := storage.OpenAndMigrate(ctx, ":memory:", app.Migrations())
 	assert.NoError(t, err)
@@ -45,7 +56,7 @@ func liveBoard(t *testing.T) (*note.Board, *note.LiveSessions, *storage.LiveStor
 	board := &note.Board{
 		Notes: storage.NewNoteStorage(db), NoteEvents: storage.NewNoteEventStorage(db), Users: users, Runs: runs,
 		Catalogue: folders{infra}, Runner: manager, Events: event.NewBus(),
-		Root: root, AgentCommand: []string{"sh", "-c", "exec " + fakeLiveClaude(t)},
+		Root: root, AgentCommand: []string{"sh", "-c", "exec " + claude},
 	}
 	live := note.NewLiveSessions(liveStore, board)
 	board.Live = live
@@ -264,4 +275,163 @@ func TestLiveSessions_Fail(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, "failed", turns[0].State)
 	assert.Equal(t, "restarted", turns[0].Error)
+}
+
+// Stop signals the group, so a process that ignores EOF and TERM still dies.
+func TestLiveSessions_StopKillsStubborn(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	board, live, _, ops := liveBoardWith(t, stubbornClaude(t))
+	live.Grace = 100 * time.Millisecond
+
+	thread, err := board.Ask(ctx, ops, "", "infra", "first", note.Spoken{})
+	assert.NoError(t, err)
+	pid := waitPID(t, filepath.Join(board.Root, "infra", "pid"))
+	pgid, err := syscall.Getpgid(pid)
+	assert.NoError(t, err)
+	assert.Equal(t, pid, pgid, "the live process leads its own group")
+	t.Cleanup(func() { _ = syscall.Kill(-pid, syscall.SIGKILL) })
+
+	done := make(chan struct{})
+	go func() {
+		live.Stop(thread.ID)
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Stop did not return")
+	}
+	waitExit(t, pid)
+}
+
+// Shutdown stops every live process, without a Stop per thread first.
+func TestLiveSessions_Shutdown(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	board, live, _, ops := liveBoardWith(t, stubbornClaude(t))
+	live.Grace = 100 * time.Millisecond
+
+	_, err := board.Ask(ctx, ops, "", "infra", "first", note.Spoken{})
+	assert.NoError(t, err)
+	pid := waitPID(t, filepath.Join(board.Root, "infra", "pid"))
+	pgid, err := syscall.Getpgid(pid)
+	assert.NoError(t, err)
+	assert.Equal(t, pid, pgid, "the live process leads its own group")
+	t.Cleanup(func() { _ = syscall.Kill(-pid, syscall.SIGKILL) })
+
+	done := make(chan struct{})
+	go func() {
+		live.Shutdown()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Shutdown did not return")
+	}
+	waitExit(t, pid)
+}
+
+// A process over its memory limit is stopped and the turn fails with that.
+func TestLiveSessions_MemoryKill(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	board, live, _, ops := liveBoardWith(t, stubbornClaude(t))
+	live.Grace = 100 * time.Millisecond
+	board.AgentMemoryLimit = 1
+	events, cancel := board.Events.Subscribe(note.Topic)
+	defer cancel()
+
+	thread, err := board.Ask(ctx, ops, "", "infra", "first", note.Spoken{})
+	assert.NoError(t, err)
+	settles(t, events, thread.ID)
+
+	replies, err := board.Notes.Replies(ctx, []string{thread.ID})
+	assert.NoError(t, err)
+	assert.Len(t, replies[thread.ID], 1)
+	assert.Contains(t, replies[thread.ID][0].Body, "memory limit")
+}
+
+// A crashed server fails the turn it cut instead of asking it again.
+func TestLiveSessions_RecoverCrashedDoesNotRetry(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	board, _, liveStore, ops := liveBoard(t)
+	board.Crashed = true
+
+	root := &model.Note{Channel: model.ChannelNotes, UserName: ops.Name, UserID: ops.ID, Body: "first", State: model.NoteWorking, WorkspaceID: "infra", Dir: "infra", RunID: "r-old"}
+	assert.NoError(t, board.Notes.Create(ctx, root))
+	question := &model.Note{ParentID: root.ID, UserName: ops.Name, UserID: ops.ID, Body: "keep going", State: model.NoteOpen}
+	assert.NoError(t, board.Notes.Create(ctx, question))
+	answer := &model.Note{ParentID: root.ID, UserName: "claude", Agent: "claude", RunID: "r-old", State: model.NoteWorking}
+	assert.NoError(t, board.Notes.CreateAnswer(ctx, answer))
+	assert.NoError(t, liveStore.Put(ctx, &model.LiveSession{ThreadID: root.ID, UserID: ops.ID, UserName: ops.Name, ClaudeSession: "s1", Dir: "infra", WorkspaceID: "infra", State: "active"}))
+	assert.NoError(t, liveStore.Enqueue(ctx, &model.LiveTurn{ThreadID: root.ID, QuestionID: question.ID, AnswerID: answer.ID, UserID: ops.ID, UserName: ops.Name}))
+	turns, err := liveStore.Turns(ctx, root.ID)
+	assert.NoError(t, err)
+	assert.NoError(t, liveStore.Turn(ctx, turns[0].ID))
+
+	assert.NoError(t, board.Recover(ctx))
+	time.Sleep(200 * time.Millisecond)
+	_, err = os.Stat(filepath.Join(board.Root, "infra", "input.log"))
+	assert.True(t, os.IsNotExist(err), "a crashed turn is not asked again")
+
+	got, err := board.Notes.Get(ctx, root.ID)
+	assert.NoError(t, err)
+	assert.Equal(t, model.NoteFailed, got.State)
+	assert.Equal(t, "r-old", got.RunID)
+
+	saved, err := board.Notes.Get(ctx, answer.ID)
+	assert.NoError(t, err)
+	assert.Equal(t, model.NoteFailed, saved.State)
+	assert.Equal(t, "r-old", saved.RunID, "the reply keeps the run the restart icon repeats")
+
+	turns, err = liveStore.Turns(ctx, root.ID)
+	assert.NoError(t, err)
+	assert.Equal(t, "failed", turns[0].State)
+	session, err := liveStore.Session(ctx, root.ID)
+	assert.NoError(t, err)
+	assert.Equal(t, "idle", session.State)
+}
+
+// stubbornClaude is a claude that ignores both EOF and TERM, so only a signal
+// to its own process group stops it.
+func stubbornClaude(t *testing.T) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "claude")
+	body := `#!/bin/sh
+echo $$ > "$TASK_UI_LIVE_DIR/pid"
+trap '' HUP TERM
+while :; do sleep 1; done
+`
+	assert.NoError(t, os.WriteFile(path, []byte(body), 0o755))
+	return path
+}
+
+// waitPID waits for a fake claude to write its pid.
+func waitPID(t *testing.T, path string) int {
+	t.Helper()
+	for i := 0; i < 400; i++ {
+		if data, err := os.ReadFile(path); err == nil {
+			if pid, err := strconv.Atoi(strings.TrimSpace(string(data))); err == nil && pid > 0 {
+				return pid
+			}
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	t.Fatalf("no pid at %s", path)
+	return 0
+}
+
+// waitExit waits for a pid to be gone.
+func waitExit(t *testing.T, pid int) {
+	t.Helper()
+	for i := 0; i < 400; i++ {
+		if err := syscall.Kill(pid, 0); errors.Is(err, syscall.ESRCH) {
+			return
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	t.Fatalf("pid %d is still alive", pid)
 }
