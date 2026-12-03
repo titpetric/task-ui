@@ -2,6 +2,7 @@
 {include components/page-head.tpl}
 {if $data.note}<div class="alert bad" role="alert"><b>{data.note.pipelines} {data.note.says} errors</b> in {foreach $data.note.workspaces as $i => $ws}{if $i}, {/if}<a href="{ws.href}">{ws.name}</a>{/foreach}. {data.note.lists} them.</div>
 {/if}
+<div data-processes-block>{eval $data_processes = $data.processes}{include processes.tpl}</div>
 <nav class="dash-tabs" aria-label="Dashboard views">
 {foreach $data.tabs as $tab}	<a class="dash-tab{if $tab.active} active{/if}" href="{tab.href}"{if $tab.active} aria-current="page"{/if}><i class="ic ic-{tab.icon}" aria-hidden="true"></i> {tab.label}</a>
 {/foreach}</nav>

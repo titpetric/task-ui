@@ -62,6 +62,10 @@ type Host interface {
 	// Running is the runs in progress, which are in no table until they end.
 	Running(ctx context.Context) []Running
 
+	// Processes is the live Claude sessions the notes board holds, each with
+	// the resident bytes of its process group.
+	Processes(ctx context.Context) []Process
+
 	// Flows is the workflow runs in progress, which the workflow runner holds
 	// in memory: a row left `running` by a process that died is not one, and
 	// the sidebar and the workflows table mark neither.

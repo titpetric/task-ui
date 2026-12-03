@@ -171,7 +171,7 @@ func (a *App) wire(version string) error {
 	frontOpts.Tracer = svc.Telemetry.Tracer()
 	frontOpts.Search = a.Search.Trigger
 	frontOpts.Host = &FrontHost{
-		Catalogue: a.Catalogue, Runner: a.Runner, Workflows: a.Workflows, Git: svc.Git, Events: svc.Events,
+		Catalogue: a.Catalogue, Runner: a.Runner, Board: a.Board, Workflows: a.Workflows, Git: svc.Git, Events: svc.Events,
 		Recordings: svc.Recordings, Integrations: svc.Integrations, Secrets: svc.Secrets, Root: cfg.Root,
 		Artifacts: svc.Artifacts, Disk: svc.Disk, Now: cfg.Clock(),
 		Hosts: svc.Hosts, SSH: svc.SSH, Facts: svc.Facts,

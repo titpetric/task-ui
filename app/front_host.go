@@ -7,6 +7,7 @@ import (
 	"github.com/titpetric/task-ui/event"
 	"github.com/titpetric/task-ui/feature/artifacts"
 	"github.com/titpetric/task-ui/feature/inventory/hostinfo"
+	"github.com/titpetric/task-ui/feature/note"
 	"github.com/titpetric/task-ui/feature/recording"
 	"github.com/titpetric/task-ui/feature/secret"
 	"github.com/titpetric/task-ui/feature/workflow"
@@ -29,21 +30,14 @@ import (
 // empty FrontBase turns {base}/settings into /settings.
 const FrontBase = ""
 
-// FrontHost answers phpfront.Host off the instance: the catalogue, the live
+// FrontHost answers phpfront.Host from the instance: the catalogue, the live
 // runner, the checkouts, the permission file and the event bus. Every row the
-// front end reads it reads itself.
-//
-// Rules returns the titles in file order and the path lists the file decides.
-// Only the decision in code/Task/Access.php is ported out of permission/.
-//
-// The methods are grouped the way the interface is: the catalogue's in
-// front_host_catalogue.go, the live runner's in front_host_run.go, a folder's
-// pages in front_host_folder.go, the Inventory's in front_host_inventory.go,
-// the settings' in front_host_settings.go, and the artifact tree, the
-// permission file and the tooling report each in their own.
+// front end reads it reads itself; Rules reads the decision the permission file
+// makes, which is ported out of code/Task/Access.php.
 type FrontHost struct {
 	Catalogue    folder.Catalogue
 	Runner       *runner.Manager
+	Board        *note.Board
 	Git          *git.Git
 	Events       *event.Bus
 	Recordings   *recording.Store

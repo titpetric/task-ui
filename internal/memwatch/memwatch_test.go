@@ -1,6 +1,7 @@
 package memwatch
 
 import (
+	"os"
 	"syscall"
 	"testing"
 
@@ -42,6 +43,13 @@ func TestGroupRSS(t *testing.T) {
 	rss, err := GroupRSS(syscall.Getpgrp())
 	assert.NoError(t, err)
 	assert.True(t, rss > 0, "the test process is resident")
+}
+
+// One process reads its own resident bytes, and a pid that is not there reads zero.
+func TestProcessRSS(t *testing.T) {
+	t.Parallel()
+	assert.True(t, ProcessRSS(os.Getpid()) > 0, "the test process is resident")
+	assert.True(t, ProcessRSS(0) == 0, "no pid is no memory")
 }
 
 // The watcher refuses the caller's own group, the init process and no limit.

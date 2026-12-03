@@ -133,6 +133,14 @@ func pgrp(stat []byte) (int, bool) {
 	return group, err == nil
 }
 
+// ProcessRSS returns the resident bytes of one process, zero when it is gone.
+func ProcessRSS(pid int) uint64 {
+	if pid <= 0 {
+		return 0
+	}
+	return rss(pid)
+}
+
 // FormatSize writes a byte count the way a limit is written.
 func FormatSize(n uint64) string {
 	switch {

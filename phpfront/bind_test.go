@@ -50,6 +50,7 @@ func TestBind(t *testing.T) {
 		`job={"found":true,"id":"@shell","name":"shell","dir":"api","shell":true,"host":false,"allow":["admin"],"folder_allow":["ops"],"kind":"","source":"","source_lines":0,"description":"","summary":"","command":[],"steps":[],"aliases":[],"depends":[],"invokes":[],"interactive":false,"takes_args":false,"args_command":"","key":""}`,
 		`nojob={"found":false,`,
 		`running=[{"key":"infra/build","id":"01hz","state":"running"}]`,
+		`processes=[{"thread_id":"01t","question":"why","pid":42,"rss":6442450944,"active":true,"user_id":"01u","user_name":"ann","folder":"internal","dir":"repo","session":"s1","idle":"2026-12-03T10:00:00Z"}]`,
 		// What the workflow runner holds, which is what running means for a
 		// workflow: the table says so of a run a dead process left behind.
 		`flows=[{"workflow_id":"01hw","run_id":"01hr"}]`,

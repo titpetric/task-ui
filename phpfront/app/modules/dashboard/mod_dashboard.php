@@ -40,6 +40,15 @@ class mod_dashboard implements Module {
 		$chrome->rail = true;
 		$chrome->workspacesOnly = true;
 		$chrome->heading("Dashboard");
+		$view = new Task\View($this, $chrome);
+		$processes = $this->processes($chrome);
+
+		if (Task\Route::input("processes") === "1") {
+			header("Content-Type: text/html; charset=utf-8");
+			echo $view->partial("processes.tpl", ["data_processes" => $processes]);
+
+			return;
+		}
 
 		$head = new Task\Head("Dashboard");
 		$head->icon("grid");
@@ -56,6 +65,7 @@ class mod_dashboard implements Module {
 			"tabs" => $this->tabs($tab),
 			"workspaces" => [],
 			"users" => [],
+			"processes" => $processes,
 		];
 
 		if ($tab === "users") {
@@ -64,8 +74,39 @@ class mod_dashboard implements Module {
 			$data["workspaces"] = $this->spaces($chrome, $totals["spaces"]);
 		}
 
-		$view = new Task\View($this, $chrome);
 		$view->page($data);
+	}
+
+	/**
+	 * processes is the live Claude sessions the reader may see: their own, or
+	 * every one for an admin, each with the PID and memory its group holds.
+	 */
+	function processes($chrome) {
+		$reader = $chrome->user;
+		$admin = $reader !== null && Task\User::admin($reader);
+		$id = $reader === null ? "" : $reader->getID();
+		$out = [];
+
+		foreach (Task\Host::processes() as $row) {
+			if (!$admin && Task\Row::text($row, "user_id") !== $id) {
+				continue;
+			}
+
+			$thread = Task\Row::text($row, "thread_id");
+			$working = Task\Row::flag($row, "active");
+			$out[] = [
+				"thread" => $thread,
+				"href" => Task\Route::href("/threads/" . Task\Route::pathEscape($thread)),
+				"question" => Task\Note::excerpt(Task\Row::text($row, "question")),
+				"user" => Task\Row::text($row, "user_name"),
+				"state" => $working ? "working" : "idle",
+				"tone" => $working ? "signal" : "",
+				"pid" => Task\Row::number($row, "pid"),
+				"memory" => Task\Size::bytes((int)Task\Row::number($row, "rss")),
+			];
+		}
+
+		return ["rows" => $out, "count" => count($out)];
 	}
 
 	/**

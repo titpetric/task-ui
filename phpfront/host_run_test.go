@@ -15,6 +15,13 @@ func (h *host) Running(context.Context) []phpfront.Running {
 	return []phpfront.Running{{Key: "infra/build", ID: "01hz", State: "running"}}
 }
 
+func (h *host) Processes(context.Context) []phpfront.Process {
+	return []phpfront.Process{{
+		ThreadID: "01t", Question: "why", PID: 42, RSS: 6 << 30, Active: true,
+		UserID: "01u", UserName: "ann", Folder: "internal", Dir: "repo", Session: "s1", Idle: "2026-12-03T10:00:00Z",
+	}}
+}
+
 func (h *host) Flows(context.Context) []phpfront.Flow {
 	return []phpfront.Flow{{WorkflowID: "01hw", RunID: "01hr"}}
 }

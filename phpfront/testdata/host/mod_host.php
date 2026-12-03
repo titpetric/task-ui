@@ -13,6 +13,7 @@ echo "folders=", json_encode(Task\Host::folders()), "\n";
 echo "job=", json_encode(Task\Host::job("infra", "api", "@shell")), "\n";
 echo "nojob=", json_encode(Task\Host::job("infra", "", "gone")), "\n";
 echo "running=", json_encode(Task\Host::running()), "\n";
+echo "processes=", json_encode(Task\Host::processes()), "\n";
 echo "flows=", json_encode(Task\Host::flows()), "\n";
 echo "rules=", json_encode(Task\Host::rules()), "\n";
 echo "session=", json_encode(Task\Host::session("01hz")), "\n";

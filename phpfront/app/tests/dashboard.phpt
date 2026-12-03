@@ -91,6 +91,24 @@ $badge = mod_dashboard::badge($space);
 echo "space ", $space["day_runs"], "/", $space["day_failed"], " ", $space["week_runs"], "/", $space["week_failed"], " ", $badge["title"], "\n";
 $user = $sums["users"]["fx-dash-bob"];
 echo "user ", $user["day_runs"], "/", $user["day_failed"], " ", $user["week_runs"], "/", $user["week_failed"], "\n";
+
+// A live Claude session is drawn with its PID, its memory and its state, and
+// a session of somebody else is not drawn for a reader who is not an admin.
+Task\Host::$processes = [
+	[
+		"thread_id" => "fx-dash-t1", "question" => "why is the build red", "pid" => 4242,
+		"rss" => 2 * 1024 * 1024 * 1024, "active" => false, "user_id" => "", "user_name" => "fx-dash-ann",
+		"folder" => "internal", "dir" => "", "session" => "s1", "idle" => "2026-12-03T10:00:00Z",
+	],
+	[
+		"thread_id" => "fx-dash-t2", "question" => "not mine", "pid" => 1,
+		"rss" => 0, "active" => true, "user_id" => "fx-dash-other", "user_name" => "other",
+		"folder" => "", "dir" => "", "session" => "s2", "idle" => "2026-12-03T10:00:00Z",
+	],
+];
+$live = $mod->processes(new Task\Chrome);
+echo $live["count"], " ", $live["rows"][0]["pid"], " ", $live["rows"][0]["state"], " ", $live["rows"][0]["memory"], " ", $live["rows"][0]["href"], "\n";
+Task\Host::$processes = [];
 ---
 build|/f/internal/fx-dash/build|fx-dash|2.5s|fx-dash-ann
 test|/f/atlas/src/app/test|src/app|1.0s|fx-dash-ann
@@ -101,3 +119,4 @@ atlas/src/app/test 0/0 1/0
 internal/build 2/1 2/1
 space 2/1 2/1 Last 24 hours: 2 runs, 1 failed. Last 7 days: 2 runs, 1 failed.
 user 0/0 1/0
+1 4242 idle 2.0 GB /threads/fx-dash-t1

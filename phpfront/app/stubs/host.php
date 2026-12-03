@@ -32,6 +32,7 @@ class Host {
 	public static $isDir = [];
 	public static $commits = [];
 	public static $running = [];
+	public static $processes = [];
 	public static $flows = [];
 	public static $dirty = [];
 	public static $rules = [];
@@ -220,6 +221,11 @@ class Host {
 	/** The runs in progress, by the key their job is listed under. */
 	static function running() {
 		return self::$running;
+	}
+
+	/** The live Claude sessions, each with the resident bytes of its process group. */
+	static function processes() {
+		return self::$processes;
 	}
 
 	/**

@@ -66,8 +66,7 @@ func folders(found []Folder) *model.Array {
 	return out
 }
 
-// findings is what atkins' linter said about a folder's pipelines as a PHP
-// array.
+// findings is what atkins' linter said about a folder's pipelines as a PHP array.
 func findings(found []Finding) *model.Array {
 	out := model.NewArraySize(len(found))
 	for _, finding := range found {
@@ -76,9 +75,7 @@ func findings(found []Finding) *model.Array {
 	return out
 }
 
-// jobs is the jobs a folder declares as a PHP array. The folder's own allow
-// list is the folder's key and not repeated under each of its jobs, so a page
-// listing a catalogue reads the pair the gate takes from the two levels.
+// jobs is the jobs a folder declares as a PHP array, each with its own allow list.
 func jobs(found []Job) *model.Array {
 	out := model.NewArraySize(len(found))
 	for _, j := range found {
@@ -87,10 +84,7 @@ func jobs(found []Job) *model.Array {
 	return out
 }
 
-// job is one job as the catalogue resolved it, the whole gate in one answer:
-// whether it is there at all, the two kinds a permission gates, and both allow
-// lists, because the page that gates a run holds neither the folder nor the
-// directory inside it the run named.
+// job is one job as the catalogue resolved it, with both allow lists the gate reads.
 func job(found Job) *model.Array {
 	return phpMap(
 		"found", found.Found,
@@ -132,6 +126,27 @@ func running(found []Running) *model.Array {
 	out := model.NewArraySize(len(found))
 	for _, r := range found {
 		out.Append(phpMap("key", r.Key, "id", r.ID, "state", r.State))
+	}
+	return out
+}
+
+// processes is the live Claude sessions as a PHP array, the resident bytes as an int.
+func processes(found []Process) *model.Array {
+	out := model.NewArraySize(len(found))
+	for _, proc := range found {
+		out.Append(phpMap(
+			"thread_id", proc.ThreadID,
+			"question", proc.Question,
+			"pid", int64(proc.PID),
+			"rss", int64(proc.RSS),
+			"active", proc.Active,
+			"user_id", proc.UserID,
+			"user_name", proc.UserName,
+			"folder", proc.Folder,
+			"dir", proc.Dir,
+			"session", proc.Session,
+			"idle", proc.Idle,
+		))
 	}
 	return out
 }
@@ -202,8 +217,7 @@ func space(usage Space) *model.Array {
 	return phpMap("measured", usage.Measured, "files", usage.Files, "history", usage.History, "ignored", usage.Ignored)
 }
 
-// spaces is what each of a page's directories takes as a PHP array, by the
-// directory itself.
+// spaces is what each of a page's directories takes as a PHP array, by the directory itself.
 func spaces(found map[string]Space) *model.Array {
 	out := model.NewArraySize(len(found))
 	for dir, usage := range found {
@@ -212,10 +226,7 @@ func spaces(found map[string]Space) *model.Array {
 	return out
 }
 
-// dirs is the directory of each of a tree's folders as a PHP array, by the
-// folder ID. An ID the layout places nowhere is not a key, so a reader that
-// asked about one tells that from a folder whose directory is the empty
-// string, which no folder has.
+// dirs is the directory of each of a tree's folders as a PHP array, by folder ID; an ID the layout places nowhere is no key.
 func dirs(found map[string]string) *model.Array {
 	out := model.NewArraySize(len(found))
 	for id, dir := range found {

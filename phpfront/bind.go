@@ -23,19 +23,15 @@ import (
 // docs/todo-correction.md.
 //
 // Task\Host::publish and Task\Host::dispatch are the only calls that change
-// anything: the one tells every open page a row moved, the other starts a
-// run. Every write to a row goes through code/Task over the instance's
-// database instead, and the spelling is the contract: Task\Host::x() is the
-// host, every other Task\ name is not.
+// anything: one tells every open page a row moved, the other starts a run.
+// Every write to a row goes through code/Task over the instance's database
+// instead, and the spelling is the contract: Task\Host::x() is the host, every
+// other Task\ name is not.
 
 // HostClass is the class the host calls hang off.
 const HostClass = `Task\Host`
 
-// clockLayout is the shape the clock answers in: RFC 3339, to the nanosecond,
-// which is the one layout a Go time round trips through text without losing
-// the zone. The zone is the point — view.NewActivity counts a chart's days in
-// the zone of the clock it was handed, so a stamp that arrived as UTC would
-// draw another window than the Go page over the same rows.
+// clockLayout is RFC 3339 to the nanosecond, the shape a Go time round trips through text.
 const clockLayout = time.RFC3339Nano
 
 // Bind registers the host calls on a runtime serving one request.
@@ -79,7 +75,7 @@ func Bind(rt *runner.Runtime, opts Options, static *assets.Tree) {
 
 	// The static files sit at the root, outside the base, under the revision
 	// this server started with. The version they carry as ?v= is the content
-	// hash, so an hour of caching never outlives a deploy.
+	// hash: an hour of caching never outlives a deploy.
 	rt.RegisterFunc(HostClass+"::assets", func() (string, error) {
 		if static == nil {
 			return strings.TrimSuffix(assets.Prefix, "/"), nil
@@ -128,7 +124,7 @@ func Bind(rt *runner.Runtime, opts Options, static *assets.Tree) {
 	// The directories right inside a named workspace's src, as folder IDs.
 	// A checkout with no pipeline file is in no catalogue and still has a
 	// page, and the sidebar lists it beside the catalogue's folders. The
-	// workspaces are rows, so PHP names the one it is asking about.
+	// workspaces are rows, so PHP names it.
 	rt.RegisterFunc(HostClass+"::projects", func(ctx context.Context, workspace string) ([]string, error) {
 		if opts.Host == nil {
 			return nil, nil
@@ -185,6 +181,15 @@ func Bind(rt *runner.Runtime, opts Options, static *assets.Tree) {
 			return phpList(), nil
 		}
 		return running(opts.Host.Running(ctx)), nil
+	})
+
+	// The live Claude sessions the notes board holds, each with what its
+	// process group takes on the machine.
+	rt.RegisterFunc(HostClass+"::processes", func(ctx context.Context) (*model.Array, error) {
+		if opts.Host == nil {
+			return phpList(), nil
+		}
+		return processes(opts.Host.Processes(ctx)), nil
 	})
 
 	// The workflow runner's memory, which decides what counts as running: a
@@ -272,7 +277,7 @@ func Bind(rt *runner.Runtime, opts Options, static *assets.Tree) {
 	})
 
 	// A run over a comment and the markdown saying what to do with it, and
-	// the note it opened. The action is a path in this tree, so a page
+	// the note it opened. The action is a path in this tree; a page
 	// ships what it dispatches beside itself: a thread's correction and the
 	// instructions that apply it are one directory.
 	//
@@ -289,7 +294,7 @@ func Bind(rt *runner.Runtime, opts Options, static *assets.Tree) {
 		return opts.Host.Dispatch(ctx, comment, action, folder)
 	})
 
-	// Which run a dispatch turned into, so a page draws the status label
+	// Which run a dispatch turned into; a page draws the status label
 	// the interface shares: <span data-run-id="..."></span>, which the
 	// site's own script fills and keeps current. "" is a run that has not
 	// started, which is every dispatch until the board gets to it.
