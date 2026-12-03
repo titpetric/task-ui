@@ -28,6 +28,37 @@ func TestLiveRecord(t *testing.T) {
 	assert.Equal(t, "", kind)
 }
 
+// A live turn's result carries the tokens it read and wrote, and what it cost,
+// so its thread reports the same usage a run's transcript does.
+func TestLiveRecord_Usage(t *testing.T) {
+	t.Parallel()
+	_, _, _, data := liveRecord(liveEventOf(t, `{"type":"result","result":"Done.","num_turns":3,"total_cost_usd":0.25,"usage":{"input_tokens":120,"output_tokens":30,"cache_read_input_tokens":4000}}`))
+	assert.Contains(t, data, `"input_tokens":120`)
+	assert.Contains(t, data, `"output_tokens":30`)
+	assert.Contains(t, data, `"cache_read_input_tokens":4000`)
+	assert.Contains(t, data, `"num_turns":3`)
+	assert.Contains(t, data, `"cost_usd":0.25`)
+}
+
+// A turn reports modelUsage's totals for its models, with total_cost_usd
+// when Claude gives one.
+func TestLiveUsageOf(t *testing.T) {
+	t.Parallel()
+	input, output, cached, created, cost := liveUsageOf(liveEventOf(t, `{"type":"result","total_cost_usd":0.5,"usage":{"input_tokens":1,"output_tokens":2},"modelUsage":{"a":{"inputTokens":100,"outputTokens":20,"cacheReadInputTokens":3000,"cacheCreationInputTokens":5,"costUSD":0.2},"b":{"inputTokens":10,"outputTokens":4,"cacheReadInputTokens":500,"cacheCreationInputTokens":0,"costUSD":0.2}}}`))
+	assert.Equal(t, 110, input)
+	assert.Equal(t, 24, output)
+	assert.Equal(t, 3500, cached)
+	assert.Equal(t, 5, created)
+	assert.Equal(t, 0.5, cost)
+
+	input, output, cached, created, cost = liveUsageOf(liveEventOf(t, `{"type":"result","usage":{"input_tokens":7,"output_tokens":3,"cache_read_input_tokens":11,"cache_creation_input_tokens":2},"total_cost_usd":0.4}`))
+	assert.Equal(t, 7, input)
+	assert.Equal(t, 3, output)
+	assert.Equal(t, 11, cached)
+	assert.Equal(t, 2, created)
+	assert.Equal(t, 0.4, cost)
+}
+
 // A turn sends the question with the author's name, the session holding the rest.
 func TestLiveSessions_prompt(t *testing.T) {
 	t.Parallel()
