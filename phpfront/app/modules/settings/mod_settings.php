@@ -89,22 +89,10 @@ class mod_settings implements Module {
 			$out[Task\Setup::PERMISSIONS] = Task\Setup::says($roles, "role", "roles");
 		}
 
-		if ($chrome->allowed("workflow/view")) {
-			$workflows = new Task\Workflow;
-			$seen = $workflows->visible($chrome);
-			$out[Task\Setup::WORKFLOWS] = Task\Setup::says(count($seen), "workflow", "workflows");
-		}
-
 		$workspaces = new Task\Workspace;
-		$folders = $workspaces->names();
 
 		if ($chrome->allowed("workspace/view")) {
-			$out[Task\Setup::WORKSPACES] = Task\Setup::says(count($folders), "workspace", "workspaces");
-		}
-
-		if ($chrome->allowed("project/view")) {
-			$entries = Task\Host::entries($folders);
-			$out[Task\Setup::PROJECTS] = Task\Setup::says(count($entries), "folder", "folders");
+			$out[Task\Setup::WORKSPACES] = Task\Setup::says(count($workspaces->names()), "workspace", "workspaces");
 		}
 
 		return $out;

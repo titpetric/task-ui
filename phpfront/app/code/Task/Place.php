@@ -11,9 +11,7 @@ namespace Task;
 // or a folder deeper than that, which nothing but its page names. The depth of the
 // ID decides, against the named workspaces.
 class Place {
-	/** WORKSPACES, PROJECTS, SECRETS and SCHEDULES are the pages the actions open. */
-	const WORKSPACES = "/settings/workspaces/";
-	const PROJECTS = "/settings/projects";
+	/** SECRETS and SCHEDULES are the instance pages the actions open. */
 	const SECRETS = "/settings/secrets";
 	const SCHEDULES = "/schedules";
 
@@ -83,24 +81,28 @@ class Place {
 	/** settings is the page that edits the workspace or the project, "" for neither. */
 	function settings() {
 		if ($this->workspace) {
-			return Route::href(self::WORKSPACES . $this->id);
+			return Workspace::pageHref($this->id);
 		}
 
 		if ($this->project) {
-			return Route::href(self::PROJECTS . "/" . $this->id);
+			$parts = explode("/", $this->id);
+			$space = count($parts) > 1 ? $parts[0] : Route::INTERNAL;
+			$rest = count($parts) > 1 ? substr($this->id, strlen($space) + 1) : $this->id;
+
+			return Route::href("/w/" . $space . "/settings/projects/" . $rest);
 		}
 
 		return "";
 	}
 
-	/** keysPage is the page of a workspace's SSH keys. */
+	/** keysPage is the keys block of a workspace's settings. */
 	function keysPage() {
-		return Route::href(self::WORKSPACES . $this->id . "/keys");
+		return Workspace::keysHref($this->id);
 	}
 
-	/** secretsPage is the secrets page, narrowed to the workspace. */
+	/** secretsPage is the secrets page of the workspace. */
 	function secretsPage() {
-		return Route::href(self::SECRETS) . "?workspace=" . Route::queryEscape($this->id);
+		return Workspace::secretsHref($this->id);
 	}
 
 	/** schedulesPage is the schedules page, narrowed to the place. */

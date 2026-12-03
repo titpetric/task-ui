@@ -1,6 +1,6 @@
 <?php
 
-// @route GET /settings/projects/{rest...}
+// @route GET /w/{workspace}/settings/projects/{rest...}
 
 require "ext/autoload.php";
 
@@ -69,8 +69,19 @@ class mod_project_edit implements Module {
 			return;
 		}
 
-		$id = self::asked();
+		if ($chrome->requireWorkspace($view) === null) {
+			return;
+		}
+
+		$space = Task\WorkspaceNav::asked();
+		$id = self::id($space, self::asked());
 		$found = self::held($chrome->all(), $id);
+
+		if ($id === "" || Task\Project::workspace($id, $chrome->workspaces()) !== $space) {
+			$view->missing(Task\Project::says($id));
+
+			return;
+		}
 
 		if ($found === null && !Task\Folders::validID($id)) {
 			$view->missing(Task\Project::says($id));
@@ -89,20 +100,31 @@ class mod_project_edit implements Module {
 		$users = $chrome->users->all();
 		$allow = Task\Text::items(Task\Row::text($row, "allow"));
 		$jobs = Task\Text::map(Task\Row::text($row, "job_allow"));
-		$steps = Task\Setup::steps($chrome, Task\Setup::PROJECTS);
+		$here = Task\Route::href(Task\Project::settingsPath($space));
 		$view->page([
 			"head" => $this->head($id),
 			"api" => "/api/projects/" . $id,
-			"next" => Task\Route::href(Task\Project::PAGE) . self::SAVED,
-			"back" => Task\Route::href(Task\Project::PAGE),
+			"next" => $here . self::SAVED,
+			"back" => Task\Route::href(Task\Project::settingsPath($space)),
 			"form" => self::form($row),
 			"allow" => self::who("allow", $allow, $users, self::ALLOW),
 			"move" => $this->move($projects, $workspaces, $id, $named),
 			"recursive" => ["id" => self::FIELD, "checked" => !Task\Row::flag($row, "shallow")],
 			"sidebar" => !Task\Row::flag($row, "sidebar_hidden"),
 			"jobs" => self::perJob($found, $jobs, $users, $id, $workspaces),
-			"trail" => Task\Setup::trail($steps),
 		], "project_edit.tpl");
+	}
+
+	/**
+	 * id is the folder an ID inside a workspace names: a project at the root
+	 * is the ID alone, and a project of a named workspace carries its folder.
+	 */
+	static function id($space, $rest) {
+		if ($rest === "") {
+			return "";
+		}
+
+		return $space === Task\Route::INTERNAL ? $rest : $space . "/" . $rest;
 	}
 
 	/** head is the page head: the heading and the lead. */
@@ -119,12 +141,12 @@ class mod_project_edit implements Module {
 	 *
 	 * The path and not the parameter of the same name: a wildcard that matched
 	 * nothing leaves no value in $_REQUEST at all, and a query spelling the
-	 * name would stand in for it, so /settings/projects/?rest=widget would
-	 * draw the page the Go route answers Not found for.
+	 * name would stand in for it, so .../projects/?rest=widget would draw the
+	 * page the Go route answers Not found for.
 	 */
 	static function asked() {
-		$under = ltrim(Task\Project::PAGE, "/");
-		$path = Task\Route::path();
+		$path = Task\Route::unscoped("/" . Task\Route::path());
+		$under = Task\Project::SETTINGS . "/";
 		$rest = substr($path, strlen($under));
 
 		return trim($rest, "/");

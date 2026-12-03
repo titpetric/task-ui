@@ -12,9 +12,9 @@
 			<div class="user-menu">
 				<div class="who"><b>{data.user.name}</b><span>{data.user.role}</span></div>
 				<a href="{data.base}/users/{data.user.name}"><i class="ic ic-users" aria-hidden="true"></i>Profile</a>
-				<a href="{data.base}/keys"><i class="ic ic-key" aria-hidden="true"></i>SSH keys</a>
+				<a href="{data.base}/users/{data.user.name}/settings"><i class="ic ic-settings" aria-hidden="true"></i>Your settings</a>
 				{if $data.settings}
-				<a href="{data.base}/settings"><i class="ic ic-settings" aria-hidden="true"></i>Settings</a>
+				<a href="{data.base}/settings"><i class="ic ic-server" aria-hidden="true"></i>Instance settings</a>
 				{/if}
 				<form method="post" action="/logout"><button type="submit"><i class="ic ic-logout" aria-hidden="true"></i>Logout</button></form>
 			</div>

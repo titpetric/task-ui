@@ -10,8 +10,8 @@ namespace Task;
 // only what the instance keeps about it, and a directory somebody made by
 // hand is a project with no row at all.
 class Project {
-	/** PAGE is the Projects step of the settings, which every project's page hangs under. */
-	const PAGE = "/settings/projects";
+	/** SETTINGS starts the settings page of a workspace's projects. */
+	const SETTINGS = "/settings/projects";
 
 	/**
 	 * PULL is the job Pull now runs: the pull of the atkins skill git, as
@@ -43,18 +43,51 @@ class Project {
 	}
 
 	/**
-	 * crumbs is the trail above a page of one project: the settings, the
-	 * projects, the folder itself and the page being read.
+	 * crumbs is the trail above a page of one project: the workspace's
+	 * settings, the folder itself and the page being read.
 	 */
 	static function crumbs($id, $workspaces, $last) {
 		$href = Route::folderHref($id, $workspaces);
+		$space = self::workspace($id, $workspaces);
 
 		return [
-			["text" => "Settings", "href" => "/settings"],
-			["text" => Setup::PROJECTS, "href" => self::PAGE],
+			["text" => Setup::PROJECTS, "href" => self::settingsPath($space)],
 			["text" => $id, "href" => $href],
 			["text" => $last, "href" => ""],
 		];
+	}
+
+	/** workspace is the workspace a project's folder belongs to, internal at the root. */
+	static function workspace($id, $workspaces) {
+		$parts = explode("/", $id);
+
+		return count($parts) > 1 && in_array($parts[0], $workspaces, true) ? $parts[0] : Route::INTERNAL;
+	}
+
+	/** settingsPath is the settings page of the workspace a project belongs to. */
+	static function settingsPath($space) {
+		return "/w/" . $space . self::SETTINGS;
+	}
+
+	/**
+	 * path is the settings page of one project, which the workspace names and
+	 * the folder answers to inside it.
+	 */
+	static function path($id, $workspaces) {
+		$space = self::workspace($id, $workspaces);
+		$rest = $space === Route::INTERNAL ? $id : substr($id, strlen($space) + 1);
+
+		return self::settingsPath($space) . "/" . $rest;
+	}
+
+	/** href is the whole link of a project's settings page. */
+	static function href($id, $workspaces) {
+		return Route::href(self::path($id, $workspaces));
+	}
+
+	/** newHref is the form that adds a project to a workspace. */
+	static function newHref($space) {
+		return Route::href(self::settingsPath($space) . "/new");
 	}
 
 	/**
@@ -307,7 +340,7 @@ class Project {
 		$menu = new Menu("Actions on " . $id);
 		$href = Route::folderHref($id, $chrome->workspaces());
 		$menu->item("folder-open", "Open", ["href" => Route::href($href)]);
-		$menu->item("edit", "Edit project", ["href" => Route::href(self::PAGE . "/" . $id)]);
+		$menu->item("edit", "Edit project", ["href" => self::href($id, $chrome->workspaces())]);
 
 		if ($manage && $pull !== null) {
 			$menu->item("download", "Pull now", self::pulls($id, $pull));

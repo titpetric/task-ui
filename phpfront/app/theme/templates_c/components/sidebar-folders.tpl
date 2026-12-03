@@ -100,10 +100,11 @@
 
 <?php } }else{?>
 
-				<div class="empty">No folders yet. <?php if($_v['chrome']['can']['project/edit']){?>
+				<div class="empty">No folders yet. <?php if($_v['chrome']['can']['project/edit'] && $_v['chrome']['workspace']){?>
 <a href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
+/w/<?php echo htmlspecialchars($_v['chrome']['workspace'], ENT_QUOTES);?>
 /settings/projects/new">Add a git repository</a><?php }else{?>
-Add a git repository in Settings<?php }?>. Put a folder with jobs under the root.</div>
+Add a git repository in the workspace's settings<?php }?>. Put a folder with jobs under the root.</div>
 <?php }?>
 				<div class="empty" data-workspace-empty<?php if($_v['chrome']['workspacePicker']['selected'] && $_v['chrome']['workspacePicker']['selected']['projects'] > 0){?>
  hidden<?php }?>>No projects in this workspace.</div>

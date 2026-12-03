@@ -33,21 +33,19 @@ class Workspace {
 		return "No workspace named " . $folder . ".";
 	}
 
-	/**
-	 * crumbs is the trail above a page of one workspace: the settings, the
-	 * workspaces, the workspace itself and the page being read.
-	 *
-	 * The default workspace is Internal in a crumb and internal everywhere
-	 * else, which Route::crumbName says; $last has no link, as the last crumb
-	 * of any trail has none.
-	 */
-	static function crumbs($folder, $last) {
-		return [
-			["text" => "Settings", "href" => "/settings"],
-			["text" => Setup::WORKSPACES, "href" => self::PAGE],
-			["text" => Route::crumbName($folder), "href" => self::PAGE . "/" . $folder],
-			["text" => $last, "href" => ""],
-		];
+	/** pageHref is the settings page of one workspace. */
+	static function pageHref($folder) {
+		return Route::href("/w/" . $folder . "/settings");
+	}
+
+	/** secretsHref is the secrets page of one workspace. */
+	static function secretsHref($folder) {
+		return Route::href("/w/" . $folder . "/settings/secrets");
+	}
+
+	/** keysHref is the keys block of one workspace's settings. */
+	static function keysHref($folder) {
+		return self::pageHref($folder) . "#keys";
 	}
 
 	/** folders is the folder of every named workspace, in the sidebar's order. */

@@ -104,32 +104,11 @@ class Setup {
 				"rule" => "user/view",
 			],
 			[
-				"name" => self::WORKFLOWS,
-				"href" => Route::href("/workflows"),
-				"icon" => "flow",
-				"desc" => "Chains of jobs, by hand, schedule or webhook.",
-				"rule" => "workflow/view",
-			],
-			[
 				"name" => self::WORKSPACES,
 				"href" => "/settings/workspaces",
 				"icon" => "folder-open",
 				"desc" => "Directories that hold projects and their tooling.",
 				"rule" => "workspace/view",
-			],
-			[
-				"name" => self::PROJECTS,
-				"href" => "/settings/projects",
-				"icon" => "folder",
-				"desc" => "Git checkouts under the root, pulled before each run.",
-				"rule" => "project/view",
-			],
-			[
-				"name" => self::SIDEBAR,
-				"href" => "/settings/sidebar",
-				"icon" => "grip",
-				"desc" => "The order of the sidebar, and what it leaves out.",
-				"rule" => "",
 			],
 		];
 	}

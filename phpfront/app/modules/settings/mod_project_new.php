@@ -1,6 +1,6 @@
 <?php
 
-// @route GET /settings/projects/new
+// @route GET /w/{workspace}/settings/projects/new
 
 require "ext/autoload.php";
 
@@ -55,24 +55,25 @@ class mod_project_new implements Module {
 			return;
 		}
 
+		if ($chrome->requireWorkspace($view) === null) {
+			return;
+		}
+
+		$space = Task\WorkspaceNav::asked();
 		$chrome->heading(self::TITLE, [
-			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::PROJECTS, "href" => Task\Project::PAGE],
+			["text" => Task\Setup::PROJECTS, "href" => Task\Project::settingsPath($space)],
 			["text" => self::TITLE, "href" => ""],
 		]);
 
 		$workspaces = new Task\Workspace($chrome->db);
 		$rows = $workspaces->all();
-		$chosen = Task\Route::input("workspace");
-		$back = self::back($chosen);
-		$steps = Task\Setup::steps($chrome, Task\Setup::PROJECTS);
+		$back = Task\Route::href(Task\Project::settingsPath($space));
 		$view->page([
 			"head" => $this->head(),
-			"options" => self::options($rows, $chosen),
-			"back" => Task\Route::linked($back),
+			"options" => self::options($rows, $space),
+			"back" => $back,
 			"next" => $back . self::NOTICE,
 			"recursive" => ["id" => self::FIELD, "checked" => true],
-			"trail" => Task\Setup::trail($steps),
 		], "project_new.tpl");
 	}
 
@@ -81,24 +82,6 @@ class mod_project_new implements Module {
 		$head = new Task\Head(self::TITLE, self::LEAD);
 
 		return $head->data();
-	}
-
-	/**
-	 * back is where Cancel goes and where the form goes when it worked: the
-	 * workspace the page was opened for, else the projects.
-	 *
-	 * The workspace is the query value as it arrived, which is not a folder
-	 * the page read: a name nothing answers to is a link to a page that is
-	 * not there, the way the Go page links it. Cancel carries it escaped as a
-	 * link and data-next carries it as it is, which is what the two attributes
-	 * of the Go markup hold: one is a link to html/template and one is not.
-	 */
-	static function back($chosen) {
-		if ($chosen === "") {
-			return Task\Route::href(Task\Project::PAGE);
-		}
-
-		return Task\Route::href(Task\Workspace::PAGE . "/" . $chosen);
 	}
 
 	/**

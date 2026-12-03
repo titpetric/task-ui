@@ -42,11 +42,12 @@
 /users/<?php echo htmlspecialchars($_v['data']['user']['name'], ENT_QUOTES);?>
 "><i class="ic ic-users" aria-hidden="true"></i>Profile</a>
 				<a href="<?php echo htmlspecialchars($_v['data']['base'], ENT_QUOTES);?>
-/keys"><i class="ic ic-key" aria-hidden="true"></i>SSH keys</a>
+/users/<?php echo htmlspecialchars($_v['data']['user']['name'], ENT_QUOTES);?>
+/settings"><i class="ic ic-settings" aria-hidden="true"></i>Your settings</a>
 				<?php if($_v['data']['settings']){?>
 
 				<a href="<?php echo htmlspecialchars($_v['data']['base'], ENT_QUOTES);?>
-/settings"><i class="ic ic-settings" aria-hidden="true"></i>Settings</a>
+/settings"><i class="ic ic-server" aria-hidden="true"></i>Instance settings</a>
 				<?php }?>
 				<form method="post" action="/logout"><button type="submit"><i class="ic ic-logout" aria-hidden="true"></i>Logout</button></form>
 			</div>

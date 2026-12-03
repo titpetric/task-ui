@@ -179,7 +179,7 @@ class mod_keys implements Module {
 	function workspace($row, $keys) {
 		$folder = $row->getFolder();
 		$title = $row->getTitle();
-		$base = "/settings/workspaces/" . $folder;
+		$base = Task\Workspace::pageHref($folder);
 		$scope = Task\Workspace::SCOPE . $row->getId();
 		$ssh = [];
 
@@ -191,7 +191,7 @@ class mod_keys implements Module {
 			$name = $key["name"];
 			$ssh[] = [
 				"name" => $name,
-				"href" => Task\Route::href($base . "/keys#key-" . $name),
+				"href" => $base . "#key-" . $name,
 				"title" => $name . ", to every run of " . $folder,
 			];
 		}
@@ -200,9 +200,9 @@ class mod_keys implements Module {
 			"folder" => $folder,
 			"title" => $title === "" ? $folder : $title,
 			"badge" => $title !== "" && $title !== $folder ? $folder : "",
-			"href" => Task\Route::href($base),
-			"keysHref" => Task\Route::href($base . "#keys"),
-			"secretsHref" => Task\Route::href("/settings/secrets?workspace=" . $folder),
+			"href" => $base,
+			"keysHref" => Task\Workspace::keysHref($folder),
+			"secretsHref" => Task\Workspace::secretsHref($folder),
 			"projects" => "",
 			"secrets" => 0,
 			"ssh" => $ssh,

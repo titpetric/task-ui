@@ -34,8 +34,8 @@ class mod_telemetry implements Module {
 	/** PAGE is this page, which the form returns to. */
 	const PAGE = "/settings/telemetry";
 
-	/** MODULES is the step that lists what a module page is. */
-	const MODULES = "/settings/sidebar";
+	/** MODULES is the part of a reader's settings that lists what a module page is. */
+	const MODULES = "/settings#sidebar";
 
 	/** FAILED starts what the page answers when the stored options did not read. */
 	const FAILED = "reading the telemetry settings failed: ";
@@ -84,7 +84,7 @@ class mod_telemetry implements Module {
 		// this application, so its path carries no prefix.
 		$path = Task\Row::text($opts, "path");
 		$admin = Task\User::admin($chrome->user) && Task\Row::flag($opts, "wired");
-		$head = new Task\Head(Task\Setup::TELEMETRY, self::lead($admin));
+		$head = new Task\Head(Task\Setup::TELEMETRY, self::lead($admin, $chrome->name()));
 		$buttons = new Task\Buttons;
 		$buttons->item("", self::DASHBOARD, ["href" => $path, "title" => self::TRACES]);
 		$head->buttons($buttons->data());
@@ -118,8 +118,9 @@ class mod_telemetry implements Module {
 	 * the template: a template writes the newline that sits before a tag, so a
 	 * sentence cut across branches arrives cut. See docs/phpfront.md.
 	 */
-	static function lead($admin) {
-		$said = sprintf(self::LEAD, Task\Route::href(self::MODULES));
+	static function lead($admin, $name) {
+		$module = $name === "" ? "" : Task\Route::href("/users/" . $name . self::MODULES);
+		$said = sprintf(self::LEAD, $module);
 
 		return $admin ? $said : $said . self::CHANGES;
 	}

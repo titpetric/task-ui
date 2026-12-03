@@ -58,6 +58,11 @@
 <section class="block" id="projects">
 {eval $data_block = $data.block}{include components/block-head.tpl}{eval $data_projects = $data.table}{if $data_projects.rows}{include components/project-table.tpl}
 {/if}</section>
+<section class="block" id="secrets">
+	<h3>Secrets <small class="mono-break">only this workspace's runs</small></h3>
+	<p class="dim">Variables that reach the runs of {data.settings.dir}: the workspace's own, its folders' and the ones every run gets. {data.secrets.count} reach it now.</p>
+	<a class="btn" href="{data.secrets.href}">Open secrets</a>
+</section>
 {if $data.keys}{eval $keys = $data.keys}
 <section class="block workspace-keys" id="keys">
 {eval $data_block = $keys.block}{include components/block-head.tpl}{if $keys.rows}	<p class="dim">A key goes to every run in the workspace, through the run's ssh agent.</p>

@@ -27,7 +27,7 @@ class mod_workspace_new implements Module {
 	 * fills the folder of: the API answers the row and `{folder}` is the field
 	 * of it the link takes.
 	 */
-	const NEXT = "/settings/workspaces/{folder}?notice=Workspace+added";
+	const NEXT = "/w/{folder}/settings?notice=Workspace+added";
 
 	/** RECURSIVE is the id of the Recursive toggle, which its label points at. */
 	const RECURSIVE = "w-recursive";

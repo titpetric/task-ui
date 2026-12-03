@@ -112,9 +112,27 @@
   // pageHref is a main page's link in the workspace being read.
   function pageHref(path) {
     if (workspace === "") return mount() + path;
-    if (path === "/") return mount() + "/w/" + encodeURIComponent(workspace);
-    return mount() + "/w/" + encodeURIComponent(workspace) + path;
+    return workspaceHref(workspace, path === "/" ? "" : path);
   }
+
+  // workspaceHref is a page's link in a named workspace.
+  function workspaceHref(folder, path) {
+    return mount() + "/w/" + encodeURIComponent(folder) + path;
+  }
+
+  // Picking a workspace stores it for the pages that name none, then opens
+  // it. The link carries the page, so it works without the script.
+  document.addEventListener("click", function (event) {
+    var pick = event.target.closest(".workspace-option");
+    if (!pick || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    var match = /\/w\/([^\/?#]+)/.exec(pick.getAttribute("href") || "");
+    if (!match) return;
+    event.preventDefault();
+    var href = pick.href;
+    api("PUT", "/api/me/settings", { workspace: decodeURIComponent(match[1]) }).then(function () {
+      window.location.href = href;
+    });
+  });
 
   // folderHref returns the path of a folder's page, as Page.Href does: a
   // folder of a named workspace by its ID, a project at the root under
@@ -1102,7 +1120,7 @@
     if (pick.value === pick.dataset.moveFrom) {
       delete form.dataset.confirm;
       delete form.dataset.confirmOk;
-      form.dataset.next = mount() + "/settings/projects?notice=Project+saved";
+      form.dataset.next = "reload";
       return;
     }
     var last = id.slice(id.lastIndexOf("/") + 1);
@@ -1111,7 +1129,7 @@
     form.dataset.confirm = "Move " + id + " to " + to + "? The checkout, the project and the users' folder access move with it; earlier runs stay under " + id + ". " +
       (left ? "These still point to " + id + " and won't move: " + left + "." : "Nothing else points to " + id + ".");
     form.dataset.confirmOk = "Move";
-    form.dataset.next = mount() + "/settings/projects?notice=" + encodeURIComponent("Moved to " + to);
+    form.dataset.next = workspaceHref(pick.value, "/settings?notice=" + encodeURIComponent("Moved to " + to));
   });
 
   // The algorithm of a new key carries its size: the bits field takes

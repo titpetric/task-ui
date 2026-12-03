@@ -1,6 +1,7 @@
 <?php
 
 // @route GET /settings/secrets
+// @route GET /w/{workspace}/settings/secrets
 
 require "ext/autoload.php";
 
@@ -80,10 +81,27 @@ class mod_secrets implements Module {
 			return;
 		}
 
-		$chrome->heading(Task\Setup::SECRETS, [
-			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::SECRETS, "href" => ""],
-		]);
+		// A page under /w/ is one workspace's variables: its own, its
+		// folders' and the ones every run gets. The instance page keeps the
+		// variables that reach no workspace at all.
+		$only = Task\WorkspaceNav::asked();
+
+		if ($only !== "") {
+			if ($chrome->requireWorkspace($view) === null) {
+				return;
+			}
+
+			$chrome->heading(Task\Setup::SECRETS, [
+				["text" => Task\Route::crumbName($only), "href" => Task\Route::scoped("/")],
+				["text" => "Settings", "href" => Task\Workspace::pageHref($only)],
+				["text" => Task\Setup::SECRETS, "href" => ""],
+			]);
+		} else {
+			$chrome->heading(Task\Setup::SECRETS, [
+				["text" => "Settings", "href" => "/settings"],
+				["text" => Task\Setup::SECRETS, "href" => ""],
+			]);
+		}
 
 		$secrets = new Task\Secret($chrome->db);
 		$workspaces = new Task\Workspace($chrome->db);
@@ -91,15 +109,10 @@ class mod_secrets implements Module {
 		$titles = Task\Secret::titles($rows);
 		$found = $secrets->all();
 
-		// ?workspace= draws what reaches one workspace: the variables of every
-		// workspace, its own and its folders'. The filter is the name itself
-		// and not a row, as the Go page takes it: a name that names no
-		// workspace keeps the variables of every workspace and nothing else.
-		$only = Task\Route::input("workspace");
-
 		if ($only !== "") {
-			$folders = $workspaces->folders();
-			$found = Task\Secret::reaching($found, $only, $folders);
+			$found = Task\Secret::reaching($found, $only, $workspaces->folders());
+		} else {
+			$found = self::instanceOnly($found, $workspaces->folders());
 		}
 
 		$vault = Task\Host::variables();
@@ -135,6 +148,19 @@ class mod_secrets implements Module {
 			],
 			"trail" => Task\Setup::trail($steps),
 		], "secrets.tpl");
+	}
+
+	/** instanceOnly is the variables that reach no workspace: the scope all. */
+	static function instanceOnly($found, $folders) {
+		$out = [];
+
+		foreach ($found as $secret) {
+			if (Task\Workspace::of($secret->getScope(), $folders) === "") {
+				$out[] = $secret;
+			}
+		}
+
+		return $out;
 	}
 
 	/**

@@ -1,6 +1,6 @@
 <?php
 
-// @route GET /settings/workspaces/{folder}
+// @route GET /w/{workspace}/settings
 
 require "ext/autoload.php";
 
@@ -8,16 +8,17 @@ require "ext/autoload.php";
 // an alias and leaves the import behind, so a file writes what the formatter
 // would leave.
 
-// mod_workspace_edit is one workspace: its settings, the home its runs get as
-// HOME, the projects under its src and the SSH keys of every run in it.
+// mod_workspace_settings is one workspace's own settings: its name and hours,
+// the home its runs get as HOME, the projects under its src and the SSH keys
+// of every run in it.
 //
 // The page reads and does not write. Save puts the settings to the API, the
 // home dialog clones a repository into the home through it, Remove empties
 // the home, Export downloads a bundle and Delete removes the workspace; each
 // gates the change again.
-class mod_workspace_edit implements Module {
+class mod_workspace_settings implements Module {
 	/** CRUMB is the last step of the trail. */
-	const CRUMB = "Edit";
+	const CRUMB = "Settings";
 
 	/** LEAD is the sentence under the heading, as HTML: what the page holds. */
 	const LEAD = "The workspace's settings, its home repository, its projects and the SSH keys its runs get. The workspace holds its home, the <code>HOME</code> of its runs, and its projects side by side under <code>src/</code>; its folder stays as added.";
@@ -96,7 +97,11 @@ class mod_workspace_edit implements Module {
 			return;
 		}
 
-		$asked = Task\Route::param("folder");
+		if ($chrome->requireWorkspace($view) === null) {
+			return;
+		}
+
+		$asked = Task\WorkspaceNav::asked();
 		$workspaces = new Task\Workspace($chrome->db);
 		$row = $workspaces->row($asked);
 
@@ -108,13 +113,11 @@ class mod_workspace_edit implements Module {
 
 		$folder = Task\Row::text($row, "folder");
 		$named = $chrome->workspaces();
-		$title = "Edit " . $folder;
-		$here = Task\Workspace::PAGE . "/" . $folder;
+		$title = "Settings";
+		$here = self::here($folder);
 		$href = Task\Route::folderHref($folder, $named);
 		$chrome->heading($title, [
-			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::WORKSPACES, "href" => Task\Workspace::PAGE],
-			["text" => Task\Route::crumbName($folder), "href" => $href],
+			["text" => Task\Route::crumbName($folder), "href" => Task\Route::scoped("/")],
 			["text" => self::CRUMB, "href" => ""],
 		]);
 		$chrome->asks($folder);
@@ -135,7 +138,6 @@ class mod_workspace_edit implements Module {
 		$keys = Task\Key::ofWorkspace($keyfolder["keys"], Task\Row::text($row, "id"));
 		$edit = $chrome->allowed("workspace/edit");
 		$admin = Task\User::admin($chrome->user);
-		$steps = Task\Setup::steps($chrome, Task\Setup::WORKSPACES);
 		$view->page([
 			"head" => $this->head($chrome, $folder, $title, $ids, $found, $href, $dir !== "" && $admin),
 			"settings" => $this->settings($row, $folder, $root),
@@ -143,10 +145,15 @@ class mod_workspace_edit implements Module {
 			"block" => $this->block($chrome, $folder, $inside),
 			"table" => Task\Project::table($chrome, $inside, $spaces, self::RELOAD, true),
 			"keys" => $dir === "" ? [] : $this->keys($chrome, $keys, $here, $folder, $edit && $dir !== ""),
+			"secrets" => ["href" => Task\Workspace::secretsHref($folder), "count" => $found],
 			"dialogs" => $edit && $dir !== "" ? Task\Key::wsDialogs($folder, $dir, $here) : [],
 			"export" => $dir === "" ? "" : $folder,
-			"trail" => Task\Setup::trail($steps),
-		], "workspace_edit.tpl");
+		], "workspace_settings.tpl");
+	}
+
+	/** here is the page's own link, which a form returns to. */
+	static function here($folder) {
+		return "/w/" . $folder . "/settings";
 	}
 
 	/** dirs is the directory of each entry, which the measure of them is asked for. */
@@ -194,7 +201,7 @@ class mod_workspace_edit implements Module {
 	function menu($chrome, $folder, $ids, $found, $href) {
 		$menu = new Task\Menu("Actions on " . $folder);
 		$deletes = $chrome->allowed("workspace/delete");
-		$secrets = Task\Route::href(Task\Place::SECRETS) . "?workspace=" . Task\Route::queryEscape($folder);
+		$secrets = Task\Workspace::secretsHref($folder);
 		$menu->item("folder-open", "Open", ["href" => Task\Route::href($href)]);
 		$menu->when($deletes && $found > 0, "secret", Task\Workspace::blocked($found), ["href" => $secrets]);
 		$menu->whenDanger($deletes && $found === 0, "trash", "Delete", [
@@ -217,7 +224,7 @@ class mod_workspace_edit implements Module {
 	 */
 	function settings($row, $folder, $root) {
 		$limit = Task\Row::number($row, "sidebar_limit");
-		$page = Task\Workspace::PAGE . "/" . $folder;
+		$page = self::here($folder);
 
 		return [
 			"dir" => self::where($root, $folder),
@@ -228,7 +235,7 @@ class mod_workspace_edit implements Module {
 			"recursive" => ["id" => self::RECURSIVE, "checked" => !Task\Row::flag($row, "shallow")],
 			"limit" => $limit > 0 ? $limit : "",
 			"hours" => Task\Row::text($row, "hours"),
-			"cancel" => Task\Route::href(Task\Workspace::PAGE),
+			"cancel" => Task\Route::href("/"),
 		];
 	}
 
@@ -276,7 +283,7 @@ class mod_workspace_edit implements Module {
 			"edit" => $edit,
 			"clone" => $empty ? "Clone" : "Replace",
 			"action" => "/api/workspaces/" . $folder . "/home",
-			"next" => Task\Workspace::PAGE . "/" . $folder . self::CLONED,
+			"next" => self::here($folder) . self::CLONED,
 		];
 	}
 
@@ -299,7 +306,7 @@ class mod_workspace_edit implements Module {
 	 */
 	function homeBlock($folder, $id, $pull, $empty, $edit) {
 		$buttons = new Task\Buttons(true);
-		$page = Task\Workspace::PAGE . "/" . $folder;
+		$page = self::here($folder);
 		$asks = "Remove the home repository of " . $folder . "? Its checkout goes, and the home becomes an empty directory. Runs keep HOME there.";
 
 		if ($pull !== null) {
@@ -331,7 +338,7 @@ class mod_workspace_edit implements Module {
 		$note = $folder === Task\Route::INTERNAL ? self::ROOT_NOTE : "inside " . $folder . "/src/";
 		$empty = count($inside) === 0 ? "No projects in " . $folder . " yet." : "";
 		$buttons = new Task\Buttons(true);
-		$href = Task\Route::href(Task\Place::PROJECTS . "/new") . "?workspace=" . Task\Route::queryEscape($folder);
+		$href = Task\Project::newHref($folder);
 		$sync = $chrome->allowed("integration/edit") && Task\Sidebar::configured("forgejo");
 		$buttons->when($chrome->allowed("project/edit"), "plus", "Add project", ["href" => $href]);
 		$buttons->when($sync, "rotate", "Sync", [
@@ -375,6 +382,6 @@ class mod_workspace_edit implements Module {
 // under the http SAPI and a fixture does not, so a fixture requires this file
 // for the class and nothing answers.
 if (PHP_SAPI === "http") {
-	$mod = new mod_workspace_edit;
+	$mod = new mod_workspace_settings;
 	$mod->serve();
 }

@@ -148,14 +148,11 @@ class mod_workspaces implements Module {
 	 * keys and the variables that reach it.
 	 */
 	function links($folder, $named) {
-		$page = Task\Workspace::PAGE . "/" . $folder;
-		$escaped = Task\Route::queryEscape($folder);
-
 		return [
 			"href" => Task\Route::href(Task\Route::folderHref($folder, $named)),
-			"edit" => Task\Route::href($page),
-			"keys" => Task\Route::href($page . "/keys"),
-			"secrets" => Task\Route::href(Task\Place::SECRETS) . "?workspace=" . $escaped,
+			"edit" => Task\Workspace::pageHref($folder),
+			"keys" => Task\Workspace::keysHref($folder),
+			"secrets" => Task\Workspace::secretsHref($folder),
 		];
 	}
 

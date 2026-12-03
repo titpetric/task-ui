@@ -78,7 +78,7 @@ class WorkspaceNav {
 		foreach ($store->all() as $row) {
 			$folder = Row::text($row, "folder");
 
-			if (User::sees($this->user, $folder)) {
+			if (self::visible($this->user, $folder)) {
 				$out[] = $folder;
 			}
 		}
@@ -93,10 +93,28 @@ class WorkspaceNav {
 		$store = new Workspace($this->db);
 		$row = $store->row($folder);
 
-		if ($row === null || !User::sees($this->user, Row::text($row, "folder"))) {
+		if ($row === null || !self::visible($this->user, Row::text($row, "folder"))) {
 			return null;
 		}
 
 		return $row;
+	}
+
+	/**
+	 * visible reports whether a user may see a workspace: the folder itself, or
+	 * a folder of it, which is what a reader restricted to one project holds.
+	 */
+	static function visible($user, $folder) {
+		if (User::sees($user, $folder)) {
+			return true;
+		}
+
+		foreach (User::folders($user) as $seen) {
+			if (strpos($seen, $folder . "/") === 0) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 }

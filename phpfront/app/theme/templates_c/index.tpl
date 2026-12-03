@@ -88,11 +88,12 @@ view<?php }?>">
 /users/<?php echo htmlspecialchars($_v['data']['user']['name'], ENT_QUOTES);?>
 "><i class="ic ic-users" aria-hidden="true"></i>Profile</a>
 				<a href="<?php echo htmlspecialchars($_v['data']['base'], ENT_QUOTES);?>
-/keys"><i class="ic ic-key" aria-hidden="true"></i>SSH keys</a>
+/users/<?php echo htmlspecialchars($_v['data']['user']['name'], ENT_QUOTES);?>
+/settings"><i class="ic ic-settings" aria-hidden="true"></i>Your settings</a>
 				<?php if($_v['data']['settings']){?>
 
 				<a href="<?php echo htmlspecialchars($_v['data']['base'], ENT_QUOTES);?>
-/settings"><i class="ic ic-settings" aria-hidden="true"></i>Settings</a>
+/settings"><i class="ic ic-server" aria-hidden="true"></i>Instance settings</a>
 				<?php }?>
 				<form method="post" action="/logout"><button type="submit"><i class="ic ic-logout" aria-hidden="true"></i>Logout</button></form>
 			</div>
@@ -316,10 +317,11 @@ active<?php }?>"><i class="ic ic-<?php echo htmlspecialchars($_v['item']['icon']
 
 <?php } }else{?>
 
-				<div class="empty">No folders yet. <?php if($_v['chrome']['can']['project/edit']){?>
+				<div class="empty">No folders yet. <?php if($_v['chrome']['can']['project/edit'] && $_v['chrome']['workspace']){?>
 <a href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
+/w/<?php echo htmlspecialchars($_v['chrome']['workspace'], ENT_QUOTES);?>
 /settings/projects/new">Add a git repository</a><?php }else{?>
-Add a git repository in Settings<?php }?>. Put a folder with jobs under the root.</div>
+Add a git repository in the workspace's settings<?php }?>. Put a folder with jobs under the root.</div>
 <?php }?>
 				<div class="empty" data-workspace-empty<?php if($_v['chrome']['workspacePicker']['selected'] && $_v['chrome']['workspacePicker']['selected']['projects'] > 0){?>
  hidden<?php }?>>No projects in this workspace.</div>

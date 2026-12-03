@@ -99,10 +99,6 @@ class Chrome {
 		$this->workspace = $folder;
 		Route::workspace($folder);
 
-		if (WorkspaceNav::asked() === $folder) {
-			$nav->remember($folder);
-		}
-
 		return $folder;
 	}
 
