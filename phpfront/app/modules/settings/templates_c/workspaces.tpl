@@ -161,19 +161,13 @@
 " title="<?php echo htmlspecialchars($_v['row']['names'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['row']['projects'], ENT_QUOTES);?>
 </a><?php }else{?>
-<span class="faint">none</span><?php if($_v['row']['adds']){?>
- <a href="<?php echo htmlspecialchars($_v['row']['add'], ENT_QUOTES);?>
-" aria-label="Add a project to <?php echo htmlspecialchars($_v['row']['folder'], ENT_QUOTES);?>
-">add</a><?php }?><?php }?></td>
+<span class="faint">none</span><?php }?></td>
 				<td class="hide-sm num"><?php if($_v['row']['secrets']){?>
 <a href="<?php echo htmlspecialchars($_v['row']['variables'], ENT_QUOTES);?>
 " title="<?php echo htmlspecialchars($_v['row']['blocked'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['row']['secrets'], ENT_QUOTES);?>
 </a><?php }else{?>
-<span class="faint">none</span><?php if($_v['row']['addsSecret']){?>
- <a href="<?php echo htmlspecialchars($_v['row']['variables'], ENT_QUOTES);?>
-" aria-label="Add a secret to <?php echo htmlspecialchars($_v['row']['folder'], ENT_QUOTES);?>
-">add</a><?php }?><?php }?></td>
+<span class="faint">none</span><?php }?></td>
 				<td class="actions"><?php $_v['data_menu'] = $_v['row']['menu']; if(!$_v['data_menu']['empty']){?>
 <details class="more-menu">
 	<summary class="btn-icon" aria-haspopup="menu" aria-expanded="false" title="<?php echo htmlspecialchars($_v['data_menu']['label'], ENT_QUOTES);?>
@@ -219,7 +213,7 @@
 </td>
 			</tr>
 <?php }?><?php if(!$_v['data']['rows']){?>
-			<tr class="empty"><td colspan="6">No workspaces yet. Add one, with its home from a git repository, then clone projects into it with Add project.</td></tr>
+			<tr class="empty"><td colspan="6">No workspaces yet. Add one, with its home from a git repository; its projects are added from its settings page.</td></tr>
 <?php }?>		</tbody>
 	</table>
 	</div>

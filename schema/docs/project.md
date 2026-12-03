@@ -18,3 +18,4 @@ Project.
 | updated_at     | datetime |     | Updated At     |
 | shallow        | boolean  |     | Shallow        |
 | sidebar_hidden | boolean  |     | Sidebar Hidden |
+| workspace_id   | varchar  | MUL | Workspace ID   |

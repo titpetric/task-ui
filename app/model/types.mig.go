@@ -1573,6 +1573,9 @@ type Project struct {
 
 	// Sidebar Hidden
 	SidebarHidden bool `db:"sidebar_hidden" json:"sidebar_hidden"`
+
+	// Workspace ID
+	WorkspaceID string `db:"workspace_id" json:"workspace_id"`
 }
 
 // GetID will return the value of ID.
@@ -1659,11 +1662,17 @@ func (p *Project) GetSidebarHidden() bool { return p.SidebarHidden }
 // SetSidebarHidden sets SidebarHidden to the provided value.
 func (p *Project) SetSidebarHidden(val bool) { p.SidebarHidden = val }
 
+// GetWorkspaceID will return the value of WorkspaceID.
+func (p *Project) GetWorkspaceID() string { return p.WorkspaceID }
+
+// SetWorkspaceID sets WorkspaceID to the provided value.
+func (p *Project) SetWorkspaceID(val string) { p.WorkspaceID = val }
+
 // ProjectTable is the name of the table in the DB.
 const ProjectTable = "`project`"
 
 // ProjectFields is a list of all columns in the DB table.
-var ProjectFields = []string{"id", "folder", "title", "description", "source_url", "branch", "allow", "commands", "sources", "job_allow", "created_at", "updated_at", "shallow", "sidebar_hidden"}
+var ProjectFields = []string{"id", "folder", "title", "description", "source_url", "branch", "allow", "commands", "sources", "job_allow", "created_at", "updated_at", "shallow", "sidebar_hidden", "workspace_id"}
 
 // ProjectPrimaryFields are the primary key fields in the DB table.
 var ProjectPrimaryFields = []string{"id"}

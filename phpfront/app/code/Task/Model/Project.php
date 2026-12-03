@@ -25,6 +25,7 @@ class Project {
 		"updated_at",
 		"shallow",
 		"sidebar_hidden",
+		"workspace_id",
 	];
 
 	/** primary is the primary key columns. */
@@ -60,6 +61,8 @@ class Project {
 	var $shallow = false;
 	/** Sidebar Hidden */
 	var $sidebar_hidden = false;
+	/** Workspace ID */
+	var $workspace_id = "";
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");
@@ -76,6 +79,7 @@ class Project {
 		$this->updated_at = \Task\Row::stamp($row, "updated_at");
 		$this->shallow = \Task\Row::flag($row, "shallow");
 		$this->sidebar_hidden = \Task\Row::flag($row, "sidebar_hidden");
+		$this->workspace_id = \Task\Row::text($row, "workspace_id");
 	}
 	/** getId is ID. */
 	function getId() {
@@ -228,6 +232,17 @@ class Project {
 	/** setSidebarHidden sets Sidebar Hidden. */
 	function setSidebarHidden($value) {
 		$this->sidebar_hidden = $value;
+
+		return $this;
+	}
+	/** getWorkspaceId is Workspace ID. */
+	function getWorkspaceId() {
+		return $this->workspace_id;
+	}
+
+	/** setWorkspaceId sets Workspace ID. */
+	function setWorkspaceId($value) {
+		$this->workspace_id = $value;
 
 		return $this;
 	}

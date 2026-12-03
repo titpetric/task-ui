@@ -88,6 +88,7 @@ Project
 | `updated_at`     | `timestamp` |         |
 | `shallow`        | `boolean`   |         |
 | `sidebar_hidden` | `boolean`   |         |
+| `workspace_id`   | `text`      | indexed |
 
 ### `run`
 

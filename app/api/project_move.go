@@ -101,6 +101,7 @@ func (h *Handlers) moveProject(w http.ResponseWriter, r *http.Request, project *
 		}
 	}
 	project.Folder = to
+	project.WorkspaceID = h.workspaceIDOf(ctx, to)
 	if err := h.saveProject(ctx, project); err != nil {
 		undo()
 		failErr(w, err)

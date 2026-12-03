@@ -956,6 +956,11 @@
       type: boolean
       comment: Sidebar Hidden
       datatype: boolean
+    - name: workspace_id
+      type: text
+      key: MUL
+      comment: Workspace ID
+      datatype: varchar
   indexes:
     - name: sqlite_autoindex_project_1
       columns:

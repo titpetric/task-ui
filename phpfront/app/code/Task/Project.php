@@ -232,27 +232,17 @@ class Project {
 
 	/**
 	 * block is the head of one group's block: its title, where its projects
-	 * are, the line for none, and Add project for a named workspace.
-	 *
-	 * The root's block offers none: the page's own button adds there, and the
-	 * form defaults to the first workspace the select lists.
+	 * are and the line for none. A project is added on its workspace's page.
 	 */
 	static function block($chrome, $group, $root) {
 		$workspace = $group["workspace"];
-		$buttons = new Buttons(true);
 		$found = count($group["entries"]);
-		$adds = $workspace !== Route::INTERNAL && $chrome->allowed("project/edit");
-
-		if ($adds) {
-			$href = Route::href(self::PAGE . "/new") . "?workspace=" . Route::queryEscape($workspace);
-			$buttons->item("plus", "Add project", ["href" => $href]);
-		}
 
 		return [
 			"title" => self::title($workspace),
 			"note" => self::note($workspace, $root),
 			"empty" => $found === 0 ? self::empty($workspace) : "",
-			"buttons" => $buttons->data(),
+			"buttons" => [],
 		];
 	}
 
@@ -264,11 +254,11 @@ class Project {
 	 * where a measure came back for them, and an instance with no meter draws
 	 * no column at all rather than an empty one.
 	 */
-	static function table($chrome, $entries, $spaces, $next) {
+	static function table($chrome, $entries, $spaces, $next, $manage) {
 		$rows = [];
 
 		foreach ($entries as $entry) {
-			$rows[] = self::entry($chrome, $entry, $spaces, $next);
+			$rows[] = self::entry($chrome, $entry, $spaces, $next, $manage);
 		}
 
 		return ["sized" => count($spaces) > 0, "rows" => $rows];
@@ -279,7 +269,7 @@ class Project {
 	 * pipeline reads, the checkout it is, what it takes on disk and its
 	 * [...].
 	 */
-	static function entry($chrome, $entry, $spaces, $next) {
+	static function entry($chrome, $entry, $spaces, $next, $manage) {
 		$id = Row::text($entry, "id");
 		$dir = Row::text($entry, "dir");
 		$space = isset($spaces[$dir]) ? $spaces[$dir] : [];
@@ -300,7 +290,7 @@ class Project {
 			"subject" => Row::text($entry, "subject"),
 			"ago" => $when === "" ? "" : Clock::ago($when),
 			"space" => Size::mini($space),
-			"menu" => self::menu($chrome, $entry, $pull, $next),
+			"menu" => self::menu($chrome, $entry, $pull, $next, $manage),
 		];
 	}
 
@@ -312,18 +302,18 @@ class Project {
 	 * anywhere, which is what a row's delete does: the row goes and the page
 	 * stays.
 	 */
-	static function menu($chrome, $entry, $pull, $next) {
+	static function menu($chrome, $entry, $pull, $next, $manage) {
 		$id = Row::text($entry, "id");
 		$menu = new Menu("Actions on " . $id);
 		$href = Route::folderHref($id, $chrome->workspaces());
 		$menu->item("folder-open", "Open", ["href" => Route::href($href)]);
 		$menu->item("edit", "Edit project", ["href" => Route::href(self::PAGE . "/" . $id)]);
 
-		if ($pull !== null) {
+		if ($manage && $pull !== null) {
 			$menu->item("download", "Pull now", self::pulls($id, $pull));
 		}
 
-		if (Row::flag($entry, "checkout") && $chrome->allowed("project/delete")) {
+		if ($manage && Row::flag($entry, "checkout") && $chrome->allowed("project/delete")) {
 			$menu->danger("trash", "Remove checkout", self::removes($entry, $next));
 		}
 

@@ -52,7 +52,6 @@ class mod_dashboard implements Module {
 
 		$head = new Task\Head("Dashboard");
 		$head->icon("grid");
-		$head->menu($this->add($chrome));
 
 		$tab = Task\Route::input("view");
 		$tab = in_array($tab, self::TABS, true) ? $tab : self::TABS[0];
@@ -107,28 +106,6 @@ class mod_dashboard implements Module {
 		}
 
 		return ["rows" => $out, "count" => count($out)];
-	}
-
-	/**
-	 * add is the head's menu: what the reader may create anywhere, in the
-	 * order of the setup, each behind the rule of the page that adds it.
-	 *
-	 * Adding a user also needs the instance to have a password file, which the
-	 * Go page gates on as well. It has one: the configuration fills the path
-	 * in where it is unset, so the flag is set on every instance that serves a
-	 * page and no binding carries it here.
-	 */
-	function add($chrome) {
-		$menu = new Task\Menu("Add a workspace, project, user, key, secret or workflow");
-		$menu->when($chrome->allowed("workspace/edit"), "folder-open", "Add workspace", ["href" => Task\Route::href("/settings/workspaces/new")]);
-		$menu->when($chrome->allowed("project/edit"), "folder", "Add project", ["href" => Task\Route::href("/settings/projects/new")]);
-		$menu->when($chrome->allowed("user/edit"), "users", "Add user", ["href" => Task\Route::href("/settings/users/new")]);
-		$menu->when($chrome->allowed("key/edit"), "key", "Generate key", ["href" => Task\Route::href("/settings/keys/generate")]);
-		$menu->when($chrome->allowed("key/edit"), "upload", "Upload key", ["href" => Task\Route::href("/settings/keys/upload")]);
-		$menu->when($chrome->allowed("secret/edit"), "secret", "Add secret", ["href" => Task\Route::href("/settings/secrets/new")]);
-		$menu->when($chrome->allowed("workflow/edit"), "flow", "Add workflow", ["href" => Task\Route::href("/workflows/new")]);
-
-		return $menu->data();
 	}
 
 	/** tabs is the two views, the one being read marked. */

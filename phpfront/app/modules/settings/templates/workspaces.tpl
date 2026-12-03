@@ -11,11 +11,11 @@
 				<td class="key nowrap"><a href="{row.href}"><i class="ic ic-folder-open" aria-hidden="true"></i> {row.folder}</a></td>
 				<td class="desc">{row.title}{if $row.description} <span class="faint">{row.description}</span>{/if}</td>
 				<td class="origin">{if $row.home}<span class="remote mono" title="{row.home}">{row.home}</span>{else}<span class="faint">empty</span>{/if}</td>
-				<td class="hide-sm num">{if $row.projects}<a href="{row.edit}" title="{row.names}">{row.projects}</a>{else}<span class="faint">none</span>{if $row.adds} <a href="{row.add}" aria-label="Add a project to {row.folder}">add</a>{/if}{/if}</td>
-				<td class="hide-sm num">{if $row.secrets}<a href="{row.variables}" title="{row.blocked}">{row.secrets}</a>{else}<span class="faint">none</span>{if $row.addsSecret} <a href="{row.variables}" aria-label="Add a secret to {row.folder}">add</a>{/if}{/if}</td>
+				<td class="hide-sm num">{if $row.projects}<a href="{row.edit}" title="{row.names}">{row.projects}</a>{else}<span class="faint">none</span>{/if}</td>
+				<td class="hide-sm num">{if $row.secrets}<a href="{row.variables}" title="{row.blocked}">{row.secrets}</a>{else}<span class="faint">none</span>{/if}</td>
 				<td class="actions">{eval $data_menu = $row.menu}{include components/menu.tpl}</td>
 			</tr>
-{/foreach}{if !$data.rows}			<tr class="empty"><td colspan="6">No workspaces yet. Add one, with its home from a git repository, then clone projects into it with Add project.</td></tr>
+{/foreach}{if !$data.rows}			<tr class="empty"><td colspan="6">No workspaces yet. Add one, with its home from a git repository; its projects are added from its settings page.</td></tr>
 {/if}		</tbody>
 	</table>
 	</div>

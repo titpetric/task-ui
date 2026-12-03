@@ -28,12 +28,6 @@ class mod_project_edit implements Module {
 	/** SAVED is where the form goes when the save worked. */
 	const SAVED = "?notice=Project+saved";
 
-	/** NOTICE is where Remove checkout goes, which says what went. */
-	const NOTICE = "?notice=";
-
-	/** REMOVED is what it says there, escaped into the query with the ID. */
-	const REMOVED = "Removed ";
-
 	/** FIELD is the id of the Recursive toggle, which its label names. */
 	const FIELD = "pe-recursive";
 
@@ -92,13 +86,12 @@ class mod_project_edit implements Module {
 		$projects = new Task\Project($chrome->db);
 		$workspaces = new Task\Workspace($chrome->db);
 		$row = $projects->row($id);
-		$checkout = Task\Host::checkout(Task\Host::folderDir($id, $named));
 		$users = $chrome->users->all();
 		$allow = Task\Text::items(Task\Row::text($row, "allow"));
 		$jobs = Task\Text::map(Task\Row::text($row, "job_allow"));
 		$steps = Task\Setup::steps($chrome, Task\Setup::PROJECTS);
 		$view->page([
-			"head" => $this->head($chrome, $id, $checkout),
+			"head" => $this->head($id),
 			"api" => "/api/projects/" . $id,
 			"next" => Task\Route::href(Task\Project::PAGE) . self::SAVED,
 			"back" => Task\Route::href(Task\Project::PAGE),
@@ -112,20 +105,9 @@ class mod_project_edit implements Module {
 		], "project_edit.tpl");
 	}
 
-	/**
-	 * head is the page head: the heading, the lead and the removal of the
-	 * checkout, which only a checkout that is there has.
-	 */
-	function head($chrome, $id, $checkout) {
+	/** head is the page head: the heading and the lead. */
+	function head($id) {
 		$head = new Task\Head(self::TITLE . $id, self::LEAD);
-
-		if (!Task\Row::flag($checkout, "found") || !$chrome->allowed("project/delete")) {
-			return $head->data();
-		}
-
-		$menu = new Task\Menu("Actions on " . $id);
-		$menu->danger("trash", "Remove checkout", self::removes($id, $checkout));
-		$head->menu($menu->data());
 
 		return $head->data();
 	}
@@ -165,25 +147,6 @@ class mod_project_edit implements Module {
 		}
 
 		return null;
-	}
-
-	/**
-	 * removes is what Remove checkout carries: the folder it deletes, what it
-	 * asks first, and the projects it goes to saying what went.
-	 *
-	 * The delete is of the API at the root of the instance and carries no
-	 * mount; the page it goes to is a link of this application and carries it.
-	 */
-	static function removes($id, $checkout) {
-		$notice = Task\Route::queryEscape(self::REMOVED . $id);
-		$page = Task\Route::href(Task\Project::PAGE);
-
-		return [
-			"data-delete" => "/api/projects/" . $id,
-			"data-confirm" => Task\Place::removeConfirm($id, Task\Row::text($checkout, "remote")),
-			"data-confirm-ok" => "Remove checkout",
-			"data-next" => $page . self::NOTICE . $notice,
-		];
 	}
 
 	/**

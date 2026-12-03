@@ -241,12 +241,10 @@ class mod_folder implements Module {
 		$head->always();
 
 		// A root no row names is a workspace nothing may be done to, so its
-		// head holds neither the button nor the menu: there is no workspace to
-		// add a project to, to edit, or to keep a key or a secret of.
+		// head holds no menu: there is no workspace to edit or to keep a key
+		// or a secret of.
 		if ($named) {
 			$place = Task\Place::root();
-			$place->projects = count($subs);
-			$head->buttons($place->buttons($this->chrome));
 			$head->menu($place->menu($this->chrome, $title, [], true));
 		}
 
@@ -402,14 +400,11 @@ class mod_folder implements Module {
 
 		$where = Task\Place::of($id, $this->workspaces);
 		$where->allow = Task\Row::items($place, "allow");
-		$where->pull = Task\Place::pull($groups);
-		$where->projects = count($subs);
 
 		$head = new Task\Head($title);
 		$head->said(Task\Row::text($place, "description"));
 		$head->icon("folder-open");
 		$head->always();
-		$head->buttons($where->buttons($this->chrome));
 		$head->menu($where->menu($this->chrome, $title, $checkout, false));
 
 		$control = new Task\Control($this->chrome);

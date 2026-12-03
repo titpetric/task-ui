@@ -339,8 +339,8 @@ class Workspace {
 	 * names the projects that go with it.
 	 *
 	 * The default workspace is the root: its home and the projects at the root
-	 * go, and the instance keeps running without a workspace at all, which Add
-	 * project then needs one of again.
+	 * go, and the instance keeps running without a workspace at all, which a
+	 * new project then needs one of again.
 	 */
 	static function confirm($folder, $nested) {
 		$named = implode(", ", $nested);
@@ -348,7 +348,7 @@ class Workspace {
 		if ($folder === Route::INTERNAL) {
 			$at = count($nested) > 0 ? " and the projects at the root with their checkouts: " . $named : "";
 
-			return "Delete the default workspace " . $folder . " with its keys, its home" . $at . "? The root's built-in jobs keep running; Add project then needs a workspace.";
+			return "Delete the default workspace " . $folder . " with its keys, its home" . $at . "? The root's built-in jobs keep running; a new project then needs a workspace.";
 		}
 
 		$projects = count($nested) > 0 ? ", and the projects inside it with their checkouts: " . $named : "";

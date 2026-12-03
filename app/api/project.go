@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"os"
@@ -66,8 +67,7 @@ func (req ProjectRequest) apply(project *model.Project) {
 	}
 }
 
-// listProjects returns the directories under the root with their
-// sources, checkouts and project rows. Takes project/view.
+// listProjects answers the project rows and the directories under the root.
 func (h *Handlers) listProjects(w http.ResponseWriter, r *http.Request) {
 	if !h.require(w, r, "project/view") {
 		return
@@ -81,8 +81,7 @@ func (h *Handlers) listProjects(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"entries": entries, "projects": projects})
 }
 
-// reservedRefused refuses a project or a workspace named internal, _,
-// home or src, task-ui's own.
+// reservedRefused names the folders task-ui keeps for itself.
 const reservedRefused = "internal, _, home and src are task-ui's own names: name the folder otherwise"
 
 // folderIDFromURL derives a folder name from a repository URL.
@@ -94,9 +93,7 @@ func folderIDFromURL(repo string) string {
 	return folder.SafeID(base)
 }
 
-// cloneProject clones a repository into the src of the default
-// workspace, or of a named one, and records it. The clone is the test: a
-// failure reports git's output and keeps nothing.
+// cloneProject clones a repository and records the project, keeping nothing on failure.
 func (h *Handlers) cloneProject(w http.ResponseWriter, r *http.Request) {
 	if !h.require(w, r, "project/edit") {
 		return
@@ -127,7 +124,8 @@ func (h *Handlers) cloneProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := req.ID
-	if _, err := h.opts.Workspaces.GetByFolder(r.Context(), req.Workspace); err != nil && req.Workspace == model.Default {
+	space, err := h.opts.Workspaces.GetByFolder(r.Context(), req.Workspace)
+	if err != nil && req.Workspace == model.Default {
 		fail(w, http.StatusBadRequest, "pick a workspace: the instance has no default workspace")
 		return
 	} else if err != nil {
@@ -147,7 +145,7 @@ func (h *Handlers) cloneProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	project := &model.Project{
-		Folder: id, SourceURL: req.URL, Branch: req.Branch,
+		Folder: id, WorkspaceID: space.ID, SourceURL: req.URL, Branch: req.Branch,
 		Shallow:       req.Recursive != nil && !*req.Recursive,
 		SidebarHidden: req.Sidebar != nil && !*req.Sidebar,
 	}
@@ -158,9 +156,21 @@ func (h *Handlers) cloneProject(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, map[string]any{"project": project, "runnable": detector.Any(dir), "output": output})
 }
 
-// rootTaken says why a project cloned into the default workspace may
-// not take a folder: a workspace holds its first segment, or a directory
-// is there. "" for a free folder.
+// workspaceIDOf returns the workspace ID a project's folder belongs to.
+func (h *Handlers) workspaceIDOf(ctx context.Context, id string) string {
+	top, _, nested := strings.Cut(id, "/")
+	ws := model.Default
+	if nested {
+		ws = top
+	}
+	row, err := h.opts.Workspaces.GetByFolder(ctx, ws)
+	if err != nil {
+		return ""
+	}
+	return row.ID
+}
+
+// rootTaken says why a default-workspace folder is taken, "" for free.
 func (h *Handlers) rootTaken(r *http.Request, id string) string {
 	top, _, _ := strings.Cut(id, "/")
 	if _, err := h.opts.Workspaces.GetByFolder(r.Context(), top); err == nil {
@@ -185,8 +195,7 @@ func (h *Handlers) getProject(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, project)
 }
 
-// updateProject writes the configuration of a folder, creating the row
-// when the folder has none.
+// updateProject writes a folder's configuration, creating the row when none.
 func (h *Handlers) updateProject(w http.ResponseWriter, r *http.Request) {
 	if !h.require(w, r, "project/edit") {
 		return
@@ -222,6 +231,7 @@ func (h *Handlers) updateProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.apply(project)
+	project.WorkspaceID = h.workspaceIDOf(r.Context(), project.Folder)
 	if to != id {
 		h.moveProject(w, r, project, to)
 		return
@@ -233,8 +243,7 @@ func (h *Handlers) updateProject(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, project)
 }
 
-// deleteProject removes a cloned folder and its row. A folder that is
-// not a checkout keeps its files; only the row goes.
+// deleteProject removes a cloned folder and its row.
 func (h *Handlers) deleteProject(w http.ResponseWriter, r *http.Request) {
 	if !h.require(w, r, "project/delete") {
 		return

@@ -27,15 +27,6 @@ class Place {
 	var $workspace = false;
 	var $project = false;
 
-	/**
-	 * projects is how many projects a workspace's page lists: none puts Add
-	 * project in the head as the page's own button.
-	 */
-	var $projects = 0;
-
-	/** pull is the pull job of the git skill of the place, null without one. */
-	var $pull = null;
-
 	/** allow is who the place lets run its jobs, beyond admin and runner. */
 	var $allow = [];
 
@@ -112,11 +103,6 @@ class Place {
 		return Route::href(self::SECRETS) . "?workspace=" . Route::queryEscape($this->id);
 	}
 
-	/** addProjectPage is the form that clones a project into the workspace. */
-	function addProjectPage() {
-		return Route::href(self::PROJECTS . "/new") . "?workspace=" . Route::queryEscape($this->id);
-	}
-
 	/** schedulesPage is the schedules page, narrowed to the place. */
 	function schedulesPage() {
 		return Route::href(self::SCHEDULES) . "?folder=" . Route::queryEscape($this->id);
@@ -124,9 +110,8 @@ class Place {
 
 	/**
 	 * menu is the [...] of the head of a place's page: the settings of a
-	 * workspace or a project, a workspace's keys and secrets, a schedule,
-	 * a pull of the checkout and the removal of it, each behind the
-	 * reader's own permission.
+	 * workspace or a project, a workspace's keys and secrets and a schedule,
+	 * each behind the reader's own permission.
 	 *
 	 * title is what the page calls the place, checkout what git answered of
 	 * the directory, and root says the page is the root's own: the root
@@ -135,9 +120,7 @@ class Place {
 	 */
 	function menu($chrome, $title, $checkout, $root) {
 		$menu = new Menu("Actions on " . $title);
-		$edits = $chrome->allowed("project/edit");
 		$reads = $chrome->allowed("workspace/view");
-		$menu->when($this->workspace && $edits, "plus", "Add project", ["href" => $this->addProjectPage()]);
 		$menu->when($this->workspace && $reads, "edit", "Edit workspace", ["href" => $this->settings()]);
 		$menu->when($this->workspace && $reads, "key", "SSH keys", ["href" => $this->keysPage()]);
 		$menu->when($this->workspace && $chrome->allowed("secret/view"), "secret", "Secrets", ["href" => $this->secretsPage()]);
@@ -145,14 +128,6 @@ class Place {
 
 		$placed = $this->workspace || $this->project;
 		$menu->when(!$root && $placed && $chrome->allowed("schedule/edit"), "clock", "Add schedule", ["href" => $this->schedulesPage()]);
-
-		if ($this->pull !== null && Folders::allows($chrome->access, $this->place(), $this->pull)) {
-			$menu->item("download", "Pull now", $this->pulls());
-		}
-
-		if ($this->project && Row::flag($checkout, "found") && $chrome->allowed("project/delete")) {
-			$menu->danger("trash", "Remove checkout", $this->removes($checkout));
-		}
 
 		return $menu->data();
 	}
@@ -165,49 +140,6 @@ class Place {
 		return ["id" => $this->id, "allow" => $this->allow];
 	}
 
-	/** pulls is what Pull now carries: the run of the git skill's pull job. */
-	function pulls() {
-		return [
-			"data-run" => "",
-			"data-folder" => $this->id,
-			"data-dir" => Row::text($this->pull, "dir"),
-			"data-job" => Row::text($this->pull, "id"),
-			"data-title" => $this->id . " / " . Row::text($this->pull, "name"),
-		];
-	}
-
-	/**
-	 * removes is what Remove checkout carries: the folder it deletes, what it
-	 * asks first, and the page it goes to after.
-	 *
-	 * The delete is of the API at the root of the instance and carries no
-	 * mount; the page it lands on is of this application and carries one.
-	 */
-	function removes($checkout) {
-		$said = "Removed " . $this->id;
-
-		return [
-			"data-delete" => "/api/projects/" . $this->id,
-			"data-confirm" => self::removeConfirm($this->id, Row::text($checkout, "remote")),
-			"data-confirm-ok" => "Remove checkout",
-			"data-next" => Route::href(self::PROJECTS) . "?notice=" . Route::queryEscape($said),
-		];
-	}
-
-	/**
-	 * buttons is the row on the right of the head: Add project, which a
-	 * workspace with no project in it yet offers as the page's own action.
-	 */
-	function buttons($chrome) {
-		$buttons = new Buttons;
-
-		if ($this->workspace && $this->projects === 0 && $chrome->allowed("project/edit")) {
-			$buttons->primary("plus", "Add project", ["href" => $this->addProjectPage()]);
-		}
-
-		return $buttons->data();
-	}
-
 	/** removeConfirm is what Remove checkout asks before it removes the folder. */
 	static function removeConfirm($id, $remote) {
 		if ($remote === "") {
@@ -215,27 +147,6 @@ class Place {
 		}
 
 		return "Remove the folder " . $id . " and its checkout? You can clone it again from " . $remote . ".";
-	}
-
-	/**
-	 * pull is the pull job of the git skill of a place, from the Jobs table
-	 * groups the page asked for anyway, null where the skill is not applied
-	 * there or holds no such job.
-	 */
-	static function pull($groups) {
-		foreach ($groups as $group) {
-			if (Row::text($group, "kind") !== self::GIT) {
-				continue;
-			}
-
-			foreach (Row::items($group, "jobs") as $job) {
-				if (Row::text($job, "name") === "pull") {
-					return $job;
-				}
-			}
-		}
-
-		return null;
 	}
 
 	/**

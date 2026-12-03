@@ -131,7 +131,6 @@ class mod_workspaces implements Module {
 			"folder" => $folder,
 			"href" => $links["href"],
 			"edit" => $links["edit"],
-			"add" => $links["add"],
 			"variables" => $links["secrets"],
 			"title" => $row->getTitle(),
 			"description" => $row->getDescription(),
@@ -140,16 +139,13 @@ class mod_workspaces implements Module {
 			"names" => implode(", ", $ids),
 			"secrets" => $found,
 			"blocked" => self::BLOCKED,
-			"adds" => $chrome->allowed("project/edit"),
-			"addsSecret" => $chrome->allowed("secret/edit"),
 			"menu" => $menu->data(),
 		];
 	}
 
 	/**
-	 * links are the pages of one workspace: its folder, its settings, the form
-	 * that clones a project into it, its SSH keys and the variables that reach
-	 * it.
+	 * links are the pages of one workspace: its folder, its settings, its SSH
+	 * keys and the variables that reach it.
 	 */
 	function links($folder, $named) {
 		$page = Task\Workspace::PAGE . "/" . $folder;
@@ -159,7 +155,6 @@ class mod_workspaces implements Module {
 			"href" => Task\Route::href(Task\Route::folderHref($folder, $named)),
 			"edit" => Task\Route::href($page),
 			"keys" => Task\Route::href($page . "/keys"),
-			"add" => Task\Route::href(Task\Place::PROJECTS . "/new") . "?workspace=" . $escaped,
 			"secrets" => Task\Route::href(Task\Place::SECRETS) . "?workspace=" . $escaped,
 		];
 	}
@@ -179,7 +174,6 @@ class mod_workspaces implements Module {
 		$deletes = $chrome->allowed("workspace/delete");
 		$menu->item("folder-open", "Open", ["href" => $links["href"]]);
 		$menu->item("edit", "Edit workspace", ["href" => $links["edit"]]);
-		$menu->when($chrome->allowed("project/edit"), "plus", "Add project", ["href" => $links["add"]]);
 		$menu->when($chrome->allowed("workspace/view"), "key", "SSH keys", ["href" => $links["keys"]]);
 		$menu->when($chrome->allowed("secret/view"), "secret", "Secrets", ["href" => $links["secrets"]]);
 		$menu->sep();

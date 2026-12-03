@@ -70,6 +70,7 @@ return array(
     'Task\\Model\\UserAuthToken' => $baseDir . '/code/Task/Model/UserAuthToken.php',
     'Task\\Model\\UserEmail' => $baseDir . '/code/Task/Model/UserEmail.php',
     'Task\\Model\\UserSession' => $baseDir . '/code/Task/Model/UserSession.php',
+    'Task\\Model\\UserSidebar' => $baseDir . '/code/Task/Model/UserSidebar.php',
     'Task\\Model\\Workflow' => $baseDir . '/code/Task/Model/Workflow.php',
     'Task\\Model\\WorkflowRun' => $baseDir . '/code/Task/Model/WorkflowRun.php',
     'Task\\Model\\WorkflowRunStep' => $baseDir . '/code/Task/Model/WorkflowRunStep.php',

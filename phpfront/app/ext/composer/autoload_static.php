@@ -93,6 +93,7 @@ class ComposerStaticInit39923e1d69df8bede3d4f74d4bb35bda
         'Task\\Model\\UserAuthToken' => __DIR__ . '/../..' . '/code/Task/Model/UserAuthToken.php',
         'Task\\Model\\UserEmail' => __DIR__ . '/../..' . '/code/Task/Model/UserEmail.php',
         'Task\\Model\\UserSession' => __DIR__ . '/../..' . '/code/Task/Model/UserSession.php',
+        'Task\\Model\\UserSidebar' => __DIR__ . '/../..' . '/code/Task/Model/UserSidebar.php',
         'Task\\Model\\Workflow' => __DIR__ . '/../..' . '/code/Task/Model/Workflow.php',
         'Task\\Model\\WorkflowRun' => __DIR__ . '/../..' . '/code/Task/Model/WorkflowRun.php',
         'Task\\Model\\WorkflowRunStep' => __DIR__ . '/../..' . '/code/Task/Model/WorkflowRunStep.php',

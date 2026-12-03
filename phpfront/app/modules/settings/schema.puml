@@ -38,6 +38,7 @@ entity "project" {
   + updated_at : timestamp
   + shallow : boolean
   + sidebar_hidden : boolean
+  + workspace_id : text
 }
 
 entity "run" {
@@ -207,6 +208,7 @@ entity "workspace" {
   + sort : integer
 }
 
+project }o--|| workspace : workspace_id
 run }o--|| user : user_id
 schedule }o--|| user : user_id
 schedule }o--|| workflow : workflow_id

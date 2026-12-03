@@ -140,8 +140,8 @@ class mod_workspace_edit implements Module {
 			"head" => $this->head($chrome, $folder, $title, $ids, $found, $href, $dir !== "" && $admin),
 			"settings" => $this->settings($row, $folder, $root),
 			"home" => $this->home($chrome, $row, $folder, $named, $edit),
-			"block" => $this->block($folder, $inside),
-			"table" => Task\Project::table($chrome, $inside, $spaces, self::RELOAD),
+			"block" => $this->block($chrome, $folder, $inside),
+			"table" => Task\Project::table($chrome, $inside, $spaces, self::RELOAD, true),
 			"keys" => $dir === "" ? [] : $this->keys($chrome, $keys, $here, $folder, $edit && $dir !== ""),
 			"dialogs" => $edit && $dir !== "" ? Task\Key::wsDialogs($folder, $dir, $here) : [],
 			"export" => $dir === "" ? "" : $folder,
@@ -161,8 +161,8 @@ class mod_workspace_edit implements Module {
 	}
 
 	/**
-	 * head is the page head: the heading, the lead, Add project, Export and the
-	 * workspace's own menu.
+	 * head is the page head: the heading, the lead, Export and the workspace's
+	 * own menu.
 	 *
 	 * Export is an admin's alone and only where the instance has a key folder:
 	 * the bundle carries the workspace's secrets and the keys its runs get.
@@ -171,12 +171,6 @@ class mod_workspace_edit implements Module {
 		$buttons = new Task\Buttons;
 		$head = new Task\Head($title, self::lead($folder));
 		$menu = $this->menu($chrome, $folder, $ids, $found, $href);
-		$adds = Task\Route::href(Task\Place::PROJECTS . "/new") . "?workspace=" . Task\Route::queryEscape($folder);
-
-		if ($chrome->allowed("project/edit")) {
-			$buttons->primary("plus", "Add project", ["href" => $adds]);
-		}
-
 		$buttons->when($exports, "download", "Export", ["data-dialog-open" => "export-dialog"]);
 		$head->buttons($buttons->data());
 		$head->menu($menu->data());
@@ -331,17 +325,27 @@ class mod_workspace_edit implements Module {
 
 	/**
 	 * block is the head of the Projects block: where the workspace's projects
-	 * are and the line for a workspace with none.
+	 * are, the line for a workspace with none and the one Add project.
 	 */
-	function block($folder, $inside) {
+	function block($chrome, $folder, $inside) {
 		$note = $folder === Task\Route::INTERNAL ? self::ROOT_NOTE : "inside " . $folder . "/src/";
 		$empty = count($inside) === 0 ? "No projects in " . $folder . " yet." : "";
+		$buttons = new Task\Buttons(true);
+		$href = Task\Route::href(Task\Place::PROJECTS . "/new") . "?workspace=" . Task\Route::queryEscape($folder);
+		$sync = $chrome->allowed("integration/edit") && Task\Sidebar::configured("forgejo");
+		$buttons->when($chrome->allowed("project/edit"), "plus", "Add project", ["href" => $href]);
+		$buttons->when($sync, "rotate", "Sync", [
+			"data-run" => "",
+			"data-folder" => Task\Route::INTERNAL,
+			"data-job" => "@forgejo-sync",
+			"data-title" => Task\Route::INTERNAL . " / forgejo-sync",
+		]);
 
 		return [
 			"title" => self::PROJECTS_TITLE,
 			"note" => $note,
 			"empty" => $empty,
-			"buttons" => [],
+			"buttons" => $buttons->data(),
 		];
 	}
 

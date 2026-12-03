@@ -12,9 +12,8 @@ require "ext/autoload.php";
 // per workspace and a row per project, with what its pipeline reads, the
 // checkout it is and what it takes on disk.
 //
-// The page reads and does not write. Add project opens the clone form, Pull
-// now in a row's menu starts the git skill's pull, and Remove checkout deletes
-// through the API and draws the page again.
+// The page reads and does not write. Projects are added, pulled and removed
+// on the settings page of the workspace that holds them.
 class mod_projects implements Module {
 	/** LEAD is the sentence under the heading, as text: what a block holds. */
 	const LEAD = "The projects of each workspace, a block per workspace. task-ui pulls a git checkout before every run.";
@@ -61,23 +60,15 @@ class mod_projects implements Module {
 		$groups = Task\Project::groups($entries, $named);
 		$steps = Task\Setup::steps($chrome, Task\Setup::PROJECTS);
 		$view->page([
-			"head" => $this->head($chrome),
+			"head" => $this->head(),
 			"groups" => $this->blocks($chrome, $groups, $spaces, Task\Row::text($instance, "root")),
 			"trail" => Task\Setup::trail($steps),
 		], "projects.tpl");
 	}
 
-	/** head is the page head: the heading, the lead and Add project. */
-	function head($chrome) {
-		$buttons = new Task\Buttons;
+	/** head is the page head: the heading and the lead. */
+	function head() {
 		$head = new Task\Head(Task\Setup::PROJECTS, self::LEAD);
-		$href = Task\Route::href(Task\Project::PAGE . "/new");
-
-		if ($chrome->allowed("project/edit")) {
-			$buttons->primary("plus", "Add project", ["href" => $href]);
-		}
-
-		$head->buttons($buttons->data());
 
 		return $head->data();
 	}
@@ -111,7 +102,7 @@ class mod_projects implements Module {
 		foreach ($groups as $group) {
 			$out[] = [
 				"block" => Task\Project::block($chrome, $group, $root),
-				"table" => Task\Project::table($chrome, $group["entries"], $spaces, self::RELOAD),
+				"table" => Task\Project::table($chrome, $group["entries"], $spaces, self::RELOAD, false),
 			];
 		}
 

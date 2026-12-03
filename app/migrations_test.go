@@ -114,6 +114,7 @@ var migrations = []string{
 	"workspace_home_url.up.sql",
 	"workspace_hours.up.sql",
 	"workspace_key_grant.up.sql",
+	"workspace_project.up.sql",
 	"workspace_shallow.up.sql",
 	"workspace_sidebar_limit.up.sql",
 	"workspace_sort.up.sql",
