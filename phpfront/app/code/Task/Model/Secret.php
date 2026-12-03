@@ -10,7 +10,7 @@ class Secret {
 	const TABLE = "secret";
 
 	/** fields is every column, in the order the schema declares them. */
-	public static $fields = ["id", "scope", "name", "content", "created_at", "updated_at", "is_secret"];
+	public static $fields = ["id", "scope", "name", "content", "created_at", "updated_at", "is_secret", "workspace_id"];
 
 	/** primary is the primary key columns. */
 	public static $primary = ["id"];
@@ -31,6 +31,8 @@ class Secret {
 	var $updated_at = "";
 	/** Is Secret */
 	var $is_secret = 0;
+	/** Workspace ID */
+	var $workspace_id = "";
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");
@@ -40,6 +42,7 @@ class Secret {
 		$this->created_at = \Task\Row::stamp($row, "created_at");
 		$this->updated_at = \Task\Row::stamp($row, "updated_at");
 		$this->is_secret = \Task\Row::number($row, "is_secret");
+		$this->workspace_id = \Task\Row::text($row, "workspace_id");
 	}
 	/** getId is ID. */
 	function getId() {
@@ -115,6 +118,17 @@ class Secret {
 	/** setIsSecret sets Is Secret. */
 	function setIsSecret($value) {
 		$this->is_secret = $value;
+
+		return $this;
+	}
+	/** getWorkspaceId is Workspace ID. */
+	function getWorkspaceId() {
+		return $this->workspace_id;
+	}
+
+	/** setWorkspaceId sets Workspace ID. */
+	function setWorkspaceId($value) {
+		$this->workspace_id = $value;
 
 		return $this;
 	}

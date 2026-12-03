@@ -184,6 +184,8 @@ func (h *Handlers) Routes() http.Handler {
 	r.Delete("/users/{id}/mcp/{token}", h.deleteMCPToken)
 
 	r.Get("/me", h.getMe)
+	r.Get("/me/settings", h.getMeSettings)
+	r.Put("/me/settings", h.putMeSettings)
 	r.Get("/permissions", h.getPermissions)
 	r.Get("/permissions/roles/{role}", h.getRolePolicy)
 	r.Put("/permissions/roles/{role}", h.putRolePolicy)

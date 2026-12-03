@@ -35,6 +35,7 @@ type AppStorage struct {
 	Chats        *storage.ChatStorage
 	Hosts        *storage.HostStorage
 	Settings     *storage.SettingStorage
+	UserSettings *storage.UserSettingStorage
 	EnvFiles     *storage.EnvFileStorage
 
 	KeyInfo     *storage.KeyInfoStorage
@@ -74,6 +75,7 @@ func NewAppStorage(db storage.DB) *AppStorage {
 		Chats:        storage.NewChatStorage(db),
 		Hosts:        storage.NewHostStorage(db),
 		Settings:     storage.NewSettingStorage(db),
+		UserSettings: storage.NewUserSettingStorage(db),
 		EnvFiles:     storage.NewEnvFileStorage(db),
 
 		KeyInfo:     storage.NewKeyInfoStorage(db),

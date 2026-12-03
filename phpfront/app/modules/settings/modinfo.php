@@ -19,6 +19,7 @@ $module->setTables([
 	"setting",
 	"sidebar",
 	"tool",
+	"user_setting",
 	"user_sidebar",
 	"workspace",
 ]);

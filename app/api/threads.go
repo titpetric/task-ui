@@ -55,8 +55,14 @@ func (h *Handlers) listThreads(w http.ResponseWriter, r *http.Request) {
 	}
 	out := map[string]any{"unread": int64(0), "chats": []storage.ChatSummary{}}
 	if feed {
+		workspaceID := q.Get("workspace")
+		if workspaceID != "" && h.opts.Workspaces != nil {
+			if space, err := h.opts.Workspaces.GetByFolder(r.Context(), workspaceID); err == nil {
+				workspaceID = space.ID
+			}
+		}
 		conversations, err := h.opts.Board.Notes.Feed(r.Context(), storage.ConversationFilter{
-			WorkspaceID: q.Get("workspace"),
+			WorkspaceID: workspaceID,
 			Folder:      strings.Trim(q.Get("folder"), "/"),
 			UserName:    anyMatch(q.Get("user")),
 			State:       anyMatch(q.Get("state")),

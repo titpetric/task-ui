@@ -2427,6 +2427,9 @@ type Secret struct {
 
 	// Is Secret
 	IsSecret int64 `db:"is_secret" json:"is_secret"`
+
+	// Workspace ID
+	WorkspaceID string `db:"workspace_id" json:"workspace_id"`
 }
 
 // GetID will return the value of ID.
@@ -2471,11 +2474,17 @@ func (s *Secret) GetIsSecret() int64 { return s.IsSecret }
 // SetIsSecret sets IsSecret to the provided value.
 func (s *Secret) SetIsSecret(val int64) { s.IsSecret = val }
 
+// GetWorkspaceID will return the value of WorkspaceID.
+func (s *Secret) GetWorkspaceID() string { return s.WorkspaceID }
+
+// SetWorkspaceID sets WorkspaceID to the provided value.
+func (s *Secret) SetWorkspaceID(val string) { s.WorkspaceID = val }
+
 // SecretTable is the name of the table in the DB.
 const SecretTable = "`secret`"
 
 // SecretFields is a list of all columns in the DB table.
-var SecretFields = []string{"id", "scope", "name", "content", "created_at", "updated_at", "is_secret"}
+var SecretFields = []string{"id", "scope", "name", "content", "created_at", "updated_at", "is_secret", "workspace_id"}
 
 // SecretPrimaryFields are the primary key fields in the DB table.
 var SecretPrimaryFields = []string{"id"}
@@ -3282,6 +3291,56 @@ var UserSessionFields = []string{"id", "user_id", "hash", "expires_at", "used_at
 
 // UserSessionPrimaryFields are the primary key fields in the DB table.
 var UserSessionPrimaryFields = []string{"id"}
+
+// UserSetting generated for db table `user_setting`.
+//
+// User Setting.
+type UserSetting struct {
+	// User ID
+	UserID string `db:"user_id" json:"user_id"`
+
+	// Name
+	Name string `db:"name" json:"name"`
+
+	// Value
+	Value string `db:"value" json:"value"`
+
+	// Updated At
+	UpdatedAt *time.Time `db:"updated_at" json:"updated_at"`
+}
+
+// GetUserID will return the value of UserID.
+func (u *UserSetting) GetUserID() string { return u.UserID }
+
+// SetUserID sets UserID to the provided value.
+func (u *UserSetting) SetUserID(val string) { u.UserID = val }
+
+// GetName will return the value of Name.
+func (u *UserSetting) GetName() string { return u.Name }
+
+// SetName sets Name to the provided value.
+func (u *UserSetting) SetName(val string) { u.Name = val }
+
+// GetValue will return the value of Value.
+func (u *UserSetting) GetValue() string { return u.Value }
+
+// SetValue sets Value to the provided value.
+func (u *UserSetting) SetValue(val string) { u.Value = val }
+
+// GetUpdatedAt will return the value of UpdatedAt.
+func (u *UserSetting) GetUpdatedAt() *time.Time { return u.UpdatedAt }
+
+// SetUpdatedAt sets UpdatedAt to the provided value.
+func (u *UserSetting) SetUpdatedAt(stamp time.Time) { u.UpdatedAt = &stamp }
+
+// UserSettingTable is the name of the table in the DB.
+const UserSettingTable = "`user_setting`"
+
+// UserSettingFields is a list of all columns in the DB table.
+var UserSettingFields = []string{"user_id", "name", "value", "updated_at"}
+
+// UserSettingPrimaryFields are the primary key fields in the DB table.
+var UserSettingPrimaryFields = []string{"user_id", "name"}
 
 // UserSidebar generated for db table `user_sidebar`.
 //
@@ -6155,6 +6214,67 @@ func (u *UserSession) Update(opts ...QueryOption) string {
 // Delete starts building a DELETE query.
 func (u *UserSession) Delete(opts ...QueryOption) string {
 	cfg := (&QueryConfig{Table: UserSessionTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Insert starts building an INSERT INTO query.
+func (u *UserSetting) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: UserSettingTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := UserSettingFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (u *UserSetting) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: UserSettingTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (u *UserSetting) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: UserSettingTable}).Apply(opts...)
+	cols := UserSettingFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (u *UserSetting) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: UserSettingTable}).Apply(opts...)
 	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
 	if cfg.Where != "" {
 		query += " WHERE " + cfg.Where

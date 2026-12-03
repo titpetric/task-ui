@@ -109,7 +109,7 @@ func (s *Store) migrate(ctx context.Context, item pending) error {
 	} else if !errors.Is(err, storage.ErrNotFound) {
 		return err
 	}
-	if err := s.Secrets.Create(ctx, &model.Secret{Scope: item.target, Name: item.row.Name, Content: encrypted}); err != nil {
+	if err := s.Secrets.Create(ctx, &model.Secret{Scope: item.target, WorkspaceID: item.row.WorkspaceID, Name: item.row.Name, Content: encrypted}); err != nil {
 		return err
 	}
 	if err := s.check(ctx, item, plain); err != nil {

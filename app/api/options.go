@@ -38,6 +38,9 @@ type Options struct {
 	ArtifactStore *artifactstore.Store
 	Schedules     *storage.ScheduleStorage
 	Secrets       *secret.Store
+	// UserSettings keeps the values a user's own pages open with; nil
+	// answers their routes with 404.
+	UserSettings *storage.UserSettingStorage
 	// SecretReads log which run got which secret. Nil lists no reads.
 	SecretReads *storage.SecretReadStorage
 	// FolderRefs find the rows that name a folder, which a move leaves.

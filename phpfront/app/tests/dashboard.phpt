@@ -106,7 +106,8 @@ Task\Host::$processes = [
 		"folder" => "", "dir" => "", "session" => "s2", "idle" => "2026-12-03T10:00:00Z",
 	],
 ];
-$live = $mod->processes(new Task\Chrome);
+$chrome = new Task\Chrome;
+$live = $mod->processes($chrome);
 echo $live["count"], " ", $live["rows"][0]["pid"], " ", $live["rows"][0]["state"], " ", $live["rows"][0]["memory"], " ", $live["rows"][0]["href"], "\n";
 Task\Host::$processes = [];
 ---

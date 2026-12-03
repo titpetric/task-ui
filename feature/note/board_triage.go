@@ -80,7 +80,7 @@ func (b *Board) TriageRun(stop context.Context, user *model.User, runID string) 
 		Dir: run.Where(), AboutRunID: run.ID, State: model.NoteOpen,
 	}
 	if thread.WorkspaceID = b.Runner.WorkspaceID(ctx, req); thread.WorkspaceID == "" {
-		thread.WorkspaceID = model.Default
+		thread.WorkspaceID = b.defaultWorkspaceID(ctx)
 	}
 	if err := b.Notes.Create(ctx, thread); err != nil {
 		return nil, "", err

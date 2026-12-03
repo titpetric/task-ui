@@ -80,7 +80,7 @@ func (b *Board) askWorkflowRun(stop context.Context, user *model.User, run *mode
 		Dir: place, AboutWorkflowRunID: run.ID, State: model.NoteOpen,
 	}
 	if note.WorkspaceID = b.Runner.WorkspaceID(ctx, req); note.WorkspaceID == "" {
-		note.WorkspaceID = model.Default
+		note.WorkspaceID = b.defaultWorkspaceID(ctx)
 	}
 	if err := b.Notes.Create(ctx, note); err != nil {
 		return nil, false, err

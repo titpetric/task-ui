@@ -66,10 +66,32 @@ func (b *Board) threadPath(ctx context.Context, thread *model.Note) string {
 		return "/f/" + model.Default + anchor
 	}
 	// A named workspace's folder has its page by its ID; any other is under the root's.
-	if thread.WorkspaceID != "" && thread.WorkspaceID != model.Default {
+	if b.workspaceFolder(ctx, thread) {
 		return "/f/" + thread.Dir + anchor
 	}
 	return "/f/" + model.Default + "/" + thread.Dir + anchor
+}
+
+// workspaceFolder reports whether a prompt's folder is a named workspace's own.
+func (b *Board) workspaceFolder(ctx context.Context, thread *model.Note) bool {
+	if b.Workspaces == nil {
+		return thread.WorkspaceID != "" && thread.WorkspaceID != model.Default
+	}
+	top, _, _ := strings.Cut(thread.Dir, "/")
+	_, err := b.Workspaces.GetByFolder(ctx, top)
+	return err == nil
+}
+
+// defaultWorkspaceID returns the row ID of the default workspace, its folder without one.
+func (b *Board) defaultWorkspaceID(ctx context.Context) string {
+	if b.Workspaces == nil {
+		return model.Default
+	}
+	row, err := b.Workspaces.GetByFolder(ctx, model.Default)
+	if err != nil {
+		return model.Default
+	}
+	return row.ID
 }
 
 // RunReply is AnswerThread under the name the MCP note_comment hook called.

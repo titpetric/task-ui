@@ -1439,6 +1439,11 @@
       comment: Is Secret
       datatype: bigint
       size: 8
+    - name: workspace_id
+      type: text
+      key: MUL
+      comment: Workspace ID
+      datatype: char(26)
   indexes:
     - name: sqlite_autoindex_secret_1
       columns:
@@ -1450,6 +1455,9 @@
         - scope
         - name
       unique: true
+    - name: idx_secret_workspace_id
+      columns:
+        - workspace_id
 - name: secret_read
   comment: Secret Read
   columns:
@@ -1946,6 +1954,34 @@
     - name: idx_user_session_user_id
       columns:
         - user_id
+- name: user_setting
+  comment: User Setting
+  columns:
+    - name: user_id
+      type: text
+      key: PRI
+      comment: User ID
+      datatype: char(26)
+    - name: name
+      type: text
+      key: PRI
+      comment: Name
+      datatype: varchar
+    - name: value
+      type: text
+      comment: Value
+      datatype: varchar
+    - name: updated_at
+      type: timestamp
+      comment: Updated At
+      datatype: datetime
+  indexes:
+    - name: sqlite_autoindex_user_setting_1
+      columns:
+        - user_id
+        - name
+      primary: true
+      unique: true
 - name: user_sidebar
   comment: User Sidebar
   columns:

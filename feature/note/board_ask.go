@@ -81,7 +81,7 @@ func (b *Board) ask(ctx context.Context, user *model.User, parentID, dir, aboutR
 		}
 		// A workspace the runner does not know still marks a prompt.
 		if note.WorkspaceID = b.Runner.WorkspaceID(ctx, req); note.WorkspaceID == "" {
-			note.WorkspaceID = model.Default
+			note.WorkspaceID = b.defaultWorkspaceID(ctx)
 		}
 		answered, err := b.resolveAgent(ctx, agent)
 		if err != nil {

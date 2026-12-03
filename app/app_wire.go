@@ -215,7 +215,7 @@ func (a *App) wire(version string) error {
 		Runner: a.Runner, Catalogue: a.Catalogue, Steps: a.Catalogue.Steps(), Git: svc.Git, Keys: svc.Keystore, Env: svc.Env, Recordings: svc.Recordings, Root: cfg.Root, Board: a.Board,
 		Integrations: svc.Integrations, Hosts: svc.Hosts, HostRows: store.Hosts, HostRuns: hostRuns, Summarizer: &claude.Summarizer{Timeout: 3 * time.Minute},
 		AddUser: addUser, RemoveUser: removeUser, Tokens: a.Guard.Tokens, Now: cfg.Clock(), Summaries: store.RunSummaries, Version: version,
-		Cleaner: svc.Cleaner, Tools: store.Tools,
+		Cleaner: svc.Cleaner, Tools: store.Tools, UserSettings: store.UserSettings,
 		Sidebar: store.Sidebar, Modules: a.Modules, Telemetry: svc.Telemetry,
 		Search: store.Search, Index: a.Search.Trigger,
 	})

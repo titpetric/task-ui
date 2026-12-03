@@ -26,13 +26,14 @@ type SecretRequest struct {
 // content, an env entry does. The list adds how many runs read it, in the
 // log's newest storage.SecretReadKeep, and the last of them.
 type SecretView struct {
-	ID       string            `json:"id"`
-	Scope    string            `json:"scope"`
-	Name     string            `json:"name"`
-	IsSecret bool              `json:"is_secret"`
-	Value    string            `json:"value,omitempty"`
-	Reads    int               `json:"reads"`
-	LastRead *model.SecretRead `json:"last_read,omitempty"`
+	ID          string            `json:"id"`
+	Scope       string            `json:"scope"`
+	WorkspaceID string            `json:"workspace_id,omitempty"`
+	Name        string            `json:"name"`
+	IsSecret    bool              `json:"is_secret"`
+	Value       string            `json:"value,omitempty"`
+	Reads       int               `json:"reads"`
+	LastRead    *model.SecretRead `json:"last_read,omitempty"`
 }
 
 // listSecrets returns every secret, content withheld. Takes secret/view.
@@ -60,7 +61,7 @@ func (h *Handlers) listSecrets(w http.ResponseWriter, r *http.Request) {
 		if integration.Internal(secret.Scope) {
 			continue
 		}
-		view := SecretView{ID: secret.ID, Scope: secret.Scope, Name: secret.Name, IsSecret: secret.IsSecret != 0, Reads: counts[secret.ID]}
+		view := SecretView{ID: secret.ID, Scope: secret.Scope, WorkspaceID: secret.WorkspaceID, Name: secret.Name, IsSecret: secret.IsSecret != 0, Reads: counts[secret.ID]}
 		if !view.IsSecret {
 			view.Value = secret.Content
 		}
@@ -72,9 +73,7 @@ func (h *Handlers) listSecrets(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"secrets": views})
 }
 
-// secretReads returns the log of a secret's reads, newest first: the
-// runs that got it, ?limit= at a time (50 unless given), ?before= and
-// ?after= a read's ID to page. Takes secret/view.
+// secretReads returns the log of a secret's reads, newest first, a page at a time.
 func (h *Handlers) secretReads(w http.ResponseWriter, r *http.Request) {
 	if !h.require(w, r, "secret/view") {
 		return
@@ -104,8 +103,7 @@ func (h *Handlers) secretReads(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"reads": reads})
 }
 
-// setSecret creates a variable or replaces its content. Without a
-// scope it reaches every workspace; an ID replaces that row.
+// setSecret creates a variable or replaces the row an ID names.
 func (h *Handlers) setSecret(w http.ResponseWriter, r *http.Request) {
 	if !h.require(w, r, "secret/edit") {
 		return
@@ -124,7 +122,7 @@ func (h *Handlers) setSecret(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	isSecret := req.IsSecret == nil || *req.IsSecret
-	secret := &model.Secret{ID: req.ID, Scope: req.Scope, Name: strings.TrimSpace(req.Name), Content: req.Content}
+	secret := &model.Secret{ID: req.ID, Scope: req.Scope, WorkspaceID: h.secretWorkspace(r, req.Scope), Name: strings.TrimSpace(req.Name), Content: req.Content}
 	if isSecret {
 		secret.IsSecret = 1
 	}
@@ -154,15 +152,32 @@ func (h *Handlers) setSecret(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	view := SecretView{ID: secret.ID, Scope: secret.Scope, Name: secret.Name, IsSecret: isSecret}
+	view := SecretView{ID: secret.ID, Scope: secret.Scope, WorkspaceID: secret.WorkspaceID, Name: secret.Name, IsSecret: isSecret}
 	if !isSecret {
 		view.Value = secret.Content
 	}
 	writeJSON(w, http.StatusOK, view)
 }
 
-// secretScope refuses a scope that is not every workspace, all,
-// workspace:<folder>, or a folder of older rows.
+// secretWorkspace returns the workspace row a secret's scope belongs to, "" for all.
+func (h *Handlers) secretWorkspace(r *http.Request, scope string) string {
+	if name, ok := storage.ScopeWorkspaceName(scope); ok {
+		if h.opts.Workspaces == nil {
+			return ""
+		}
+		row, err := h.opts.Workspaces.GetByFolder(r.Context(), name)
+		if err != nil {
+			return ""
+		}
+		return row.ID
+	}
+	if scope == "" || scope == storage.ScopeAll {
+		return ""
+	}
+	return h.workspaceIDOf(r.Context(), scope)
+}
+
+// secretScope refuses a scope no workspace, folder or all names.
 func (h *Handlers) secretScope(r *http.Request, scope string) error {
 	if scope == storage.ScopeAll {
 		return nil
@@ -182,8 +197,7 @@ func (h *Handlers) secretScope(r *http.Request, scope string) error {
 	return nil
 }
 
-// rekeySecrets writes every secret again for the instance's current
-// encryption key.
+// rekeySecrets writes every secret again for the instance's current key.
 func (h *Handlers) rekeySecrets(w http.ResponseWriter, r *http.Request) {
 	if !h.require(w, r, "secret/edit") {
 		return

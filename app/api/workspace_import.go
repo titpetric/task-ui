@@ -282,7 +282,7 @@ func (h *Handlers) restoreSecrets(ctx context.Context, row *model.Workspace, sec
 		if err != nil {
 			return err
 		}
-		added := &model.Secret{Scope: scope, Name: s.Name, Content: content}
+		added := &model.Secret{Scope: scope, WorkspaceID: row.ID, Name: s.Name, Content: content}
 		previous, err := h.opts.Secrets.Secrets.Get(ctx, *added)
 		if err != nil && !errors.Is(err, storage.ErrNotFound) {
 			return err

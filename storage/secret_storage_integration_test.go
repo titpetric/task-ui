@@ -32,6 +32,24 @@ func TestSecretStorage_Create(t *testing.T) {
 	assert.Error(t, secrets.Create(ctx, &model.Secret{Scope: storage.ScopeAll, Name: "TOKEN"}), "duplicate")
 }
 
+func TestSecretStorage_WorkspaceID(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	secrets := storage.NewSecretStorage(newDB(t))
+	secret := &model.Secret{Scope: storage.SharedScope("acme"), WorkspaceID: "w1", Name: "ACME", Content: "a"}
+	assert.NoError(t, secrets.Create(ctx, secret))
+	got, err := secrets.Get(ctx, *secret)
+	assert.NoError(t, err)
+	assert.Equal(t, "w1", got.WorkspaceID)
+
+	secret.Content = "b"
+	assert.NoError(t, secrets.Update(ctx, secret))
+	got, err = secrets.Get(ctx, *secret)
+	assert.NoError(t, err)
+	assert.Equal(t, "w1", got.WorkspaceID)
+	assert.Equal(t, "b", got.Content)
+}
+
 func TestSecretStorage_Get(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
