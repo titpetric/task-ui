@@ -252,6 +252,53 @@ nobody attached<?php }?></small></h3>
 <p class="faint threads-scope"><a class="threads-link" href="<?php echo htmlspecialchars($_v['data_prompt']['threads_href'], ENT_QUOTES);?>
 ">Threads in this place</a></p>
 
+<?php }?><?php if($_v['data']['work']){?>
+<div class="run-work" data-run-work data-run="<?php echo htmlspecialchars($_v['data']['work']['id'], ENT_QUOTES);?>
+" data-thread="<?php echo htmlspecialchars($_v['data']['work']['thread'], ENT_QUOTES);?>
+" data-live="<?php if($_v['data']['work']['live']){?>
+1<?php }else{?>
+0<?php }?>"><?php $_v['data_work'] = $_v['data']['work'];?>
+<section class="block">
+	<h3>What Claude did <small><?php if($_v['data_work']['live']){?>
+live<?php }else{?>
+oldest first<?php }?></small></h3>
+<?php if($_v['data_work']['stats']){?>
+	<div class="work-stats"><?php echo htmlspecialchars($_v['data_work']['stats'], ENT_QUOTES);?>
+</div>
+<?php }?><?php if($_v['data_work']['events']){?>
+	<ol class="run-tail">
+<?php if(!empty($_v['data_work']['events']))foreach($_v['data_work']['events'] as $_v['event']){?>		<li class="run-tail-line <?php echo htmlspecialchars($_v['event']['kind'], ENT_QUOTES); if($_v['event']['error']){?>
+ error<?php }?>">
+			<span class="run-tail-kind"><?php echo htmlspecialchars($_v['event']['kind'], ENT_QUOTES);?>
+</span>
+			<span class="run-tail-body">
+<?php if($_v['event']['kind'] === "tool_use"){?>
+				<details><summary><?php echo htmlspecialchars($_v['event']['tool'], ENT_QUOTES);?>
+</summary><pre><?php echo htmlspecialchars($_v['event']['input'], ENT_QUOTES);?>
+</pre></details>
+<?php }elseif($_v['event']['kind'] === "tool_result"){?>
+				<pre><?php echo htmlspecialchars($_v['event']['body'], ENT_QUOTES);?>
+</pre>
+<?php }elseif($_v['event']['kind'] === "text" || $_v['event']['kind'] === "result"){?>
+				<div class="prose"><?php echo $_v['event']['prose'];?>
+</div>
+<?php }elseif($_v['event']['kind'] === "thinking"){?>
+				<details><summary class="faint">thinking</summary><pre><?php echo htmlspecialchars($_v['event']['body'], ENT_QUOTES);?>
+</pre></details>
+<?php }elseif($_v['event']['kind'] === "system"){?>
+				<span class="faint">session started</span>
+<?php }else{?>
+				<span class="faint"><?php echo htmlspecialchars($_v['event']['body'], ENT_QUOTES);?>
+</span>
+<?php }?>			</span>
+		</li>
+<?php }?>	</ol>
+<?php }else{?>
+	<p class="faint"><?php echo htmlspecialchars($_v['data_work']['empty'], ENT_QUOTES);?>
+</p>
+<?php }?>
+</section>
+</div>
 <?php }?><?php if($_v['data']['children']){?>
 <section class="block">
 	<h3>Runs it started <small>oldest first</small></h3>

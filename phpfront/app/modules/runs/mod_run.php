@@ -53,6 +53,17 @@ class mod_run implements Module {
 			return;
 		}
 
+		if (Task\Route::input("work") === "1") {
+			$work = $this->work($chrome, $run);
+			header("Content-Type: text/html; charset=utf-8");
+
+			if ($work !== null) {
+				echo $view->partial("work.tpl", ["data_work" => $work]);
+			}
+
+			return;
+		}
+
 		$name = Task\Run::name($run);
 		$chrome->heading($name, [["text" => "Runs", "href" => "/runs"], ["text" => $name, "href" => ""]]);
 		$this->at($chrome, $run);
@@ -138,6 +149,7 @@ class mod_run implements Module {
 				"rows" => $run->getTermRows(),
 			],
 			"prompt" => Task\Prompt::panel($chrome, $run, $seen),
+			"work" => $this->work($chrome, $run),
 			"children" => $this->children($run, $seen),
 			"kv" => ["rows" => $this->details($run, $chrome, $message)],
 			"artifacts" => $this->artifacts($chrome, $run),
@@ -166,7 +178,15 @@ class mod_run implements Module {
 		$buttons = new Task\Buttons;
 		$buttons->primary("", $ended ? "View" : "Attach", ["data-attach" => $id]);
 		$buttons->when($thread !== null, "note", "Open thread", ["href" => $thread["href"], "title" => $thread["title"]]);
-		$buttons->when($again, "", "Run again", ["data-rerun" => $id, "data-title" => Task\Run::name($run)]);
+		$buttons->when($again && !$claude, "", "Run again", ["data-rerun" => $id, "data-title" => Task\Run::name($run)]);
+		if ($claude && $again) {
+			$buttons->icon("rotate", [
+				"data-rerun" => $id,
+				"title" => "Restart",
+				"aria-label" => "Restart",
+			]);
+		}
+
 		$buttons->when($stops, "", "Stop", ["data-stop" => $id]);
 		$buttons->whenDanger($stops, "", "Kill", ["data-kill" => $id]);
 		$buttons->when($href !== "", "", "Report", ["href" => $href]);
@@ -250,6 +270,38 @@ class mod_run implements Module {
 			"id" => $note->getId(),
 			"href" => Task\Route::href("/threads/" . Task\Route::pathEscape($note->getId())),
 			"title" => Task\Threads\Conversation::title($note, []),
+		];
+	}
+
+	/**
+	 * work is what Claude did in a run, oldest first, as the tail draws it, or
+	 * null for a run that is not Claude's.
+	 *
+	 * A live run starts before it has written anything, so its list is empty
+	 * and the tail says it is waiting; an ended run with no events kept none.
+	 */
+	function work($chrome, $run) {
+		if (!Task\Run::isPrompt($run) && !Task\Run::isNote($run)) {
+			return null;
+		}
+
+		$notes = new Task\Threads\Notes;
+		$events = [];
+
+		foreach ($notes->runEvents($run->getId()) as $row) {
+			$events[] = Task\Threads\Work::event($row, $chrome);
+		}
+
+		$ended = Task\Run::ended($run->getState());
+		$thread = $this->thread($run);
+
+		return [
+			"id" => $run->getId(),
+			"thread" => $thread === null ? "" : $thread["id"],
+			"live" => !$ended,
+			"empty" => count($events) === 0 ? ($ended ? "No work was recorded for this run." : "Waiting for the first event.") : "",
+			"events" => $events,
+			"stats" => Task\Threads\Work::stats($events),
 		];
 	}
 

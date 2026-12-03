@@ -610,7 +610,7 @@ Started by fx-rp-ann -. It waits, queued, for the run of its job before it to en
 Started by fx-rp-ann just now. It's still running: attach to follow it, or stop it.
 Started by fx-rp-ann <ago> by the scheduler, with Run force. The run has finished; its recording expired.
 Started by fx-rp-ann <ago>. The run has finished; its full output is below.
-head,terminal,output,prompt,children,kv,artifacts
+head,terminal,output,prompt,work,children,kv,artifacts
 title,icon,badge,tone,tags,note,lead,leads,faint,live,run,actions,buttons,show
 fx-rp / build [ok] ok []
 View,Run again,Report,|>

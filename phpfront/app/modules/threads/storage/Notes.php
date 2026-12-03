@@ -235,6 +235,11 @@ class Notes {
 		return $this->db->get_all("SELECT * FROM note_event WHERE note_id = ? ORDER BY question_id, run_id, seq", $id);
 	}
 
+	/** runEvents is what one run did, oldest first. */
+	function runEvents($runID) {
+		return $this->db->get_all("SELECT * FROM note_event WHERE run_id = ? ORDER BY seq", $runID);
+	}
+
 	/** usage is what each thread read and wrote, and how many tools it called, by thread ID. */
 	function usage($ids) {
 		$out = [];

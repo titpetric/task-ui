@@ -111,6 +111,7 @@ An agent starts runs over [MCP](mcp.md) as the user of its token: `run_job` star
 `/runs/<id>` is one run, to link to:
 
 - **Output**: every line the run printed, in its colours, from the first to the last, scrolling inside the block. The block replays the recording, and what redraws itself, a progress bar or a pipeline tree, shows its last frame.
+- **What Claude did**: on a prompt's run and the Notes agent's, the state, text, thinking, tool calls and results the run kept, oldest first. A live run re-reads the block as the thread stream reports each event, and the closing result reloads the page with the state and the recording.
 - **Run**: folder, job, who and when, how long, how it ended, and the reason for a run forced out of hours. A run of a directory's job names the directory, linked to its page, and a run given arguments lists them, one each. The run's environment stays hidden, a secret's value and its name alike: the secret's read log names the run (see [Settings](settings.md#secrets-and-env) and [Security](../security.md#secrets)).
 - **Artifacts**: the files the run left (see [Artifacts](artifacts.md)).
 - **Open thread** on a run that answers a prompt or a note opens `/threads/<id>`, the conversation the run belongs to. **Started by** in the Run table links the run or the workflow run that dispatched this one, and **Runs it started** lists the runs below it, oldest first.

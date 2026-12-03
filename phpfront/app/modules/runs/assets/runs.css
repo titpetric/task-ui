@@ -1,0 +1,46 @@
+/* .run-work tails what Claude did in a run, oldest first. */
+.run-tail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 60vh;
+  overflow: auto;
+  font-size: var(--fs-sm);
+}
+
+.run-tail-line {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &.error .run-tail-body {
+    color: var(--bad);
+  }
+}
+
+.run-tail-kind {
+  flex: 0 0 6.5rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.run-tail-body {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  & pre {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  & summary {
+    cursor: pointer;
+  }
+}

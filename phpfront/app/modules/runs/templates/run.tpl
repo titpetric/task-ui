@@ -11,6 +11,7 @@
 	<pre class="output" data-output="{data.output.id}" data-cols="{data.output.cols}" data-rows="{data.output.rows}"><span class="faint">Reading the recording</span></pre>
 </section>
 {/if}{if $data.prompt}{eval $data_prompt = $data.prompt}{include components/prompt.tpl}
+{/if}{if $data.work}<div class="run-work" data-run-work data-run="{data.work.id}" data-thread="{data.work.thread}" data-live="{if $data.work.live}1{else}0{/if}">{eval $data_work = $data.work}{include work.tpl}</div>
 {/if}{if $data.children}<section class="block">
 	<h3>Runs it started <small>oldest first</small></h3>
 	<div class="table-wrap">
