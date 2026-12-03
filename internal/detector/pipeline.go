@@ -20,6 +20,19 @@ const (
 	yamlSequence = yaml.SequenceNode
 )
 
+// readSpec parses a pipeline file, false when it cannot.
+func readSpec(path string) (*fileSpec, bool) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, false
+	}
+	var spec fileSpec
+	if err := yaml.Unmarshal(data, &spec); err != nil {
+		return nil, false
+	}
+	return &spec, true
+}
+
 // taskfileNames are the file names go-task discovers.
 var taskfileNames = []string{"Taskfile.yml", "taskfile.yml", "Taskfile.yaml", "taskfile.yaml", "Taskfile.dist.yml", "taskfile.dist.yml", "Taskfile.dist.yaml", "taskfile.dist.yaml"}
 
@@ -80,6 +93,7 @@ func (d pipelineDetector) detectFile(dir, name string) *Source {
 		names = append(names, name)
 	}
 	sort.Strings(names)
+	invokes := invocations(&spec)
 
 	for _, name := range names {
 		job := spec.Tasks[name]
@@ -94,6 +108,7 @@ func (d pipelineDetector) detectFile(dir, name string) *Source {
 			Aliases:     job.Aliases,
 			Interactive: job.Interactive,
 			DependsOn:   job.DependsOn,
+			Invokes:     invokes[name],
 		}
 		for _, dep := range job.Deps {
 			if dep.Task != "" {

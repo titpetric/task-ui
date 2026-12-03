@@ -110,6 +110,7 @@ func job(found Job) *model.Array {
 		"steps", texts(found.Steps),
 		"aliases", texts(found.Aliases),
 		"depends", depends(found.Depends),
+		"invokes", depends(found.Invokes),
 		"interactive", found.Interactive,
 		"takes_args", found.TakesArgs,
 		"args_command", found.ArgsCommand,

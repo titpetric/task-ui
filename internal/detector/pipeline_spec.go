@@ -58,6 +58,7 @@ func (l *stringList) UnmarshalYAML(node *yamlNode) error {
 }
 
 type jobSpec struct {
+	Dir         string     `yaml:"dir"`
 	Desc        string     `yaml:"desc"`
 	Summary     string     `yaml:"summary"`
 	Aliases     []string   `yaml:"aliases"`

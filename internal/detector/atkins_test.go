@@ -55,19 +55,20 @@ func TestPipelineSection(t *testing.T) {
 
 func TestAtkinsTarget(t *testing.T) {
 	// A job the file hides is not offered.
-	assert.Nil(t, atkinsTarget(skills.Command{Name: "x", Desc: "Hidden", Hidden: true}))
+	assert.Nil(t, atkinsTarget(skills.Command{Name: "x", Desc: "Hidden", Hidden: true}, nil))
 	// A job with neither a desc nor a step says nothing about itself.
-	assert.Nil(t, atkinsTarget(skills.Command{Name: "x"}))
+	assert.Nil(t, atkinsTarget(skills.Command{Name: "x"}, nil))
 
 	target := atkinsTarget(skills.Command{
 		Name: "build", Desc: " Build ", Interactive: true,
 		Steps: []string{"go build ./..."},
-	})
+	}, []string{"test"})
 	assert.NotNil(t, target)
 	assert.Equal(t, "build", target.Name)
 	assert.Equal(t, "Build", target.Description)
 	assert.True(t, target.Interactive)
 	assert.Equal(t, []string{"go build ./..."}, target.Steps)
+	assert.Equal(t, []string{"test"}, target.Invokes)
 }
 
 func TestUseProber(t *testing.T) {

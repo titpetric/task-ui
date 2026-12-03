@@ -26,6 +26,8 @@ type Target struct {
 	Steps []string `json:"steps,omitempty"`
 	// DependsOn names the targets that run first.
 	DependsOn []string `json:"depends_on,omitempty"`
+	// Invokes names the jobs a target's steps call with task or atkins.
+	Invokes []string `json:"invokes,omitempty"`
 }
 
 // Argv returns what follows the source command: Args, or the name.

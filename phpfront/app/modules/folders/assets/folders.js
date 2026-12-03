@@ -7,7 +7,6 @@
 
 	function radius(node) {
 		if (node.kind === "file") return 24;
-		if (node.kind === "standalone") return 18;
 		if (node.kind === "external") return 9;
 		return 13;
 	}
@@ -82,7 +81,6 @@
 		});
 
 		var file = nodes.filter(function (item) { return item.kind === "file"; })[0];
-		var side = nodes.filter(function (item) { return item.kind === "standalone"; })[0];
 
 		function anchor(item, x, y) {
 			if (!item) return;
@@ -91,11 +89,10 @@
 		}
 
 		anchor(file, width / 2, 48);
-		anchor(side, width / 2, height - 48);
 
 		var simulation = d3.forceSimulation(nodes)
 			.force("link", d3.forceLink(links).id(function (item) { return item.id; })
-				.distance(function (edge) { return edge.kind === "root" ? 120 : edge.kind === "standalone" ? 150 : 86; })
+				.distance(function (edge) { return edge.kind === "root" ? 120 : 86; })
 				.strength(function (edge) { return edge.kind === "root" ? 0.35 : 0.7; }))
 			.force("charge", d3.forceManyBody().strength(-320))
 			.force("center", d3.forceCenter(width / 2, height / 2))
@@ -121,7 +118,7 @@
 			})
 			.on("end", function (event, item) {
 				if (!event.active) simulation.alphaTarget(0);
-				if (item.kind !== "file" && item.kind !== "standalone") {
+				if (item.kind !== "file") {
 					item.fx = null;
 					item.fy = null;
 				}
@@ -140,7 +137,6 @@
 				height = box[1];
 				svg.attr("viewBox", [0, 0, width, height].join(" ")).attr("height", height);
 				anchor(file, width / 2, 48);
-				anchor(side, width / 2, height - 48);
 				simulation.force("center", d3.forceCenter(width / 2, height / 2)).alpha(0.25).restart();
 			});
 			resize.observe(host);

@@ -47,7 +47,7 @@ func TestBind(t *testing.T) {
 		// The gate of a run takes both allow lists and the kind, and the
 		// catalogue cannot answer for a directory inside a folder, so the
 		// job of a run is its own call and answers the whole gate.
-		`job={"found":true,"id":"@shell","name":"shell","dir":"api","shell":true,"host":false,"allow":["admin"],"folder_allow":["ops"],"kind":"","source":"","source_lines":0,"description":"","summary":"","command":[],"steps":[],"aliases":[],"depends":[],"interactive":false,"takes_args":false,"args_command":"","key":""}`,
+		`job={"found":true,"id":"@shell","name":"shell","dir":"api","shell":true,"host":false,"allow":["admin"],"folder_allow":["ops"],"kind":"","source":"","source_lines":0,"description":"","summary":"","command":[],"steps":[],"aliases":[],"depends":[],"invokes":[],"interactive":false,"takes_args":false,"args_command":"","key":""}`,
 		`nojob={"found":false,`,
 		`running=[{"key":"infra/build","id":"01hz","state":"running"}]`,
 		// What the workflow runner holds, which is what running means for a

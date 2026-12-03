@@ -2,18 +2,14 @@
 
 namespace Task;
 
-// Graph is the force graph of one pipeline file: the file, its targets, what
-// each target invokes, and the targets nothing invokes.
+// Graph is the force graph of one pipeline file: the file, its targets and
+// what each target runs or calls.
 //
-// The nodes and links are the browser's input, as JSON; the labels, the
-// used-from counts and the standalone marker are computed here, once, so the
-// script draws what it is given.
+// The nodes and links are the browser's input, as JSON; the labels and the
+// used-from counts are computed here, once, so the script draws what it is given.
 class Graph {
 	/** KINDS are the sources whose targets are a graph: the two pipeline conventions. */
 	const KINDS = ["atkins", "task"];
-
-	/** SIDE is the root node that holds the targets nothing invokes. */
-	const SIDE = "standalone";
 
 	/** of is one graph per pipeline source of a Jobs table. */
 	static function of($groups, $workspaces) {
@@ -83,65 +79,55 @@ class Graph {
 			];
 		}
 
+		$seen = [];
+		$external = [];
+
 		foreach (Row::items($group, "jobs") as $index => $job) {
-			foreach (Row::items($job, "depends") as $dep) {
-				$target = self::target($dep, $at);
+			foreach (["depends", "invokes"] as $key) {
+				foreach (Row::items($job, $key) as $dep) {
+					$target = self::target($dep, $at);
 
-				if ($target === null) {
-					$target = "x" . count($nodes);
-					$nodes[] = [
-						"id" => $target,
-						"label" => Row::text($dep, "text"),
-						"sub" => "not listed",
-						"kind" => "external",
-						"href" => "",
-						"used" => 0,
-						"standalone" => false,
+					if ($target === null) {
+						$text = Row::text($dep, "text");
+						if (!isset($external[$text])) {
+							$external[$text] = "x" . count($nodes);
+							$nodes[] = [
+								"id" => $external[$text],
+								"label" => $text,
+								"sub" => "not listed",
+								"kind" => "external",
+								"href" => "",
+								"used" => 0,
+								"standalone" => false,
+							];
+						}
+
+						$target = $external[$text];
+					}
+
+					$from = "j" . $index;
+					if ($target === $from || isset($seen[$from . ">" . $target])) {
+						continue;
+					}
+
+					$seen[$from . ">" . $target] = true;
+					$links[] = [
+						"source" => $from,
+						"target" => $target,
+						"kind" => "invoke",
 					];
-				}
+					$at_job = isset($jobs[$target]) ? $jobs[$target] : null;
 
-				$links[] = [
-					"source" => "j" . $index,
-					"target" => $target,
-					"kind" => "invoke",
-				];
-				$at_job = isset($jobs[$target]) ? $jobs[$target] : null;
-
-				if ($at_job !== null) {
-					$nodes[$at_job]["used"]++;
+					if ($at_job !== null) {
+						$nodes[$at_job]["used"]++;
+					}
 				}
 			}
 		}
 
-		$standalone = [];
-
-		foreach ($jobs as $node => $at_job) {
+		foreach ($jobs as $at_job) {
 			$nodes[$at_job]["standalone"] = $nodes[$at_job]["used"] === 0;
 			$nodes[$at_job]["sub"] = $nodes[$at_job]["used"] === 0 ? "standalone" : "used from " . $nodes[$at_job]["used"] . " job" . ($nodes[$at_job]["used"] === 1 ? "" : "s");
-
-			if ($nodes[$at_job]["standalone"]) {
-				$standalone[] = $node;
-			}
-		}
-
-		if (count($standalone) > 0) {
-			$nodes[] = [
-				"id" => self::SIDE,
-				"label" => "standalone jobs",
-				"sub" => "nothing invokes these",
-				"kind" => "standalone",
-				"href" => "",
-				"used" => 0,
-				"standalone" => false,
-			];
-
-			foreach ($standalone as $node) {
-				$links[] = [
-					"source" => self::SIDE,
-					"target" => $node,
-					"kind" => "standalone",
-				];
-			}
 		}
 
 		$data = [

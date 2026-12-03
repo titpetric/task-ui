@@ -108,8 +108,17 @@ func fromListing(dir, name string, listing skills.Listing) *Source {
 	source.Description = strings.TrimSpace(section.Help)
 	source.Includes = appendUnique(nil, section.Include...)
 
+	spec, parsed := readSpec(filepath.Join(dir, name))
+	calls := map[string][]string{}
+	if parsed {
+		calls = invocations(spec)
+	}
 	for _, cmd := range section.Cmds {
-		if target := atkinsTarget(cmd); target != nil {
+		invoke := calls[cmd.Name]
+		if !parsed {
+			invoke = labelInvocations(cmd.Steps)
+		}
+		if target := atkinsTarget(cmd, invoke); target != nil {
 			source.Targets = append(source.Targets, target)
 		}
 	}
@@ -172,7 +181,7 @@ func pipelineSection(sections []skills.Section) *skills.Section {
 //
 // A job without a desc takes its first step as its description, the way
 // `atkins -l` shows one.
-func atkinsTarget(cmd skills.Command) *Target {
+func atkinsTarget(cmd skills.Command, invokes []string) *Target {
 	desc := strings.TrimSpace(cmd.Desc)
 	if desc == "" && len(cmd.Steps) > 0 {
 		desc = cmd.Steps[0]
@@ -190,5 +199,6 @@ func atkinsTarget(cmd skills.Command) *Target {
 		Exec:        cmd.Exec,
 		Steps:       cmd.Steps,
 		DependsOn:   cmd.DependsOn,
+		Invokes:     invokes,
 	}
 }

@@ -1,5 +1,5 @@
 name: Graph
-description: A pipeline file draws its targets as a graph, counts the jobs that invoke each target, and holds the standalone targets under a root bubble.
+description: A pipeline file draws its targets as a graph, counts the jobs that invoke each target, and draws an edge from each target to what its steps call.
 ---
 <?php
 
@@ -77,17 +77,25 @@ $browse["jobs"][0]["dir"] = "tools";
 $one = Task\Graph::graph($browse, []);
 echo $one["label"], " ", $one["nodes"][1]["href"], "\n";
 
+// A step that calls another job draws an invoke edge without depends_on.
+$called = $group;
+$called["jobs"] = [job("default", "default"), job("build", "build")];
+$called["jobs"][0]["invokes"] = [["text" => "build"]];
+$one = Task\Graph::graph($called, []);
+echo count($one["links"]), " ", $one["nodes"][2]["sub"], "\n";
+
 // The row names the convention and the project; the target drops the kind.
 echo Task\Control::kindName("task"), " ", Task\Control::kindName("bake"), " ", Task\Control::shortName("bake:build", "build"), " ", Task\Control::shortName("test", "test"), "\n";
 ---
 1 atkins | web atkins.yml
-7 standalone jobs
+6 no side
 default standalone /f/internal/acme/web/default
 test used from 1 job
 build used from 1 job
 setup standalone
 fmt not listed
-4 3 2
-7 9
+4 3 0
+6 7
 atkins | web/tools /f/internal/acme/web/tools/default
+3 used from 1 job
 taskfile docker bake build test

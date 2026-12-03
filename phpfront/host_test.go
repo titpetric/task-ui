@@ -16,11 +16,11 @@ func TestHost_Shapes(t *testing.T) {
 
 	folder, err := json.Marshal(phpfront.Folder{ID: "infra", Title: "Infra", Dir: "/src/infra", Allow: []string{"ops"}, Jobs: []phpfront.Job{{ID: "build", Name: "build"}}})
 	assert.NoError(t, err)
-	assert.Equal(t, `{"id":"infra","title":"Infra","dir":"/src/infra","allow":["ops"],"sources":null,"error":"","errors":null,"jobs":[{"found":false,"id":"build","name":"build","dir":"","shell":false,"host":false,"allow":null,"folder_allow":null,"kind":"","source":"","source_lines":0,"description":"","summary":"","command":null,"steps":null,"aliases":null,"depends":null,"interactive":false,"takes_args":false,"args_command":"","key":"","confirm":""}]}`, string(folder))
+	assert.Equal(t, `{"id":"infra","title":"Infra","dir":"/src/infra","allow":["ops"],"sources":null,"error":"","errors":null,"jobs":[{"found":false,"id":"build","name":"build","dir":"","shell":false,"host":false,"allow":null,"folder_allow":null,"kind":"","source":"","source_lines":0,"description":"","summary":"","command":null,"steps":null,"aliases":null,"depends":null,"invokes":null,"interactive":false,"takes_args":false,"args_command":"","key":"","confirm":""}]}`, string(folder))
 
 	job, err := json.Marshal(phpfront.Job{Found: true, ID: "@shell", Name: "shell", Shell: true, Allow: []string{"admin"}, FolderAllow: []string{"ops"}})
 	assert.NoError(t, err)
-	assert.Equal(t, `{"found":true,"id":"@shell","name":"shell","dir":"","shell":true,"host":false,"allow":["admin"],"folder_allow":["ops"],"kind":"","source":"","source_lines":0,"description":"","summary":"","command":null,"steps":null,"aliases":null,"depends":null,"interactive":false,"takes_args":false,"args_command":"","key":"","confirm":""}`, string(job))
+	assert.Equal(t, `{"found":true,"id":"@shell","name":"shell","dir":"","shell":true,"host":false,"allow":["admin"],"folder_allow":["ops"],"kind":"","source":"","source_lines":0,"description":"","summary":"","command":null,"steps":null,"aliases":null,"depends":null,"invokes":null,"interactive":false,"takes_args":false,"args_command":"","key":"","confirm":""}`, string(job))
 
 	running, err := json.Marshal(phpfront.Running{Key: "infra/build", ID: "01hz", State: "running"})
 	assert.NoError(t, err)

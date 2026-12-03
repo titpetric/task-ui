@@ -241,6 +241,8 @@ type Job struct {
 	// Depends are the targets this one runs first, each resolved to the job
 	// of the same place where there is one.
 	Depends []Depends `json:"depends"`
+	// Invokes are the targets this job's steps call, resolved like Depends.
+	Invokes []Depends `json:"invokes"`
 
 	// Interactive is a job that takes keyboard input, which runs in a
 	// terminal, and TakesArgs one a run may add arguments to, which

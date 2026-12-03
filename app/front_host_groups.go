@@ -91,6 +91,7 @@ func (h *FrontHost) frontGroup(group phpfront.Group, at *folder.Folder, skill *f
 		target := frontFullJob(job)
 		target.Confirm = h.frontConfirm(skill, job)
 		target.Depends = frontDepends(at, job)
+		target.Invokes = frontInvokes(at, job)
 		group.Jobs = append(group.Jobs, target)
 	}
 	return group
@@ -101,8 +102,21 @@ func frontDepends(at *folder.Folder, job *folder.Job) []phpfront.Depends {
 	if at == nil || job == nil || len(job.DependsOn) == 0 {
 		return nil
 	}
-	out := make([]phpfront.Depends, 0, len(job.DependsOn))
-	for _, text := range job.DependsOn {
+	return resolveDepends(at, job.DependsOn)
+}
+
+// frontInvokes resolves the targets a job's steps call, for the graph.
+func frontInvokes(at *folder.Folder, job *folder.Job) []phpfront.Depends {
+	if at == nil || job == nil || len(job.Invokes) == 0 {
+		return nil
+	}
+	return resolveDepends(at, job.Invokes)
+}
+
+// resolveDepends resolves each name to the job of the folder where there is one.
+func resolveDepends(at *folder.Folder, names []string) []phpfront.Depends {
+	out := make([]phpfront.Depends, 0, len(names))
+	for _, text := range names {
 		dep := phpfront.Depends{Text: text}
 		if first := at.Job(text); first != nil {
 			dep.Found, dep.ID, dep.Name, dep.Dir = true, first.ID, first.Name, first.Dir
