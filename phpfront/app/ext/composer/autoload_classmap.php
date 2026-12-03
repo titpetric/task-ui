@@ -136,4 +136,5 @@ return array(
     'Task\\Workflows\\Runs' => $baseDir . '/modules/workflows/storage/Runs.php',
     'Task\\Workflows\\Workflows' => $baseDir . '/modules/workflows/storage/Workflows.php',
     'Task\\Workspace' => $baseDir . '/code/Task/Workspace.php',
+    'Task\\WorkspaceNav' => $baseDir . '/code/Task/WorkspaceNav.php',
 );

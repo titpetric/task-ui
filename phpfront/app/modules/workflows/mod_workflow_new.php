@@ -1,6 +1,6 @@
 <?php
 
-// @route GET /workflows/new
+// @route GET /w/{workspace}/workflows/new
 
 require "ext/autoload.php";
 
@@ -53,8 +53,12 @@ class mod_workflow_new implements Module {
 			return;
 		}
 
+		if ($chrome->requireWorkspace($view) === null) {
+			return;
+		}
+
 		$chrome->heading("Add workflow", [
-			["text" => "Workflows", "href" => "/workflows"],
+			["text" => "Workflows", "href" => Task\Route::scoped("/workflows")],
 			["text" => "Add workflow", "href" => ""],
 		]);
 
@@ -65,7 +69,7 @@ class mod_workflow_new implements Module {
 		$head = new Task\Head("Add workflow", self::LEAD);
 		$view->page([
 			"head" => $head->data(),
-			"editor" => $editor->data(null, "/api/workflows", "POST", "/workflows", "Add workflow"),
+			"editor" => $editor->data(null, "/api/workflows", "POST", Task\Route::scoped("/workflows"), "Add workflow"),
 		], "workflow_new.tpl");
 	}
 }

@@ -1,6 +1,6 @@
 <?php
 
-// @route GET /inventory/hosts/new
+// @route GET /w/{workspace}/inventory/hosts/new
 
 require "ext/autoload.php";
 
@@ -36,8 +36,12 @@ class mod_host_new implements Module {
 			return;
 		}
 
+		if ($chrome->requireWorkspace($view) === null) {
+			return;
+		}
+
 		$chrome->heading("Inventory", [
-			["text" => "Inventory", "href" => Task\Route::href("/inventory")],
+			["text" => "Inventory", "href" => Task\Route::scoped("/inventory")],
 			["text" => "Add a host", "href" => ""],
 		]);
 		$head = new Task\Head("Add a host", "task-ui signs in over ssh before it keeps the host, which takes a moment.");

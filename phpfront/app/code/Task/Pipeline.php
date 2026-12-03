@@ -113,7 +113,7 @@ class Pipeline {
 		return [
 			"id" => $id,
 			"workflowId" => $flow,
-			"page" => "/workflows/" . $flow . "/runs/" . $id,
+			"page" => Route::href("/workflows/" . $flow . "/runs/" . $id),
 			"running" => $running,
 			"noteState" => self::noteState($state),
 			"name" => $run->getName(),

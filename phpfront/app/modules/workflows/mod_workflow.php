@@ -1,6 +1,6 @@
 <?php
 
-// @route GET /workflows/{id}
+// @route GET /w/{workspace}/workflows/{id}
 
 require "ext/autoload.php";
 
@@ -59,6 +59,10 @@ class mod_workflow implements Module {
 			return;
 		}
 
+		if ($chrome->requireWorkspace($view) === null) {
+			return;
+		}
+
 		$id = Task\Route::input("id");
 		$store = new Task\Workflow($chrome->db);
 		$row = $store->get($id);
@@ -79,7 +83,7 @@ class mod_workflow implements Module {
 		}
 
 		$chrome->heading($flow["name"], [
-			["text" => "Workflows", "href" => "/workflows"],
+			["text" => "Workflows", "href" => Task\Route::scoped("/workflows")],
 			["text" => $flow["name"], "href" => ""],
 		]);
 
@@ -128,7 +132,7 @@ class mod_workflow implements Module {
 			"sizes" => Task\Pager::SIZES,
 			"summarize" => $summarize,
 			"rows" => $rows,
-			"pager" => Task\Pager::of("/workflows/" . $id, $page["prev"], $page["next"]),
+			"pager" => Task\Pager::of(Task\Route::scoped("/workflows/" . $id), $page["prev"], $page["next"]),
 		], "workflow.tpl");
 	}
 
@@ -253,7 +257,7 @@ class mod_workflow implements Module {
 		$id = $run->getId();
 		$state = $run->getState();
 		$answer = $run->getAnswer();
-		$href = "/workflows/" . $flow["id"] . "/runs/" . $id;
+		$href = Task\Route::scoped("/workflows/" . $flow["id"] . "/runs/" . $id);
 		$ran = Task\Step::ofRun($runs->steps($id), $names);
 		$steps = Task\Step::seen($seen, $ran);
 		$menu = new Task\Menu("Actions on the run of " . $flow["name"]);

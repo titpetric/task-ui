@@ -1,6 +1,6 @@
 <?php
 
-// @route POST /inventory/hosts/{id}/delete
+// @route POST /w/{workspace}/inventory/hosts/{id}/delete
 
 require "ext/autoload.php";
 
@@ -37,6 +37,12 @@ class mod_host_drop implements Module {
 			$view = new Task\View($this, $chrome);
 			$view->refused();
 
+			return;
+		}
+
+		$view = new Task\View($this, $chrome);
+
+		if ($chrome->requireWorkspace($view) === null) {
 			return;
 		}
 

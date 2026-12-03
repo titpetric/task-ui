@@ -202,6 +202,8 @@ class Sidebar {
 	 * /settings/keys lights Settings and / does not light everything.
 	 */
 	static function active($href, $path) {
+		$path = Route::unscoped($path);
+
 		if ($href === "/") {
 			return $path === "/";
 		}

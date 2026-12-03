@@ -1,6 +1,6 @@
 <?php
 
-// @route GET /workflows/{id}/edit
+// @route GET /w/{workspace}/workflows/{id}/edit
 
 require "ext/autoload.php";
 
@@ -86,6 +86,10 @@ class mod_workflow_edit implements Module {
 			return;
 		}
 
+		if ($chrome->requireWorkspace($view) === null) {
+			return;
+		}
+
 		$id = Task\Route::input("id");
 		$store = new Task\Workflow($chrome->db);
 		$row = $store->get($id);
@@ -112,8 +116,8 @@ class mod_workflow_edit implements Module {
 		}
 
 		$chrome->heading("Edit " . $flow["name"], [
-			["text" => "Workflows", "href" => "/workflows"],
-			["text" => $flow["name"], "href" => "/workflows/" . $id],
+			["text" => "Workflows", "href" => Task\Route::scoped("/workflows")],
+			["text" => $flow["name"], "href" => Task\Route::scoped("/workflows/" . $id)],
 			["text" => "Edit", "href" => ""],
 		]);
 
@@ -138,7 +142,7 @@ class mod_workflow_edit implements Module {
 		$flow = $this->moved($chrome, $space, $flow);
 		$view->page([
 			"head" => $head->data(),
-			"editor" => $editor->data($flow, "/api/workflows/", "PUT", "/workflows/" . $id, "Save"),
+			"editor" => $editor->data($flow, "/api/workflows/", "PUT", Task\Route::scoped("/workflows/" . $id), "Save"),
 			"id" => $id,
 			"block" => [
 				"title" => "Schedule",
@@ -164,7 +168,7 @@ class mod_workflow_edit implements Module {
 
 		Task\Route::refused();
 		$chrome->heading($flow["name"], [
-			["text" => "Workflows", "href" => "/workflows"],
+			["text" => "Workflows", "href" => Task\Route::scoped("/workflows")],
 			["text" => $flow["name"], "href" => ""],
 		]);
 		$chrome->reports(self::DENIED);

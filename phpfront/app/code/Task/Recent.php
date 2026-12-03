@@ -175,7 +175,7 @@ class Recent {
 
 		return [
 			"at" => self::threadAt($note, $replies),
-			"href" => "/threads/" . rawurlencode($note->getId()),
+			"href" => Route::href("/threads/" . rawurlencode($note->getId())),
 			"name" => Threads\Conversation::title($note, $replies),
 			"place" => $note->getDir() === "" ? "board" : $note->getDir(),
 			"icon" => Note::isPrompt($note) ? "prompt" : "note",
@@ -310,7 +310,7 @@ class Recent {
 
 		return [
 			"at" => $flow->getStartedAt(),
-			"href" => "/workflows/" . $flow->getWorkflowId(),
+			"href" => Route::href("/workflows/" . $flow->getWorkflowId()),
 			"name" => $flow->getName(),
 			"place" => "workflow",
 			"icon" => "flow",

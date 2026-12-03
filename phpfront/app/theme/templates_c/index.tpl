@@ -32,7 +32,8 @@
 
 <body data-roles='<?php echo htmlspecialchars($_v['chrome']['roles'], ENT_QUOTES);?>
 ' data-workspaces='<?php echo htmlspecialchars($_v['chrome']['workspaces'], ENT_QUOTES);?>
-'<?php if($_v['chrome']['user']){?>
+' data-workspace="<?php echo htmlspecialchars($_v['chrome']['workspace'], ENT_QUOTES);?>
+"<?php if($_v['chrome']['user']){?>
  data-me="<?php echo htmlspecialchars($_v['chrome']['user']['name'], ENT_QUOTES);?>
 "<?php }?><?php if($_v['chrome']['can']['artifact/edit']){?>
  data-upload="<?php echo htmlspecialchars($_v['chrome']['upload'], ENT_QUOTES);?>
@@ -189,14 +190,12 @@ active<?php }?>"><i class="ic ic-<?php echo htmlspecialchars($_v['item']['icon']
  active<?php }?>">
 						<i class="shebang<?php if($_v['flow']['running']){?>
  running<?php }?>" aria-hidden="true">#!</i>
-						<a class="name" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
-/workflows/<?php echo htmlspecialchars($_v['flow']['id'], ENT_QUOTES);?>
+						<a class="name" href="<?php echo htmlspecialchars($_v['flow']['href'], ENT_QUOTES);?>
 " title="<?php echo htmlspecialchars($_v['flow']['title'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['flow']['name'], ENT_QUOTES);?>
 </a>
 <?php if($_v['flow']['running']){?>
-						<a class="play" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
-/workflows/<?php echo htmlspecialchars($_v['flow']['id'], ENT_QUOTES);?>
+						<a class="play" href="<?php echo htmlspecialchars($_v['flow']['href'], ENT_QUOTES);?>
 " title="<?php echo htmlspecialchars($_v['flow']['name'], ENT_QUOTES);?>
 , running" aria-label="Watch <?php echo htmlspecialchars($_v['flow']['name'], ENT_QUOTES);?>
 "><i class="ic ic-eye" aria-hidden="true"></i></a>

@@ -63,12 +63,12 @@ class Chain {
 			} elseif ($kind === Step::CHECK) {
 				$link["check"] = true;
 				$link["text"] = "check for " . $step["markers"];
-				$link["href"] = "/workflows";
+				$link["href"] = Route::href("/workflows");
 				$last = "";
 			} elseif ($kind === Step::WORKFLOW) {
 				$link["workflow"] = true;
 				$link["text"] = $step["workflow_name"] === "" ? "a workflow that is gone" : $step["workflow_name"];
-				$link["href"] = "/workflows/" . $step["workflow_id"];
+				$link["href"] = Route::href("/workflows/" . $step["workflow_id"]);
 				$link["workflow_id"] = $step["workflow_id"];
 				$link["workflow_run_id"] = $step["workflow_run_id"];
 				$last = "";

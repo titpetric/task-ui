@@ -1,6 +1,6 @@
 <?php
 
-// @route GET /schedules
+// @route GET /w/{workspace}/schedules
 
 require "ext/autoload.php";
 
@@ -55,6 +55,10 @@ class mod_schedules implements Module {
 		if (!$chrome->allowed("schedule/view")) {
 			$view->refused();
 
+			return;
+		}
+
+		if ($chrome->requireWorkspace($view) === null) {
 			return;
 		}
 
@@ -191,7 +195,7 @@ class mod_schedules implements Module {
 	 */
 	function jobHref($schedule, $workspaces) {
 		if (Task\Schedule::isWorkflow($schedule)) {
-			return "/workflows/" . $schedule->getWorkflowId();
+			return Task\Route::scoped("/workflows/" . $schedule->getWorkflowId());
 		}
 
 		if (Task\Schedule::instance($schedule)) {

@@ -1,6 +1,7 @@
 <?php
 
 // @route GET /
+// @route GET /w/{workspace}
 
 require "ext/autoload.php";
 
@@ -41,6 +42,11 @@ class mod_dashboard implements Module {
 		$chrome->workspacesOnly = true;
 		$chrome->heading("Dashboard");
 		$view = new Task\View($this, $chrome);
+
+		if ($chrome->requireWorkspace($view) === null) {
+			return;
+		}
+
 		$processes = $this->processes($chrome);
 
 		if (Task\Route::input("processes") === "1") {

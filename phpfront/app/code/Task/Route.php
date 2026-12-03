@@ -20,6 +20,11 @@ class Route {
 	 */
 	const LEGACY = "_";
 
+	/** NAV is the main pages a workspace groups under /w/<folder>. */
+	const NAV = ["/", "/inventory", "/workflows", "/threads", "/artifacts", "/schedules"];
+
+	/** workspace is the folder a nav link is prefixed with, "" for none. */
+
 	/** UNRESERVED is the bytes RFC 3986 says a URL producer leaves literal. */
 	const UNRESERVED = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
 
@@ -31,6 +36,8 @@ class Route {
 
 	/** HEX is the digits an escape in a link already spells itself with. */
 	const HEX = "0123456789abcdefABCDEF";
+
+	public static $workspace = "";
 
 	/**
 	 * canonical is a folder ID with the name the root had rewritten to the one
@@ -100,8 +107,61 @@ class Route {
 		return (string)$_REQUEST[$name];
 	}
 
-	/** href is a link of this application, the prefix included. */
+	/** workspace reads or sets the folder a nav link is prefixed with. */
+	static function workspace($folder = null) {
+		if ($folder !== null) {
+			self::$workspace = (string)$folder;
+		}
+
+		return self::$workspace;
+	}
+
+	/** scoped is a path under the workspace the page is in, when it is a nav page. */
+	static function scoped($path, $workspace = null) {
+		$workspace = $workspace === null ? self::$workspace : $workspace;
+
+		if ($workspace === "" || $path === "") {
+			return $path;
+		}
+
+		$query = "";
+		$cut = strpos($path, "?");
+
+		if ($cut !== false) {
+			$query = substr($path, $cut);
+			$path = substr($path, 0, $cut);
+		}
+
+		if ($path === "/") {
+			return "/w/" . $workspace . $query;
+		}
+
+		$trimmed = ltrim($path, "/");
+
+		if (!in_array("/" . explode("/", $trimmed)[0], self::NAV, true)) {
+			return $path . $query;
+		}
+
+		return "/w/" . $workspace . "/" . $trimmed . $query;
+	}
+
+	/** unscoped is a path without the workspace its nav pages sit under. */
+	static function unscoped($path) {
+		$parts = explode("/", trim($path, "/"));
+
+		if (count($parts) >= 2 && $parts[0] === "w") {
+			$rest = array_slice($parts, 2);
+
+			return count($rest) === 0 ? "/" : "/" . implode("/", $rest);
+		}
+
+		return $path;
+	}
+
+	/** href is a link of this application, the prefix and its workspace included. */
 	static function href($path) {
+		$path = self::scoped($path);
+
 		if ($path === "" || $path === "/") {
 			return Host::base() . "/";
 		}

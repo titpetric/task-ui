@@ -106,6 +106,16 @@
     }
   })();
 
+  // The workspace the page is in, which the page carries on its body.
+  var workspace = document.body.dataset.workspace || "";
+
+  // pageHref is a main page's link in the workspace being read.
+  function pageHref(path) {
+    if (workspace === "") return mount() + path;
+    if (path === "/") return mount() + "/w/" + encodeURIComponent(workspace);
+    return mount() + "/w/" + encodeURIComponent(workspace) + path;
+  }
+
   // folderHref returns the path of a folder's page, as Page.Href does: a
   // folder of a named workspace by its ID, a project at the root under
   // /f/internal/.
@@ -3145,7 +3155,7 @@
       // The workflow's own page hears of the run from its events and
       // draws it; elsewhere, go there.
       if (live) return;
-      if (run) window.location.href = mount() + "/workflows/" + encodeURIComponent(btn.dataset.workflowRun);
+      if (run) window.location.href = pageHref("/workflows/" + encodeURIComponent(btn.dataset.workflowRun));
       else window.location.reload();
     });
   }
@@ -3441,7 +3451,7 @@
         var what = el("div", "what");
         var a = el("a");
         if (data.workflow_ref) {
-          a.href = mount() + "/workflows/" + data.workflow_ref;
+          a.href = pageHref("/workflows/" + data.workflow_ref);
           a.appendChild(icon("i-flow", "lead"));
           a.appendChild(document.createTextNode("workflow"));
         } else if (data.prompt) {
@@ -4662,7 +4672,7 @@
         runFormSays(form, errorText(res));
         return;
       }
-      window.location.assign("/threads/" + encodeURIComponent(res.data.id));
+      window.location.assign(pageHref("/threads/" + encodeURIComponent(res.data.id)));
     });
   }
 
@@ -4691,7 +4701,7 @@
         return;
       }
       if (res.data.note && res.data.note.id) {
-        runFormClose(form, mount() + "/threads/" + encodeURIComponent(res.data.note.id), "the agent's answer");
+        runFormClose(form, pageHref("/threads/" + encodeURIComponent(res.data.note.id)), "the agent's answer");
         return;
       }
       runFormSays(form, "Submitted.");
@@ -4989,7 +4999,7 @@
         var row = document.createElement("div");
         row.className = "notes-bell-item" + (chat.unread ? " unread" : "");
         var link = document.createElement("a");
-        link.href = "/threads/" + encodeURIComponent(chat.id);
+        link.href = pageHref("/threads/" + encodeURIComponent(chat.id));
         link.dataset.chat = chat.id;
         var who = document.createElement("b");
         who.textContent = chat.peer || "Chat";
@@ -5716,10 +5726,10 @@
     // link it: a thread for a prompt or a note, a host's page for its
     // command, the page of the job for anything else.
     var processHref = function (run) {
-      if (isPromptRun(run) || isNoteRun(run)) return mount() + "/threads";
+      if (isPromptRun(run) || isNoteRun(run)) return pageHref("/threads");
       if (String(run.job).indexOf("@host:") === 0) {
         var host = run.job.slice(6);
-        return mount() + (host === "*" ? "/inventory" : "/inventory/hosts/" + encodeURIComponent(host));
+        return pageHref(host === "*" ? "/inventory" : "/inventory/hosts/" + encodeURIComponent(host));
       }
       return folderHref(run.folder) + (run.dir ? "/" + run.dir : "") + "/" + encodeURIComponent(run.job);
     };
@@ -6340,7 +6350,7 @@
     if (e.thread) {
       var t = e.thread;
       var dot = threadDot(t.state);
-      return '<a href="' + mount() + "/threads/" + encodeURIComponent(t.id) + '" class="recent" title="' +
+      return '<a href="' + pageHref("/threads/" + encodeURIComponent(t.id)) + '" class="recent" title="' +
         escapeHTML("Open the thread: " + threadLabel(t) + ", " + t.user_name + ", " + (t.state || "a message")) + '">' +
         '<i class="dot ' + escapeHTML(dot) + '"></i>' +
         '<span class="what"><b>' + escapeHTML(threadLabel(t)) + '</b><small>' +
@@ -6352,7 +6362,7 @@
     }
     if (e.flow) {
       var f = e.flow;
-      return '<a href="' + mount() + "/workflows/" + encodeURIComponent(f.workflow_id) + '" class="recent flow" title="' +
+      return '<a href="' + pageHref("/workflows/" + encodeURIComponent(f.workflow_id)) + '" class="recent flow" title="' +
         escapeHTML("Workflow " + f.name + ", " + f.user_name + ", " + f.state) + '">' +
         '<i class="dot ' + escapeHTML(f.state) + '"></i>' +
         '<span class="what"><b>' + escapeHTML(f.name) + '</b><small>' + iconHTML("flow") + 'workflow</small></span>' +

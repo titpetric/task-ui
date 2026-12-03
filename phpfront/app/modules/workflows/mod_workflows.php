@@ -1,6 +1,6 @@
 <?php
 
-// @route GET /workflows
+// @route GET /w/{workspace}/workflows
 
 require "ext/autoload.php";
 
@@ -59,6 +59,10 @@ class mod_workflows implements Module {
 		if (!$chrome->allowed("workflow/view")) {
 			$view->refused();
 
+			return;
+		}
+
+		if ($chrome->requireWorkspace($view) === null) {
 			return;
 		}
 

@@ -1,6 +1,6 @@
 <?php
 
-// @route GET /schedules/edit/{id}
+// @route GET /w/{workspace}/schedules/edit/{id}
 
 require "ext/autoload.php";
 
@@ -63,6 +63,10 @@ class mod_schedule_edit implements Module {
 			return;
 		}
 
+		if ($chrome->requireWorkspace($view) === null) {
+			return;
+		}
+
 		$store = new Task\Schedules\Schedules($chrome->db);
 		$schedule = $store->get(Task\Route::param("id"));
 
@@ -86,7 +90,7 @@ class mod_schedule_edit implements Module {
 		}
 
 		$chrome->heading(self::TITLE, [
-			["text" => "Scheduled", "href" => "/schedules"],
+			["text" => "Scheduled", "href" => Task\Route::scoped("/schedules")],
 			["text" => self::TITLE, "href" => ""],
 		]);
 

@@ -1,6 +1,6 @@
 <?php
 
-// @route GET /inventory
+// @route GET /w/{workspace}/inventory
 
 require "ext/autoload.php";
 
@@ -56,6 +56,10 @@ class mod_inventory implements Module {
 		if (!$chrome->allowed("inventory/view")) {
 			$view->refused();
 
+			return;
+		}
+
+		if ($chrome->requireWorkspace($view) === null) {
 			return;
 		}
 

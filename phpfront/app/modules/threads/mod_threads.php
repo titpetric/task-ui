@@ -1,6 +1,6 @@
 <?php
 
-// @route GET /threads
+// @route GET /w/{workspace}/threads
 
 require "ext/autoload.php";
 
@@ -53,6 +53,10 @@ class mod_threads implements Module {
 		if (!$chrome->allowed("note/view") && !$chrome->allowed("prompt/view")) {
 			$view->refused();
 
+			return;
+		}
+
+		if ($chrome->requireWorkspace($view) === null) {
 			return;
 		}
 

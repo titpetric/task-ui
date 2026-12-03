@@ -127,7 +127,11 @@ class Conversation {
 		$replies = $store->replies([$parent->getId()]);
 		$under = isset($replies[$parent->getId()]) ? $replies[$parent->getId()] : [];
 
-		return ["id" => $parent->getId(), "title" => self::title($parent, $under)];
+		return [
+			"id" => $parent->getId(),
+			"title" => self::title($parent, $under),
+			"href" => \Task\Route::href("/threads/" . $parent->getId()),
+		];
 	}
 
 	/** meta is the line under a title: what the thread is, where, and its state. */

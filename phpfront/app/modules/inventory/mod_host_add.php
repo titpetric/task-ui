@@ -1,6 +1,6 @@
 <?php
 
-// @route POST /inventory/hosts
+// @route POST /w/{workspace}/inventory/hosts
 
 require "ext/autoload.php";
 
@@ -50,6 +50,12 @@ class mod_host_add implements Module {
 			$view = new Task\View($this, $chrome);
 			$view->refused();
 
+			return;
+		}
+
+		$view = new Task\View($this, $chrome);
+
+		if ($chrome->requireWorkspace($view) === null) {
 			return;
 		}
 

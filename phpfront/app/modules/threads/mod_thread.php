@@ -1,6 +1,6 @@
 <?php
 
-// @route GET /threads/{id}
+// @route GET /w/{workspace}/threads/{id}
 
 require "ext/autoload.php";
 
@@ -44,6 +44,10 @@ class mod_thread implements Module {
 			return;
 		}
 
+		if ($chrome->requireWorkspace($view) === null) {
+			return;
+		}
+
 		$store = new Task\Threads\Notes;
 		$note = $store->get(Task\Route::param("id"));
 		$pane = Task\Route::input("pane") === "1";
@@ -70,7 +74,7 @@ class mod_thread implements Module {
 		}
 
 		$chrome->heading($conversation["title"], [
-			["text" => "Threads", "href" => "/threads"],
+			["text" => "Threads", "href" => Task\Route::scoped("/threads")],
 			["text" => $conversation["title"], "href" => ""],
 		]);
 

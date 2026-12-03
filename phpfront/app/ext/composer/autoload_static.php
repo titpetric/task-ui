@@ -159,6 +159,7 @@ class ComposerStaticInit39923e1d69df8bede3d4f74d4bb35bda
         'Task\\Workflows\\Runs' => __DIR__ . '/../..' . '/modules/workflows/storage/Runs.php',
         'Task\\Workflows\\Workflows' => __DIR__ . '/../..' . '/modules/workflows/storage/Workflows.php',
         'Task\\Workspace' => __DIR__ . '/../..' . '/code/Task/Workspace.php',
+        'Task\\WorkspaceNav' => __DIR__ . '/../..' . '/code/Task/WorkspaceNav.php',
     );
 
     public static function getInitializer(ClassLoader $loader)

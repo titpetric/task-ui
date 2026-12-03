@@ -46,6 +46,9 @@ class Chrome {
 	/** rail draws the recents beside the page, which only the dashboard sets. */
 	var $rail = false;
 
+	/** workspace is the folder the reader's pages are grouped by, null until read. */
+	var $workspace = null;
+
 	/** workspacesOnly draws the sidebar as the workspace choices alone, which only the dashboard sets. */
 	var $workspacesOnly = false;
 
@@ -82,6 +85,39 @@ class Chrome {
 		}
 
 		$this->access = $this->users->access($this->user);
+		$this->workspace();
+	}
+
+	/** workspace is the folder the reader's pages are grouped by, "" without one. */
+	function workspace() {
+		if ($this->workspace !== null) {
+			return $this->workspace;
+		}
+
+		$nav = new WorkspaceNav($this->db, $this->user);
+		$folder = $nav->current($this->workspaceHere());
+		$this->workspace = $folder;
+		Route::workspace($folder);
+
+		if (WorkspaceNav::asked() === $folder) {
+			$nav->remember($folder);
+		}
+
+		return $folder;
+	}
+
+	/** requireWorkspace answers a missing page for a /w/ path no workspace names. */
+	function requireWorkspace($view) {
+		$folder = $this->workspace();
+		$asked = WorkspaceNav::asked();
+
+		if ($asked !== "" && $asked !== $folder) {
+			$view->missing(Workspace::says($asked));
+
+			return null;
+		}
+
+		return $folder;
 	}
 
 	/** heading sets the page's title and its trail in one call. */
@@ -244,6 +280,7 @@ class Chrome {
 		$this->folder = $folder;
 		$this->job = $job;
 		$this->tree = null;
+		$this->workspace = null;
 
 		return $this;
 	}
@@ -280,7 +317,7 @@ class Chrome {
 		$this->folderTree();
 
 		$counts = $this->built->counts;
-		$here = $this->workspaceHere();
+		$here = $this->workspace();
 		$ranks = Workspace::ranked($this->workspaces());
 
 		if ($here !== "" && !isset($counts[$here])) {
@@ -356,7 +393,7 @@ class Chrome {
 			"folders" => $folders,
 			"projectsLabel" => $projects . " project" . ($projects === 1 ? "" : "s"),
 			"foldersLabel" => $folders . " folder" . ($folders === 1 ? "" : "s"),
-			"href" => Route::folderHref($id, $this->workspaces()),
+			"href" => Route::scoped("/", $id),
 		];
 	}
 
@@ -548,6 +585,7 @@ class Chrome {
 			"assets" => Host::assets(),
 			"assetVersion" => Host::assetVersion(),
 			"title" => $this->title,
+			"workspace" => $this->workspace(),
 			"path" => $path,
 			"crumbs" => $this->crumbs,
 			"notice" => $this->notice !== "" ? $this->notice : Route::input("notice"),

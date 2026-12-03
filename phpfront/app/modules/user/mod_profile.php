@@ -319,9 +319,9 @@ class mod_profile implements Module {
 				"ago" => Task\Clock::ago($run->getStartedAt()),
 				"stamp" => Task\Clock::read($run->getStartedAt()),
 				"name" => $run->getName(),
-				"href" => "/workflows/" . $flow,
+				"href" => Task\Route::href("/workflows/" . $flow),
 				"state" => $run->getState(),
-				"view" => "/workflows/" . $flow . "/runs/" . $run->getId(),
+				"view" => Task\Route::href("/workflows/" . $flow . "/runs/" . $run->getId()),
 			];
 		}
 
@@ -346,7 +346,7 @@ class mod_profile implements Module {
 			$store = new Task\Threads\Notes($chrome->db);
 
 			foreach ($store->byUser(Task\Note::NOTES, $name, self::COUNT) as $note) {
-				$rows[] = $this->note($note, Task\Route::href("/notes"));
+				$rows[] = $this->note($note, Task\Route::href("/threads"));
 			}
 		}
 

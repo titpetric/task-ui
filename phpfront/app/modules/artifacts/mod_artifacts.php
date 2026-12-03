@@ -1,6 +1,6 @@
 <?php
 
-// @route GET /artifacts
+// @route GET /w/{workspace}/artifacts
 
 require "ext/autoload.php";
 
@@ -59,6 +59,10 @@ class mod_artifacts implements Module {
 		if (!$chrome->allowed("artifact/view")) {
 			$view->refused();
 
+			return;
+		}
+
+		if ($chrome->requireWorkspace($view) === null) {
 			return;
 		}
 
@@ -380,7 +384,7 @@ class mod_artifacts implements Module {
 			return [["text" => "Artifacts", "href" => ""]];
 		}
 
-		$out = [["text" => "Artifacts", "href" => "/artifacts"]];
+		$out = [["text" => "Artifacts", "href" => Task\Route::scoped("/artifacts")]];
 		$parts = explode("/", $dir);
 		$walked = "";
 
@@ -389,7 +393,7 @@ class mod_artifacts implements Module {
 			$last = $at === count($parts) - 1;
 			$out[] = [
 				"text" => $part,
-				"href" => $last ? "" : "/artifacts?path=" . Task\Route::queryEscape($walked),
+				"href" => $last ? "" : Task\Route::scoped("/artifacts") . "?path=" . Task\Route::queryEscape($walked),
 			];
 		}
 

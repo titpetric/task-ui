@@ -1,6 +1,6 @@
 <?php
 
-// @route GET /workflows/{id}/runs/{run}
+// @route GET /w/{workspace}/workflows/{id}/runs/{run}
 
 require "ext/autoload.php";
 
@@ -57,6 +57,10 @@ class mod_workflow_run implements Module {
 			return;
 		}
 
+		if ($chrome->requireWorkspace($view) === null) {
+			return;
+		}
+
 		$id = Task\Route::input("id");
 		$store = new Task\Workflow($chrome->db);
 		$row = $store->get($id);
@@ -86,8 +90,8 @@ class mod_workflow_run implements Module {
 		}
 
 		$chrome->heading($flow["name"], [
-			["text" => "Workflows", "href" => "/workflows"],
-			["text" => $flow["name"], "href" => "/workflows/" . $id],
+			["text" => "Workflows", "href" => Task\Route::scoped("/workflows")],
+			["text" => $flow["name"], "href" => Task\Route::scoped("/workflows/" . $id)],
 			["text" => "Run", "href" => ""],
 		]);
 

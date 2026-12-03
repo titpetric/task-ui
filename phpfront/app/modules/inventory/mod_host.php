@@ -1,6 +1,6 @@
 <?php
 
-// @route GET /inventory/hosts/{name}
+// @route GET /w/{workspace}/inventory/hosts/{name}
 
 require "ext/autoload.php";
 
@@ -59,6 +59,10 @@ class mod_host implements Module {
 			return;
 		}
 
+		if ($chrome->requireWorkspace($view) === null) {
+			return;
+		}
+
 		$name = Task\Route::param("name");
 		$facts = Task\Host::host($name, $hosts);
 
@@ -75,7 +79,7 @@ class mod_host implements Module {
 		}
 
 		$chrome->heading($name, [
-			["text" => "Inventory", "href" => "/inventory"],
+			["text" => "Inventory", "href" => Task\Route::scoped("/inventory")],
 			["text" => $name, "href" => ""],
 		]);
 

@@ -8,8 +8,7 @@
 		<h2><?php echo htmlspecialchars($_v['data_head']['title'], ENT_QUOTES);?>
 </h2>
 <?php if($_v['data_head']['fork']){?>
-		<a class="conversation-fork" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
-/threads/<?php echo htmlspecialchars($_v['data_head']['fork']['id'], ENT_QUOTES);?>
+		<a class="conversation-fork" href="<?php echo htmlspecialchars($_v['data_head']['fork']['href'], ENT_QUOTES);?>
 "><i class="ic ic-back" aria-hidden="true"></i> Forked from <?php echo htmlspecialchars($_v['data_head']['fork']['title'], ENT_QUOTES);?>
 </a>
 <?php }?><?php if($_v['data_head']['meta'] || $_v['data_head']['usage']){?>

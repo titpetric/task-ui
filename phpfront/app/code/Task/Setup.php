@@ -105,7 +105,7 @@ class Setup {
 			],
 			[
 				"name" => self::WORKFLOWS,
-				"href" => "/workflows",
+				"href" => Route::href("/workflows"),
 				"icon" => "flow",
 				"desc" => "Chains of jobs, by hand, schedule or webhook.",
 				"rule" => "workflow/view",

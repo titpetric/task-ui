@@ -1,6 +1,6 @@
 <?php
 
-// @route GET /schedules/add
+// @route GET /w/{workspace}/schedules/add
 
 require "ext/autoload.php";
 
@@ -59,6 +59,10 @@ class mod_schedule_add implements Module {
 			return;
 		}
 
+		if ($chrome->requireWorkspace($view) === null) {
+			return;
+		}
+
 		$folder = Task\Route::input("folder");
 		$job = Task\Route::input("job");
 		$workflow = Task\Route::input("workflow");
@@ -66,7 +70,7 @@ class mod_schedule_add implements Module {
 		$workflows = Task\Schedules\Catalogue::workflows($chrome);
 		$users = $chrome->runAsUsers();
 		$chrome->heading(self::TITLE, [
-			["text" => "Scheduled", "href" => "/schedules"],
+			["text" => "Scheduled", "href" => Task\Route::scoped("/schedules")],
 			["text" => self::TITLE, "href" => ""],
 		]);
 

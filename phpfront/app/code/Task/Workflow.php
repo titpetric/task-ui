@@ -203,6 +203,7 @@ class Workflow {
 	 * hover over its name.
 	 */
 	static function sidebar($flows, $workspaces, $path, $workspace = "") {
+		$path = Route::unscoped($path);
 		$out = [];
 
 		foreach ($flows as $flow) {
@@ -219,6 +220,7 @@ class Workflow {
 			$out[] = [
 				"id" => $flow["id"],
 				"name" => $flow["name"],
+				"href" => Route::href("/workflows/" . $flow["id"]),
 				"hidden" => $flow["sidebarHidden"],
 				"active" => $path === "/workflows/" . $flow["id"],
 				"running" => $flow["running"] !== "",
