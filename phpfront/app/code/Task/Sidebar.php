@@ -20,6 +20,9 @@ class Sidebar {
 	/** MODULE_RULE is the rule of a row that opens a module, model/sidebar.go's RuleModule. */
 	const MODULE_RULE = "module";
 
+	/** SCOPED are the rows a workspace owns, which the index lists none of. */
+	const SCOPED = ["/workflows", "/threads", "/artifacts", "/schedules"];
+
 	/** store is the settings module, which owns the table. */
 	var $store;
 
@@ -83,6 +86,12 @@ class Sidebar {
 			}
 
 			$target = Route::unscoped($target);
+
+			// The index carries no workspace's own pages: Workflows, Threads,
+			// Artifacts and Scheduled list once a page names a workspace.
+			if ($path === "/" && in_array($target, self::SCOPED, true)) {
+				continue;
+			}
 
 			// The instance page is the index's alone: a workspace page carries
 			// the settings of its workspace, and a user page its own.

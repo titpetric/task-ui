@@ -159,6 +159,17 @@ echo $links["Settings"], "\n";
 $observability = new Task\Sidebar(null, [mod("taskui/inventory", "Inventory", "server", "/inventory", true, "")], "", "fx-sb-ws");
 
 echo count($observability->items($keeper, "/w/fx-sb-ws/workflows")), " ", count($observability->items($keeper, "/")), "\n";
+
+// The index carries no workspace's own list, and a workspace page carries all
+// four: Workflows, Threads, Artifacts and Scheduled.
+$scoped = new Task\Sidebar(null, [
+	mod("taskui/workflows", "Workflows", "workflow", "/workflows", true, ""),
+	mod("taskui/threads", "Threads", "note", "/threads", true, ""),
+	mod("taskui/artifacts", "Artifacts", "box", "/artifacts", true, ""),
+	mod("taskui/schedules", "Scheduled", "clock", "/schedules", true, ""),
+], "", "fx-sb-ws");
+
+echo count($scoped->items($keeper, "/")), " ", count($scoped->items($keeper, "/w/fx-sb-ws")), "\n";
 ---
 Open=/development/fx-sb/open,Runs=/development/fx-sb/runs,A module=/m/titpetric/fx-sb,New=/development/fx-sb/new
 Open=/development/fx-sb/open,Runs=/development/fx-sb/runs,Settings=/development/fx-sb/settings,A module=/m/titpetric/fx-sb,New=/development/fx-sb/new
@@ -179,3 +190,4 @@ module A module NULL
 /development/w/fx-sb-ws/settings
 /development/settings
 1 1
+0 4
