@@ -55,13 +55,18 @@ func (s *WorkspaceStorage) GetByFolder(ctx context.Context, folder string) (*mod
 	return workspace, notFound(err)
 }
 
-// EnsureDefault adds the default workspace to an empty table, the first
-// start of an instance; a table with a workspace stays unchanged.
+// EnsureDefault adds the default workspace where the table holds none, so the root has a page.
 func (s *WorkspaceStorage) EnsureDefault(ctx context.Context) error {
-	workspaces, err := s.List(ctx)
-	if err != nil || len(workspaces) > 0 {
+	_, err := s.GetByFolder(ctx, model.Default)
+
+	if err == nil {
+		return nil
+	}
+
+	if !errors.Is(err, ErrNotFound) {
 		return err
 	}
+
 	return s.Create(ctx, &model.Workspace{Folder: model.Default, Title: "Internal"})
 }
 
@@ -92,10 +97,7 @@ func (s *WorkspaceStorage) LayoutFolders(ctx context.Context) ([]string, error) 
 		"SELECT folder FROM workspace ORDER BY CASE WHEN folder = ? THEN 0 ELSE 1 END, folder", model.Default)
 }
 
-// workspaceHome is a workspace's folder and the ID of its home project,
-// as HomeProjectIDs reads them. A database migrated past the home
-// project has no column for one, and the error that reports the missing
-// column is what task-ui migrate-layout reads as "names none".
+// workspaceHome is a workspace's folder and home project, a missing column reading as no home.
 type workspaceHome struct {
 	Folder    string `db:"folder"`
 	ProjectID string `db:"home_project_id"`
