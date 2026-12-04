@@ -10,7 +10,7 @@ A colon right after the name, with no space after it, makes a job ID and no ment
 
 ## Chats
 
-A chat is a private thread with one other person: a note of the `chat` channel, its two participants in `note_participant`, and each reader's marker in the same table. It is off every board listing and the timeline, no agent starts on it, and a note posted on the board cannot join one. Only the two participants read and post; an admin may open a thread by ID and posts nothing. The bell in the header lists the chats of the reader, and `/threads` lists them under **Chats** with their unread counts.
+A chat is a private thread with one other person: a note of the `chat` channel, its two participants in `note_participant`, and each reader's marker in the same table. It is off every board listing and the timeline, no agent starts on it, and a note posted on the board cannot join one. Only the two participants read and post; an admin may open a thread by ID and posts nothing. The bell in the header lists the chats of the reader, and `/w/<workspace>/threads` lists them under **Chats** with their unread counts.
 
 ## Instructions
 
