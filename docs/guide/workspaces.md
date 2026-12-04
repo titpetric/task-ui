@@ -247,6 +247,10 @@ A workspace decides what task-ui puts into a run: which secrets go into its envi
 
 A job that someone in one workspace can change can read another workspace's secrets, and whoever commits to a workspace's home repository controls that workspace's runs: its `.profile`, skills and `CLAUDE.md` run in every one of them. Runner rights, and the right to push to a workspace's repositories, its home repository first, belong with people you would trust with every workspace on the instance; where that does not hold, run one instance per trust boundary.
 
+## What a workspace's pages list
+
+Each workspace keeps to its own: `/w/<workspace>/schedules` lists the schedules of the folders it holds, `/w/<workspace>/threads` the threads asked there, and `/w/<workspace>/artifacts` the files its runs wrote. A schedule of a workflow follows the folders its steps name. The pages at the root, `/`, list everything the reader may see.
+
 ## A prompt against a workspace
 
 A workspace's folder page, `/f/malta`, carries the **Prompt** box open for a user with Allow Edits on Prompts, `prompt/edit`, once the [Claude Code integration](settings.md#integrations) has a token for them; every other folder page, and every directory inside a folder, carries it folded until its directory holds a prompt (see [Prompt](projects.md#prompt)). The prompt runs `@claude-prompt` of the workspace as you, and its page at `/w/<workspace>/threads/<id>` holds the question and Claude's answer bubble, made when the run starts and filled when it ends.
