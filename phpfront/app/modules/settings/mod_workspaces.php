@@ -68,12 +68,23 @@ class mod_workspaces implements Module {
 		$inside = Task\Workspace::inside($entries, Task\Route::INTERNAL, $named);
 		$spaces = Task\Host::spaces($this->dirs($inside));
 		$instance = Task\Host::instance(false);
+		$root = $this->root($rows);
+		$keyfolder = Task\Key::folder();
+		$keydir = Task\Row::text($keyfolder, "dir");
+		$keys = $root === null ? [] : Task\Key::ofWorkspace($keyfolder["keys"], Task\Row::text($root, "id"));
+		$edit = $chrome->allowed("workspace/edit");
 		$steps = Task\Setup::steps($chrome, Task\Setup::WORKSPACES);
 		$admin = Task\User::admin($chrome->user);
 		$view->page([
 			"head" => $this->head($admin),
 			"projects" => $this->rootProjects($chrome, $inside),
 			"table" => Task\Project::table($chrome, $inside, $spaces, self::RELOAD, true),
+			"keys" => $root === null || $keydir === "" ? [] : $this->keys($chrome, $keys, Task\Workspace::PAGE, Task\Route::INTERNAL, $edit),
+			"secrets" => [
+				"href" => Task\Workspace::secretsHref(Task\Route::INTERNAL),
+				"count" => isset($counts[Task\Route::INTERNAL]) ? $counts[Task\Route::INTERNAL] : 0,
+			],
+			"dialogs" => $root === null || !$edit || $keydir === "" ? [] : Task\Key::wsDialogs(Task\Route::INTERNAL, $keydir, Task\Workspace::PAGE),
 			"rows" => $this->rows($chrome, $rows, $nested, $counts, $homes, $named),
 			"root" => Task\Row::text($instance, "root"),
 			"imports" => $admin,
@@ -108,6 +119,38 @@ class mod_workspaces implements Module {
 		}
 
 		return $out;
+	}
+
+	/** root is the default workspace's row, null on an instance that has none. */
+	function root($rows) {
+		foreach ($rows as $row) {
+			if ($row->getFolder() === Task\Route::INTERNAL) {
+				return $row;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * keys is the root's Keys block: the SSH keys of its runs and the two items
+	 * that add one, which are the reader's where they may edit the workspace.
+	 */
+	function keys($chrome, $keys, $here, $folder, $adds) {
+		$buttons = new Task\Buttons(true);
+		$found = count($keys);
+		$buttons->when($adds, "upload", "Upload key", ["data-dialog-open" => "key-upload-dialog"]);
+		$buttons->when($adds, "key", "Generate key", ["data-dialog-open" => "key-generate-dialog"]);
+
+		return [
+			"block" => [
+				"title" => "SSH keys",
+				"note" => "SSH keys the root's runs get",
+				"empty" => $found === 0 ? "No keys added." : "",
+				"buttons" => $buttons->data(),
+			],
+			"rows" => Task\Key::rows($chrome, $keys, $here, $folder),
+		];
 	}
 
 	/**

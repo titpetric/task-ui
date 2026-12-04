@@ -41,8 +41,8 @@ Where each area lives:
 | Workspace title, description, hours, recursive, sidebar limit | workspace | `/w/<workspace>/settings` |
 | Home repository | workspace | `/w/<workspace>/settings#home` |
 | Projects | workspace | `/w/<workspace>/settings#projects`; add and edit under `/w/<workspace>/settings/projects/...` |
-| Workspace SSH keys | workspace | `/w/<workspace>/settings#keys` |
-| Workspace secrets | workspace | `/w/<workspace>/settings/secrets` |
+| Workspace SSH keys | workspace | `/w/<workspace>/settings#keys`; the root's in `/settings/workspaces#keys` |
+| Workspace secrets | workspace | `/w/<workspace>/settings/secrets`; the root's in `/settings/secrets` |
 | User defaults, sidebar, SSH keys | user | `/users/<name>/settings` |
 
 ## Keys

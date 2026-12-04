@@ -150,12 +150,14 @@ class mod_secrets implements Module {
 		], "secrets.tpl");
 	}
 
-	/** instanceOnly is the variables that reach no workspace: the scope all. */
+	/** instanceOnly is the variables of the instance's own workspace: the scope all and the root. */
 	static function instanceOnly($found, $folders) {
 		$out = [];
 
 		foreach ($found as $secret) {
-			if (Task\Workspace::of($secret->getScope(), $folders) === "") {
+			$workspace = Task\Workspace::of($secret->getScope(), $folders);
+
+			if ($workspace === "" || $workspace === Task\Route::INTERNAL) {
 				$out[] = $secret;
 			}
 		}
