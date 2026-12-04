@@ -31,5 +31,12 @@
 					</span>
 				</div>
 {/if}
+{if $chrome.path == "/" && $data.views}
+				<nav class="workspace-views">
+{foreach $data.views as $view}
+					<a class="workspace-view{if $view.active} active{/if}" href="{view.href}">{view.title}</a>
+{/foreach}
+				</nav>
+{/if}
 			</div>
 {/if}

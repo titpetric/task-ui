@@ -24,11 +24,21 @@ foreach ($picker["spaces"] as $space) {
 	echo $space["id"], " ", $space["title"], " ", $space["projectsLabel"], ", ", $space["foldersLabel"], " ", $space["href"], "\n";
 }
 
+// The picker carries the selected workspace's own pages, linked under it.
+foreach ($picker["views"] as $view) {
+	echo $view["title"], "=", $view["href"], "\n";
+}
+
 // A page inside a workspace selects that workspace, whatever the fallback.
 $chrome->at("fx-wp-alpha/one/inner");
 $picker = $chrome->spaces();
 
 echo $picker["here"], " ", $picker["current"], " ", $picker["selected"]["title"], "\n";
+
+// A named workspace links its own pages under its own prefix.
+foreach ($picker["views"] as $view) {
+	echo $view["title"], "=", $view["href"], "\n";
+}
 
 // One workspace holds a project: the picker offers the root and that one
 // workspace, with no page of its own selected.
@@ -43,5 +53,13 @@ echo count($picker["spaces"]), " ", $picker["current"], " ", var_export($picker[
  Instance 1 project, 1 folder /
 fx-wp-alpha Alpha 2 projects, 1 folder /w/fx-wp-alpha
 fx-wp-beta fx-wp-beta 1 project, 0 folders /w/fx-wp-beta
+Artifacts=/artifacts
+Scheduled=/schedules
+Threads=/threads
+Workflows=/workflows
 fx-wp-alpha fx-wp-alpha Alpha
+Artifacts=/w/fx-wp-alpha/artifacts
+Scheduled=/w/fx-wp-alpha/schedules
+Threads=/w/fx-wp-alpha/threads
+Workflows=/w/fx-wp-alpha/workflows
 2  true

@@ -381,12 +381,15 @@ class Chrome {
 			$selected = $spaces[0];
 		}
 
+		$sidebar = new Sidebar($this->db, null, $this->user === null ? "" : $this->user->getId(), $nav);
+
 		return [
 			"spaces" => $spaces,
 			"here" => $here,
 			"current" => $selected === null ? "" : $selected["id"],
 			"selected" => $selected,
 			"multiple" => count($spaces) > 1,
+			"views" => $sidebar->owned($this->access, $nav, "/" . Route::path()),
 		];
 	}
 

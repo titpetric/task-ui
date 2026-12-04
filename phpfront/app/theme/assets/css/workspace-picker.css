@@ -83,6 +83,36 @@
   box-shadow: var(--shadow-pop);
 }
 
+/* .workspace-views is the selected workspace's own pages, under its picker. */
+.workspace-views {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.15rem;
+  margin-top: 0.4rem;
+}
+
+.workspace-view {
+  overflow: hidden;
+  padding: 0.3rem 0.2rem;
+  border-radius: var(--radius);
+  color: var(--text-faint);
+  font-size: var(--fs-caption);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--ink-2);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  &.active {
+    background: var(--signal-wash);
+    color: var(--signal);
+  }
+}
+
 /* .workspaces is the dashboard's sidebar: every workspace as a row to open. */
 .workspaces {
   padding-top: 0.4rem;

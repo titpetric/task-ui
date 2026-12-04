@@ -64,6 +64,34 @@ class Sidebar {
 	}
 
 	/**
+	 * owned is the rows a workspace owns, linked under its prefix, less the
+	 * hidden rows and the rows whose rule the reader lacks.
+	 */
+	function owned($access, $workspace, $path) {
+		$settings = self::settings($access);
+		$out = [];
+
+		foreach (self::listing($this->modules, $this->all()) as $row) {
+			if ($row["hidden"] || !self::ready($row["needs"]) || !self::sees($row["rule"], $access, $settings)) {
+				continue;
+			}
+
+			if (!in_array($row["href"], self::SCOPED, true)) {
+				continue;
+			}
+
+			$href = Route::scoped($row["href"], $workspace);
+			$out[] = [
+				"title" => $row["title"],
+				"href" => Host::base() . ($href === "/" ? "/" : $href),
+				"active" => self::active($row["href"], $path),
+			];
+		}
+
+		return $out;
+	}
+
+	/**
 	 * items is the top block as one user sees it: the modules that enabled a
 	 * row, in the table's order, less the hidden rows and the rows whose rule
 	 * the user lacks. A module that enabled none is served and not listed.

@@ -49,6 +49,16 @@
 </span>
 					</span>
 				</div>
+<?php } if($_v['chrome']['path'] == "/" && $_v['data']['views']){?>
+
+				<nav class="workspace-views">
+<?php if(!empty($_v['data']['views']))foreach($_v['data']['views'] as $_v['view']){?>
+					<a class="workspace-view<?php if($_v['view']['active']){?>
+ active<?php }?>" href="<?php echo htmlspecialchars($_v['view']['href'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['view']['title'], ENT_QUOTES);?>
+</a>
+<?php }?>
+				</nav>
 <?php }?>
 			</div>
 <?php }?>
