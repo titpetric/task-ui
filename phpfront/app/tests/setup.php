@@ -7,7 +7,7 @@
 $db = Task\DB::writer();
 
 // A thread and the branch a mention made of it, for thread-fork.phpt.
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-fork-1",
 	"channel" => "notes",
 	"parent_id" => "",
@@ -21,7 +21,7 @@ $db->replace("note", [
 	"created_at" => "2026-11-16 10:00:00.000 +0000 UTC",
 	"updated_at" => "2026-11-16 10:00:00.000 +0000 UTC",
 ]);
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-fork-2",
 	"channel" => "notes",
 	"parent_id" => "",

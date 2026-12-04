@@ -15,17 +15,24 @@
 			<div class="activity-bars" style="--n: <?php echo htmlspecialchars($_v['chart']['n'], ENT_QUOTES);?>
 " role="img" aria-label="<?php echo htmlspecialchars($_v['chart']['label'], ENT_QUOTES);?>
 ">
-<?php if(!empty($_v['chart']['bars']))foreach($_v['chart']['bars'] as $_v['bar']){?>				<span class="<?php echo htmlspecialchars($_v['bar']['class'], ENT_QUOTES);?>
+<?php if(!empty($_v['chart']['bars']))foreach($_v['chart']['bars'] as $_v['bar']){?><?php if($_v['bar']['href']){?>
+				<a class="<?php echo htmlspecialchars($_v['bar']['class'], ENT_QUOTES);?>
+" href="<?php echo htmlspecialchars($_v['bar']['href'], ENT_QUOTES);?>
 " data-tip="<?php echo htmlspecialchars($_v['bar']['tip'], ENT_QUOTES);?>
 " aria-label="<?php echo htmlspecialchars($_v['bar']['tip'], ENT_QUOTES);?>
-"><?php if($_v['bar']['other']){?>
+"><?php }else{?>
+				<span class="<?php echo htmlspecialchars($_v['bar']['class'], ENT_QUOTES);?>
+" data-tip="<?php echo htmlspecialchars($_v['bar']['tip'], ENT_QUOTES);?>
+" aria-label="<?php echo htmlspecialchars($_v['bar']['tip'], ENT_QUOTES);?>
+"><?php }?><?php if($_v['bar']['other']){?>
 <i class="other" style="<?php echo htmlspecialchars($_v['bar']['other'], ENT_QUOTES);?>
 "></i><?php }?><?php if($_v['bar']['failed']){?>
 <i class="bad" style="<?php echo htmlspecialchars($_v['bar']['failed'], ENT_QUOTES);?>
 "></i><?php }?><?php if($_v['bar']['ok']){?>
 <i class="ok" style="<?php echo htmlspecialchars($_v['bar']['ok'], ENT_QUOTES);?>
-"></i><?php }?></span>
-<?php }?>			</div>
+"></i><?php }?><?php if($_v['bar']['href']){?>
+</a><?php }else{?>
+</span><?php } }?>			</div>
 <?php if($_v['chart']['lines']){?>
 			<div class="activity-line durations" style="--n: <?php echo htmlspecialchars($_v['chart']['n'], ENT_QUOTES);?>
 ">

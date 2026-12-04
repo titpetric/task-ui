@@ -68,6 +68,164 @@
     - name: idx_artifact_run_id
       columns:
         - run_id
+- name: comment
+  comment: Comment
+  columns:
+    - name: id
+      type: text
+      key: PRI
+      comment: ID
+      datatype: char(26)
+    - name: thread_id
+      type: text
+      key: MUL
+      comment: Thread ID
+      datatype: char(26)
+    - name: user_id
+      type: text
+      key: MUL
+      comment: User ID
+      datatype: char(26)
+    - name: user_name
+      type: text
+      comment: User Name
+      datatype: varchar
+    - name: body
+      type: text
+      comment: Body
+      datatype: varchar
+    - name: mentions
+      type: text
+      comment: Mentions
+      datatype: varchar
+    - name: spoken
+      type: text
+      comment: Spoken
+      datatype: varchar
+    - name: audio_path
+      type: text
+      key: MUL
+      comment: Audio Path
+      datatype: varchar
+    - name: state
+      type: TEXT
+      comment: State
+      datatype: varchar
+      values:
+        - ""
+        - done
+        - failed
+        - open
+        - working
+    - name: run_id
+      type: text
+      key: MUL
+      comment: Run ID
+      datatype: char(26)
+    - name: agent
+      type: text
+      comment: Agent
+      datatype: varchar
+    - name: edited_at
+      type: timestamp
+      comment: Edited At
+      datatype: datetime
+    - name: created_at
+      type: timestamp
+      comment: Created At
+      datatype: datetime
+  indexes:
+    - name: sqlite_autoindex_comment_1
+      columns:
+        - id
+      primary: true
+      unique: true
+    - name: idx_comment_audio
+      columns:
+        - audio_path
+    - name: idx_comment_run
+      columns:
+        - run_id
+    - name: idx_comment_thread
+      columns:
+        - thread_id
+        - id
+- name: comment_event
+  comment: Comment Event
+  columns:
+    - name: id
+      type: text
+      key: PRI
+      comment: ID
+      datatype: char(26)
+    - name: comment_id
+      type: text
+      key: MUL
+      comment: Comment ID
+      datatype: char(26)
+    - name: run_id
+      type: text
+      key: MUL
+      comment: Run ID
+      datatype: char(26)
+    - name: question_id
+      type: text
+      key: MUL
+      comment: Question ID
+      datatype: char(26)
+    - name: seq
+      type: integer
+      key: MUL
+      comment: Seq
+      datatype: bigint
+      size: 8
+    - name: kind
+      type: TEXT
+      comment: Kind
+      datatype: varchar
+      values:
+        - error
+        - result
+        - status
+        - system
+        - text
+        - thinking
+        - tool_result
+        - tool_use
+    - name: tool_id
+      type: text
+      key: MUL
+      comment: Tool ID
+      datatype: varchar
+    - name: body
+      type: text
+      comment: Body
+      datatype: varchar
+    - name: data
+      type: text
+      comment: Data
+      datatype: varchar
+    - name: created_at
+      type: timestamp
+      comment: Created At
+      datatype: datetime
+  indexes:
+    - name: sqlite_autoindex_comment_event_1
+      columns:
+        - id
+      primary: true
+      unique: true
+    - name: idx_comment_event_comment
+      columns:
+        - comment_id
+        - question_id
+        - run_id
+        - seq
+    - name: uidx_comment_event_seq
+      columns:
+        - run_id
+        - seq
+      unique: true
 - name: env_file
   comment: Env File
   columns:
@@ -579,273 +737,6 @@
       columns:
         - name
       unique: true
-- name: note
-  comment: Note
-  columns:
-    - name: id
-      type: text
-      key: PRI
-      comment: ID
-      datatype: char(26)
-    - name: channel
-      type: TEXT
-      key: MUL
-      comment: Channel
-      datatype: varchar
-      values:
-        - chat
-        - notes
-    - name: parent_id
-      type: text
-      key: MUL
-      comment: Parent ID
-      datatype: char(26)
-    - name: user_id
-      type: text
-      key: MUL
-      comment: User ID
-      datatype: char(26)
-    - name: user_name
-      type: text
-      comment: User Name
-      datatype: varchar
-    - name: body
-      type: text
-      comment: Body
-      datatype: varchar
-    - name: mentions
-      type: text
-      comment: Mentions
-      datatype: varchar
-    - name: state
-      type: TEXT
-      key: MUL
-      comment: State
-      datatype: varchar
-      values:
-        - ""
-        - done
-        - failed
-        - open
-        - working
-    - name: run_id
-      type: text
-      key: MUL
-      comment: Run ID
-      datatype: char(26)
-    - name: created_at
-      type: timestamp
-      comment: Created At
-      datatype: datetime
-    - name: updated_at
-      type: timestamp
-      comment: Updated At
-      datatype: datetime
-    - name: about_run_id
-      type: text
-      key: MUL
-      comment: About Run ID
-      datatype: char(26)
-    - name: about_workflow_run_id
-      type: text
-      key: MUL
-      comment: About Workflow Run ID
-      datatype: char(26)
-    - name: agent
-      type: text
-      key: MUL
-      comment: Agent
-      datatype: varchar
-    - name: area
-      type: text
-      comment: Area
-      datatype: varchar
-    - name: edited_at
-      type: timestamp
-      comment: Edited At
-      datatype: datetime
-    - name: fork_of
-      type: text
-      comment: Fork Of
-      datatype: varchar
-    - name: origin
-      type: text
-      key: MUL
-      comment: Origin
-      datatype: varchar
-    - name: deleted_at
-      type: timestamp
-      key: MUL
-      comment: Deleted At
-      datatype: datetime
-    - name: audio_path
-      type: text
-      comment: Audio Path
-      datatype: varchar
-    - name: spoken
-      type: text
-      comment: Spoken
-      datatype: varchar
-    - name: workspace_id
-      type: text
-      key: MUL
-      comment: Workspace ID
-      datatype: char(26)
-    - name: dir
-      type: text
-      key: MUL
-      comment: Dir
-      datatype: varchar
-  indexes:
-    - name: sqlite_autoindex_note_1
-      columns:
-        - id
-      primary: true
-      unique: true
-    - name: idx_note_about_run
-      columns:
-        - about_run_id
-    - name: idx_note_about_workflow_run
-      columns:
-        - about_workflow_run_id
-    - name: idx_note_agent
-      columns:
-        - agent
-    - name: idx_note_channel
-      columns:
-        - channel
-        - parent_id
-    - name: idx_note_deleted
-      columns:
-        - deleted_at
-    - name: idx_note_origin
-      columns:
-        - origin
-    - name: idx_note_parent
-      columns:
-        - parent_id
-    - name: idx_note_state
-      columns:
-        - state
-    - name: idx_note_workspace
-      columns:
-        - workspace_id
-        - dir
-- name: note_event
-  comment: Note Event
-  columns:
-    - name: id
-      type: text
-      key: PRI
-      comment: ID
-      datatype: char(26)
-    - name: note_id
-      type: text
-      key: MUL
-      comment: Note ID
-      datatype: char(26)
-    - name: run_id
-      type: text
-      key: MUL
-      comment: Run ID
-      datatype: char(26)
-    - name: question_id
-      type: text
-      key: MUL
-      comment: Question ID
-      datatype: char(26)
-    - name: seq
-      type: integer
-      key: MUL
-      comment: Seq
-      datatype: bigint
-      size: 8
-    - name: kind
-      type: TEXT
-      comment: Kind
-      datatype: varchar
-      values:
-        - error
-        - result
-        - status
-        - system
-        - text
-        - thinking
-        - tool_result
-        - tool_use
-    - name: tool_id
-      type: text
-      key: MUL
-      comment: Tool ID
-      datatype: varchar
-    - name: body
-      type: text
-      comment: Body
-      datatype: varchar
-    - name: data
-      type: text
-      comment: Data
-      datatype: varchar
-    - name: created_at
-      type: timestamp
-      comment: Created At
-      datatype: datetime
-  indexes:
-    - name: sqlite_autoindex_note_event_1
-      columns:
-        - id
-      primary: true
-      unique: true
-    - name: idx_note_event_note_id
-      columns:
-        - note_id
-        - id
-    - name: idx_note_event_thread
-      columns:
-        - note_id
-        - question_id
-        - run_id
-        - seq
-    - name: uidx_note_event_seq
-      columns:
-        - run_id
-        - seq
-      unique: true
-- name: note_participant
-  comment: Note Participant
-  columns:
-    - name: note_id
-      type: text
-      key: PRI
-      comment: Note ID
-      datatype: char(26)
-    - name: user_id
-      type: text
-      key: PRI
-      comment: User ID
-      datatype: char(26)
-    - name: user_name
-      type: text
-      comment: User Name
-      datatype: varchar
-    - name: last_read_at
-      type: timestamp
-      comment: Last Read At
-      datatype: datetime
-    - name: created_at
-      type: timestamp
-      comment: Created At
-      datatype: datetime
-  indexes:
-    - name: sqlite_autoindex_note_participant_1
-      columns:
-        - note_id
-        - user_id
-      primary: true
-      unique: true
-    - name: idx_note_participant_user
-      columns:
-        - user_id
 - name: permission_policy
   comment: Permission Policy
   columns:
@@ -1672,6 +1563,214 @@
     - name: idx_ssh_key_user_user
       columns:
         - user_name
+- name: thread
+  comment: Thread
+  columns:
+    - name: id
+      type: text
+      key: PRI
+      comment: ID
+      datatype: char(26)
+    - name: workspace_id
+      type: text
+      key: MUL
+      comment: Workspace ID
+      datatype: char(26)
+    - name: project_id
+      type: text
+      key: MUL
+      comment: Project ID
+      datatype: char(26)
+    - name: folder
+      type: text
+      key: MUL
+      comment: Folder
+      datatype: varchar
+    - name: kind
+      type: TEXT
+      comment: Kind
+      datatype: varchar
+      values:
+        - chat
+        - note
+        - prompt
+        - run
+        - workflow
+    - name: title
+      type: text
+      comment: Title
+      datatype: varchar
+    - name: user_id
+      type: text
+      key: MUL
+      comment: User ID
+      datatype: char(26)
+    - name: user_name
+      type: text
+      comment: User Name
+      datatype: varchar
+    - name: agent
+      type: text
+      comment: Agent
+      datatype: varchar
+    - name: state
+      type: TEXT
+      key: MUL
+      comment: State
+      datatype: varchar
+      values:
+        - ""
+        - done
+        - failed
+        - open
+        - working
+    - name: run_id
+      type: text
+      key: MUL
+      comment: Run ID
+      datatype: char(26)
+    - name: about_run_id
+      type: text
+      key: MUL
+      comment: About Run ID
+      datatype: char(26)
+    - name: about_workflow_run_id
+      type: text
+      key: MUL
+      comment: About Workflow Run ID
+      datatype: char(26)
+    - name: origin
+      type: text
+      key: MUL
+      comment: Origin
+      datatype: varchar
+    - name: area
+      type: text
+      comment: Area
+      datatype: varchar
+    - name: fork_of
+      type: text
+      comment: Fork Of
+      datatype: varchar
+    - name: report_markdown
+      type: text
+      comment: Report Markdown
+      datatype: varchar
+    - name: deleted_at
+      type: timestamp
+      key: MUL
+      comment: Deleted At
+      datatype: datetime
+    - name: created_at
+      type: timestamp
+      comment: Created At
+      datatype: datetime
+    - name: updated_at
+      type: timestamp
+      comment: Updated At
+      datatype: datetime
+  indexes:
+    - name: sqlite_autoindex_thread_1
+      columns:
+        - id
+      primary: true
+      unique: true
+    - name: idx_thread_about_run
+      columns:
+        - about_run_id
+    - name: idx_thread_about_workflow_run
+      columns:
+        - about_workflow_run_id
+    - name: idx_thread_deleted
+      columns:
+        - deleted_at
+    - name: idx_thread_origin
+      columns:
+        - origin
+    - name: idx_thread_project
+      columns:
+        - project_id
+    - name: idx_thread_run
+      columns:
+        - run_id
+    - name: idx_thread_state
+      columns:
+        - state
+    - name: idx_thread_workspace
+      columns:
+        - workspace_id
+        - folder
+- name: thread_artifact
+  comment: Thread Artifact
+  columns:
+    - name: thread_id
+      type: text
+      key: PRI
+      comment: Thread ID
+      datatype: char(26)
+    - name: comment_id
+      type: text
+      key: MUL
+      comment: Comment ID
+      datatype: char(26)
+    - name: path
+      type: text
+      key: PRI
+      comment: Path
+      datatype: varchar
+    - name: kind
+      type: text
+      comment: Kind
+      datatype: varchar
+    - name: created_at
+      type: timestamp
+      comment: Created At
+      datatype: datetime
+  indexes:
+    - name: sqlite_autoindex_thread_artifact_1
+      columns:
+        - thread_id
+        - path
+      primary: true
+      unique: true
+    - name: idx_thread_artifact_comment
+      columns:
+        - comment_id
+- name: thread_participant
+  comment: Thread Participant
+  columns:
+    - name: thread_id
+      type: text
+      key: PRI
+      comment: Thread ID
+      datatype: char(26)
+    - name: user_id
+      type: text
+      key: PRI
+      comment: User ID
+      datatype: char(26)
+    - name: user_name
+      type: text
+      comment: User Name
+      datatype: varchar
+    - name: last_read_at
+      type: timestamp
+      comment: Last Read At
+      datatype: datetime
+    - name: created_at
+      type: timestamp
+      comment: Created At
+      datatype: datetime
+  indexes:
+    - name: sqlite_autoindex_thread_participant_1
+      columns:
+        - thread_id
+        - user_id
+      primary: true
+      unique: true
+    - name: idx_thread_participant_user
+      columns:
+        - user_id
 - name: tool
   comment: Tool
   columns:

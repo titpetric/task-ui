@@ -222,7 +222,7 @@ func TestNoteStorage_Threads(t *testing.T) {
 	reply := &model.Note{UserName: "claude", Body: "because", ParentID: quiet.ID, WorkspaceID: model.Default}
 	assert.NoError(t, notes.Create(ctx, reply))
 	later := time.Now().Add(time.Hour).UTC()
-	_, err := db.ExecContext(ctx, "UPDATE note SET created_at = ? WHERE id = ?", later, reply.ID)
+	_, err := db.ExecContext(ctx, "UPDATE comment SET created_at = ? WHERE id = ?", later, reply.ID)
 	assert.NoError(t, err)
 	flowReply := &model.Note{UserName: "claude", Body: "it shipped", ParentID: flow.ID, WorkspaceID: model.Default, AboutWorkflowRunID: "flow1"}
 	assert.NoError(t, notes.Create(ctx, flowReply))

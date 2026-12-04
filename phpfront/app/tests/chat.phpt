@@ -6,8 +6,9 @@ description: A chat thread is private to its participants, listed with its peer 
 require "ext/autoload.php";
 
 $db = Task\DB::writer();
-$db->query("DELETE FROM note_participant WHERE note_id LIKE 'fx-chat-%'");
-$db->query("DELETE FROM note WHERE id LIKE 'fx-chat-%'");
+$db->query("DELETE FROM thread_participant WHERE thread_id LIKE 'fx-chat-%'");
+$db->query("DELETE FROM comment WHERE id LIKE 'fx-chat-%' OR thread_id LIKE 'fx-chat-%'");
+$db->query("DELETE FROM thread WHERE id LIKE 'fx-chat-%'");
 $db->query("DELETE FROM user WHERE id LIKE 'fx-chat-%'");
 
 $db->replace("user", ["id" => "fx-chat-u1", "name" => "fx-chat-ann", "role" => "admin", "admin" => 1]);
@@ -28,8 +29,8 @@ $note = [
 	"created_at" => "2020-01-01 10:00:00.000 +0000 UTC",
 	"updated_at" => "2020-01-01 10:00:00.000 +0000 UTC",
 ];
-$db->replace("note", $note);
-$db->replace("note", array_merge($note, [
+seed_note($db,$note);
+seed_note($db,array_merge($note, [
 	"id" => "fx-chat-2",
 	"parent_id" => $root,
 	"user_id" => "fx-chat-u2",
@@ -39,8 +40,8 @@ $db->replace("note", array_merge($note, [
 	"created_at" => "2020-01-01 10:01:00.000 +0000 UTC",
 	"updated_at" => "2020-01-01 10:01:00.000 +0000 UTC",
 ]));
-$db->replace("note_participant", ["note_id" => $root, "user_id" => "fx-chat-u1", "user_name" => "fx-chat-ann", "created_at" => "2020-01-01 10:00:00.000 +0000 UTC"]);
-$db->replace("note_participant", ["note_id" => $root, "user_id" => "fx-chat-u2", "user_name" => "fx-chat-bob", "created_at" => "2020-01-01 10:00:00.000 +0000 UTC"]);
+seed_participant($db,["note_id" => $root, "user_id" => "fx-chat-u1", "user_name" => "fx-chat-ann", "created_at" => "2020-01-01 10:00:00.000 +0000 UTC"]);
+seed_participant($db,["note_id" => $root, "user_id" => "fx-chat-u2", "user_name" => "fx-chat-bob", "created_at" => "2020-01-01 10:00:00.000 +0000 UTC"]);
 
 $notes = new Task\Threads\Notes;
 

@@ -14,7 +14,7 @@ $stamp = function($ago) {
 
 // A prompt thread in a working run, with one reply, then a board note and a
 // chat. The chat is the bell's and not the rail's.
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-feed-thread",
 	"channel" => "notes",
 	"user_name" => "ops",
@@ -26,7 +26,7 @@ $db->replace("note", [
 	"created_at" => $stamp(30),
 	"updated_at" => $stamp(30),
 ]);
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-feed-reply",
 	"channel" => "notes",
 	"parent_id" => "fx-feed-thread",
@@ -38,7 +38,7 @@ $db->replace("note", [
 	"created_at" => $stamp(10),
 	"updated_at" => $stamp(10),
 ]);
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-feed-board",
 	"channel" => "notes",
 	"user_name" => "alice",
@@ -46,7 +46,7 @@ $db->replace("note", [
 	"created_at" => $stamp(60),
 	"updated_at" => $stamp(60),
 ]);
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-feed-chat",
 	"channel" => "chat",
 	"user_name" => "alice",
@@ -56,7 +56,7 @@ $db->replace("note", [
 ]);
 // A done thread whose reply is the newest activity outranks a working thread
 // with an older one.
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-feed-done",
 	"channel" => "notes",
 	"user_name" => "alice",
@@ -65,7 +65,7 @@ $db->replace("note", [
 	"created_at" => $stamp(50),
 	"updated_at" => $stamp(50),
 ]);
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-feed-done-reply",
 	"channel" => "notes",
 	"parent_id" => "fx-feed-done",

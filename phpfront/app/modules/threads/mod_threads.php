@@ -43,7 +43,20 @@ class mod_threads implements Module {
 	}
 
 	function tables() {
-		return ["note", "note_event", "note_participant", "live_session", "live_turn", "run", "user"];
+		return [
+			"thread",
+			"comment",
+			"thread_participant",
+			"comment_event",
+			"thread_artifact",
+			"live_session",
+			"live_turn",
+			"note",
+			"note_event",
+			"note_participant",
+			"run",
+			"user",
+		];
 	}
 
 	function serve() {
@@ -56,10 +69,14 @@ class mod_threads implements Module {
 			return;
 		}
 
-		if ($chrome->requireWorkspace($view) === null) {
+		$folder = $chrome->requireWorkspace($view);
+
+		if ($folder === null) {
 			return;
 		}
 
+		$nav = new Task\WorkspaceNav($chrome->db, $chrome->user);
+		$workspaceID = $nav->id($folder);
 		$chrome->heading("Threads", [["text" => "Threads", "href" => ""]]);
 
 		$selectedID = trim(Task\Route::input("id"));
@@ -83,6 +100,8 @@ class mod_threads implements Module {
 			"dir" => $form["place"],
 			"state" => $form["state"],
 			"user" => $form["user"],
+			"workspace_id" => $workspaceID,
+			"board" => $folder === Task\Route::INTERNAL,
 		];
 		$roots = [];
 		foreach ($store->feed($filter) as $note) {

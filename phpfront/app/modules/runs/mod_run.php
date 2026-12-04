@@ -37,7 +37,16 @@ class mod_run implements Module {
 	}
 
 	function tables() {
-		return ["run", "artifact", "note", "run_summary", "user", "workspace"];
+		return [
+			"run",
+			"artifact",
+			"thread",
+			"comment",
+			"thread_artifact",
+			"run_summary",
+			"user",
+			"workspace",
+		];
 	}
 
 	function serve() {

@@ -157,12 +157,18 @@ class mod_artifacts implements Module {
 		$admin = Task\User::admin($chrome->user);
 		$visible = $admin ? [] : self::visible($artifacts, $chrome);
 		$edits = $chrome->allowed("artifact/edit");
+		$workspaces = $chrome->workspaces();
+		$here = Task\WorkspaceNav::asked() === "" ? "" : $chrome->workspace();
 		$out = [];
 
 		foreach (Task\Host::tree($dir) as $item) {
 			$name = Task\Row::text($item, "name");
 			$folder = Task\Row::flag($item, "dir");
 			$path = $dir === "" ? $name : $dir . "/" . $name;
+
+			if ($here !== "" && Task\Folders::workspaceIn($path, $workspaces) !== $here) {
+				continue;
+			}
 
 			if (!$admin && !self::covers($visible, $path, $folder)) {
 				continue;
@@ -278,11 +284,16 @@ class mod_artifacts implements Module {
 		];
 		$found = $artifacts->find($filter);
 		$workspaces = $chrome->workspaces();
+		$here = Task\WorkspaceNav::asked() === "" ? "" : $chrome->workspace();
 		$deletes = $chrome->allowed("artifact/delete");
 		$out = [];
 
 		foreach ($found as $artifact) {
 			if (!Task\User::seesArtifact($chrome->user, $artifact)) {
+				continue;
+			}
+
+			if ($here !== "" && Task\Folders::workspaceIn($artifact->getFolder(), $workspaces) !== $here) {
 				continue;
 			}
 

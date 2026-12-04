@@ -350,8 +350,9 @@ Add a git repository in the workspace's settings<?php }?>. Put a folder with job
 						<span class="what"><b><?php echo htmlspecialchars($_v['entry']['name'], ENT_QUOTES);?>
 </b><small><?php if($_v['entry']['icon']){?>
 <i class="ic ic-<?php echo htmlspecialchars($_v['entry']['icon'], ENT_QUOTES);?>
- lead" aria-hidden="true"></i><?php }?><?php echo htmlspecialchars($_v['entry']['place'], ENT_QUOTES);?>
-</small></span>
+ lead" aria-hidden="true"></i><?php }?><?php echo htmlspecialchars($_v['entry']['place'], ENT_QUOTES); if($_v['entry']['user']){?>
+ · <span class="mention">@<?php echo htmlspecialchars($_v['entry']['user'], ENT_QUOTES);?>
+</span><?php }?></small></span>
 <?php if($_v['entry']['children']){?>
 						<span class="badge" title="<?php if($_v['entry']['thread']){?>
 Replies<?php }else{?>

@@ -54,7 +54,7 @@ class mod_profile implements Module {
 	}
 
 	function tables() {
-		return ["user", "run", "workflow_run", "workflow_run_step", "note", "workspace"];
+		return ["user", "run", "workflow_run", "workflow_run_step", "thread", "comment", "workspace"];
 	}
 
 	function serve() {

@@ -10,6 +10,17 @@ $module->setIcon("note");
 $module->enableSideBar();
 $module->setSideBarHref("/threads");
 $module->setSideBarRule("");
-$module->setTables(["note", "note_event", "note_participant", "live_session", "live_turn"]);
+$module->setTables([
+	"thread",
+	"comment",
+	"thread_participant",
+	"comment_event",
+	"thread_artifact",
+	"live_session",
+	"live_turn",
+	"note",
+	"note_event",
+	"note_participant",
+]);
 
 return $module;

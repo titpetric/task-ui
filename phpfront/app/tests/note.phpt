@@ -17,7 +17,8 @@ $db = Task\DB::writer();
 // The rows of a previous pass go first: --matrix runs this fixture twice in
 // one process over the one shared database, and the notes the sections below
 // post would otherwise be in the first listing of the second pass.
-$db->query("DELETE FROM note WHERE id LIKE 'fx-note-%'");
+$db->query("DELETE FROM comment WHERE id LIKE 'fx-note-%' OR thread_id LIKE 'fx-note-%'");
+$db->query("DELETE FROM thread WHERE id LIKE 'fx-note-%'");
 
 // Two board threads with a reply each, a thread of the other channel, and a
 // prompt thread with its answer. Every note holds a channel, replies among
@@ -33,7 +34,7 @@ $rows = [
 ];
 
 foreach ($rows as $row) {
-	$db->replace("note", [
+	seed_note($db,[
 		"id" => $row["id"],
 		"channel" => $row["channel"],
 		"parent_id" => $row["parent"],
@@ -155,7 +156,7 @@ $cards = [
 ];
 
 foreach ($cards as $row) {
-	$db->replace("note", [
+	seed_note($db,[
 		"id" => $row["id"],
 		"channel" => "notes",
 		"parent_id" => $row["parent"],

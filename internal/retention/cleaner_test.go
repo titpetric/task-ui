@@ -65,28 +65,28 @@ func (f *fixture) thread(t *testing.T, days int, aboutRun, state string) *model.
 	return note
 }
 
-// backdate moves a note's time to at.
+// backdate dates a note in the past.
 func (f *fixture) backdate(t *testing.T, id string, at time.Time) {
 	t.Helper()
-	_, err := f.cleaner.DB.ExecContext(f.ctx, "UPDATE note SET created_at = ? WHERE id = ?", at.UTC(), id)
+	_, err := f.cleaner.DB.ExecContext(f.ctx, "UPDATE comment SET created_at = ? WHERE id = ?", at.UTC(), id)
 	assert.NoError(t, err)
 }
 
 // about makes a thread one of a workflow run's prompts.
 func (f *fixture) about(t *testing.T, id, workflowRunID string) {
 	t.Helper()
-	_, err := f.cleaner.DB.ExecContext(f.ctx, "UPDATE note SET about_workflow_run_id = ? WHERE id = ? OR parent_id = ?", workflowRunID, id, id)
+	_, err := f.cleaner.DB.ExecContext(f.ctx, "UPDATE thread SET about_workflow_run_id = ? WHERE id = ?", workflowRunID, id)
 	assert.NoError(t, err)
 }
 
-// backdateFlow moves a workflow run's start to at.
+// backdateFlow dates a workflow run's start in the past.
 func (f *fixture) backdateFlow(t *testing.T, id string, at time.Time) {
 	t.Helper()
 	_, err := f.cleaner.DB.ExecContext(f.ctx, "UPDATE workflow_run SET started_at = ? WHERE id = ?", at.UTC(), id)
 	assert.NoError(t, err)
 }
 
-// backdateRead moves a secret read's time to at.
+// backdateRead dates a secret read in the past.
 func (f *fixture) backdateRead(t *testing.T, id string, at time.Time) {
 	t.Helper()
 	_, err := f.cleaner.DB.ExecContext(f.ctx, "UPDATE secret_read SET created_at = ? WHERE id = ?", at.UTC(), id)

@@ -3,7 +3,6 @@ package storage
 import (
 	"context"
 	"errors"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -11,8 +10,8 @@ import (
 	"github.com/titpetric/task-ui/app/model"
 )
 
-// NoteStorage keeps the notes and the chat: the messages, the replies to
-// them, and how the agent's work on a note goes.
+// NoteStorage reads and writes thread and comment: a note is a thread's
+// opening comment, or a reply.
 type NoteStorage struct {
 	db DB
 }
@@ -58,12 +57,42 @@ type NoteFilter struct {
 	Threads bool
 }
 
-// Live is the WHERE clause a listing adds: deleted notes and replies are read by nothing.
-const Live = "deleted_at IS NULL"
+// Live is the WHERE clause a listing adds: a deleted thread reads its comments by nothing.
+const Live = "t.deleted_at IS NULL"
+
+// noteColumns reads a thread's view of one comment, the opening comment when c.id is t.id.
+const noteColumns = `c.id AS id,
+	CASE WHEN t.kind = 'chat' THEN 'chat' ELSE 'notes' END AS channel,
+	CASE WHEN c.id = t.id THEN '' ELSE c.thread_id END AS parent_id,
+	c.user_id AS user_id,
+	c.user_name AS user_name,
+	c.body AS body,
+	c.mentions AS mentions,
+	CASE WHEN c.id = t.id THEN t.state ELSE c.state END AS state,
+	CASE WHEN c.id = t.id THEN t.run_id ELSE c.run_id END AS run_id,
+	c.created_at AS created_at,
+	t.updated_at AS updated_at,
+	t.about_run_id AS about_run_id,
+	t.about_workflow_run_id AS about_workflow_run_id,
+	CASE WHEN c.id = t.id THEN t.agent ELSE c.agent END AS agent,
+	t.area AS area,
+	c.edited_at AS edited_at,
+	t.fork_of AS fork_of,
+	t.origin AS origin,
+	t.deleted_at AS deleted_at,
+	c.audio_path AS audio_path,
+	c.spoken AS spoken,
+	t.workspace_id AS workspace_id,
+	t.folder AS dir`
+
+// noteFrom joins the comment to its thread, for noteColumns.
+const noteFrom = " FROM comment c JOIN thread t ON t.id = c.thread_id"
 
 // Create inserts a note, with the mentions of its body.
 func (s *NoteStorage) Create(ctx context.Context, note *model.Note) error {
-	return insertNote(ctx, client(s.db), note, false)
+	return inTx(ctx, s.db, func(c conn) error {
+		return insertNote(ctx, c, note, false)
+	})
 }
 
 // CreateAnswer inserts the reply a run fills when it ends, which starts empty.
@@ -71,7 +100,7 @@ func (s *NoteStorage) CreateAnswer(ctx context.Context, note *model.Note) error 
 	return insertNote(ctx, client(s.db), note, true)
 }
 
-// insertNote inserts a note on a client, filling its mentions and timestamps.
+// insertNote writes the thread of a root note and the comment of any note.
 func insertNote(ctx context.Context, c conn, note *model.Note, empty bool) error {
 	note.Body = strings.TrimSpace(note.Body)
 	if note.UserName == "" || (note.Body == "" && !empty) {
@@ -86,12 +115,61 @@ func insertNote(ctx context.Context, c conn, note *model.Note, empty bool) error
 	note.Mentions = model.EncodeMentions(model.Mentions(note.Body))
 	note.CreatedAt = stamp()
 	note.UpdatedAt = note.CreatedAt
-	return c.Insert(ctx, model.NoteTable, note)
+
+	if note.ParentID == "" {
+		thread := &model.Thread{
+			ID: note.ID, WorkspaceID: note.WorkspaceID, Folder: note.Dir, Kind: noteKind(note),
+			Title: noteTitle(note.Body), UserID: note.UserID, UserName: note.UserName,
+			Agent: note.Agent, State: note.State, RunID: note.RunID, AboutRunID: note.AboutRunID,
+			AboutWorkflowRunID: note.AboutWorkflowRunID, Origin: note.Origin, Area: note.Area,
+			ForkOf: note.ForkOf, DeletedAt: note.DeletedAt, CreatedAt: note.CreatedAt, UpdatedAt: note.UpdatedAt,
+		}
+		if err := c.Insert(ctx, model.ThreadTable, thread); err != nil {
+			return err
+		}
+	}
+	comment := &model.Comment{
+		ID: note.ID, ThreadID: note.ID, UserID: note.UserID, UserName: note.UserName,
+		Body: note.Body, Mentions: note.Mentions, Spoken: note.Spoken, AudioPath: note.AudioPath,
+		Agent: note.Agent, EditedAt: note.EditedAt, CreatedAt: note.CreatedAt,
+	}
+	if note.ParentID != "" {
+		comment.ThreadID, comment.State, comment.RunID = note.ParentID, note.State, note.RunID
+	}
+	return c.Insert(ctx, model.CommentTable, comment)
 }
 
-// Get returns a note by ID, or ErrNotFound once it is deleted.
+// noteKind names a thread's meaning from the note's channel and what it asks about.
+func noteKind(note *model.Note) string {
+	switch {
+	case note.Channel == model.ChannelChat:
+		return "chat"
+	case note.AboutWorkflowRunID != "":
+		return "workflow"
+	case note.AboutRunID != "":
+		return "run"
+	case note.WorkspaceID != "":
+		return "prompt"
+	}
+	return "note"
+}
+
+// noteTitle is the first line of a body, cut short, as a thread names itself.
+func noteTitle(body string) string {
+	line := body
+	if at := strings.IndexByte(line, '\n'); at >= 0 {
+		line = line[:at]
+	}
+	line = strings.TrimSpace(line)
+	if len(line) > 80 {
+		line = strings.TrimSpace(line[:80])
+	}
+	return line
+}
+
+// Get returns a note by ID, or ErrNotFound once its thread is deleted.
 func (s *NoteStorage) Get(ctx context.Context, id string) (*model.Note, error) {
-	note, err := client(s.db).Get[model.Note](ctx, "SELECT * FROM note WHERE id = ? AND "+Live, id)
+	note, err := client(s.db).Get[model.Note](ctx, "SELECT "+noteColumns+noteFrom+" WHERE c.id = ? AND "+Live, id)
 	return note, notFound(err)
 }
 
@@ -101,70 +179,72 @@ func (s *NoteStorage) ByRun(ctx context.Context, runID string) (*model.Note, err
 	if runID == "" {
 		return nil, ErrNotFound
 	}
-	note, err := client(s.db).Get[model.Note](ctx, "SELECT * FROM note WHERE run_id = ? AND "+Live+" ORDER BY rowid LIMIT 1", runID)
+	note, err := client(s.db).Get[model.Note](ctx, "SELECT "+noteColumns+noteFrom+
+		" WHERE c.id = t.id AND (t.run_id = ? OR EXISTS (SELECT 1 FROM comment r WHERE r.thread_id = t.id AND r.run_id = ?)) AND "+Live+" ORDER BY t.rowid LIMIT 1", runID, runID)
 	if err != nil {
 		return nil, notFound(err)
-	}
-	if note.ParentID != "" {
-		return s.Get(ctx, note.ParentID)
 	}
 	return note, nil
 }
 
 // List returns the notes that start a thread, newest first.
 func (s *NoteStorage) List(ctx context.Context, filter NoteFilter) ([]model.Note, error) {
-	where := []string{"parent_id = ''", Live}
+	where := []string{"c.id = t.id", Live}
 	var args []any
 	if filter.Channel != "" {
-		where = append(where, "channel = ?")
-		args = append(args, filter.Channel)
+		if filter.Channel == model.ChannelChat {
+			where = append(where, "t.kind = ?")
+		} else {
+			where = append(where, "t.kind <> ?")
+		}
+		args = append(args, model.ChannelChat)
 	}
 	if filter.Mention != "" {
-		where = append(where, "(mentions LIKE ? OR id IN (SELECT parent_id FROM note WHERE parent_id != '' AND mentions LIKE ?))")
+		where = append(where, "(c.mentions LIKE ? OR EXISTS (SELECT 1 FROM comment r WHERE r.thread_id = t.id AND r.id <> c.id AND r.mentions LIKE ?))")
 		args = append(args, "% "+filter.Mention+" %", "% "+filter.Mention+" %")
 	}
 	if filter.State != "" {
-		where = append(where, "state = ?")
+		where = append(where, "t.state = ?")
 		args = append(args, filter.State)
 	}
 	if filter.UserName != "" {
-		where = append(where, "user_name = ?")
+		where = append(where, "t.user_name = ?")
 		args = append(args, filter.UserName)
 	}
 	switch {
 	case filter.Threads:
 	case !filter.Prompts:
-		where = append(where, "workspace_id = ''")
+		where = append(where, "t.workspace_id = ''")
 	default:
-		where = append(where, "workspace_id != ''")
+		where = append(where, "t.workspace_id <> ''")
 		if filter.WorkspaceID != "" {
-			where = append(where, "workspace_id = ?")
+			where = append(where, "t.workspace_id = ?")
 			args = append(args, filter.WorkspaceID)
 		}
 		if filter.Dir != "" {
-			where = append(where, "dir = ?")
+			where = append(where, "t.folder = ?")
 			args = append(args, filter.Dir)
 		}
 		if filter.AboutRunID != "" || filter.Dir != "" {
-			where = append(where, "about_run_id = ?")
+			where = append(where, "t.about_run_id = ?")
 			args = append(args, filter.AboutRunID)
 		}
 		if len(filter.AboutRunIDs) > 0 {
-			where = append(where, "about_run_id IN ("+strings.TrimSuffix(strings.Repeat("?,", len(filter.AboutRunIDs)), ",")+")")
+			where = append(where, "t.about_run_id IN ("+strings.TrimSuffix(strings.Repeat("?,", len(filter.AboutRunIDs)), ",")+")")
 			for _, id := range filter.AboutRunIDs {
 				args = append(args, id)
 			}
 		}
 		if filter.AboutWorkflowRunID != "" || filter.Dir != "" {
-			where = append(where, "about_workflow_run_id = ?")
+			where = append(where, "t.about_workflow_run_id = ?")
 			args = append(args, filter.AboutWorkflowRunID)
 		}
 		if filter.Area != "" || filter.Dir != "" {
-			where = append(where, "area = ?")
+			where = append(where, "t.area = ?")
 			args = append(args, filter.Area)
 		}
 	}
-	query := "SELECT * FROM note WHERE " + strings.Join(where, " AND ") + " ORDER BY rowid DESC"
+	query := "SELECT " + noteColumns + noteFrom + " WHERE " + strings.Join(where, " AND ") + " ORDER BY t.rowid DESC"
 	if filter.Limit > 0 {
 		query += " LIMIT " + strconv.Itoa(filter.Limit)
 	}
@@ -173,39 +253,39 @@ func (s *NoteStorage) List(ctx context.Context, filter NoteFilter) ([]model.Note
 
 // Feed returns the prompt and board threads that start a conversation, newest activity first.
 func (s *NoteStorage) Feed(ctx context.Context, filter ConversationFilter) ([]Conversation, error) {
-	where := []string{"n.parent_id = ''", "n.deleted_at IS NULL", "n.channel = ?"}
-	args := []any{model.ChannelNotes}
+	where := []string{"c.id = t.id", Live, "t.kind <> ?"}
+	args := []any{model.ChannelChat}
 	if filter.WorkspaceID != "" {
-		where = append(where, "n.workspace_id = ?")
+		where = append(where, "t.workspace_id = ?")
 		args = append(args, filter.WorkspaceID)
 	}
 	if filter.Folder != "" {
-		where = append(where, "(n.dir = ? OR n.dir LIKE ?)")
+		where = append(where, "(t.folder = ? OR t.folder LIKE ?)")
 		args = append(args, filter.Folder, filter.Folder+"/%")
 	}
 	if filter.UserName != "" {
-		where = append(where, "n.user_name = ?")
+		where = append(where, "t.user_name = ?")
 		args = append(args, filter.UserName)
 	}
 	if filter.State != "" {
-		where = append(where, "n.state = ?")
+		where = append(where, "t.state = ?")
 		args = append(args, filter.State)
 	} else if filter.Live {
-		where = append(where, "(n.state IN (?, ?) OR (n.state IN (?, ?) AND n.updated_at >= ?))")
+		where = append(where, "(t.state IN (?, ?) OR (t.state IN (?, ?) AND t.updated_at >= ?))")
 		args = append(args, model.NoteOpen, model.NoteWorking, model.NoteDone, model.NoteFailed, stamp().Add(-time.Hour))
 	}
 	if filter.Query != "" {
-		where = append(where, "n.body LIKE ?")
+		where = append(where, "c.body LIKE ?")
 		args = append(args, "%"+filter.Query+"%")
 	}
 	limit := filter.Limit
 	if limit <= 0 || limit > 200 {
 		limit = 50
 	}
-	query := "SELECT n.*, COALESCE((SELECT MAX(r.created_at) FROM note r WHERE r.parent_id = n.id AND r.deleted_at IS NULL), n.created_at) AS last_at, " +
-		"(SELECT COUNT(*) FROM note r WHERE r.parent_id = n.id AND r.deleted_at IS NULL) AS messages " +
-		"FROM note n WHERE " + strings.Join(where, " AND ") +
-		" ORDER BY last_at DESC, n.id DESC LIMIT " + strconv.Itoa(limit)
+	query := "SELECT " + noteColumns + ", COALESCE((SELECT MAX(r.created_at) FROM comment r WHERE r.thread_id = t.id AND r.id <> t.id), t.created_at) AS last_at, " +
+		"(SELECT COUNT(*) FROM comment r WHERE r.thread_id = t.id AND r.id <> t.id) AS messages" + noteFrom +
+		" WHERE " + strings.Join(where, " AND ") +
+		" ORDER BY last_at DESC, t.id DESC LIMIT " + strconv.Itoa(limit)
 	return client(s.db).Select[Conversation](ctx, query, args...)
 }
 
@@ -220,7 +300,8 @@ func (s *NoteStorage) Replies(ctx context.Context, ids []string) (map[string][]m
 	for i, id := range ids {
 		args[i] = id
 	}
-	rows, err := client(s.db).Select[model.Note](ctx, "SELECT * FROM note WHERE parent_id IN ("+marks+") AND "+Live+" ORDER BY rowid", args...)
+	rows, err := client(s.db).Select[model.Note](ctx, "SELECT "+noteColumns+noteFrom+
+		" WHERE c.thread_id IN ("+marks+") AND c.id <> c.thread_id AND "+Live+" ORDER BY c.rowid", args...)
 	if err != nil {
 		return nil, err
 	}
@@ -232,22 +313,48 @@ func (s *NoteStorage) Replies(ctx context.Context, ids []string) (map[string][]m
 
 // SetState records how the agent's work on a note goes, and the run.
 func (s *NoteStorage) SetState(ctx context.Context, id, state, runID string) error {
-	return s.change(ctx, "UPDATE note SET state = ?, run_id = CASE WHEN ? = '' THEN run_id ELSE ? END, updated_at = ? WHERE id = ?", state, runID, runID, stamp(), id)
+	now := stamp()
+	return inTx(ctx, s.db, func(c conn) error {
+		if err := c.Exec(ctx, "UPDATE thread SET state = ?, run_id = CASE WHEN ? = '' THEN run_id ELSE ? END, updated_at = ? WHERE id = ?", state, runID, runID, now, id); err != nil {
+			return err
+		}
+		threads := c.RowsAffected()
+		if err := c.Exec(ctx, "UPDATE comment SET state = ?, run_id = CASE WHEN ? = '' THEN run_id ELSE ? END, edited_at = ? WHERE id = ?", state, runID, runID, now, id); err != nil {
+			return err
+		}
+		if threads == 0 && c.RowsAffected() == 0 {
+			return ErrNotFound
+		}
+		return nil
+	})
 }
 
-// SetAgent sets the agent a root note's runs answer as, ErrNotFound off a reply.
+// SetAgent sets the agent a thread's runs answer as, ErrNotFound off a reply.
 func (s *NoteStorage) SetAgent(ctx context.Context, id, agent string) error {
-	return s.change(ctx, "UPDATE note SET agent = ?, updated_at = ? WHERE id = ? AND parent_id = ''", agent, stamp(), id)
+	return s.change(ctx, "UPDATE thread SET agent = ?, updated_at = ? WHERE id = ?", agent, stamp(), id)
 }
 
 // Remove deletes one empty reply, the placeholder of a run that answered elsewhere.
 func (s *NoteStorage) Remove(ctx context.Context, id string) error {
-	return s.change(ctx, "DELETE FROM note WHERE id = ? AND parent_id != '' AND TRIM(body) = ''", id)
+	return s.change(ctx, "DELETE FROM comment WHERE id = ? AND id <> thread_id AND TRIM(body) = ''", id)
 }
 
 // Release sets a note's state and lets go of its run, for someone who works on it over MCP.
 func (s *NoteStorage) Release(ctx context.Context, id, state string) error {
-	return s.change(ctx, "UPDATE note SET state = ?, run_id = '', updated_at = ? WHERE id = ?", state, stamp(), id)
+	now := stamp()
+	return inTx(ctx, s.db, func(c conn) error {
+		if err := c.Exec(ctx, "UPDATE thread SET state = ?, run_id = '', updated_at = ? WHERE id = ?", state, now, id); err != nil {
+			return err
+		}
+		threads := c.RowsAffected()
+		if err := c.Exec(ctx, "UPDATE comment SET state = ?, run_id = '', edited_at = ? WHERE id = ?", state, now, id); err != nil {
+			return err
+		}
+		if threads == 0 && c.RowsAffected() == 0 {
+			return ErrNotFound
+		}
+		return nil
+	})
 }
 
 // Answer replaces the agent's answer in its reply, with the run it comes from.
@@ -257,8 +364,8 @@ func (s *NoteStorage) Answer(ctx context.Context, id, body, state, runID string)
 	if body == "" {
 		return errors.New("a note needs some text")
 	}
-	return s.change(ctx, "UPDATE note SET body = ?, mentions = ?, state = ?, run_id = CASE WHEN ? = '' THEN run_id ELSE ? END, updated_at = ? WHERE id = ?",
-		body, model.EncodeMentions(model.Mentions(body)), state, runID, runID, stamp(), id)
+	return s.change(ctx, "UPDATE comment SET body = ?, mentions = ?, state = ?, run_id = CASE WHEN ? = '' THEN run_id ELSE ? END WHERE id = ?",
+		body, model.EncodeMentions(model.Mentions(body)), state, runID, runID, id)
 }
 
 // change runs an update of one note, ErrNotFound when there is none.
@@ -273,70 +380,22 @@ func (s *NoteStorage) change(ctx context.Context, query string, args ...any) err
 	return nil
 }
 
-// Delete marks a note and its replies deleted, out of every listing.
+// Delete marks a thread deleted, out of every listing, or removes one reply.
 func (s *NoteStorage) Delete(ctx context.Context, id string) error {
 	now := stamp()
-	return client(s.db).Exec(ctx, "UPDATE note SET deleted_at = ?, updated_at = ? WHERE (id = ? OR parent_id = ?) AND "+Live, now, now, id, id)
-}
-
-// Purge removes a note, its replies and its participants, for retention.
-func (s *NoteStorage) Purge(ctx context.Context, id string) error {
 	return inTx(ctx, s.db, func(c conn) error {
-		if err := c.Exec(ctx, "DELETE FROM note_participant WHERE note_id = ?", id); err != nil {
+		if err := c.Exec(ctx, "UPDATE thread SET deleted_at = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL", now, now, id); err != nil {
 			return err
 		}
-		return c.Exec(ctx, "DELETE FROM note WHERE id = ? OR parent_id = ?", id, id)
-	})
-}
-
-// Threads returns the prompt threads the data retention rules sweep, oldest first.
-func (s *NoteStorage) Threads(ctx context.Context) ([]Thread, error) {
-	db := client(s.db)
-	roots, err := db.Select[model.Note](ctx, "SELECT * FROM note WHERE parent_id = '' AND workspace_id != '' ORDER BY rowid ASC")
-	if err != nil {
-		return nil, err
-	}
-	last, err := db.Select[model.Note](ctx, "SELECT * FROM note WHERE parent_id != '' AND rowid IN (SELECT MAX(rowid) FROM note WHERE parent_id != '' GROUP BY parent_id)")
-	if err != nil {
-		return nil, err
-	}
-	open, err := db.Select[noteID](ctx, "SELECT id FROM note WHERE parent_id = '' AND state IN (?, ?) UNION SELECT parent_id AS id FROM note WHERE parent_id != '' AND state IN (?, ?)",
-		model.NoteOpen, model.NoteWorking, model.NoteOpen, model.NoteWorking)
-	if err != nil {
-		return nil, err
-	}
-	latest, busy := map[string]*time.Time{}, map[string]bool{}
-	for i := range last {
-		latest[last[i].ParentID] = last[i].CreatedAt
-	}
-	for _, row := range open {
-		busy[row.ID] = true
-	}
-	threads := make([]Thread, 0, len(roots))
-	for _, root := range roots {
-		thread := Thread{ID: root.ID, LastAt: root.CreatedAt, Open: busy[root.ID]}
-		if at := latest[root.ID]; at != nil {
-			thread.LastAt = at
+		if c.RowsAffected() > 0 {
+			return nil
 		}
-		threads = append(threads, thread)
-	}
-	sort.SliceStable(threads, func(i, j int) bool {
-		return threads[i].LastAt != nil && threads[j].LastAt != nil && threads[i].LastAt.Before(*threads[j].LastAt)
+		if err := c.Exec(ctx, "DELETE FROM comment WHERE id = ? AND id <> thread_id", id); err != nil {
+			return err
+		}
+		if c.RowsAffected() == 0 {
+			return ErrNotFound
+		}
+		return nil
 	})
-	return threads, nil
-}
-
-// noteID is a note's ID, as Threads reads the open ones.
-type noteID struct {
-	ID string `db:"id"`
-}
-
-// DeleteAboutRun removes the threads about a run with their replies.
-func (s *NoteStorage) DeleteAboutRun(ctx context.Context, runID string) error {
-	return client(s.db).Exec(ctx, "DELETE FROM note WHERE about_run_id = ? OR parent_id IN (SELECT id FROM note WHERE about_run_id = ?)", runID, runID)
-}
-
-// DeleteAboutWorkflowRun removes the threads of a workflow run's prompts with their replies, as the workflow run goes.
-func (s *NoteStorage) DeleteAboutWorkflowRun(ctx context.Context, id string) error {
-	return client(s.db).Exec(ctx, "DELETE FROM note WHERE about_workflow_run_id = ? OR parent_id IN (SELECT id FROM note WHERE about_workflow_run_id = ?)", id, id)
 }

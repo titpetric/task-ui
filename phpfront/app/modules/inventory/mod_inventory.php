@@ -46,7 +46,7 @@ class mod_inventory implements Module {
 	}
 
 	function tables() {
-		return ["host", "run", "note", "user", "workspace"];
+		return ["host", "run", "thread", "comment", "user", "workspace"];
 	}
 
 	function serve() {

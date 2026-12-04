@@ -6,7 +6,8 @@ description: Task\Threads\Notes::feed narrows the threads by place, user, state,
 require "ext/autoload.php";
 
 $db = Task\DB::writer();
-$db->query("DELETE FROM note WHERE id LIKE 'fx-filter-%'");
+$db->query("DELETE FROM comment WHERE id LIKE 'fx-filter-%' OR thread_id LIKE 'fx-filter-%'");
+$db->query("DELETE FROM thread WHERE id LIKE 'fx-filter-%'");
 
 // Every body holds the word the filter searches for, so a filter that names
 // nothing else still lists this fixture's threads alone.
@@ -15,7 +16,7 @@ foreach ([
 	["id" => "fx-filter-c2", "user_name" => "fx-filter-bob", "state" => "working", "dir" => "fx-filter/app/sub", "origin" => "orb", "body" => "fxfilterword deploy is slow"],
 	["id" => "fx-filter-c3", "user_name" => "fx-filter-ann", "state" => "done", "dir" => "fx-filter/other", "origin" => "threads", "body" => "fxfilterword the build is green"],
 ] as $row) {
-	$db->replace("note", $row + [
+	seed_note($db,$row + [
 		"parent_id" => "",
 		"channel" => "notes",
 		"user_id" => "",

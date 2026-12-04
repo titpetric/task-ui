@@ -117,7 +117,7 @@ $db->replace("run_summary", [
 
 // A prompt thread about the run that ended, with Claude's answer under it. A
 // prompt holds a workspace, so the board's own notes are not these.
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-rp-n1",
 	"channel" => "notes",
 	"parent_id" => "",
@@ -131,7 +131,7 @@ $db->replace("note", [
 	"created_at" => at("11:00:00.000"),
 	"updated_at" => at("11:00:00.000"),
 ]);
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-rp-n2",
 	"channel" => "notes",
 	"parent_id" => "fx-rp-n1",
@@ -148,7 +148,7 @@ $db->replace("note", [
 
 // A summary thread Claude has not answered yet is a pending report: the head
 // says so where Summarize stood, and offers no button to ask it again.
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-rp-n3",
 	"channel" => "notes",
 	"parent_id" => "",

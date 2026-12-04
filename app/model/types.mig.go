@@ -235,6 +235,239 @@ var ArtifactFields = []string{"id", "run_id", "folder", "job", "name", "path", "
 // ArtifactPrimaryFields are the primary key fields in the DB table.
 var ArtifactPrimaryFields = []string{"id"}
 
+// Comment generated for db table `comment`.
+type Comment struct {
+	// ID
+	ID string `db:"id" json:"id"`
+
+	// Thread ID
+	ThreadID string `db:"thread_id" json:"thread_id"`
+
+	// User ID
+	UserID string `db:"user_id" json:"user_id"`
+
+	// User Name
+	UserName string `db:"user_name" json:"user_name"`
+
+	// Body
+	Body string `db:"body" json:"body"`
+
+	// Mentions
+	Mentions string `db:"mentions" json:"mentions"`
+
+	// Spoken
+	Spoken string `db:"spoken" json:"spoken"`
+
+	// Audio Path
+	AudioPath string `db:"audio_path" json:"audio_path"`
+
+	// State
+	State string `db:"state" json:"state"`
+
+	// Run ID
+	RunID string `db:"run_id" json:"run_id"`
+
+	// Agent
+	Agent string `db:"agent" json:"agent"`
+
+	// Edited At
+	EditedAt *time.Time `db:"edited_at" json:"edited_at"`
+
+	// Created At
+	CreatedAt *time.Time `db:"created_at" json:"created_at"`
+}
+
+// GetID will return the value of ID.
+func (c *Comment) GetID() string { return c.ID }
+
+// SetID sets ID to the provided value.
+func (c *Comment) SetID(val string) { c.ID = val }
+
+// GetThreadID will return the value of ThreadID.
+func (c *Comment) GetThreadID() string { return c.ThreadID }
+
+// SetThreadID sets ThreadID to the provided value.
+func (c *Comment) SetThreadID(val string) { c.ThreadID = val }
+
+// GetUserID will return the value of UserID.
+func (c *Comment) GetUserID() string { return c.UserID }
+
+// SetUserID sets UserID to the provided value.
+func (c *Comment) SetUserID(val string) { c.UserID = val }
+
+// GetUserName will return the value of UserName.
+func (c *Comment) GetUserName() string { return c.UserName }
+
+// SetUserName sets UserName to the provided value.
+func (c *Comment) SetUserName(val string) { c.UserName = val }
+
+// GetBody will return the value of Body.
+func (c *Comment) GetBody() string { return c.Body }
+
+// SetBody sets Body to the provided value.
+func (c *Comment) SetBody(val string) { c.Body = val }
+
+// GetMentions will return the value of Mentions.
+func (c *Comment) GetMentions() string { return c.Mentions }
+
+// SetMentions sets Mentions to the provided value.
+func (c *Comment) SetMentions(val string) { c.Mentions = val }
+
+// GetSpoken will return the value of Spoken.
+func (c *Comment) GetSpoken() string { return c.Spoken }
+
+// SetSpoken sets Spoken to the provided value.
+func (c *Comment) SetSpoken(val string) { c.Spoken = val }
+
+// GetAudioPath will return the value of AudioPath.
+func (c *Comment) GetAudioPath() string { return c.AudioPath }
+
+// SetAudioPath sets AudioPath to the provided value.
+func (c *Comment) SetAudioPath(val string) { c.AudioPath = val }
+
+// GetState will return the value of State.
+func (c *Comment) GetState() string { return c.State }
+
+// SetState sets State to the provided value.
+func (c *Comment) SetState(val string) { c.State = val }
+
+// GetRunID will return the value of RunID.
+func (c *Comment) GetRunID() string { return c.RunID }
+
+// SetRunID sets RunID to the provided value.
+func (c *Comment) SetRunID(val string) { c.RunID = val }
+
+// GetAgent will return the value of Agent.
+func (c *Comment) GetAgent() string { return c.Agent }
+
+// SetAgent sets Agent to the provided value.
+func (c *Comment) SetAgent(val string) { c.Agent = val }
+
+// GetEditedAt will return the value of EditedAt.
+func (c *Comment) GetEditedAt() *time.Time { return c.EditedAt }
+
+// SetEditedAt sets EditedAt to the provided value.
+func (c *Comment) SetEditedAt(stamp time.Time) { c.EditedAt = &stamp }
+
+// GetCreatedAt will return the value of CreatedAt.
+func (c *Comment) GetCreatedAt() *time.Time { return c.CreatedAt }
+
+// SetCreatedAt sets CreatedAt to the provided value.
+func (c *Comment) SetCreatedAt(stamp time.Time) { c.CreatedAt = &stamp }
+
+// CommentTable is the name of the table in the DB.
+const CommentTable = "`comment`"
+
+// CommentFields is a list of all columns in the DB table.
+var CommentFields = []string{"id", "thread_id", "user_id", "user_name", "body", "mentions", "spoken", "audio_path", "state", "run_id", "agent", "edited_at", "created_at"}
+
+// CommentPrimaryFields are the primary key fields in the DB table.
+var CommentPrimaryFields = []string{"id"}
+
+// CommentEvent generated for db table `comment_event`.
+//
+// Comment Event.
+type CommentEvent struct {
+	// ID
+	ID string `db:"id" json:"id"`
+
+	// Comment ID
+	CommentID string `db:"comment_id" json:"comment_id"`
+
+	// Run ID
+	RunID string `db:"run_id" json:"run_id"`
+
+	// Question ID
+	QuestionID string `db:"question_id" json:"question_id"`
+
+	// Seq
+	Seq int64 `db:"seq" json:"seq"`
+
+	// Kind
+	Kind string `db:"kind" json:"kind"`
+
+	// Tool ID
+	ToolID string `db:"tool_id" json:"tool_id"`
+
+	// Body
+	Body string `db:"body" json:"body"`
+
+	// Data
+	Data string `db:"data" json:"data"`
+
+	// Created At
+	CreatedAt *time.Time `db:"created_at" json:"created_at"`
+}
+
+// GetID will return the value of ID.
+func (c *CommentEvent) GetID() string { return c.ID }
+
+// SetID sets ID to the provided value.
+func (c *CommentEvent) SetID(val string) { c.ID = val }
+
+// GetCommentID will return the value of CommentID.
+func (c *CommentEvent) GetCommentID() string { return c.CommentID }
+
+// SetCommentID sets CommentID to the provided value.
+func (c *CommentEvent) SetCommentID(val string) { c.CommentID = val }
+
+// GetRunID will return the value of RunID.
+func (c *CommentEvent) GetRunID() string { return c.RunID }
+
+// SetRunID sets RunID to the provided value.
+func (c *CommentEvent) SetRunID(val string) { c.RunID = val }
+
+// GetQuestionID will return the value of QuestionID.
+func (c *CommentEvent) GetQuestionID() string { return c.QuestionID }
+
+// SetQuestionID sets QuestionID to the provided value.
+func (c *CommentEvent) SetQuestionID(val string) { c.QuestionID = val }
+
+// GetSeq will return the value of Seq.
+func (c *CommentEvent) GetSeq() int64 { return c.Seq }
+
+// SetSeq sets Seq to the provided value.
+func (c *CommentEvent) SetSeq(val int64) { c.Seq = val }
+
+// GetKind will return the value of Kind.
+func (c *CommentEvent) GetKind() string { return c.Kind }
+
+// SetKind sets Kind to the provided value.
+func (c *CommentEvent) SetKind(val string) { c.Kind = val }
+
+// GetToolID will return the value of ToolID.
+func (c *CommentEvent) GetToolID() string { return c.ToolID }
+
+// SetToolID sets ToolID to the provided value.
+func (c *CommentEvent) SetToolID(val string) { c.ToolID = val }
+
+// GetBody will return the value of Body.
+func (c *CommentEvent) GetBody() string { return c.Body }
+
+// SetBody sets Body to the provided value.
+func (c *CommentEvent) SetBody(val string) { c.Body = val }
+
+// GetData will return the value of Data.
+func (c *CommentEvent) GetData() string { return c.Data }
+
+// SetData sets Data to the provided value.
+func (c *CommentEvent) SetData(val string) { c.Data = val }
+
+// GetCreatedAt will return the value of CreatedAt.
+func (c *CommentEvent) GetCreatedAt() *time.Time { return c.CreatedAt }
+
+// SetCreatedAt sets CreatedAt to the provided value.
+func (c *CommentEvent) SetCreatedAt(stamp time.Time) { c.CreatedAt = &stamp }
+
+// CommentEventTable is the name of the table in the DB.
+const CommentEventTable = "`comment_event`"
+
+// CommentEventFields is a list of all columns in the DB table.
+var CommentEventFields = []string{"id", "comment_id", "run_id", "question_id", "seq", "kind", "tool_id", "body", "data", "created_at"}
+
+// CommentEventPrimaryFields are the primary key fields in the DB table.
+var CommentEventPrimaryFields = []string{"id"}
+
 // EnvFile generated for db table `env_file`.
 //
 // Env File.
@@ -1079,388 +1312,6 @@ var ModuleFields = []string{"id", "name", "vendor", "plugin", "root", "title", "
 
 // ModulePrimaryFields are the primary key fields in the DB table.
 var ModulePrimaryFields = []string{"id"}
-
-// Note generated for db table `note`.
-type Note struct {
-	// ID
-	ID string `db:"id" json:"id"`
-
-	// Channel
-	Channel string `db:"channel" json:"channel"`
-
-	// Parent ID
-	ParentID string `db:"parent_id" json:"parent_id"`
-
-	// User ID
-	UserID string `db:"user_id" json:"user_id"`
-
-	// User Name
-	UserName string `db:"user_name" json:"user_name"`
-
-	// Body
-	Body string `db:"body" json:"body"`
-
-	// Mentions
-	Mentions string `db:"mentions" json:"mentions"`
-
-	// State
-	State string `db:"state" json:"state"`
-
-	// Run ID
-	RunID string `db:"run_id" json:"run_id"`
-
-	// Created At
-	CreatedAt *time.Time `db:"created_at" json:"created_at"`
-
-	// Updated At
-	UpdatedAt *time.Time `db:"updated_at" json:"updated_at"`
-
-	// About Run ID
-	AboutRunID string `db:"about_run_id" json:"about_run_id"`
-
-	// About Workflow Run ID
-	AboutWorkflowRunID string `db:"about_workflow_run_id" json:"about_workflow_run_id"`
-
-	// Agent
-	Agent string `db:"agent" json:"agent"`
-
-	// Area
-	Area string `db:"area" json:"area"`
-
-	// Edited At
-	EditedAt *time.Time `db:"edited_at" json:"edited_at"`
-
-	// Fork Of
-	ForkOf string `db:"fork_of" json:"fork_of"`
-
-	// Origin
-	Origin string `db:"origin" json:"origin"`
-
-	// Deleted At
-	DeletedAt *time.Time `db:"deleted_at" json:"deleted_at"`
-
-	// Audio Path
-	AudioPath string `db:"audio_path" json:"audio_path"`
-
-	// Spoken
-	Spoken string `db:"spoken" json:"spoken"`
-
-	// Workspace ID
-	WorkspaceID string `db:"workspace_id" json:"workspace_id"`
-
-	// Dir
-	Dir string `db:"dir" json:"dir"`
-}
-
-// GetID will return the value of ID.
-func (n *Note) GetID() string { return n.ID }
-
-// SetID sets ID to the provided value.
-func (n *Note) SetID(val string) { n.ID = val }
-
-// GetChannel will return the value of Channel.
-func (n *Note) GetChannel() string { return n.Channel }
-
-// SetChannel sets Channel to the provided value.
-func (n *Note) SetChannel(val string) { n.Channel = val }
-
-// GetParentID will return the value of ParentID.
-func (n *Note) GetParentID() string { return n.ParentID }
-
-// SetParentID sets ParentID to the provided value.
-func (n *Note) SetParentID(val string) { n.ParentID = val }
-
-// GetUserID will return the value of UserID.
-func (n *Note) GetUserID() string { return n.UserID }
-
-// SetUserID sets UserID to the provided value.
-func (n *Note) SetUserID(val string) { n.UserID = val }
-
-// GetUserName will return the value of UserName.
-func (n *Note) GetUserName() string { return n.UserName }
-
-// SetUserName sets UserName to the provided value.
-func (n *Note) SetUserName(val string) { n.UserName = val }
-
-// GetBody will return the value of Body.
-func (n *Note) GetBody() string { return n.Body }
-
-// SetBody sets Body to the provided value.
-func (n *Note) SetBody(val string) { n.Body = val }
-
-// GetMentions will return the value of Mentions.
-func (n *Note) GetMentions() string { return n.Mentions }
-
-// SetMentions sets Mentions to the provided value.
-func (n *Note) SetMentions(val string) { n.Mentions = val }
-
-// GetState will return the value of State.
-func (n *Note) GetState() string { return n.State }
-
-// SetState sets State to the provided value.
-func (n *Note) SetState(val string) { n.State = val }
-
-// GetRunID will return the value of RunID.
-func (n *Note) GetRunID() string { return n.RunID }
-
-// SetRunID sets RunID to the provided value.
-func (n *Note) SetRunID(val string) { n.RunID = val }
-
-// GetCreatedAt will return the value of CreatedAt.
-func (n *Note) GetCreatedAt() *time.Time { return n.CreatedAt }
-
-// SetCreatedAt sets CreatedAt to the provided value.
-func (n *Note) SetCreatedAt(stamp time.Time) { n.CreatedAt = &stamp }
-
-// GetUpdatedAt will return the value of UpdatedAt.
-func (n *Note) GetUpdatedAt() *time.Time { return n.UpdatedAt }
-
-// SetUpdatedAt sets UpdatedAt to the provided value.
-func (n *Note) SetUpdatedAt(stamp time.Time) { n.UpdatedAt = &stamp }
-
-// GetAboutRunID will return the value of AboutRunID.
-func (n *Note) GetAboutRunID() string { return n.AboutRunID }
-
-// SetAboutRunID sets AboutRunID to the provided value.
-func (n *Note) SetAboutRunID(val string) { n.AboutRunID = val }
-
-// GetAboutWorkflowRunID will return the value of AboutWorkflowRunID.
-func (n *Note) GetAboutWorkflowRunID() string { return n.AboutWorkflowRunID }
-
-// SetAboutWorkflowRunID sets AboutWorkflowRunID to the provided value.
-func (n *Note) SetAboutWorkflowRunID(val string) { n.AboutWorkflowRunID = val }
-
-// GetAgent will return the value of Agent.
-func (n *Note) GetAgent() string { return n.Agent }
-
-// SetAgent sets Agent to the provided value.
-func (n *Note) SetAgent(val string) { n.Agent = val }
-
-// GetArea will return the value of Area.
-func (n *Note) GetArea() string { return n.Area }
-
-// SetArea sets Area to the provided value.
-func (n *Note) SetArea(val string) { n.Area = val }
-
-// GetEditedAt will return the value of EditedAt.
-func (n *Note) GetEditedAt() *time.Time { return n.EditedAt }
-
-// SetEditedAt sets EditedAt to the provided value.
-func (n *Note) SetEditedAt(stamp time.Time) { n.EditedAt = &stamp }
-
-// GetForkOf will return the value of ForkOf.
-func (n *Note) GetForkOf() string { return n.ForkOf }
-
-// SetForkOf sets ForkOf to the provided value.
-func (n *Note) SetForkOf(val string) { n.ForkOf = val }
-
-// GetOrigin will return the value of Origin.
-func (n *Note) GetOrigin() string { return n.Origin }
-
-// SetOrigin sets Origin to the provided value.
-func (n *Note) SetOrigin(val string) { n.Origin = val }
-
-// GetDeletedAt will return the value of DeletedAt.
-func (n *Note) GetDeletedAt() *time.Time { return n.DeletedAt }
-
-// SetDeletedAt sets DeletedAt to the provided value.
-func (n *Note) SetDeletedAt(stamp time.Time) { n.DeletedAt = &stamp }
-
-// GetAudioPath will return the value of AudioPath.
-func (n *Note) GetAudioPath() string { return n.AudioPath }
-
-// SetAudioPath sets AudioPath to the provided value.
-func (n *Note) SetAudioPath(val string) { n.AudioPath = val }
-
-// GetSpoken will return the value of Spoken.
-func (n *Note) GetSpoken() string { return n.Spoken }
-
-// SetSpoken sets Spoken to the provided value.
-func (n *Note) SetSpoken(val string) { n.Spoken = val }
-
-// GetWorkspaceID will return the value of WorkspaceID.
-func (n *Note) GetWorkspaceID() string { return n.WorkspaceID }
-
-// SetWorkspaceID sets WorkspaceID to the provided value.
-func (n *Note) SetWorkspaceID(val string) { n.WorkspaceID = val }
-
-// GetDir will return the value of Dir.
-func (n *Note) GetDir() string { return n.Dir }
-
-// SetDir sets Dir to the provided value.
-func (n *Note) SetDir(val string) { n.Dir = val }
-
-// NoteTable is the name of the table in the DB.
-const NoteTable = "`note`"
-
-// NoteFields is a list of all columns in the DB table.
-var NoteFields = []string{"id", "channel", "parent_id", "user_id", "user_name", "body", "mentions", "state", "run_id", "created_at", "updated_at", "about_run_id", "about_workflow_run_id", "agent", "area", "edited_at", "fork_of", "origin", "deleted_at", "audio_path", "spoken", "workspace_id", "dir"}
-
-// NotePrimaryFields are the primary key fields in the DB table.
-var NotePrimaryFields = []string{"id"}
-
-// NoteEvent generated for db table `note_event`.
-//
-// Note Event.
-type NoteEvent struct {
-	// ID
-	ID string `db:"id" json:"id"`
-
-	// Note ID
-	NoteID string `db:"note_id" json:"note_id"`
-
-	// Run ID
-	RunID string `db:"run_id" json:"run_id"`
-
-	// Question ID
-	QuestionID string `db:"question_id" json:"question_id"`
-
-	// Seq
-	Seq int64 `db:"seq" json:"seq"`
-
-	// Kind
-	Kind string `db:"kind" json:"kind"`
-
-	// Tool ID
-	ToolID string `db:"tool_id" json:"tool_id"`
-
-	// Body
-	Body string `db:"body" json:"body"`
-
-	// Data
-	Data string `db:"data" json:"data"`
-
-	// Created At
-	CreatedAt *time.Time `db:"created_at" json:"created_at"`
-}
-
-// GetID will return the value of ID.
-func (n *NoteEvent) GetID() string { return n.ID }
-
-// SetID sets ID to the provided value.
-func (n *NoteEvent) SetID(val string) { n.ID = val }
-
-// GetNoteID will return the value of NoteID.
-func (n *NoteEvent) GetNoteID() string { return n.NoteID }
-
-// SetNoteID sets NoteID to the provided value.
-func (n *NoteEvent) SetNoteID(val string) { n.NoteID = val }
-
-// GetRunID will return the value of RunID.
-func (n *NoteEvent) GetRunID() string { return n.RunID }
-
-// SetRunID sets RunID to the provided value.
-func (n *NoteEvent) SetRunID(val string) { n.RunID = val }
-
-// GetQuestionID will return the value of QuestionID.
-func (n *NoteEvent) GetQuestionID() string { return n.QuestionID }
-
-// SetQuestionID sets QuestionID to the provided value.
-func (n *NoteEvent) SetQuestionID(val string) { n.QuestionID = val }
-
-// GetSeq will return the value of Seq.
-func (n *NoteEvent) GetSeq() int64 { return n.Seq }
-
-// SetSeq sets Seq to the provided value.
-func (n *NoteEvent) SetSeq(val int64) { n.Seq = val }
-
-// GetKind will return the value of Kind.
-func (n *NoteEvent) GetKind() string { return n.Kind }
-
-// SetKind sets Kind to the provided value.
-func (n *NoteEvent) SetKind(val string) { n.Kind = val }
-
-// GetToolID will return the value of ToolID.
-func (n *NoteEvent) GetToolID() string { return n.ToolID }
-
-// SetToolID sets ToolID to the provided value.
-func (n *NoteEvent) SetToolID(val string) { n.ToolID = val }
-
-// GetBody will return the value of Body.
-func (n *NoteEvent) GetBody() string { return n.Body }
-
-// SetBody sets Body to the provided value.
-func (n *NoteEvent) SetBody(val string) { n.Body = val }
-
-// GetData will return the value of Data.
-func (n *NoteEvent) GetData() string { return n.Data }
-
-// SetData sets Data to the provided value.
-func (n *NoteEvent) SetData(val string) { n.Data = val }
-
-// GetCreatedAt will return the value of CreatedAt.
-func (n *NoteEvent) GetCreatedAt() *time.Time { return n.CreatedAt }
-
-// SetCreatedAt sets CreatedAt to the provided value.
-func (n *NoteEvent) SetCreatedAt(stamp time.Time) { n.CreatedAt = &stamp }
-
-// NoteEventTable is the name of the table in the DB.
-const NoteEventTable = "`note_event`"
-
-// NoteEventFields is a list of all columns in the DB table.
-var NoteEventFields = []string{"id", "note_id", "run_id", "question_id", "seq", "kind", "tool_id", "body", "data", "created_at"}
-
-// NoteEventPrimaryFields are the primary key fields in the DB table.
-var NoteEventPrimaryFields = []string{"id"}
-
-// NoteParticipant generated for db table `note_participant`.
-//
-// Note Participant.
-type NoteParticipant struct {
-	// Note ID
-	NoteID string `db:"note_id" json:"note_id"`
-
-	// User ID
-	UserID string `db:"user_id" json:"user_id"`
-
-	// User Name
-	UserName string `db:"user_name" json:"user_name"`
-
-	// Last Read At
-	LastReadAt *time.Time `db:"last_read_at" json:"last_read_at"`
-
-	// Created At
-	CreatedAt *time.Time `db:"created_at" json:"created_at"`
-}
-
-// GetNoteID will return the value of NoteID.
-func (n *NoteParticipant) GetNoteID() string { return n.NoteID }
-
-// SetNoteID sets NoteID to the provided value.
-func (n *NoteParticipant) SetNoteID(val string) { n.NoteID = val }
-
-// GetUserID will return the value of UserID.
-func (n *NoteParticipant) GetUserID() string { return n.UserID }
-
-// SetUserID sets UserID to the provided value.
-func (n *NoteParticipant) SetUserID(val string) { n.UserID = val }
-
-// GetUserName will return the value of UserName.
-func (n *NoteParticipant) GetUserName() string { return n.UserName }
-
-// SetUserName sets UserName to the provided value.
-func (n *NoteParticipant) SetUserName(val string) { n.UserName = val }
-
-// GetLastReadAt will return the value of LastReadAt.
-func (n *NoteParticipant) GetLastReadAt() *time.Time { return n.LastReadAt }
-
-// SetLastReadAt sets LastReadAt to the provided value.
-func (n *NoteParticipant) SetLastReadAt(stamp time.Time) { n.LastReadAt = &stamp }
-
-// GetCreatedAt will return the value of CreatedAt.
-func (n *NoteParticipant) GetCreatedAt() *time.Time { return n.CreatedAt }
-
-// SetCreatedAt sets CreatedAt to the provided value.
-func (n *NoteParticipant) SetCreatedAt(stamp time.Time) { n.CreatedAt = &stamp }
-
-// NoteParticipantTable is the name of the table in the DB.
-const NoteParticipantTable = "`note_participant`"
-
-// NoteParticipantFields is a list of all columns in the DB table.
-var NoteParticipantFields = []string{"note_id", "user_id", "user_name", "last_read_at", "created_at"}
-
-// NoteParticipantPrimaryFields are the primary key fields in the DB table.
-var NoteParticipantPrimaryFields = []string{"note_id", "user_id"}
 
 // PermissionPolicy generated for db table `permission_policy`.
 //
@@ -2824,6 +2675,316 @@ var SSHKeyUserFields = []string{"id", "key_name", "user_name", "created_at"}
 
 // SSHKeyUserPrimaryFields are the primary key fields in the DB table.
 var SSHKeyUserPrimaryFields = []string{"id"}
+
+// Thread generated for db table `thread`.
+type Thread struct {
+	// ID
+	ID string `db:"id" json:"id"`
+
+	// Workspace ID
+	WorkspaceID string `db:"workspace_id" json:"workspace_id"`
+
+	// Project ID
+	ProjectID string `db:"project_id" json:"project_id"`
+
+	// Folder
+	Folder string `db:"folder" json:"folder"`
+
+	// Kind
+	Kind string `db:"kind" json:"kind"`
+
+	// Title
+	Title string `db:"title" json:"title"`
+
+	// User ID
+	UserID string `db:"user_id" json:"user_id"`
+
+	// User Name
+	UserName string `db:"user_name" json:"user_name"`
+
+	// Agent
+	Agent string `db:"agent" json:"agent"`
+
+	// State
+	State string `db:"state" json:"state"`
+
+	// Run ID
+	RunID string `db:"run_id" json:"run_id"`
+
+	// About Run ID
+	AboutRunID string `db:"about_run_id" json:"about_run_id"`
+
+	// About Workflow Run ID
+	AboutWorkflowRunID string `db:"about_workflow_run_id" json:"about_workflow_run_id"`
+
+	// Origin
+	Origin string `db:"origin" json:"origin"`
+
+	// Area
+	Area string `db:"area" json:"area"`
+
+	// Fork Of
+	ForkOf string `db:"fork_of" json:"fork_of"`
+
+	// Report Markdown
+	ReportMarkdown string `db:"report_markdown" json:"report_markdown"`
+
+	// Deleted At
+	DeletedAt *time.Time `db:"deleted_at" json:"deleted_at"`
+
+	// Created At
+	CreatedAt *time.Time `db:"created_at" json:"created_at"`
+
+	// Updated At
+	UpdatedAt *time.Time `db:"updated_at" json:"updated_at"`
+}
+
+// GetID will return the value of ID.
+func (t *Thread) GetID() string { return t.ID }
+
+// SetID sets ID to the provided value.
+func (t *Thread) SetID(val string) { t.ID = val }
+
+// GetWorkspaceID will return the value of WorkspaceID.
+func (t *Thread) GetWorkspaceID() string { return t.WorkspaceID }
+
+// SetWorkspaceID sets WorkspaceID to the provided value.
+func (t *Thread) SetWorkspaceID(val string) { t.WorkspaceID = val }
+
+// GetProjectID will return the value of ProjectID.
+func (t *Thread) GetProjectID() string { return t.ProjectID }
+
+// SetProjectID sets ProjectID to the provided value.
+func (t *Thread) SetProjectID(val string) { t.ProjectID = val }
+
+// GetFolder will return the value of Folder.
+func (t *Thread) GetFolder() string { return t.Folder }
+
+// SetFolder sets Folder to the provided value.
+func (t *Thread) SetFolder(val string) { t.Folder = val }
+
+// GetKind will return the value of Kind.
+func (t *Thread) GetKind() string { return t.Kind }
+
+// SetKind sets Kind to the provided value.
+func (t *Thread) SetKind(val string) { t.Kind = val }
+
+// GetTitle will return the value of Title.
+func (t *Thread) GetTitle() string { return t.Title }
+
+// SetTitle sets Title to the provided value.
+func (t *Thread) SetTitle(val string) { t.Title = val }
+
+// GetUserID will return the value of UserID.
+func (t *Thread) GetUserID() string { return t.UserID }
+
+// SetUserID sets UserID to the provided value.
+func (t *Thread) SetUserID(val string) { t.UserID = val }
+
+// GetUserName will return the value of UserName.
+func (t *Thread) GetUserName() string { return t.UserName }
+
+// SetUserName sets UserName to the provided value.
+func (t *Thread) SetUserName(val string) { t.UserName = val }
+
+// GetAgent will return the value of Agent.
+func (t *Thread) GetAgent() string { return t.Agent }
+
+// SetAgent sets Agent to the provided value.
+func (t *Thread) SetAgent(val string) { t.Agent = val }
+
+// GetState will return the value of State.
+func (t *Thread) GetState() string { return t.State }
+
+// SetState sets State to the provided value.
+func (t *Thread) SetState(val string) { t.State = val }
+
+// GetRunID will return the value of RunID.
+func (t *Thread) GetRunID() string { return t.RunID }
+
+// SetRunID sets RunID to the provided value.
+func (t *Thread) SetRunID(val string) { t.RunID = val }
+
+// GetAboutRunID will return the value of AboutRunID.
+func (t *Thread) GetAboutRunID() string { return t.AboutRunID }
+
+// SetAboutRunID sets AboutRunID to the provided value.
+func (t *Thread) SetAboutRunID(val string) { t.AboutRunID = val }
+
+// GetAboutWorkflowRunID will return the value of AboutWorkflowRunID.
+func (t *Thread) GetAboutWorkflowRunID() string { return t.AboutWorkflowRunID }
+
+// SetAboutWorkflowRunID sets AboutWorkflowRunID to the provided value.
+func (t *Thread) SetAboutWorkflowRunID(val string) { t.AboutWorkflowRunID = val }
+
+// GetOrigin will return the value of Origin.
+func (t *Thread) GetOrigin() string { return t.Origin }
+
+// SetOrigin sets Origin to the provided value.
+func (t *Thread) SetOrigin(val string) { t.Origin = val }
+
+// GetArea will return the value of Area.
+func (t *Thread) GetArea() string { return t.Area }
+
+// SetArea sets Area to the provided value.
+func (t *Thread) SetArea(val string) { t.Area = val }
+
+// GetForkOf will return the value of ForkOf.
+func (t *Thread) GetForkOf() string { return t.ForkOf }
+
+// SetForkOf sets ForkOf to the provided value.
+func (t *Thread) SetForkOf(val string) { t.ForkOf = val }
+
+// GetReportMarkdown will return the value of ReportMarkdown.
+func (t *Thread) GetReportMarkdown() string { return t.ReportMarkdown }
+
+// SetReportMarkdown sets ReportMarkdown to the provided value.
+func (t *Thread) SetReportMarkdown(val string) { t.ReportMarkdown = val }
+
+// GetDeletedAt will return the value of DeletedAt.
+func (t *Thread) GetDeletedAt() *time.Time { return t.DeletedAt }
+
+// SetDeletedAt sets DeletedAt to the provided value.
+func (t *Thread) SetDeletedAt(stamp time.Time) { t.DeletedAt = &stamp }
+
+// GetCreatedAt will return the value of CreatedAt.
+func (t *Thread) GetCreatedAt() *time.Time { return t.CreatedAt }
+
+// SetCreatedAt sets CreatedAt to the provided value.
+func (t *Thread) SetCreatedAt(stamp time.Time) { t.CreatedAt = &stamp }
+
+// GetUpdatedAt will return the value of UpdatedAt.
+func (t *Thread) GetUpdatedAt() *time.Time { return t.UpdatedAt }
+
+// SetUpdatedAt sets UpdatedAt to the provided value.
+func (t *Thread) SetUpdatedAt(stamp time.Time) { t.UpdatedAt = &stamp }
+
+// ThreadTable is the name of the table in the DB.
+const ThreadTable = "`thread`"
+
+// ThreadFields is a list of all columns in the DB table.
+var ThreadFields = []string{"id", "workspace_id", "project_id", "folder", "kind", "title", "user_id", "user_name", "agent", "state", "run_id", "about_run_id", "about_workflow_run_id", "origin", "area", "fork_of", "report_markdown", "deleted_at", "created_at", "updated_at"}
+
+// ThreadPrimaryFields are the primary key fields in the DB table.
+var ThreadPrimaryFields = []string{"id"}
+
+// ThreadArtifact generated for db table `thread_artifact`.
+//
+// Thread Artifact.
+type ThreadArtifact struct {
+	// Thread ID
+	ThreadID string `db:"thread_id" json:"thread_id"`
+
+	// Comment ID
+	CommentID string `db:"comment_id" json:"comment_id"`
+
+	// Path
+	Path string `db:"path" json:"path"`
+
+	// Kind
+	Kind string `db:"kind" json:"kind"`
+
+	// Created At
+	CreatedAt *time.Time `db:"created_at" json:"created_at"`
+}
+
+// GetThreadID will return the value of ThreadID.
+func (t *ThreadArtifact) GetThreadID() string { return t.ThreadID }
+
+// SetThreadID sets ThreadID to the provided value.
+func (t *ThreadArtifact) SetThreadID(val string) { t.ThreadID = val }
+
+// GetCommentID will return the value of CommentID.
+func (t *ThreadArtifact) GetCommentID() string { return t.CommentID }
+
+// SetCommentID sets CommentID to the provided value.
+func (t *ThreadArtifact) SetCommentID(val string) { t.CommentID = val }
+
+// GetPath will return the value of Path.
+func (t *ThreadArtifact) GetPath() string { return t.Path }
+
+// SetPath sets Path to the provided value.
+func (t *ThreadArtifact) SetPath(val string) { t.Path = val }
+
+// GetKind will return the value of Kind.
+func (t *ThreadArtifact) GetKind() string { return t.Kind }
+
+// SetKind sets Kind to the provided value.
+func (t *ThreadArtifact) SetKind(val string) { t.Kind = val }
+
+// GetCreatedAt will return the value of CreatedAt.
+func (t *ThreadArtifact) GetCreatedAt() *time.Time { return t.CreatedAt }
+
+// SetCreatedAt sets CreatedAt to the provided value.
+func (t *ThreadArtifact) SetCreatedAt(stamp time.Time) { t.CreatedAt = &stamp }
+
+// ThreadArtifactTable is the name of the table in the DB.
+const ThreadArtifactTable = "`thread_artifact`"
+
+// ThreadArtifactFields is a list of all columns in the DB table.
+var ThreadArtifactFields = []string{"thread_id", "comment_id", "path", "kind", "created_at"}
+
+// ThreadArtifactPrimaryFields are the primary key fields in the DB table.
+var ThreadArtifactPrimaryFields = []string{"thread_id", "path"}
+
+// ThreadParticipant generated for db table `thread_participant`.
+//
+// Thread Participant.
+type ThreadParticipant struct {
+	// Thread ID
+	ThreadID string `db:"thread_id" json:"thread_id"`
+
+	// User ID
+	UserID string `db:"user_id" json:"user_id"`
+
+	// User Name
+	UserName string `db:"user_name" json:"user_name"`
+
+	// Last Read At
+	LastReadAt *time.Time `db:"last_read_at" json:"last_read_at"`
+
+	// Created At
+	CreatedAt *time.Time `db:"created_at" json:"created_at"`
+}
+
+// GetThreadID will return the value of ThreadID.
+func (t *ThreadParticipant) GetThreadID() string { return t.ThreadID }
+
+// SetThreadID sets ThreadID to the provided value.
+func (t *ThreadParticipant) SetThreadID(val string) { t.ThreadID = val }
+
+// GetUserID will return the value of UserID.
+func (t *ThreadParticipant) GetUserID() string { return t.UserID }
+
+// SetUserID sets UserID to the provided value.
+func (t *ThreadParticipant) SetUserID(val string) { t.UserID = val }
+
+// GetUserName will return the value of UserName.
+func (t *ThreadParticipant) GetUserName() string { return t.UserName }
+
+// SetUserName sets UserName to the provided value.
+func (t *ThreadParticipant) SetUserName(val string) { t.UserName = val }
+
+// GetLastReadAt will return the value of LastReadAt.
+func (t *ThreadParticipant) GetLastReadAt() *time.Time { return t.LastReadAt }
+
+// SetLastReadAt sets LastReadAt to the provided value.
+func (t *ThreadParticipant) SetLastReadAt(stamp time.Time) { t.LastReadAt = &stamp }
+
+// GetCreatedAt will return the value of CreatedAt.
+func (t *ThreadParticipant) GetCreatedAt() *time.Time { return t.CreatedAt }
+
+// SetCreatedAt sets CreatedAt to the provided value.
+func (t *ThreadParticipant) SetCreatedAt(stamp time.Time) { t.CreatedAt = &stamp }
+
+// ThreadParticipantTable is the name of the table in the DB.
+const ThreadParticipantTable = "`thread_participant`"
+
+// ThreadParticipantFields is a list of all columns in the DB table.
+var ThreadParticipantFields = []string{"thread_id", "user_id", "user_name", "last_read_at", "created_at"}
+
+// ThreadParticipantPrimaryFields are the primary key fields in the DB table.
+var ThreadParticipantPrimaryFields = []string{"thread_id", "user_id"}
 
 // Tool generated for db table `tool`.
 type Tool struct {
@@ -4209,6 +4370,128 @@ func (a *Artifact) Delete(opts ...QueryOption) string {
 }
 
 // Insert starts building an INSERT INTO query.
+func (c *Comment) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: CommentTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := CommentFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (c *Comment) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: CommentTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (c *Comment) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: CommentTable}).Apply(opts...)
+	cols := CommentFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (c *Comment) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: CommentTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Insert starts building an INSERT INTO query.
+func (c *CommentEvent) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: CommentEventTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := CommentEventFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (c *CommentEvent) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: CommentEventTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (c *CommentEvent) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: CommentEventTable}).Apply(opts...)
+	cols := CommentEventFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (c *CommentEvent) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: CommentEventTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Insert starts building an INSERT INTO query.
 func (e *EnvFile) Insert(opts ...QueryOption) string {
 	cfg := (&QueryConfig{Table: EnvFileTable, Statement: "INSERT INTO"}).Apply(opts...)
 	cols := EnvFileFields
@@ -4811,189 +5094,6 @@ func (m *Module) Update(opts ...QueryOption) string {
 // Delete starts building a DELETE query.
 func (m *Module) Delete(opts ...QueryOption) string {
 	cfg := (&QueryConfig{Table: ModuleTable}).Apply(opts...)
-	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
-	if cfg.Where != "" {
-		query += " WHERE " + cfg.Where
-	}
-	return query
-}
-
-// Insert starts building an INSERT INTO query.
-func (n *Note) Insert(opts ...QueryOption) string {
-	cfg := (&QueryConfig{Table: NoteTable, Statement: "INSERT INTO"}).Apply(opts...)
-	cols := NoteFields
-	if len(cfg.Columns) > 0 {
-		cols = cfg.Columns
-	}
-	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
-}
-
-// Select starts building a SELECT query.
-func (n *Note) Select(opts ...QueryOption) string {
-	cfg := (&QueryConfig{Table: NoteTable}).Apply(opts...)
-	cols := "*"
-	if len(cfg.Columns) > 0 {
-		cols = strings.Join(cfg.Columns, ", ")
-	}
-	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
-	if cfg.Where != "" {
-		query += " WHERE " + cfg.Where
-	}
-	if cfg.OrderBy != "" {
-		query += " ORDER BY " + cfg.OrderBy
-	}
-	if cfg.LimitOffset > 0 {
-		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
-	}
-	return query
-}
-
-// Update starts building a UPDATE query.
-func (n *Note) Update(opts ...QueryOption) string {
-	cfg := (&QueryConfig{Table: NoteTable}).Apply(opts...)
-	cols := NoteFields
-	if len(cfg.Columns) > 0 {
-		cols = cfg.Columns
-	}
-	setClause := ""
-	for i, col := range cols {
-		if i > 0 {
-			setClause += ", "
-		}
-		setClause += col + "=:" + col
-	}
-	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
-	if cfg.Where != "" {
-		query += " WHERE " + cfg.Where
-	}
-	return query
-}
-
-// Delete starts building a DELETE query.
-func (n *Note) Delete(opts ...QueryOption) string {
-	cfg := (&QueryConfig{Table: NoteTable}).Apply(opts...)
-	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
-	if cfg.Where != "" {
-		query += " WHERE " + cfg.Where
-	}
-	return query
-}
-
-// Insert starts building an INSERT INTO query.
-func (n *NoteEvent) Insert(opts ...QueryOption) string {
-	cfg := (&QueryConfig{Table: NoteEventTable, Statement: "INSERT INTO"}).Apply(opts...)
-	cols := NoteEventFields
-	if len(cfg.Columns) > 0 {
-		cols = cfg.Columns
-	}
-	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
-}
-
-// Select starts building a SELECT query.
-func (n *NoteEvent) Select(opts ...QueryOption) string {
-	cfg := (&QueryConfig{Table: NoteEventTable}).Apply(opts...)
-	cols := "*"
-	if len(cfg.Columns) > 0 {
-		cols = strings.Join(cfg.Columns, ", ")
-	}
-	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
-	if cfg.Where != "" {
-		query += " WHERE " + cfg.Where
-	}
-	if cfg.OrderBy != "" {
-		query += " ORDER BY " + cfg.OrderBy
-	}
-	if cfg.LimitOffset > 0 {
-		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
-	}
-	return query
-}
-
-// Update starts building a UPDATE query.
-func (n *NoteEvent) Update(opts ...QueryOption) string {
-	cfg := (&QueryConfig{Table: NoteEventTable}).Apply(opts...)
-	cols := NoteEventFields
-	if len(cfg.Columns) > 0 {
-		cols = cfg.Columns
-	}
-	setClause := ""
-	for i, col := range cols {
-		if i > 0 {
-			setClause += ", "
-		}
-		setClause += col + "=:" + col
-	}
-	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
-	if cfg.Where != "" {
-		query += " WHERE " + cfg.Where
-	}
-	return query
-}
-
-// Delete starts building a DELETE query.
-func (n *NoteEvent) Delete(opts ...QueryOption) string {
-	cfg := (&QueryConfig{Table: NoteEventTable}).Apply(opts...)
-	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
-	if cfg.Where != "" {
-		query += " WHERE " + cfg.Where
-	}
-	return query
-}
-
-// Insert starts building an INSERT INTO query.
-func (n *NoteParticipant) Insert(opts ...QueryOption) string {
-	cfg := (&QueryConfig{Table: NoteParticipantTable, Statement: "INSERT INTO"}).Apply(opts...)
-	cols := NoteParticipantFields
-	if len(cfg.Columns) > 0 {
-		cols = cfg.Columns
-	}
-	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
-}
-
-// Select starts building a SELECT query.
-func (n *NoteParticipant) Select(opts ...QueryOption) string {
-	cfg := (&QueryConfig{Table: NoteParticipantTable}).Apply(opts...)
-	cols := "*"
-	if len(cfg.Columns) > 0 {
-		cols = strings.Join(cfg.Columns, ", ")
-	}
-	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
-	if cfg.Where != "" {
-		query += " WHERE " + cfg.Where
-	}
-	if cfg.OrderBy != "" {
-		query += " ORDER BY " + cfg.OrderBy
-	}
-	if cfg.LimitOffset > 0 {
-		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
-	}
-	return query
-}
-
-// Update starts building a UPDATE query.
-func (n *NoteParticipant) Update(opts ...QueryOption) string {
-	cfg := (&QueryConfig{Table: NoteParticipantTable}).Apply(opts...)
-	cols := NoteParticipantFields
-	if len(cfg.Columns) > 0 {
-		cols = cfg.Columns
-	}
-	setClause := ""
-	for i, col := range cols {
-		if i > 0 {
-			setClause += ", "
-		}
-		setClause += col + "=:" + col
-	}
-	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
-	if cfg.Where != "" {
-		query += " WHERE " + cfg.Where
-	}
-	return query
-}
-
-// Delete starts building a DELETE query.
-func (n *NoteParticipant) Delete(opts ...QueryOption) string {
-	cfg := (&QueryConfig{Table: NoteParticipantTable}).Apply(opts...)
 	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
 	if cfg.Where != "" {
 		query += " WHERE " + cfg.Where
@@ -5848,6 +5948,189 @@ func (s *SSHKeyUser) Update(opts ...QueryOption) string {
 // Delete starts building a DELETE query.
 func (s *SSHKeyUser) Delete(opts ...QueryOption) string {
 	cfg := (&QueryConfig{Table: SSHKeyUserTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Insert starts building an INSERT INTO query.
+func (t *Thread) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: ThreadTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := ThreadFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (t *Thread) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: ThreadTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (t *Thread) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: ThreadTable}).Apply(opts...)
+	cols := ThreadFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (t *Thread) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: ThreadTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Insert starts building an INSERT INTO query.
+func (t *ThreadArtifact) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: ThreadArtifactTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := ThreadArtifactFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (t *ThreadArtifact) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: ThreadArtifactTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (t *ThreadArtifact) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: ThreadArtifactTable}).Apply(opts...)
+	cols := ThreadArtifactFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (t *ThreadArtifact) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: ThreadArtifactTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Insert starts building an INSERT INTO query.
+func (t *ThreadParticipant) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: ThreadParticipantTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := ThreadParticipantFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (t *ThreadParticipant) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: ThreadParticipantTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (t *ThreadParticipant) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: ThreadParticipantTable}).Apply(opts...)
+	cols := ThreadParticipantFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (t *ThreadParticipant) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: ThreadParticipantTable}).Apply(opts...)
 	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
 	if cfg.Where != "" {
 		query += " WHERE " + cfg.Where

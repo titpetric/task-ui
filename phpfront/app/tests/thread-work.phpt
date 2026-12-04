@@ -6,11 +6,12 @@ description: Task\Threads\Work groups a thread's events by the message that star
 require "ext/autoload.php";
 
 $db = Task\DB::writer();
-$db->query("DELETE FROM note WHERE id LIKE 'fx-work-%'");
-$db->query("DELETE FROM note_event WHERE note_id LIKE 'fx-work-%'");
+$db->query("DELETE FROM comment WHERE id LIKE 'fx-work-%' OR thread_id LIKE 'fx-work-%'");
+$db->query("DELETE FROM thread WHERE id LIKE 'fx-work-%'");
+$db->query("DELETE FROM comment_event WHERE comment_id LIKE 'fx-work-%'");
 $db->query("DELETE FROM user WHERE id LIKE 'fx-work-%'");
 $db->replace("user", ["id" => "fx-work-u1", "name" => "fx-work-ann", "role" => "admin", "admin" => 1]);
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-work-n1",
 	"channel" => "notes",
 	"parent_id" => "",
@@ -25,7 +26,7 @@ $db->replace("note", [
 	"created_at" => "2026-11-16 10:00:00.000 +0000 UTC",
 	"updated_at" => "2026-11-16 10:00:00.000 +0000 UTC",
 ]);
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-work-n2",
 	"channel" => "notes",
 	"parent_id" => "fx-work-n1",
@@ -37,37 +38,37 @@ $db->replace("note", [
 	"created_at" => "2026-11-16 10:01:00.000 +0000 UTC",
 	"updated_at" => "2026-11-16 10:01:00.000 +0000 UTC",
 ]);
-$db->replace("note_event", [
+seed_event($db,[
 	"id" => "fx-work-e1", "note_id" => "fx-work-n1", "run_id" => "fx-work-r1",
 	"question_id" => "fx-work-n1", "seq" => 1, "kind" => "text",
 	"tool_id" => "", "body" => "**on it**", "data" => "{}",
 ]);
-$db->replace("note_event", [
+seed_event($db,[
 	"id" => "fx-work-e2", "note_id" => "fx-work-n1", "run_id" => "fx-work-r1",
 	"question_id" => "fx-work-n1", "seq" => 2, "kind" => "tool_use",
 	"tool_id" => "t1", "body" => "", "data" => "{\"name\":\"Bash\",\"input\":{\"command\":\"go test ./...\"}}",
 ]);
-$db->replace("note_event", [
+seed_event($db,[
 	"id" => "fx-work-e3", "note_id" => "fx-work-n1", "run_id" => "fx-work-r1",
 	"question_id" => "fx-work-n1", "seq" => 3, "kind" => "tool_result",
 	"tool_id" => "t1", "body" => "ok", "data" => "{\"is_error\":false}",
 ]);
-$db->replace("note_event", [
+seed_event($db,[
 	"id" => "fx-work-e6", "note_id" => "fx-work-n1", "run_id" => "fx-work-r1",
 	"question_id" => "fx-work-n1", "seq" => 4, "kind" => "tool_use",
 	"tool_id" => "t2", "body" => "", "data" => "{\"name\":\"Task\",\"input\":{\"description\":\"check the API\",\"subagent_type\":\"Explore\",\"prompt\":\"look\"}}",
 ]);
-$db->replace("note_event", [
+seed_event($db,[
 	"id" => "fx-work-e7", "note_id" => "fx-work-n1", "run_id" => "fx-work-r1",
 	"question_id" => "fx-work-n1", "seq" => 5, "kind" => "tool_result",
 	"tool_id" => "t2", "body" => "found it", "data" => "{\"is_error\":false}",
 ]);
-$db->replace("note_event", [
+seed_event($db,[
 	"id" => "fx-work-e4", "note_id" => "fx-work-n1", "run_id" => "fx-work-r2",
 	"question_id" => "fx-work-n2", "seq" => 1, "kind" => "error",
 	"tool_id" => "", "body" => "it ran out of disk", "data" => "{}",
 ]);
-$db->replace("note_event", [
+seed_event($db,[
 	"id" => "fx-work-e5", "note_id" => "fx-work-n1", "run_id" => "fx-work-r2",
 	"question_id" => "fx-work-n2", "seq" => 2, "kind" => "status",
 	"tool_id" => "", "body" => "Running Bash", "data" => "{\"state\":\"tool\",\"tool\":\"Bash\"}",
@@ -98,7 +99,7 @@ echo $work["fx-work-n1"][0]["tools"], " ", var_export(strpos($work["fx-work-n1"]
 echo "[", $messages[0]["working_view"]["label"], "]", " ", count($messages[0]["work"]), "\n";
 
 // The working answer draws the run's state, text and tools inside its bubble.
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-work-n7",
 	"channel" => "notes",
 	"parent_id" => "fx-work-n1",
@@ -120,7 +121,7 @@ $usage = Task\Threads\Work::usage($events);
 echo $usage["tools"], " ", $usage["tokens"], " ", $usage["output"], "\n";
 
 // The reply a run wrote is the agent's, not the question that started the run.
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-work-n4",
 	"channel" => "notes",
 	"parent_id" => "fx-work-n1",
@@ -145,14 +146,14 @@ echo $talk[0]["className"], " | ", $talk[2]["className"], "\n";
 echo var_export($talk[0]["working"], true), " ", var_export($talk[0]["run"], true), " ", $talk[2]["run"], "\n";
 
 // A thread with no transcript still names its answer by the run both hold.
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-work-n5", "channel" => "notes", "parent_id" => "",
 	"user_id" => "fx-work-u1", "user_name" => "fx-work-ann", "body" => "no transcript",
 	"mentions" => "", "state" => "done", "run_id" => "fx-work-r5",
 	"created_at" => "2026-11-16 10:04:00.000 +0000 UTC",
 	"updated_at" => "2026-11-16 10:04:00.000 +0000 UTC",
 ]);
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-work-n6", "channel" => "notes", "parent_id" => "fx-work-n5",
 	"user_id" => "fx-work-u1", "user_name" => "fx-work-ann", "body" => "the answer",
 	"mentions" => "", "state" => "", "run_id" => "fx-work-r5",
@@ -173,7 +174,7 @@ $db->replace("run", [
 	"created_at" => "2026-11-16 10:02:00.000 +0000 UTC",
 	"updated_at" => "2026-11-16 10:02:00.000 +0000 UTC",
 ]);
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-work-n3",
 	"channel" => "notes",
 	"parent_id" => "",

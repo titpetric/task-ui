@@ -27,7 +27,7 @@ $store = new Task\Threads\Notes;
 echo $store->session("fx-th-live"), " [", $store->session("fx-th-none"), "] ", count($store->live(0)), "\n";
 ---
 threads Threads note
-note,note_event,note_participant,live_session,live_turn,run,user
+thread,comment,thread_participant,comment_event,thread_artifact,live_session,live_turn,note,note_event,note_participant,run,user
 true
 true
  Name <span class="mention">@claude</span> to start the agent on a thread, and reply to follow up: a reply goes to it without naming it again.

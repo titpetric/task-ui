@@ -38,7 +38,7 @@ chmod 600 /root/task.token
 
 task-ui prints the token once and keeps only its hash. A new token under the same name replaces it, and the old one stops working.
 
-To list the tokens of a user with the last use of each, run `task-ui token claude`; `task-ui token claude rm claude-code` removes one. A token signs in to the rest of `/api` too, in an `Authorization: Bearer` header.
+To list the tokens of a user with the last use of each, run `task-ui token claude`; `task-ui token claude rm claude-code` removes one. An MCP token signs in `/api/mcp` alone: it reaches no page and no other API route, and answers `403` "an MCP token signs in /api/mcp alone" there. A token of `task-ui token` signs in to the rest of `/api` too, in an `Authorization: Bearer` header.
 
 ## Claude Code inside task-ui
 

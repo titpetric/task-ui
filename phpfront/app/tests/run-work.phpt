@@ -6,12 +6,13 @@ description: The page of a Claude run tails what the run did, oldest first, says
 require "modules/runs/mod_run.php";
 
 $db = Task\DB::writer();
-$db->query("DELETE FROM note WHERE id LIKE 'fx-rw-%'");
-$db->query("DELETE FROM note_event WHERE note_id LIKE 'fx-rw-%'");
+$db->query("DELETE FROM comment WHERE id LIKE 'fx-rw-%' OR thread_id LIKE 'fx-rw-%'");
+$db->query("DELETE FROM thread WHERE id LIKE 'fx-rw-%'");
+$db->query("DELETE FROM comment_event WHERE comment_id LIKE 'fx-rw-%'");
 $db->query("DELETE FROM run WHERE id LIKE 'fx-rw-%'");
 $db->query("DELETE FROM user WHERE id LIKE 'fx-rw-%'");
 $db->replace("user", ["id" => "fx-rw-u1", "name" => "fx-rw-ann", "role" => "admin", "admin" => 1]);
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-rw-n1",
 	"channel" => "notes",
 	"parent_id" => "",
@@ -26,17 +27,17 @@ $db->replace("note", [
 	"created_at" => "2026-11-16 10:00:00.000 +0000 UTC",
 	"updated_at" => "2026-11-16 10:00:00.000 +0000 UTC",
 ]);
-$db->replace("note_event", [
+seed_event($db,[
 	"id" => "fx-rw-e1", "note_id" => "fx-rw-n1", "run_id" => "fx-rw-run",
 	"question_id" => "fx-rw-n1", "seq" => 1, "kind" => "text",
 	"tool_id" => "", "body" => "**on it**", "data" => "{}",
 ]);
-$db->replace("note_event", [
+seed_event($db,[
 	"id" => "fx-rw-e2", "note_id" => "fx-rw-n1", "run_id" => "fx-rw-run",
 	"question_id" => "fx-rw-n1", "seq" => 2, "kind" => "tool_use",
 	"tool_id" => "t1", "body" => "", "data" => "{\"name\":\"Bash\",\"input\":{\"command\":\"go test ./...\"}}",
 ]);
-$db->replace("note_event", [
+seed_event($db,[
 	"id" => "fx-rw-e3", "note_id" => "fx-rw-n1", "run_id" => "fx-rw-run",
 	"question_id" => "fx-rw-n1", "seq" => 3, "kind" => "tool_result",
 	"tool_id" => "t1", "body" => "ok", "data" => "{\"is_error\":false}",

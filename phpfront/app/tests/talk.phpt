@@ -8,10 +8,11 @@ require "ext/autoload.php";
 // A note the orb left when no agent answered: the body holds the prompt's
 // words, the spoken column the transcript, and the audio path the clip.
 $db = Task\DB::writer();
-$db->query("DELETE FROM note WHERE id LIKE 'fx-talk-%'");
+$db->query("DELETE FROM comment WHERE id LIKE 'fx-talk-%' OR thread_id LIKE 'fx-talk-%'");
+$db->query("DELETE FROM thread WHERE id LIKE 'fx-talk-%'");
 $db->query("DELETE FROM user WHERE id LIKE 'fx-talk-%'");
 $db->replace("user", ["id" => "fx-talk-u1", "name" => "fx-talk-ann", "role" => "admin", "admin" => 1]);
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-talk-1",
 	"channel" => "notes",
 	"parent_id" => "",
@@ -40,7 +41,7 @@ echo count($messages), " ", $messages[0]["audio"], "\n";
 echo var_export(strpos($messages[0]["body"], "ship the release") !== false, true), "\n";
 
 // A clip whose transcript was posted as the next message is one message.
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-talk-2",
 	"channel" => "notes",
 	"parent_id" => "",
@@ -54,7 +55,7 @@ $db->replace("note", [
 	"created_at" => "2026-11-16 10:01:00.000 +0000 UTC",
 	"updated_at" => "2026-11-16 10:01:00.000 +0000 UTC",
 ]);
-$db->replace("note", [
+seed_note($db,[
 	"id" => "fx-talk-3",
 	"channel" => "notes",
 	"parent_id" => "fx-talk-2",

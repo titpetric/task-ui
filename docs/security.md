@@ -153,10 +153,12 @@ On top of the rules, an admin may limit a user to some folders, and a folder or 
 | Token                | Who holds it                     | Lifetime                                                    | Storage                               | Scope                                |
 |----------------------|----------------------------------|-------------------------------------------------------------|---------------------------------------|--------------------------------------|
 | Session cookie       | a browser                        | `TASK_UI_SESSION_TTL`                                       | SHA-256 hash                          | the user                             |
-| MCP token, `tui_...` | a user with **MCP agent user**   | 30 days, then a rotation (`access/token.go`, `MCPTokenTTL`) | SHA-256 hash                          | the user, over `/api` and `/api/mcp` |
+| MCP token, `tui_...` | a user with **MCP agent user**   | 30 days, then a rotation (`access/token.go`, `MCPTokenTTL`) | SHA-256 hash                          | the user, over `/api/mcp` alone      |
 | Run token            | a Claude run that task-ui starts | the run                                                     | memory alone (`access/run_tokens.go`) | the run's user, its thread           |
 
 An admin turns on **MCP agent user**; a user then makes, rotates and turns off their own token, and the token shows once, in the response that makes it (`api/user_mcp.go`). `/api/mcp` refuses a user without the flag unless a run token signed the request in (`access/handler.go`, `RequireMCP`).
+
+An MCP token signs in `/api/mcp` alone. The guard refuses it at every page and every other API route with `403` "an MCP token signs in /api/mcp alone", so an MCP session id, the token a client holds, is no way into the task-ui APIs (`access/guard.go`, `ErrMCPOnly`). A token of `task-ui token` signs in the rest of `/api`; a run token signs in the run's own secret route and thread. A prompt's run creates its thread and runs the dispatcher as its user: an external MCP client posts a note or comments on a thread, and does not start a prompt.
 
 A run token exists for `@claude-prompt` and `@claude-note` runs. The board mints it at start, writes it into an MCP configuration file in a `0700` directory of its own, and revokes it and removes the directory when the run ends (`note/board_mcp.go`). It signs in as the run's user with only that user's permissions. It cannot start a prompt: `POST /api/prompts` answers `409` to it (`api/prompt.go`). A Claude run does not spawn more Claude runs.
 

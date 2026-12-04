@@ -188,3 +188,40 @@ func TestSessions_Revoke(t *testing.T) {
 	_, _, err = sessions.Resolve(ctx, other)
 	assert.NoError(t, err)
 }
+
+// An MCP token signs in /api/mcp alone: every other page and API route refuses it.
+func TestGuard_MCPToken(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	db, err := storage.OpenAndMigrate(ctx, ":memory:", app.Migrations())
+	assert.NoError(t, err)
+	t.Cleanup(func() { db.Close() })
+
+	users := storage.NewUserStorage(db)
+	user := &model.User{Name: "mcp", Role: model.RoleViewer, Mcp: true}
+	assert.NoError(t, users.Create(ctx, user))
+	tokens := storage.NewUserAuthTokenStorage(db)
+	token, hash, err := access.NewToken()
+	assert.NoError(t, err)
+	_, err = tokens.Add(ctx, user.ID, model.TokenMCP, "mcp", hash, nil)
+	assert.NoError(t, err)
+
+	guard := access.NewGuard(access.NewSessions(nil, nil, access.SessionPolicy{}))
+	guard.Users, guard.Tokens, guard.RunTokens = users, tokens, access.NewRunTokens()
+	ok := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })
+
+	for _, each := range []struct {
+		path string
+		want int
+	}{
+		{"/api/mcp", http.StatusNoContent},
+		{"/api/notes", http.StatusForbidden},
+		{"/runs", http.StatusForbidden},
+	} {
+		r := httptest.NewRequest(http.MethodGet, each.path, nil)
+		r.Header.Set("Authorization", "Bearer "+token)
+		w := httptest.NewRecorder()
+		guard.Require(ok).ServeHTTP(w, r)
+		assert.Equal(t, each.want, w.Code, each.path)
+	}
+}

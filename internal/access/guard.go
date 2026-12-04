@@ -48,7 +48,13 @@ func (g *Guard) User(r *http.Request) *model.User {
 // resolve is User, with the signing token's ID, and renews the cookie on a writer.
 func (g *Guard) resolve(w http.ResponseWriter, r *http.Request) (*model.User, string, error) {
 	if token := BearerToken(r); token != "" {
-		return g.bearer(r.Context(), token)
+		user, id, kind, err := g.bearer(r.Context(), token)
+		// An MCP token signs in /api/mcp alone: the session of an MCP client
+		// reaches no page of task-ui nor an API route a page calls.
+		if kind == model.TokenMCP && !strings.HasPrefix(r.URL.Path, "/api/mcp") {
+			return nil, "", ErrMCPOnly
+		}
+		return user, id, err
 	}
 	cookie, err := r.Cookie(Cookie)
 	if err != nil {
@@ -86,31 +92,31 @@ func cookie(r *http.Request, token string, maxAge int) *http.Cookie {
 	}
 }
 
-// bearer resolves the user of a token and records its use.
-func (g *Guard) bearer(ctx context.Context, token string) (*model.User, string, error) {
+// bearer resolves the user of a token, its kind, and records its use.
+func (g *Guard) bearer(ctx context.Context, token string) (*model.User, string, string, error) {
 	if id, ok := g.RunTokens.User(token); ok {
 		user, err := g.Users.Get(ctx, id)
 		if err != nil {
-			return nil, "", nil
+			return nil, "", "", nil
 		}
-		return user, "", nil
+		return user, "", "", nil
 	}
 	if g.Tokens == nil {
-		return nil, "", nil
+		return nil, "", "", nil
 	}
 	row, err := g.Tokens.Find(ctx, HashToken(token))
 	if err != nil {
-		return nil, "", nil
+		return nil, "", "", nil
 	}
 	if row.ExpiresAt != nil && !g.now().Before(*row.ExpiresAt) {
-		return nil, "", ErrTokenExpired
+		return nil, "", "", ErrTokenExpired
 	}
 	user, err := g.Users.Get(ctx, row.UserID)
 	if err != nil {
-		return nil, "", nil
+		return nil, "", "", nil
 	}
 	_ = g.Tokens.Touch(ctx, row.ID)
-	return user, row.ID, nil
+	return user, row.ID, row.Kind, nil
 }
 
 func (g *Guard) now() time.Time {
@@ -135,6 +141,10 @@ func (g *Guard) Require(next http.Handler) http.Handler {
 		if user == nil {
 			if errors.Is(err, ErrTokenExpired) {
 				http.Error(w, err.Error(), http.StatusUnauthorized)
+				return
+			}
+			if errors.Is(err, ErrMCPOnly) {
+				http.Error(w, err.Error(), http.StatusForbidden)
 				return
 			}
 			if g.wantsPage(r) {

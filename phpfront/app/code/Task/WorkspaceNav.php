@@ -88,6 +88,17 @@ class WorkspaceNav {
 		return $out;
 	}
 
+	/** id is the row ID of the workspace a folder names, "" for the root. */
+	function id($folder) {
+		if ($folder === "" || $folder === Route::INTERNAL) {
+			return "";
+		}
+
+		$row = $this->row($folder);
+
+		return $row === null ? "" : Row::text($row, "id");
+	}
+
 	/** row is a workspace the reader may see, null for one that is not or may not be. */
 	function row($folder) {
 		$store = new Workspace($this->db);

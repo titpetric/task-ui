@@ -25,6 +25,8 @@ var migrations = []string{
 	"artifact.up.sql",
 	"artifact_commit.up.sql",
 	"artifact_user.up.sql",
+	"comment.up.sql",
+	"comment_event.up.sql",
 	"env_file.up.sql",
 	"host.up.sql",
 	"key_info.up.sql",
@@ -81,6 +83,9 @@ var migrations = []string{
 	"sidebar_threads.up.sql",
 	"ssh_key_policy.up.sql",
 	"ssh_key_user.up.sql",
+	"thread.up.sql",
+	"thread_artifact.up.sql",
+	"thread_participant.up.sql",
 	"tool.up.sql",
 	"user.up.sql",
 	"user_auth_password.up.sql",
@@ -123,6 +128,11 @@ var migrations = []string{
 	"workspace_sort.up.sql",
 	"workspaces_default_internal.up.sql",
 	"workspaces_internal_title.up.sql",
+	"zz_comment_event_import.up.sql",
+	"zz_comment_import.up.sql",
+	"zz_thread_import.up.sql",
+	"zz_thread_participant_import.up.sql",
+	"zzz_thread_drop_note.up.sql",
 }
 
 // The merged set is exactly what the owners embed, flat and in order, and the

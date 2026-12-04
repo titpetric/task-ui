@@ -28,7 +28,7 @@ class mod_report implements Module {
 	}
 
 	function tables() {
-		return ["run", "note", "run_summary", "user", "workspace"];
+		return ["run", "thread", "comment", "run_summary", "user", "workspace"];
 	}
 
 	function serve() {

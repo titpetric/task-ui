@@ -31,7 +31,20 @@ class mod_thread implements Module {
 	}
 
 	function tables() {
-		return ["note", "note_event", "note_participant", "live_session", "live_turn", "run", "user"];
+		return [
+			"thread",
+			"comment",
+			"thread_participant",
+			"comment_event",
+			"thread_artifact",
+			"live_session",
+			"live_turn",
+			"note",
+			"note_event",
+			"note_participant",
+			"run",
+			"user",
+		];
 	}
 
 	function serve() {
@@ -44,15 +57,18 @@ class mod_thread implements Module {
 			return;
 		}
 
-		if ($chrome->requireWorkspace($view) === null) {
+		$folder = $chrome->requireWorkspace($view);
+
+		if ($folder === null) {
 			return;
 		}
 
+		$nav = new Task\WorkspaceNav($chrome->db, $chrome->user);
 		$store = new Task\Threads\Notes;
 		$note = $store->get(Task\Route::param("id"));
 		$pane = Task\Route::input("pane") === "1";
 
-		if ($note === null || $note->getParentId() !== "") {
+		if ($note === null || $note->getParentId() !== "" || (!Task\Note::isChat($note) && $note->getWorkspaceId() !== $nav->id($folder))) {
 			$this->problem($view, $pane, Task\Threads\Conversation::MISSING);
 
 			return;

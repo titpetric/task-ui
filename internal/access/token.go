@@ -26,6 +26,9 @@ const (
 // until its user issues another.
 var ErrTokenExpired = errors.New("the token has expired; issue another under your MCP access")
 
+// ErrMCPOnly reports an MCP token at a page or an API route: it signs in /api/mcp alone.
+var ErrMCPOnly = errors.New("an MCP token signs in /api/mcp alone; a token of task-ui token reaches the rest")
+
 // NewToken returns a new token for a client, 256 random bits, and its
 // hash. The caller shows the token once and keeps only the hash.
 func NewToken() (string, string, error) {

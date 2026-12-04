@@ -44,6 +44,8 @@ class mod_runs implements Module {
 			"user" => Task\Route::input("user"),
 			"n" => (string)$size,
 			"batch" => Task\Route::input("batch"),
+			"from" => self::stamp(Task\Route::input("from")),
+			"to" => self::stamp(Task\Route::input("to")),
 		];
 		$before = Task\Route::input("before");
 		$after = Task\Route::input("after");
@@ -63,6 +65,8 @@ class mod_runs implements Module {
 			"state" => $form["state"],
 			"user" => $form["user"],
 			"batch" => $form["batch"],
+			"from" => $form["from"],
+			"to" => $form["to"],
 			"before" => $before,
 			"after" => $after,
 			"limit" => $size + 1,
@@ -117,15 +121,24 @@ class mod_runs implements Module {
 	 * for the six columns the filter and the charts read and nothing else.
 	 */
 	function activity($seen, $runs, $filter) {
+		$query = [
+			"folder" => $filter["folder"],
+			"job" => $filter["job"],
+			"state" => $filter["state"],
+			"user" => $filter["user"],
+			"batch" => $filter["batch"],
+		];
 		$filter["before"] = "";
 		$filter["after"] = "";
+		$filter["from"] = "";
+		$filter["to"] = "";
 		$filter["limit"] = Task\Activity::LIMIT;
 
 		$matched = $runs->charted($filter);
 		$found = $seen->rows($matched);
 		$days = Task\Activity::rows($found);
 		$now = Task\Clock::now();
-		$charts = new Task\Activity($days, $now, Task\Activity::DAYS, false);
+		$charts = new Task\Activity($days, $now, Task\Activity::DAYS, false, "/runs", $query);
 
 		return $charts->data();
 	}
@@ -222,6 +235,11 @@ class mod_runs implements Module {
 		sort($out);
 
 		return $out;
+	}
+
+	/** stamp keeps a window edge a chart link carries, or "" for one in no shape a stamp reads. */
+	static function stamp($value) {
+		return preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $value) === 1 ? $value : "";
 	}
 }
 

@@ -257,6 +257,22 @@ class Runs {
 		self::narrow($where, $args, "user_id", \Task\Run::pick($filter, "user_id"));
 		self::narrow($where, $args, "user_name", \Task\Run::pick($filter, "user"));
 		self::narrow($where, $args, "batch_id", \Task\Run::pick($filter, "batch"));
+
+		// A window from a chart's bar keeps the runs of that day or hour, its
+		// edges in UTC as the column holds them.
+		$from = \Task\Run::pick($filter, "from");
+		$to = \Task\Run::pick($filter, "to");
+
+		if (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $from) === 1) {
+			$where[] = "started_at >= ?";
+			$args[] = $from;
+		}
+
+		if (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $to) === 1) {
+			$where[] = "started_at < ?";
+			$args[] = $to;
+		}
+
 		self::narrow($where, $args, "parent_id", \Task\Run::pick($filter, "parent"));
 
 		// `roots` keeps the runs nothing dispatched, which is the rail.

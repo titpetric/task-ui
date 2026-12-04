@@ -123,25 +123,49 @@ class mod_schedules implements Module {
 		}
 
 		$workspaces = $chrome->workspaces();
+		$here = Task\WorkspaceNav::asked() === "" ? "" : $chrome->workspace();
 		$schedules = new Task\Schedules\Schedules;
 
 		$out = [];
 
 		foreach ($schedules->all() as $schedule) {
 			if (Task\Schedule::isWorkflow($schedule)) {
-				if (isset($workflows[$schedule->getWorkflowId()])) {
-					$out[] = $this->row($chrome, $schedule, $workflows[$schedule->getWorkflowId()], $workspaces, $users, $edits);
+				$flow = $workflows[$schedule->getWorkflowId()] ?? null;
+
+				if ($flow !== null && self::holds($here, $workspaces, $flow["folders"])) {
+					$out[] = $this->row($chrome, $schedule, $flow, $workspaces, $users, $edits);
 				}
 
 				continue;
 			}
 
-			if (Task\User::sees($chrome->user, $schedule->getFolder())) {
-				$out[] = $this->row($chrome, $schedule, null, $workspaces, $users, $edits);
+			if (!Task\User::sees($chrome->user, $schedule->getFolder())) {
+				continue;
 			}
+
+			if ($here !== "" && Task\Folders::workspaceIn($schedule->getFolder(), $workspaces) !== $here) {
+				continue;
+			}
+
+			$out[] = $this->row($chrome, $schedule, null, $workspaces, $users, $edits);
 		}
 
 		return $out;
+	}
+
+	/** holds reports whether some folder of a workflow is in the page's workspace, or every one without a page. */
+	static function holds($here, $workspaces, $folders) {
+		if ($here === "") {
+			return true;
+		}
+
+		foreach ($folders as $folder) {
+			if (Task\Folders::workspaceIn($folder, $workspaces) === $here) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/** visible is the workflows the reader may see, out of every one the lookup read. */

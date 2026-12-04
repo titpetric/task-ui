@@ -31,6 +31,19 @@ func TestNote_Mentioned(t *testing.T) {
 	assert.Equal(t, "", model.EncodeMentions(nil))
 }
 
+func TestNoteEvent(t *testing.T) {
+	t.Parallel()
+	event := &model.NoteEvent{ID: "e", NoteID: "n", RunID: "r", QuestionID: "q", Seq: 2, Kind: "text", ToolID: "t", Body: "hello", Data: "{}"}
+	assert.Equal(t, "n", event.NoteID)
+	assert.Equal(t, int64(2), event.Seq)
+}
+
+func TestNoteParticipant(t *testing.T) {
+	t.Parallel()
+	participant := &model.NoteParticipant{NoteID: "n", UserID: "u", UserName: "ann", LastReadAt: nil}
+	assert.Equal(t, "ann", participant.UserName)
+}
+
 func TestNote_Finished(t *testing.T) {
 	t.Parallel()
 	assert.False(t, (&model.Note{State: model.NoteWorking}).Finished())

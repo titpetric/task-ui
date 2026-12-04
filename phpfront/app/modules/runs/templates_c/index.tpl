@@ -177,10 +177,19 @@
 </option>
 <?php }?>		</select>
 	</label>
+<?php if($_v['data']['form']['from']){?>
+<input type="hidden" name="from" value="<?php echo htmlspecialchars($_v['data']['form']['from'], ENT_QUOTES);?>
+"><?php } if($_v['data']['form']['to']){?>
+<input type="hidden" name="to" value="<?php echo htmlspecialchars($_v['data']['form']['to'], ENT_QUOTES);?>
+"><?php }?>
 	<button class="btn" type="submit">Filter</button>
 </form>
-
-<?php if($_v['data']['activity']){?>
+<?php if($_v['data']['form']['from']){?>
+<p class="filters-window">Runs from <?php echo htmlspecialchars($_v['data']['form']['from'], ENT_QUOTES);?>
+ to <?php echo htmlspecialchars($_v['data']['form']['to'], ENT_QUOTES);?>
+, as the server's clock says. <a href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
+/runs<?php if($_v['data']['form']['folder']){?>
+?folder=<?php echo htmlspecialchars($_v['data']['form']['folder'], ENT_QUOTES); }?>">Clear the window</a></p><?php }if($_v['data']['activity']){?>
 <section class="block" data-fold="runs-activity">
 	<h3><?php $_v['data_fold'] = $_v['data']['fold'];?>
 <button type="button" class="fold-toggle" aria-expanded="true" aria-controls="<?php echo htmlspecialchars($_v['data_fold']['id'], ENT_QUOTES);?>
@@ -205,17 +214,24 @@
 			<div class="activity-bars" style="--n: <?php echo htmlspecialchars($_v['chart']['n'], ENT_QUOTES);?>
 " role="img" aria-label="<?php echo htmlspecialchars($_v['chart']['label'], ENT_QUOTES);?>
 ">
-<?php if(!empty($_v['chart']['bars']))foreach($_v['chart']['bars'] as $_v['bar']){?>				<span class="<?php echo htmlspecialchars($_v['bar']['class'], ENT_QUOTES);?>
+<?php if(!empty($_v['chart']['bars']))foreach($_v['chart']['bars'] as $_v['bar']){?><?php if($_v['bar']['href']){?>
+				<a class="<?php echo htmlspecialchars($_v['bar']['class'], ENT_QUOTES);?>
+" href="<?php echo htmlspecialchars($_v['bar']['href'], ENT_QUOTES);?>
 " data-tip="<?php echo htmlspecialchars($_v['bar']['tip'], ENT_QUOTES);?>
 " aria-label="<?php echo htmlspecialchars($_v['bar']['tip'], ENT_QUOTES);?>
-"><?php if($_v['bar']['other']){?>
+"><?php }else{?>
+				<span class="<?php echo htmlspecialchars($_v['bar']['class'], ENT_QUOTES);?>
+" data-tip="<?php echo htmlspecialchars($_v['bar']['tip'], ENT_QUOTES);?>
+" aria-label="<?php echo htmlspecialchars($_v['bar']['tip'], ENT_QUOTES);?>
+"><?php }?><?php if($_v['bar']['other']){?>
 <i class="other" style="<?php echo htmlspecialchars($_v['bar']['other'], ENT_QUOTES);?>
 "></i><?php }?><?php if($_v['bar']['failed']){?>
 <i class="bad" style="<?php echo htmlspecialchars($_v['bar']['failed'], ENT_QUOTES);?>
 "></i><?php }?><?php if($_v['bar']['ok']){?>
 <i class="ok" style="<?php echo htmlspecialchars($_v['bar']['ok'], ENT_QUOTES);?>
-"></i><?php }?></span>
-<?php }?>			</div>
+"></i><?php }?><?php if($_v['bar']['href']){?>
+</a><?php }else{?>
+</span><?php } }?>			</div>
 <?php if($_v['chart']['lines']){?>
 			<div class="activity-line durations" style="--n: <?php echo htmlspecialchars($_v['chart']['n'], ENT_QUOTES);?>
 ">

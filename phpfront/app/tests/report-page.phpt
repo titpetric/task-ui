@@ -61,7 +61,7 @@ $notes = [
 ];
 
 foreach ($notes as $row) {
-	$db->replace("note", [
+	seed_note($db,[
 		"id" => $row["id"],
 		"channel" => "notes",
 		"parent_id" => $row["parent"],

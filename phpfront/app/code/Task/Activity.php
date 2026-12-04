@@ -102,6 +102,11 @@ class Activity {
 	/** durations is the duration line, empty where a page draws none. */
 	var $durations = [];
 
+	/** path and query link a bar to its window of the page that draws it. */
+	var $path = "";
+
+	var $query = [];
+
 	/**
 	 * The charts of the runs that started in a window of days up to now,
 	 * counted in the zone of now. data() is empty where none did.
@@ -109,10 +114,12 @@ class Activity {
 	 * durations draws the duration line, which is one job's alone: on a page
 	 * of many jobs it would mix them.
 	 */
-	function __construct($runs, $now, $days = 0, $durations = true) {
+	function __construct($runs, $now, $days = 0, $durations = true, $path = "", $query = []) {
 		$this->now = $now;
 		$this->zone = $now->location();
 		$this->days = $days < 1 ? self::DAYS : $days;
+		$this->path = $path;
+		$this->query = $query;
 		$this->spans = [
 			self::span("Last " . $this->days . " days", "day", $this->days, 0, "", true),
 			self::span("Last 24 hours", "hour", 24, 1, "hours", false),
@@ -309,6 +316,7 @@ class Activity {
 				$bars[$i]["edge"] = self::edge($i, $n, $near);
 				$bars[$i]["title"] = self::counts($bar, $when);
 				$bars[$i]["hitTitle"] = self::averageText($bar, $when);
+				$bars[$i]["href"] = self::href($this->path, $this->query, $this->edges[$c][$i], $this->edges[$c][$i + 1]);
 			}
 
 			$this->bars[$c] = $bars;
@@ -894,6 +902,7 @@ class Activity {
 	static function view($bar) {
 		return [
 			"class" => "tip " . $bar["edge"],
+			"href" => isset($bar["href"]) ? $bar["href"] : "",
 			"tip" => $bar["title"],
 			"hit" => $bar["hitTitle"],
 			"ok" => $bar["okStyle"],
@@ -960,6 +969,31 @@ class Activity {
 		}
 
 		return "";
+	}
+
+	/**
+	 * href is a bar's window of a page, from an edge to the next, in UTC as
+	 * the column holds it; empty where the page draws bars to no page.
+	 */
+	static function href($path, $query, $from, $to) {
+		if ($path === "") {
+			return "";
+		}
+
+		unset($query["before"], $query["after"], $query["from"], $query["to"], $query["day"]);
+		$query["from"] = $from->in(\Time\Location::utc())->format(Clock::READ);
+		$query["to"] = $to->in(\Time\Location::utc())->format(Clock::READ);
+		ksort($query);
+
+		$kept = [];
+
+		foreach ($query as $key => $value) {
+			if ($value !== "") {
+				$kept[$key] = $value;
+			}
+		}
+
+		return Route::href($path) . "?" . http_build_query($kept);
 	}
 
 	/** height is the height of a part of a bar, as its style attribute reads. */

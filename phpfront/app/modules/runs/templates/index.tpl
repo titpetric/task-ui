@@ -26,8 +26,11 @@
 {foreach $data.sizes as $size}<option value="{size}"{if $data.form.n === $size} selected{/if}>{size}</option>
 {/foreach}		</select>
 	</label>
+{if $data.form.from}<input type="hidden" name="from" value="{data.form.from}">{/if}
+{if $data.form.to}<input type="hidden" name="to" value="{data.form.to}">{/if}
 	<button class="btn" type="submit">Filter</button>
 </form>
+{if $data.form.from}<p class="filters-window">Runs from {data.form.from} to {data.form.to}, as the server's clock says. <a href="{base}/runs{if $data.form.folder}?folder={data.form.folder}{/if}">Clear the window</a></p>{/if}
 
 {if $data.activity}<section class="block" data-fold="runs-activity">
 	<h3>{eval $data_fold = $data.fold}{include components/fold.tpl} <small>in the server's time zone</small></h3>
