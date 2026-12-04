@@ -196,7 +196,7 @@ A variable applies to:
 
 A folder's own entry, `malta/deploy`, is an older scope: a run of that folder's jobs reads the folder's entry, and other runs in the workspace read the workspace's. A run in a workspace reads the workspace's entry; a run in a workspace without an entry of that name reads the one of every workspace.
 
-**Add variable** at the top opens the form: a name, a value, a **Secret** box, and **Applies to**, every workspace or one. Unchecking **Secret** makes an env entry, whose value shows in the table; checking it keeps the value out of every page and response. Editing a secret leaves the value field empty: blank keeps the value it has. In the API, `is_secret` says which, and an env entry's answer carries `value`. `/settings/secrets?workspace=malta` shows what reaches one workspace; the Workspaces page links each workspace's count there. This page manages the variables of every workspace and project.
+**Add variable** at the top opens the form: a name, a value, a **Secret** box, and **Applies to**, every workspace or one. Unchecking **Secret** makes an env entry, whose value shows in the table; checking it keeps the value out of every page and response. Editing a secret leaves the value field empty: blank keeps the value it has. In the API, `is_secret` says which, and an env entry's answer carries `value`. `/settings/secrets` manages the instance's own variables; a workspace's page at `/w/<workspace>/settings/secrets`, opened by **Secrets** in the workspace's menu, manages the variables that reach it. The Workspaces page links each workspace's count there.
 
 ![Secrets and env](https://cdn.si/titpetric/task-ui/docs/assets/secrets-dark.png)
 
