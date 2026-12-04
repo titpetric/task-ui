@@ -13,10 +13,15 @@ A workflow the reader may not see every folder of is not listed at all, so the p
 | Method | Path | Answered by |
 |--------|------|-------------|
 | `GET` | `/w/{workspace}/workflows/{id}` | [`mod_workflow.php`](mod_workflow.php) |
+| `GET` | `/workflows/{id}` | [`mod_workflow.php`](mod_workflow.php) |
 | `GET` | `/w/{workspace}/workflows/{id}/edit` | [`mod_workflow_edit.php`](mod_workflow_edit.php) |
+| `GET` | `/workflows/{id}/edit` | [`mod_workflow_edit.php`](mod_workflow_edit.php) |
 | `GET` | `/w/{workspace}/workflows/new` | [`mod_workflow_new.php`](mod_workflow_new.php) |
+| `GET` | `/workflows/new` | [`mod_workflow_new.php`](mod_workflow_new.php) |
 | `GET` | `/w/{workspace}/workflows/{id}/runs/{run}` | [`mod_workflow_run.php`](mod_workflow_run.php) |
+| `GET` | `/workflows/{id}/runs/{run}` | [`mod_workflow_run.php`](mod_workflow_run.php) |
 | `GET` | `/w/{workspace}/workflows` | [`mod_workflows.php`](mod_workflows.php) |
+| `GET` | `/workflows` | [`mod_workflows.php`](mod_workflows.php) |
 ## The data model
 
 ### `key_info`
@@ -57,35 +62,6 @@ Key User
 | `key_name` | `text` | indexed |
 | `user_name` | `text` | indexed |
 | `created_at` | `timestamp` |  |
-### `note`
-
-Note
-
-| Column | Type | Key |
-|--------|------|-----|
-| `id` | `text` | primary |
-| `channel` | `TEXT` | indexed |
-| `parent_id` | `text` | indexed |
-| `user_id` | `text` | indexed |
-| `user_name` | `text` |  |
-| `body` | `text` |  |
-| `mentions` | `text` |  |
-| `state` | `TEXT` | indexed |
-| `run_id` | `text` | indexed |
-| `created_at` | `timestamp` |  |
-| `updated_at` | `timestamp` |  |
-| `about_run_id` | `text` | indexed |
-| `about_workflow_run_id` | `text` | indexed |
-| `agent` | `text` | indexed |
-| `area` | `text` |  |
-| `edited_at` | `timestamp` |  |
-| `fork_of` | `text` |  |
-| `origin` | `text` | indexed |
-| `deleted_at` | `timestamp` | indexed |
-| `audio_path` | `text` |  |
-| `spoken` | `text` |  |
-| `workspace_id` | `text` | indexed |
-| `dir` | `text` | indexed |
 ### `run`
 
 Run

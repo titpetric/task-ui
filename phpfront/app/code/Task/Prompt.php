@@ -23,8 +23,8 @@ class Prompt {
 			"folder" => Route::INTERNAL,
 			"dir" => "",
 			"run" => "",
-			"label" => Route::INTERNAL,
-			"href" => Route::href("/f/" . Route::INTERNAL),
+			"label" => Setup::INSTANCE,
+			"href" => Route::href("/f"),
 		];
 	}
 
@@ -44,7 +44,7 @@ class Prompt {
 
 		$where = Route::place($folder, $dir);
 		$held = Route::heldHref($where, $folders, $workspaces);
-		$href = $held === "" ? "/f/" . Route::INTERNAL : $held;
+		$href = $held === "" ? "/f" : $held;
 
 		return [
 			"folder" => $folder,

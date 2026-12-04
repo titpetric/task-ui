@@ -1,6 +1,7 @@
 <?php
 
 // @route GET /w/{workspace}/artifacts
+// @route GET /artifacts
 
 require "ext/autoload.php";
 

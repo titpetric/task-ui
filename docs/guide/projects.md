@@ -11,7 +11,7 @@ Every job has a play button and is one click from anywhere; a job that runs has 
 
 The sidebar lists every folder you see with something to run, and every directory right inside a named workspace's `src/`, the checkouts side by side there, with jobs or without. A project set not to show there (**Show in sidebar** off in its settings), a workspace's home and the folders inside them stay out. A workspace with a **Sidebar** limit lists that many of its projects, the most recently committed first (see [In the sidebar](workspaces.md#in-the-sidebar)).
 
-A [workspace](workspaces.md) adds a level above its projects: a label row with the workspace's name, and its projects folded under it. Their links carry the workspace, as `/f/malta/dockerfiles`. The projects at the top of the root are in the internal workspace, `internal`, and list first, without a label row; their links carry `internal`, as `/f/internal/infra`.
+A [workspace](workspaces.md) adds a level above its projects: a label row with the workspace's name, and its projects folded under it. Their links carry the workspace, as `/f/malta/dockerfiles`. The projects at the top of the root are the instance's own, and list first, without a label row; their links are their IDs alone, as `/f/infra`.
 
 ![A folder: its jobs, files and environment](https://cdn.si/titpetric/task-ui/docs/assets/folder-dark.png)
 
@@ -82,7 +82,7 @@ A finding reads as atkins prints it: `job build: step references task 'go:fmt', 
 
 Open a folder from the sidebar:
 
-- **The `[...]` menu** at the top right of a project's or a workspace's page, `/f/internal` among them, behind the rule of each item:
+- **The `[...]` menu** at the top right of a project's or a workspace's page, `/f` among them, behind the rule of each item:
   - **Edit project**, with `project/view`, or **Edit workspace**, with `workspace/view`, opens the settings page, the one **Edit project** in **Settings**, **Projects** opens;
   - **Pull now**, on a checkout with the `git` skill, for a user who may run the folder's jobs, runs `@git:pull` there;
   - **Remove checkout**, last and in red, on a project that is a git checkout, with `project/delete`, asks `Remove the folder apps and its checkout? You can clone it again from <remote>.`, deletes the folder with its files and its configuration, and goes on to **Projects** with a notice. The project's settings page has the same item in its `[...]` menu.
@@ -139,11 +139,11 @@ Below it, an admin with a token in the [Claude Code integration](settings.md#int
 
 ### Prompt
 
-A user with Allow Edits on Prompts, `prompt/edit`, and a token in the [Claude Code integration](settings.md#integrations) gets a **Prompt** box on every folder page and every directory inside a folder: open on a workspace's page, on `/f/internal`, which prompts at the root, and wherever its directory holds a prompt, folded elsewhere until clicked. The prompt runs `@claude-prompt` of that folder and directory as you, with Claude Code there. It reads the `CLAUDE.md` and `.claude/` there and above. An admin picks who the prompt runs as, **Runs as** in the box's foot, the admin's own login unless changed: the thread, its run, the Claude token, the keys and the secrets are that user's, who holds `prompt/edit` and sees the folder. A reply keeps the thread's user, and the prompt in the header takes the same pick.
+A user with Allow Edits on Prompts, `prompt/edit`, and a token in the [Claude Code integration](settings.md#integrations) gets a **Prompt** box on every folder page and every directory inside a folder: open on a workspace's page, on `/f`, which prompts at the root, and wherever its directory holds a prompt, folded elsewhere until clicked. The prompt runs `@claude-prompt` of that folder and directory as you, with Claude Code there. It reads the `CLAUDE.md` and `.claude/` there and above. An admin picks who the prompt runs as, **Runs as** in the box's foot, the admin's own login unless changed: the thread, its run, the Claude token, the keys and the secrets are that user's, who holds `prompt/edit` and sees the folder. A reply keeps the thread's user, and the prompt in the header takes the same pick.
 
 Claude also reads what task-ui is, from `config/context.md`, with your name, role and permissions, which say what you may do, and the rule that a file it writes to `$TASK_UI_ARTIFACTS` stays as an artifact (see [MCP](mcp.md#what-task-ui-is)).
 
-No window opens. The box lists the last 20 threads asked in its directory, by anyone, each a link to its page at `/w/<workspace>/threads/<id>`: the question, then Claude's answer bubble, made when the turn starts and filled when it ends, with the work streaming in between. Each thread links its turn's run, which keeps the output. A thread's Claude Code session stays open between messages: **Reply** is a turn of the same process, and the question alone reaches it, the conversation before it in the session. A session with no turn for ten minutes stops, and the next reply resumes it. The Notes board lists none of them.
+No window opens. The box lists the last 20 threads asked in its directory, by anyone, each a link to its page at `/w/<workspace>/threads/<id>`, or `/threads/<id>` at the root: the question, then Claude's answer bubble, made when the turn starts and filled when it ends, with the work streaming in between. Each thread links its turn's run, which keeps the output. A thread's Claude Code session stays open between messages: **Reply** is a turn of the same process, and the question alone reaches it, the conversation before it in the session. A session with no turn for ten minutes stops, and the next reply resumes it. The Notes board lists none of them.
 
 A thread is deleted from its menu, never rewritten: **Delete** removes it and every message in it, and shows once no run is working. A message is not edited.
 

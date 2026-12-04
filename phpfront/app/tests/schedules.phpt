@@ -325,7 +325,7 @@ false malta/deploy /f/malta/deploy plan /f/malta/deploy/plan
 2 10 true true true
 fx-sched-bob runner FS
 Edit,Delete
-true [] fx Mixed /w/internal/workflows/fx-sch-w2
+true [] fx Mixed /workflows/fx-sch-w2
 0 false false fx-sched-ann
 Edit,Delete
 fx-sch-s2,fx-sch-s1

@@ -1,6 +1,7 @@
 <?php
 
 // @route GET /w/{workspace}/threads
+// @route GET /threads
 
 require "ext/autoload.php";
 

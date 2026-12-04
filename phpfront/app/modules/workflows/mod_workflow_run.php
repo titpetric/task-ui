@@ -1,6 +1,7 @@
 <?php
 
 // @route GET /w/{workspace}/workflows/{id}/runs/{run}
+// @route GET /workflows/{id}/runs/{run}
 
 require "ext/autoload.php";
 

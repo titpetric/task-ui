@@ -154,7 +154,8 @@ foreach ($instance->items($keeper, "/") as $item) {
 
 echo $links["Settings"], "\n";
 
-// Observability is the instance's: the inventory row is the index's alone.
+// Observability is the workspace's too: the inventory row is listed on a
+// workspace page as on the index.
 $observability = new Task\Sidebar(null, [mod("taskui/inventory", "Inventory", "server", "/inventory", true, "")], "", "fx-sb-ws");
 
 echo count($observability->items($keeper, "/w/fx-sb-ws/workflows")), " ", count($observability->items($keeper, "/")), "\n";
@@ -177,4 +178,4 @@ module A module NULL
 10 8 /artifacts
 /development/w/fx-sb-ws/settings
 /development/settings
-0 1
+1 1

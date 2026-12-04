@@ -2,7 +2,7 @@
 
 <details class="workspace<?php if($_v['data_workspace']['active']){?>
  active<?php }?>" data-project="<?php echo htmlspecialchars($_v['data_workspace']['id'], ENT_QUOTES);?>
-"<?php if($_v['chrome']['workspacePicker']['current'] && $_v['data_workspace']['id'] !== $_v['chrome']['workspacePicker']['current']){?>
+"<?php if($_v['data_workspace']['id'] !== $_v['chrome']['workspacePicker']['current']){?>
  hidden<?php }?> open>
 	<summary<?php if($_v['data_workspace']['here']){?>
  class="active"<?php }?> title="<?php echo htmlspecialchars($_v['data_workspace']['title'], ENT_QUOTES);?>

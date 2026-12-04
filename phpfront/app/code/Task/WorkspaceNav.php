@@ -29,30 +29,31 @@ class WorkspaceNav {
 		return "";
 	}
 
-	/** current is the folder of the workspace the page belongs to, "" without one. */
+	/**
+	 * current is the folder of the workspace the page belongs to, "" for the
+	 * instance's own pages and for a page in no workspace at all.
+	 *
+	 * A /w/ path names its workspace, and a folder page names the workspace
+	 * its first segment is: the root's own pages are what neither names.
+	 */
 	function current($here = "") {
 		$asked = self::asked();
+
+		// The root is no /w/ workspace: its pages carry no prefix, and a path
+		// that spells it under /w/ names one that is not there.
+		if ($asked === Route::INTERNAL || $asked === Route::LEGACY) {
+			return "";
+		}
 
 		if ($asked !== "" && $this->row($asked) !== null) {
 			return $asked;
 		}
 
-		if ($here !== "" && $this->row($here) !== null) {
+		if ($here !== "" && $here !== Route::INTERNAL && $this->row($here) !== null) {
 			return $here;
 		}
 
-		if ($this->user !== null && $this->user->getId() !== "") {
-			$stored = new Settings\UserSettings($this->db);
-			$folder = $stored->get($this->user->getId(), "workspace");
-
-			if ($folder !== "" && $this->row($folder) !== null) {
-				return $folder;
-			}
-		}
-
-		$rows = $this->rows();
-
-		return count($rows) === 0 ? "" : $rows[0];
+		return "";
 	}
 
 	/** remember writes the reader's choice of workspace. */

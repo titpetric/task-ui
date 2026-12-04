@@ -1,6 +1,6 @@
 # Settings and workspaces
 
-A setting belongs to one of three scopes, and each scope has a URL of its own: the instance at `/settings`, a workspace at `/w/<workspace>/settings`, a user at `/users/<name>/settings`. The main pages of the application live under the workspace they belong to, `/w/<workspace>/inventory`, `/workflows`, `/threads`, `/artifacts` and `/schedules` among them. A link names its workspace. A page can be bookmarked or shared without losing it.
+A setting belongs to one of three scopes, and each scope has a URL of its own: the instance at `/settings`, a workspace at `/w/<workspace>/settings`, a user at `/users/<name>/settings`. The main pages live where their workspace puts them: the root's carry no prefix, `/inventory`, `/workflows`, `/threads`, `/artifacts` and `/schedules`, and a named workspace groups its own under `/w/<workspace>/`. A link names its workspace. A page can be bookmarked or shared without losing it.
 
 The URL names the workspace **folder** (`malta`, `internal`). Workspace IDs stay internal: they are the keys of `secret.workspace_id`, `project.workspace_id` and `key_info.scope`.
 
@@ -9,7 +9,7 @@ The URL names the workspace **folder** (`malta`, `internal`). Workspace IDs stay
 | Page | Path |
 |---|---|
 | Dashboard | `/`, `/w/<workspace>` |
-| Inventory, workflows, threads, artifacts, schedules | `/w/<workspace>/<page>` and their sub-pages |
+| Inventory, workflows, threads, artifacts, schedules | `/<page>` at the root and `/w/<workspace>/<page>` in a named workspace, and their sub-pages |
 | Instance settings | `/settings` and its steps |
 | Instance keys, secrets | `/settings/keys`, `/settings/secrets` |
 | Workspaces list, add | `/settings/workspaces`, `/settings/workspaces/new` |
@@ -19,7 +19,7 @@ The URL names the workspace **folder** (`malta`, `internal`). Workspace IDs stay
 | User settings | `/users/<name>/settings` |
 | User profile, edit | `/users/<name>`, `/users/<name>/edit` |
 
-`/` renders the dashboard of the reader's current workspace, the same component `/w/<workspace>` serves. The current workspace is, in order: the folder a `/w/` path names, the folder a `/f/` page belongs to, the reader's stored choice, the first workspace the reader may see. The picker in the header writes the choice with `PUT /api/me/settings` as `user_setting('workspace')`; a page load never writes it.
+`/` renders the root's dashboard, the same component `/w/<workspace>` serves for a named workspace. The current workspace is the folder a `/w/` path names, the folder a `/f/` page belongs to, and the root for neither. The picker in the header writes the reader's choice with `PUT /api/me/settings` as `user_setting('workspace')`, which is the picker's default and no page's; a page load never writes it.
 
 ## The three scopes
 
@@ -37,7 +37,7 @@ An SSH key has one scope: `instance`, `workspace:<workspace id>` or `user:<user 
 
 ## What this pass implements
 
-- [x] Every main sidebar link is a `/w/<workspace>/...` path, and every internal link is swept to match.
+- [x] Every main sidebar link is unprefixed at the root and under `/w/<workspace>/` in a named workspace, and every internal link is swept to match.
 - [x] Old paths answer 404. No redirect stands in for a page that moved.
 - [x] A workspace switcher in the header, and the stored default in `user_setting('workspace')`.
 - [x] `/users/<name>/settings`: defaults, sidebar order and the user's own keys.
@@ -48,7 +48,7 @@ An SSH key has one scope: `instance`, `workspace:<workspace id>` or `user:<user 
 - [ ] Per-workspace sidebar order and visibility. The order is one order, keyed by the path without its workspace.
 - [ ] Converting existing instance-key grants into `user:` keys. They are listed on the user's page as granted, read only.
 - [ ] Thread and comment workspace ownership. The note to thread and comment restructure is the next pass.
-- [ ] Filtering the content of inventory, workflows, threads, artifacts and schedules by workspace. This pass prefixes the navigation and isolates settings, secrets and keys.
+- [ ] Filtering the content of inventory, workflows, threads, artifacts and schedules by workspace. This pass puts the navigation where its workspace is and isolates settings, secrets and keys.
 
 ## Data
 

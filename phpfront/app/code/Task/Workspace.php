@@ -33,13 +33,24 @@ class Workspace {
 		return "No workspace named " . $folder . ".";
 	}
 
-	/** pageHref is the settings page of one workspace. */
+	/**
+	 * pageHref is the settings page of one workspace: the instance's own
+	 * settings for the root, which has no page of its own.
+	 */
 	static function pageHref($folder) {
+		if ($folder === Route::INTERNAL) {
+			return Route::href("/settings/workspaces");
+		}
+
 		return Route::href("/w/" . $folder . "/settings");
 	}
 
-	/** secretsHref is the secrets page of one workspace. */
+	/** secretsHref is the secrets page of one workspace, the instance's for the root. */
 	static function secretsHref($folder) {
+		if ($folder === Route::INTERNAL) {
+			return Route::href("/settings/secrets");
+		}
+
 		return Route::href("/w/" . $folder . "/settings/secrets");
 	}
 

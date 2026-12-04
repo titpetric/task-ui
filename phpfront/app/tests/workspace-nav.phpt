@@ -20,7 +20,8 @@ $nav = new Task\WorkspaceNav(null, $limited);
 echo implode(",", $nav->rows()), "\n";
 echo $nav->current(), "\n";
 
-// A stored choice wins over the first visible workspace.
+// A stored choice is the picker's default and no page's: a page that names
+// no workspace reads the root.
 $nav = new Task\WorkspaceNav(null, $stored);
 echo $nav->current(), "\n";
 
@@ -36,10 +37,10 @@ echo $nav->current(), "\n";
 Task\Host::$base = $base;
 $_SERVER["REQUEST_URI"] = $uri;
 ---
-fx-wp-alpha
+
 fx-wp-alpha,fx-wp-beta
 fx-wp-beta
 fx-wp-beta
-fx-wp-beta
-fx-wp-beta
+
+
 fx-wp-alpha

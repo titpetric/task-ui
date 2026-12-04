@@ -1,5 +1,6 @@
 <?php
 
+// @route GET /f
 // @route GET /f/*
 
 require "ext/autoload.php";
@@ -26,9 +27,6 @@ class mod_folder implements Module {
 
 	/** HOME words the home of a workspace, which is the $HOME of every run in it. */
 	const HOME = "/, the \$HOME of every run in the workspace";
-
-	/** INTERNAL titles the root on an instance whose workspace table has no row for it. */
-	const INTERNAL = "Internal";
 
 	var $chrome;
 	var $view;
@@ -66,10 +64,10 @@ class mod_folder implements Module {
 	 * serve resolves the path into one of the three pages, in the order
 	 * frontend/folder.go resolves it.
 	 *
-	 * The path is read against the named workspaces first, because that is
-	 * what says whether its first segment is a workspace or a project of the
-	 * root; a path that names neither moves under the root, for good, and so
-	 * does one that spells the name the root used to have.
+	 * /f is the root itself, and every folder hangs off it by its whole ID:
+	 * a named workspace's folder starts with its name and the root's does
+	 * not, so one walk of the catalogue resolves both. The name the root had
+	 * is no folder and answers Not found.
 	 */
 	function serve() {
 		$this->chrome = new Task\Chrome;
@@ -78,36 +76,18 @@ class mod_folder implements Module {
 
 		$segments = Task\Route::segments();
 		$path = implode("/", array_slice($segments, 1));
-		$canonical = Task\Route::canonical($path);
 
-		if ($canonical !== $path) {
-			Task\Route::moved("/f/" . Task\Route::escapePath($canonical));
+		if ($path === "") {
+			$this->root();
 
 			return;
 		}
 
 		$cut = strpos($path, "/");
 		$top = $cut === false ? $path : substr($path, 0, $cut);
-		$rest = $cut === false ? "" : substr($path, $cut + 1);
 
-		if ($top === Task\Route::INTERNAL && $rest === "") {
-			$this->root();
-
-			return;
-		}
-
-		if ($top === Task\Route::INTERNAL) {
-			$inner = explode("/", $rest);
-
-			if (in_array($inner[0], $this->workspaces, true) || Task\Route::reserved($inner[0])) {
-				$this->view->missing("No folder named " . $path . ".");
-
-				return;
-			}
-
-			$path = $rest;
-		} elseif (!in_array($top, $this->workspaces, true)) {
-			Task\Route::moved("/f/" . Task\Route::INTERNAL . "/" . Task\Route::escapePath($path));
+		if ($top === Task\Route::INTERNAL || $top === Task\Route::LEGACY) {
+			$this->view->missing("There is nothing at /" . Task\Route::path() . ".");
 
 			return;
 		}
@@ -230,9 +210,9 @@ class mod_folder implements Module {
 		$store = new Task\Workspace($this->chrome->db);
 		$row = $store->row($id);
 		$named = $row !== null;
-		$title = $named ? Task\Row::text($row, "title") : self::INTERNAL;
+		$title = Task\Setup::INSTANCE;
 		$description = $named ? Task\Row::text($row, "description") : "";
-		$this->chrome->heading($title, Task\Route::crumbs($id, "", $this->workspaces));
+		$this->chrome->heading($title);
 		$this->chrome->at($id);
 
 		$folders = $this->chrome->folders();
@@ -574,7 +554,7 @@ class mod_folder implements Module {
 		$cut = strrpos($id, "/");
 
 		if ($cut === false) {
-			return Task\Route::href("/f/" . Task\Route::INTERNAL);
+			return Task\Route::href("/f");
 		}
 
 		return Task\Route::href(Task\Route::folderHref(substr($id, 0, $cut), $this->workspaces));

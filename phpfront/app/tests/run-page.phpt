@@ -570,19 +570,19 @@ View,Run again
 fx-rp-2 fx-rp/docker / deploy 2 <svg></svg>
 NULL
 Folder,Job,Arguments,By,Started,Finished,Duration,Result,Terminal,ID
-/f/internal/fx-rp folder fx-rp
-/f/internal/fx-rp/build [--verbose ./pkg] after --, one argument each
+/f/fx-rp folder fx-rp
+/f/fx-rp/build [--verbose ./pkg] after --, one argument each
 fx-rp-ann false false
 2.5s ok [the row's own word] 120×40 fx-rp-1
 Folder,Directory,Job,By,Started,Finished,Duration,Result,Terminal,ID
-/f/internal/fx-rp/docker docker/ the job ran here
-in progress /f/internal/fx-rp/docker/deploy
+/f/fx-rp/docker docker/ the job ran here
+in progress /f/fx-rp/docker/deploy
 Folder,Job,By,Started,Finished,Duration,Result,Reason,Terminal,ID
 the window of the job is closed bad out of hours
 true true 2
 [] @claude-prompt
 /runs/fx-rp-1 play fx-rp / build run fx-rp-1
-/w/internal/workflows/fx-rp-wf/runs/fx-rp-wr flow release workflow run fx-rp-wr
+/workflows/fx-rp-wf/runs/fx-rp-wr flow release workflow run fx-rp-wr
 Artifacts [files left under $TASK_UI_ARTIFACTS] []
 report.html /api/artifacts/fx-rp-a1 2.0 KB text/html
 build.log 300 B
@@ -594,7 +594,7 @@ Prompt [ask Claude Code about this run and its output, in fx-rp/] false false /a
 run fx-rp-1 [why did this run end the way it did]
 [Runs @claude-prompt as ] [ in fx-rp/, with this run's output. If Claude makes a fix, it commits to main. Claude replies under your question.]
 1 fx-rp-n1 why did this run end the way it did done
-/w/internal/threads/fx-rp-n1
+/threads/fx-rp-n1
 true true 0
 NULL
 NULL

@@ -13,8 +13,11 @@ The page is read only. Every form on it calls /api/schedules from the browser, s
 | Method | Path | Answered by |
 |--------|------|-------------|
 | `GET` | `/w/{workspace}/schedules/add` | [`mod_schedule_add.php`](mod_schedule_add.php) |
+| `GET` | `/schedules/add` | [`mod_schedule_add.php`](mod_schedule_add.php) |
 | `GET` | `/w/{workspace}/schedules/edit/{id}` | [`mod_schedule_edit.php`](mod_schedule_edit.php) |
+| `GET` | `/schedules/edit/{id}` | [`mod_schedule_edit.php`](mod_schedule_edit.php) |
 | `GET` | `/w/{workspace}/schedules` | [`mod_schedules.php`](mod_schedules.php) |
+| `GET` | `/schedules` | [`mod_schedules.php`](mod_schedules.php) |
 ## The data model
 
 ### `key_info`

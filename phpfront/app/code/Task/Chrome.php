@@ -294,11 +294,17 @@ class Chrome {
 	}
 
 	/**
-	 * workspaceHere is the workspace the page is about, "" for a page about no
-	 * place and Route::INTERNAL for the root.
+	 * workspaceHere is the workspace the page is about: its folder for a named
+	 * one, "" for the root and for a page about no place.
 	 */
 	function workspaceHere() {
-		return $this->folder === "" ? "" : Folders::workspaceIn($this->folder, $this->workspaces());
+		if ($this->folder === "") {
+			return "";
+		}
+
+		$folder = Folders::workspaceIn($this->folder, $this->workspaces());
+
+		return $folder === Route::INTERNAL ? "" : $folder;
 	}
 
 	/**
@@ -309,12 +315,19 @@ class Chrome {
 	function spaces() {
 		$this->folderTree();
 
-		$counts = $this->built->counts;
+		$counts = [];
+
+		// The root is the instance's own workspace, at no prefix: its counts
+		// are the folders at the top of the root.
+		foreach ($this->built->counts as $id => $count) {
+			$counts[$id === Route::INTERNAL ? "" : $id] = $count;
+		}
+
 		$here = $this->workspaceHere();
 		$nav = $this->workspace();
 		$ranks = Workspace::ranked($this->workspaces());
 
-		if ($here !== "" && !isset($counts[$here])) {
+		if (!isset($counts[$here])) {
 			$counts[$here] = ["projects" => 0, "folders" => 0];
 		}
 
@@ -324,11 +337,11 @@ class Chrome {
 				return 0;
 			}
 
-			if ($one === Route::INTERNAL) {
+			if ($one === "") {
 				return -1;
 			}
 
-			if ($other === Route::INTERNAL) {
+			if ($other === "") {
 				return 1;
 			}
 
@@ -377,12 +390,14 @@ class Chrome {
 		];
 	}
 
-	/** space is one workspace picker row: its title, counts and page. */
+	/** space is one workspace picker row: its title, counts and page, the instance's own first. */
 	function space($id, $count, $titles) {
 		$title = isset($titles[$id]) ? $titles[$id] : "";
 
-		if ($title === "") {
-			$title = $id === Route::INTERNAL ? Route::crumbName(Route::INTERNAL) : $id;
+		if ($id === "") {
+			$title = Setup::INSTANCE;
+		} elseif ($title === "") {
+			$title = $id;
 		}
 
 		$projects = $count["projects"];

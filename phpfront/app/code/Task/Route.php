@@ -55,6 +55,11 @@ class Route {
 		return self::INTERNAL . substr($id, strlen(self::LEGACY));
 	}
 
+	/** root reports whether a folder ID is the root's own, outside every named workspace. */
+	static function root($id, $workspaces) {
+		return $id === "" || !in_array(explode("/", trim($id, "/"))[0], $workspaces, true);
+	}
+
 	/** reserved reports whether an ID starts with a name task-ui keeps for the root. */
 	static function reserved($id) {
 		$parts = explode("/", $id);
@@ -218,22 +223,15 @@ class Route {
 	}
 
 	/**
-	 * folderHref is the page of a folder: its own under a named workspace,
-	 * and under the root otherwise. The workspaces are the folders of the
-	 * named ones, which Task\Workspace::folders() answers.
+	 * folderHref is the page of a folder: its own under the root, and under
+	 * the named workspace its ID starts with. The root is /f itself.
 	 */
 	static function folderHref($id, $workspaces) {
-		if ($id === self::INTERNAL) {
-			return "/f/" . self::INTERNAL;
+		if ($id === self::INTERNAL || $id === "") {
+			return "/f";
 		}
 
-		$parts = explode("/", $id);
-
-		if (in_array($parts[0], $workspaces, true)) {
-			return "/f/" . $id;
-		}
-
-		return "/f/" . self::INTERNAL . "/" . $id;
+		return "/f/" . $id;
 	}
 
 	/** placeHref is the page of a folder, or of a directory inside it. */
@@ -248,16 +246,16 @@ class Route {
 	 * folder's ID, each linking the page of the path down to it, and a last
 	 * step of its own where the page names one.
 	 *
-	 * A folder in no named workspace starts at the root, because its page sits
-	 * under the root's. The last step of a trail that names none loses its
-	 * link, as the page it would open is the one being read.
+	 * A folder in no named workspace starts at the instance's own page, /f.
+	 * The last step of a trail that names none loses its link, as the page it
+	 * would open is the one being read.
 	 */
 	static function crumbs($id, $last, $workspaces) {
 		$out = [];
 
-		if (strpos(self::folderHref($id, $workspaces), "/f/" . self::INTERNAL . "/") === 0) {
+		if (self::root($id, $workspaces)) {
 			$out[] = [
-				"text" => self::crumbName(self::INTERNAL),
+				"text" => Setup::INSTANCE,
 				"href" => self::folderHref(self::INTERNAL, $workspaces),
 			];
 		}
@@ -291,9 +289,9 @@ class Route {
 		return $out;
 	}
 
-	/** crumbName is what a step of the trail says, the root being Internal. */
+	/** crumbName is what a step of the trail says, the root being the instance. */
 	static function crumbName($segment) {
-		return $segment === self::INTERNAL ? "Internal" : $segment;
+		return $segment === self::INTERNAL || $segment === "" ? Setup::INSTANCE : $segment;
 	}
 
 	/** place is what a title names a folder and a directory inside it by. */
@@ -313,8 +311,8 @@ class Route {
 	 * narrowed to what the reader sees, and the workspaces the named ones.
 	 */
 	static function heldHref($place, $folders, $workspaces) {
-		if ($place === self::INTERNAL) {
-			return "/f/" . self::INTERNAL;
+		if ($place === self::INTERNAL || $place === "") {
+			return "/f";
 		}
 
 		$best = "";

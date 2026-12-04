@@ -14,7 +14,7 @@ echo Task\Workspace::keysHref("fx-sp"), "\n";
 echo Task\Project::crumbs("fx-sp/apps", $named, "Edit")[0]["href"], "\n";
 ---
 /w/fx-sp/settings/projects/apps
-/w/internal/settings/projects/tool
+/settings/workspaces/projects/tool
 /development/w/fx-sp/settings/projects/new
 /development/w/fx-sp/settings/secrets
 /development/w/fx-sp/settings#keys

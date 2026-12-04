@@ -1,6 +1,7 @@
 <?php
 
 // @route GET /w/{workspace}/settings/projects/new
+// @route GET /settings/workspaces/projects/new
 
 require "ext/autoload.php";
 

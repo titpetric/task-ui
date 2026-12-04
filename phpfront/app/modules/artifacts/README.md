@@ -15,6 +15,7 @@ The files themselves are not pages and are not here: a file of the tree, and the
 | Method | Path | Answered by |
 |--------|------|-------------|
 | `GET` | `/w/{workspace}/artifacts` | [`mod_artifacts.php`](mod_artifacts.php) |
+| `GET` | `/artifacts` | [`mod_artifacts.php`](mod_artifacts.php) |
 ## The data model
 
 ### `artifact`

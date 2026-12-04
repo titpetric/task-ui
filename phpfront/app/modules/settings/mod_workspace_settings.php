@@ -24,7 +24,7 @@ class mod_workspace_settings implements Module {
 	const LEAD = "The workspace's settings, its home repository, its projects and the SSH keys its runs get. The workspace holds its home, the <code>HOME</code> of its runs, and its projects side by side under <code>src/</code>; its folder stays as added.";
 
 	/** ROOT_LEAD is what the lead adds for the default workspace, which is the root. */
-	const ROOT_LEAD = " The internal workspace is the root itself: deleting it removes the root's home and projects, and the instance runs without one.";
+	const ROOT_LEAD = " The root is the instance's own workspace: deleting it removes the root's home and projects, and the instance runs without one.";
 
 	/** RECURSIVE is the id of the Recursive toggle, which its label points at. */
 	const RECURSIVE = "we-recursive";

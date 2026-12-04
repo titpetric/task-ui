@@ -140,12 +140,12 @@ admin runner
 fx-chrome-ann admin [] no keys
 fx-chrome-bob runner [fx-chrome-deploy] keys: fx-chrome-deploy
 fx-chrome-ann true
-internal internal /f/internal
+internal Instance /f
 true
 true true
 false []
 true true
-fx-chrome/seen docker fx-chrome/seen/docker /f/internal/fx-chrome/seen/docker
+fx-chrome/seen docker fx-chrome/seen/docker /f/fx-chrome/seen/docker
 fx-chrome/seen fx-chrome-r1 run fx-c… /runs/fx-chrome-r1
 [] [] {}
 0

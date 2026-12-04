@@ -134,14 +134,11 @@
     });
   });
 
-  // folderHref returns the path of a folder's page, as Page.Href does: a
-  // folder of a named workspace by its ID, a project at the root under
-  // /f/internal/.
+  // folderHref returns the path of a folder's page, as Page.Href does: /f
+  // for the root and /f/<id> for every folder under it.
   function folderHref(id) {
-    var top = String(id).split("/")[0];
-    if (id === "internal") return mount() + "/f/internal";
-    if (Object.prototype.hasOwnProperty.call(workspaces, top)) return mount() + "/f/" + id;
-    return mount() + "/f/internal/" + id;
+    if (id === "" || id === "internal") return mount() + "/f";
+    return mount() + "/f/" + id;
   }
 
   // avatarHTML draws the initials of a user in the colour of their role,

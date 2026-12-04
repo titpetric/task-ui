@@ -100,7 +100,7 @@ echo Task\Control::kindName("task"), " ", Task\Control::kindName("bake"), " ", T
 ---
 1 pipelines  1
 6 no side
-default default /f/internal/acme/web/default
+default default /f/acme/web/default
 test used from 1 job
 build used from 1 job
 setup standalone
@@ -108,6 +108,6 @@ fmt not listed
 web default|build|setup|test 0
 4 3 0
 6 7
-atkins | web/tools /f/internal/acme/web/tools/default
+atkins | web/tools /f/acme/web/tools/default
 3 used from 1 job
 taskfile docker bake build test

@@ -27,7 +27,7 @@ func TestBoardThreadPath(t *testing.T) {
 
 	assert.Equal(t, "/runs/r1#note-n1", board.threadPath(ctx, &model.Note{ID: "n1", AboutRunID: "r1"}))
 	assert.Equal(t, "/workflows#note-n1", board.threadPath(ctx, &model.Note{ID: "n1", Area: model.AreaWorkflows}))
-	assert.Equal(t, "/f/internal#note-n1", board.threadPath(ctx, &model.Note{ID: "n1"}))
+	assert.Equal(t, "/f#note-n1", board.threadPath(ctx, &model.Note{ID: "n1"}))
 	assert.Equal(t, "/f/ws/src#note-n1", board.threadPath(ctx, &model.Note{ID: "n1", Dir: "ws/src", WorkspaceID: "ws"}))
-	assert.Equal(t, "/f/internal/infra/app#note-n1", board.threadPath(ctx, &model.Note{ID: "n1", Dir: "infra/app"}))
+	assert.Equal(t, "/f/infra/app#note-n1", board.threadPath(ctx, &model.Note{ID: "n1", Dir: "infra/app"}))
 }

@@ -63,23 +63,10 @@ func (b *Board) threadPath(ctx context.Context, thread *model.Note) string {
 		}
 	}
 	if thread.Dir == "" || thread.Dir == model.Default {
-		return "/f/" + model.Default + anchor
+		return "/f" + anchor
 	}
-	// A named workspace's folder has its page by its ID; any other is under the root's.
-	if b.workspaceFolder(ctx, thread) {
-		return "/f/" + thread.Dir + anchor
-	}
-	return "/f/" + model.Default + "/" + thread.Dir + anchor
-}
 
-// workspaceFolder reports whether a prompt's folder is a named workspace's own.
-func (b *Board) workspaceFolder(ctx context.Context, thread *model.Note) bool {
-	if b.Workspaces == nil {
-		return thread.WorkspaceID != "" && thread.WorkspaceID != model.Default
-	}
-	top, _, _ := strings.Cut(thread.Dir, "/")
-	_, err := b.Workspaces.GetByFolder(ctx, top)
-	return err == nil
+	return "/f/" + thread.Dir + anchor
 }
 
 // defaultWorkspaceID returns the row ID of the default workspace, its folder without one.
@@ -92,13 +79,6 @@ func (b *Board) defaultWorkspaceID(ctx context.Context) string {
 		return model.Default
 	}
 	return row.ID
-}
-
-// RunReply is AnswerThread under the name the MCP note_comment hook called.
-//
-// Deprecated: a prompt run's final message is its answer, and the hook is being phased out. Use AnswerThread.
-func (b *Board) RunReply(ctx context.Context, user *model.User, id, body, state string) (*model.Note, error) {
-	return b.AnswerThread(ctx, user, id, body, state)
 }
 
 // AnswerThread posts a prompt run's finding to its thread, in the reply a rerun rewrites.

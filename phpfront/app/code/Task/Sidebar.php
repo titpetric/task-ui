@@ -84,11 +84,6 @@ class Sidebar {
 
 			$target = Route::unscoped($target);
 
-			// Observability is the instance's, so the index alone carries it.
-			if ($target === "/inventory" && $path !== "/") {
-				continue;
-			}
-
 			// The instance page is the index's alone: a workspace page carries
 			// the settings of its workspace, and a user page its own.
 			if ($target === "/settings" && $this->workspace !== "" && $path !== "/") {

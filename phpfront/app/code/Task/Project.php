@@ -64,8 +64,15 @@ class Project {
 		return count($parts) > 1 && in_array($parts[0], $workspaces, true) ? $parts[0] : Route::INTERNAL;
 	}
 
-	/** settingsPath is the settings page of the workspace a project belongs to. */
+	/**
+	 * settingsPath is the settings page of the workspace a project belongs to:
+	 * the workspaces step for the root, which is the instance's own workspace.
+	 */
 	static function settingsPath($space) {
+		if ($space === "" || $space === Route::INTERNAL) {
+			return "/settings/workspaces/projects";
+		}
+
 		return "/w/" . $space . self::SETTINGS;
 	}
 

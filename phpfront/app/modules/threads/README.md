@@ -15,9 +15,46 @@ The box is components/composer.tpl, which asks Claude or writes a note, and a ch
 | Method | Path | Answered by |
 |--------|------|-------------|
 | `GET` | `/w/{workspace}/threads/{id}` | [`mod_thread.php`](mod_thread.php) |
+| `GET` | `/threads/{id}` | [`mod_thread.php`](mod_thread.php) |
 | `GET` | `/w/{workspace}/threads` | [`mod_threads.php`](mod_threads.php) |
+| `GET` | `/threads` | [`mod_threads.php`](mod_threads.php) |
 ## The data model
 
+### `comment`
+
+Comment
+
+| Column | Type | Key |
+|--------|------|-----|
+| `id` | `text` | primary |
+| `thread_id` | `text` | indexed |
+| `user_id` | `text` | indexed |
+| `user_name` | `text` |  |
+| `body` | `text` |  |
+| `mentions` | `text` |  |
+| `spoken` | `text` |  |
+| `audio_path` | `text` | indexed |
+| `state` | `TEXT` |  |
+| `run_id` | `text` | indexed |
+| `agent` | `text` |  |
+| `edited_at` | `timestamp` |  |
+| `created_at` | `timestamp` |  |
+### `comment_event`
+
+Comment Event
+
+| Column | Type | Key |
+|--------|------|-----|
+| `id` | `text` | primary |
+| `comment_id` | `text` | indexed |
+| `run_id` | `text` | indexed |
+| `question_id` | `text` | indexed |
+| `seq` | `integer` | indexed |
+| `kind` | `TEXT` |  |
+| `tool_id` | `text` | indexed |
+| `body` | `text` |  |
+| `data` | `text` |  |
+| `created_at` | `timestamp` |  |
 ### `live_session`
 
 Live Session
@@ -55,62 +92,6 @@ Live Turn
 | `created_at` | `timestamp` | indexed |
 | `sent_at` | `timestamp` |  |
 | `answered_at` | `timestamp` |  |
-### `note`
-
-Note
-
-| Column | Type | Key |
-|--------|------|-----|
-| `id` | `text` | primary |
-| `channel` | `TEXT` | indexed |
-| `parent_id` | `text` | indexed |
-| `user_id` | `text` | indexed |
-| `user_name` | `text` |  |
-| `body` | `text` |  |
-| `mentions` | `text` |  |
-| `state` | `TEXT` | indexed |
-| `run_id` | `text` | indexed |
-| `created_at` | `timestamp` |  |
-| `updated_at` | `timestamp` |  |
-| `about_run_id` | `text` | indexed |
-| `about_workflow_run_id` | `text` | indexed |
-| `agent` | `text` | indexed |
-| `area` | `text` |  |
-| `edited_at` | `timestamp` |  |
-| `fork_of` | `text` |  |
-| `origin` | `text` | indexed |
-| `deleted_at` | `timestamp` | indexed |
-| `audio_path` | `text` |  |
-| `spoken` | `text` |  |
-| `workspace_id` | `text` | indexed |
-| `dir` | `text` | indexed |
-### `note_event`
-
-Note Event
-
-| Column | Type | Key |
-|--------|------|-----|
-| `id` | `text` | primary |
-| `note_id` | `text` | indexed |
-| `run_id` | `text` | indexed |
-| `question_id` | `text` | indexed |
-| `seq` | `integer` | indexed |
-| `kind` | `TEXT` |  |
-| `tool_id` | `text` | indexed |
-| `body` | `text` |  |
-| `data` | `text` |  |
-| `created_at` | `timestamp` |  |
-### `note_participant`
-
-Note Participant
-
-| Column | Type | Key |
-|--------|------|-----|
-| `note_id` | `text` | primary |
-| `user_id` | `text` | primary |
-| `user_name` | `text` |  |
-| `last_read_at` | `timestamp` |  |
-| `created_at` | `timestamp` |  |
 ### `run`
 
 Run
@@ -143,6 +124,54 @@ Run
 | `parent_id` | `text` | indexed |
 | `parent_kind` | `text` |  |
 | `claude_session` | `text` |  |
+### `thread`
+
+Thread
+
+| Column | Type | Key |
+|--------|------|-----|
+| `id` | `text` | primary |
+| `workspace_id` | `text` | indexed |
+| `project_id` | `text` | indexed |
+| `folder` | `text` | indexed |
+| `kind` | `TEXT` |  |
+| `title` | `text` |  |
+| `user_id` | `text` | indexed |
+| `user_name` | `text` |  |
+| `agent` | `text` |  |
+| `state` | `TEXT` | indexed |
+| `run_id` | `text` | indexed |
+| `about_run_id` | `text` | indexed |
+| `about_workflow_run_id` | `text` | indexed |
+| `origin` | `text` | indexed |
+| `area` | `text` |  |
+| `fork_of` | `text` |  |
+| `report_markdown` | `text` |  |
+| `deleted_at` | `timestamp` | indexed |
+| `created_at` | `timestamp` |  |
+| `updated_at` | `timestamp` |  |
+### `thread_artifact`
+
+Thread Artifact
+
+| Column | Type | Key |
+|--------|------|-----|
+| `thread_id` | `text` | primary |
+| `comment_id` | `text` | indexed |
+| `path` | `text` | primary |
+| `kind` | `text` |  |
+| `created_at` | `timestamp` |  |
+### `thread_participant`
+
+Thread Participant
+
+| Column | Type | Key |
+|--------|------|-----|
+| `thread_id` | `text` | primary |
+| `user_id` | `text` | primary |
+| `user_name` | `text` |  |
+| `last_read_at` | `timestamp` |  |
+| `created_at` | `timestamp` |  |
 ### `user`
 
 User
@@ -162,7 +191,7 @@ User
 
 ### `Notes`
 
-Notes reads and writes the note table: the notes that start a thread, newest first, and the replies under them. The table is this module's. A note of a channel is a board note; a note with a workspace is a prompt, which belongs to the page it was asked from and not to the board. What a page draws of one is Task\Note.
+Notes reads and writes the thread and comment tables: the notes that start a thread, newest first, and the replies under them. A thread holds its opening comment, whose ID is the thread's, so the rows read back in the shape a note had: the thread's columns beside the comment's, the opening comment the note on top. A note of a channel is a board note; a note with a workspace is a prompt. What a page draws of one is Task\Note.
 
 | Method | What it does |
 |--------|--------------|
@@ -176,7 +205,7 @@ Notes reads and writes the note table: the notes that start a thread, newest fir
 | `participant($id, $userID)` | participant reports whether a user is in a chat thread. |
 | `peer($id, $userID)` | peer is the other user of a chat thread, or its first user for a reader who is not in it. |
 | `unread($id, $userID)` | unread is how many messages in a chat thread a user has not read. |
-| `drop($id)` | drop marks a thread and its replies deleted, which hides them from every listing. |
+| `drop($id)` | drop marks a thread deleted, which hides it from every listing. |
 | `byUser($channel, $name, $limit = self::PROFILE)` | byUser is the board notes one user wrote, newest first, which a profile lists under Notes. The replies they wrote under someone else's note are not theirs to list: a profile lists threads, as the board does. |
 | `promptsByUser($name, $limit = self::PROFILE)` | promptsByUser is the prompts one user asked, newest first. |
 | `prompts($runID, $limit = self::PROMPTS)` | prompts is the prompt threads asked about one run, newest first. |
@@ -190,9 +219,10 @@ Notes reads and writes the note table: the notes that start a thread, newest fir
 | `runEvents($runID)` | runEvents is what one run did, oldest first. |
 | `usage($ids)` | usage is what each thread read and wrote, and how many tools it called, by thread ID. |
 | `lastEvent($id)` | lastEvent is a thread's newest event ID, the stream's replay cursor. |
-| `forget($id)` | omits what each run of a thread did from every listing and every reader. |
+| `forget($id)` | forget removes what each run of a thread did from every listing and every reader. |
 | `replies($ids)` | replies is the replies of many threads at once, oldest first, by thread. |
-| `post($user, $body, $parent = "")` | post writes a note, or a reply when the parent is named. A reply holds the channel of the thread it sits under. The column takes the board's channel or the chat's and nothing else, and the thread list reads the parent to tell a thread from a reply. |
+| `post($user, $body, $parent = "")` | post writes a note, or a reply when the parent is named. A reply holds the thread of the note it sits under. A new note opens the thread, its ID the thread's, and the kind reads its channel. |
+| `title($body)` | title is the first line of a body, cut short, as a thread names itself. |
 | `purge($id)` | purge removes a note, every reply under it and their work, deleted or not. |
 ### `Conversation`
 

@@ -20,7 +20,9 @@ The page reads and does not write. It is the one step that is not a step itself,
 | `GET` | `/settings/keys` | [`mod_keys.php`](mod_keys.php) |
 | `GET` | `/settings/permissions` | [`mod_permissions.php`](mod_permissions.php) |
 | `GET` | `/w/{workspace}/settings/projects/{rest...}` | [`mod_project_edit.php`](mod_project_edit.php) |
+| `GET` | `/settings/workspaces/projects/{rest...}` | [`mod_project_edit.php`](mod_project_edit.php) |
 | `GET` | `/w/{workspace}/settings/projects/new` | [`mod_project_new.php`](mod_project_new.php) |
+| `GET` | `/settings/workspaces/projects/new` | [`mod_project_new.php`](mod_project_new.php) |
 | `GET` | `/settings/retention` | [`mod_retention.php`](mod_retention.php) |
 | `GET` | `/settings/secrets/edit` | [`mod_secret_edit.php`](mod_secret_edit.php) |
 | `GET` | `/settings/secrets/new` | [`mod_secret_new.php`](mod_secret_new.php) |

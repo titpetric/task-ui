@@ -167,7 +167,7 @@ The redirect is one string: a signed in reader goes to `{base}/`, which is `/` w
 
 **A link the script writes reads the mount off the page.** `task-ui.js` is one file both front ends serve, so a page path it composes from a live event — the recents, a run's tile, a step of a workflow, a folder's page — has to land on the front end that drew the page. `mount()` answers the prefix, read once off the brand's `href`, and nothing new is written into the markup to carry it. Both front ends write `/` there now that the ported pages hold the root, so it answers the empty string on either side and one script serves both; it is kept because it is what made the prefixed arrangement work and what any future mount would read. The `/api` and byte-stream paths do not ask, as above.
 
-Where the element the script reads is server-drawn, the server names the URL and the script composes nothing: a host row of `/w/<workspace>/inventory` carries `data-host-url`, the page the expanded row is fetched from, written by both front ends and compared like any other link.
+Where the element the script reads is server-drawn, the server names the URL and the script composes nothing: a host row of `/w/<workspace>/inventory` or `/inventory` carries `data-host-url`, the page the expanded row is fetched from, written by both front ends and compared like any other link.
 
 ### Writes
 
@@ -287,9 +287,9 @@ A binding answers the report and not the view over it. `tooling()` answers what 
 
 `inventory($hosts)` answers beszel's systems with the ssh logins and the hub's records in one array, and `host($name, $hosts)` the facts of one. The `$hosts` argument is the reader's `hosts` permission, which PHP decides and Go obeys: with it the prober reads the host now, without it the binding answers from what it kept. That is the shape of every gated binding — the page decides, the host does the work.
 
-**A binding answers what the page asks for and not the nearest thing that contains it.** A job picker offers one job per host task-ui has an ssh login to, which is beszel's systems in capacity order with the ones the prober could not reach dropped: `reachable()`, two calls. The inventory contains that list, and reusing it would make `/w/<workspace>/schedules` and a workflow's edit page read the hub's containers, its month of history and — for a reader with the permission — every host over ssh, none of which the Go page they are compared against reads. A page that costs more than the one it replaces is not equivalent to it, whatever its HTML says.
+**A binding answers what the page asks for and not the nearest thing that contains it.** A job picker offers one job per host task-ui has an ssh login to, which is beszel's systems in capacity order with the ones the prober could not reach dropped: `reachable()`, two calls. The inventory contains that list, and reusing it would make `/schedules` and a workflow's edit page read the hub's containers, its month of history and — for a reader with the permission — every host over ssh, none of which the Go page they are compared against reads. A page that costs more than the one it replaces is not equivalent to it, whatever its HTML says.
 
-`Task\HostJobs` builds the jobs off that list, with the IDs and the descriptions of `folder/host.go`, and `components/host-jobs.tpl` draws the `Hosts` group of a `<select>` and nothing around it. Three pages include it, which is why it is a component: `/w/<workspace>/schedules` and both pages of a workflow that pick a job. A page that offers host jobs offers `internal` as a folder too, because the root declares them and nothing else does, and host jobs alone are enough to draw the form.
+`Task\HostJobs` builds the jobs off that list, with the IDs and the descriptions of `folder/host.go`, and `components/host-jobs.tpl` draws the `Hosts` group of a `<select>` and nothing around it. Three pages include it, which is why it is a component: `/schedules` and both pages of a workflow that pick a job. A page that offers host jobs offers the root as a folder too, because the root declares them and nothing else does, and host jobs alone are enough to draw the form.
 
 ## The theme
 

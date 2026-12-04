@@ -80,20 +80,20 @@ $agents = Task\Prompt::agents($chrome);
 echo in_array("fx-prompt-ada", $agents["names"], true) ? "ada" : "no ada", " ", in_array("fx-prompt-bea", $agents["names"], true) ? "bea" : "no bea", " ", in_array("fx-prompt-cam", $agents["names"], true) ? "cam" : "no cam", "\n";
 echo $agents["current"] === $agents["names"][0] ? "first is the default" : "another is the default", "\n";
 ---
-/f/internal
+/f
 /f/fx-prompt-malta
 /f/fx-prompt-malta/vhosts/www
 /f/fx-prompt-malta/docs
 []
-[internal] [] [] [internal] /f/internal
-[internal] [] [] [internal] /f/internal
-[internal] [] [] [internal] /f/internal
+[internal] [] [] [Instance] /f
+[internal] [] [] [Instance] /f
+[internal] [] [] [Instance] /f
 [fx-prompt-malta] [] [] [fx-prompt-malta] /f/fx-prompt-malta
 [fx-prompt-malta] [vhosts] [] [fx-prompt-malta/vhosts] /f/fx-prompt-malta/vhosts
-[fx-prompt-gone] [deploy] [] [fx-prompt-gone/deploy] /f/internal
+[fx-prompt-gone] [deploy] [] [fx-prompt-gone/deploy] /f
 [fx-prompt-malta] [vhosts] [06gp9t19] [run 06gp…] /runs/06gp9t19
 06gp… 06gp []
 [fx-prompt-malta] [] [] [fx-prompt-malta] /f/fx-prompt-malta
-[internal] [] [] [internal] /f/internal
+[internal] [] [] [Instance] /f
 ada bea no cam
 first is the default

@@ -30,7 +30,8 @@ $picker = $chrome->spaces();
 
 echo $picker["here"], " ", $picker["current"], " ", $picker["selected"]["title"], "\n";
 
-// One workspace holds a project: the picker is the default and has no switch.
+// One workspace holds a project: the picker offers the root and that one
+// workspace, with no page of its own selected.
 Task\Host::$folders = [Task\Fixture::folder("fx-wp-beta/tool")];
 
 $chrome = new Task\Chrome;
@@ -38,9 +39,9 @@ $picker = $chrome->spaces();
 
 echo count($picker["spaces"]), " ", $picker["current"], " ", var_export($picker["multiple"], true), "\n";
 ---
-internal  true
-internal Internal 1 project, 1 folder /w/internal
+  true
+ Instance 1 project, 1 folder /
 fx-wp-alpha Alpha 2 projects, 1 folder /w/fx-wp-alpha
 fx-wp-beta fx-wp-beta 1 project, 0 folders /w/fx-wp-beta
 fx-wp-alpha fx-wp-alpha Alpha
-1 fx-wp-beta false
+2  true

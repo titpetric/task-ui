@@ -16,8 +16,8 @@ namespace Task;
 // an alias and leaves the import behind, so a file writes what the formatter
 // would leave.
 class StepSpace {
-	/** TITLE is what the picker shows for the default workspace with no title of its own. */
-	const TITLE = "Internal";
+	/** TITLE is what the picker shows for the root workspace with no title of its own. */
+	const TITLE = Setup::INSTANCE;
 
 	/** ROOT is what a picker shows for the root of a workspace. */
 	const ROOT = "the root";

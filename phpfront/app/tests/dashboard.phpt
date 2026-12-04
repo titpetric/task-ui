@@ -116,7 +116,7 @@ $live = $mod->processes($chrome);
 echo $live["count"], " ", $live["rows"][0]["pid"], " ", $live["rows"][0]["state"], " ", $live["rows"][0]["memory"], " ", $live["rows"][0]["href"], "\n";
 Task\Host::$processes = [];
 ---
-build|/f/internal/fx-dash/build|fx-dash|2.5s|fx-dash-ann
+build|/f/fx-dash/build|fx-dash|2.5s|fx-dash-ann
 test|/f/atlas/src/app/test|src/app|1.0s|fx-dash-ann
 @fx-dash-ann|/threads/fx-dash-note-1||0.0s|fx-dash-ann
 @fx-dash-ann|||0.0s|fx-dash-ann

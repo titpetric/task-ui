@@ -158,6 +158,34 @@ func TestSetupThroughHTTP(t *testing.T) {
 	home.Body.Close()
 	assert.Equal(t, http.StatusOK, home.StatusCode)
 
+	// The root's pages carry no prefix, and the paths the root had are gone:
+	// a page that moved answers 404 and no redirect stands in for it.
+	for _, test := range []struct {
+		path string
+		want int
+	}{
+		{path: "/threads", want: http.StatusOK},
+		{path: "/inventory", want: http.StatusOK},
+		{path: "/workflows", want: http.StatusOK},
+		{path: "/artifacts", want: http.StatusOK},
+		{path: "/schedules", want: http.StatusOK},
+		{path: "/f", want: http.StatusOK},
+		{path: "/w/internal/threads", want: http.StatusNotFound},
+		{path: "/f/internal", want: http.StatusNotFound},
+	} {
+		request, err = http.NewRequest(http.MethodGet, server.URL+test.path, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		request.AddCookie(second)
+		page, err := client.Do(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		page.Body.Close()
+		assert.Equal(t, test.want, page.StatusCode, test.path)
+	}
+
 	answer = post("/login", url.Values{"username": {"admin"}, "password": {"admin"}, "back": {"/"}}, nil)
 	assert.Equal(t, http.StatusSeeOther, answer.StatusCode)
 	assert.Contains(t, answer.Header.Get("Location"), "/login?error=credentials")

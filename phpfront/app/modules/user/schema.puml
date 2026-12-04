@@ -5,30 +5,20 @@ hide empty members
 skinparam linetype ortho
 skinparam shadowing false
 skinparam backgroundColor transparent
-entity "note" {
+entity "comment" {
   * id : text
-  + channel : TEXT
-  + parent_id : text
+  + thread_id : text
   + user_id : text
   + user_name : text
   + body : text
   + mentions : text
+  + spoken : text
+  + audio_path : text
   + state : TEXT
   + run_id : text
-  + created_at : timestamp
-  + updated_at : timestamp
-  + about_run_id : text
-  + about_workflow_run_id : text
   + agent : text
-  + area : text
   + edited_at : timestamp
-  + fork_of : text
-  + origin : text
-  + deleted_at : timestamp
-  + audio_path : text
-  + spoken : text
-  + workspace_id : text
-  + dir : text
+  + created_at : timestamp
 }
 
 entity "permission_policy" {
@@ -67,6 +57,29 @@ entity "run" {
   + parent_id : text
   + parent_kind : text
   + claude_session : text
+}
+
+entity "thread" {
+  * id : text
+  + workspace_id : text
+  + project_id : text
+  + folder : text
+  + kind : TEXT
+  + title : text
+  + user_id : text
+  + user_name : text
+  + agent : text
+  + state : TEXT
+  + run_id : text
+  + about_run_id : text
+  + about_workflow_run_id : text
+  + origin : text
+  + area : text
+  + fork_of : text
+  + report_markdown : text
+  + deleted_at : timestamp
+  + created_at : timestamp
+  + updated_at : timestamp
 }
 
 entity "user" {
@@ -159,10 +172,13 @@ entity "workspace" {
   + sort : integer
 }
 
-note }o--|| user : user_id
-note }o--|| run : run_id
-note }o--|| workspace : workspace_id
+comment }o--|| thread : thread_id
+comment }o--|| user : user_id
+comment }o--|| run : run_id
 run }o--|| user : user_id
+thread }o--|| workspace : workspace_id
+thread }o--|| user : user_id
+thread }o--|| run : run_id
 user_auth_token }o--|| user : user_id
 user_setting }o--|| user : user_id
 user_sidebar }o--|| user : user_id

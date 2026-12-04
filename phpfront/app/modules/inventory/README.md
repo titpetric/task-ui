@@ -15,12 +15,36 @@ The reader's hosts permission goes into that call, because it is what makes task
 | Method | Path | Answered by |
 |--------|------|-------------|
 | `GET` | `/w/{workspace}/inventory/hosts/{name}` | [`mod_host.php`](mod_host.php) |
+| `GET` | `/inventory/hosts/{name}` | [`mod_host.php`](mod_host.php) |
 | `POST` | `/w/{workspace}/inventory/hosts` | [`mod_host_add.php`](mod_host_add.php) |
+| `POST` | `/inventory/hosts` | [`mod_host_add.php`](mod_host_add.php) |
 | `POST` | `/w/{workspace}/inventory/hosts/{id}/delete` | [`mod_host_drop.php`](mod_host_drop.php) |
+| `POST` | `/inventory/hosts/{id}/delete` | [`mod_host_drop.php`](mod_host_drop.php) |
 | `GET` | `/w/{workspace}/inventory/hosts/new` | [`mod_host_new.php`](mod_host_new.php) |
+| `GET` | `/inventory/hosts/new` | [`mod_host_new.php`](mod_host_new.php) |
 | `GET` | `/w/{workspace}/inventory` | [`mod_inventory.php`](mod_inventory.php) |
+| `GET` | `/inventory` | [`mod_inventory.php`](mod_inventory.php) |
 ## The data model
 
+### `comment`
+
+Comment
+
+| Column | Type | Key |
+|--------|------|-----|
+| `id` | `text` | primary |
+| `thread_id` | `text` | indexed |
+| `user_id` | `text` | indexed |
+| `user_name` | `text` |  |
+| `body` | `text` |  |
+| `mentions` | `text` |  |
+| `spoken` | `text` |  |
+| `audio_path` | `text` | indexed |
+| `state` | `TEXT` |  |
+| `run_id` | `text` | indexed |
+| `agent` | `text` |  |
+| `edited_at` | `timestamp` |  |
+| `created_at` | `timestamp` |  |
 ### `host`
 
 Host
@@ -34,35 +58,6 @@ Host
 | `login` | `text` |  |
 | `added_by` | `text` |  |
 | `created_at` | `timestamp` |  |
-### `note`
-
-Note
-
-| Column | Type | Key |
-|--------|------|-----|
-| `id` | `text` | primary |
-| `channel` | `TEXT` | indexed |
-| `parent_id` | `text` | indexed |
-| `user_id` | `text` | indexed |
-| `user_name` | `text` |  |
-| `body` | `text` |  |
-| `mentions` | `text` |  |
-| `state` | `TEXT` | indexed |
-| `run_id` | `text` | indexed |
-| `created_at` | `timestamp` |  |
-| `updated_at` | `timestamp` |  |
-| `about_run_id` | `text` | indexed |
-| `about_workflow_run_id` | `text` | indexed |
-| `agent` | `text` | indexed |
-| `area` | `text` |  |
-| `edited_at` | `timestamp` |  |
-| `fork_of` | `text` |  |
-| `origin` | `text` | indexed |
-| `deleted_at` | `timestamp` | indexed |
-| `audio_path` | `text` |  |
-| `spoken` | `text` |  |
-| `workspace_id` | `text` | indexed |
-| `dir` | `text` | indexed |
 ### `run`
 
 Run
@@ -95,6 +90,32 @@ Run
 | `parent_id` | `text` | indexed |
 | `parent_kind` | `text` |  |
 | `claude_session` | `text` |  |
+### `thread`
+
+Thread
+
+| Column | Type | Key |
+|--------|------|-----|
+| `id` | `text` | primary |
+| `workspace_id` | `text` | indexed |
+| `project_id` | `text` | indexed |
+| `folder` | `text` | indexed |
+| `kind` | `TEXT` |  |
+| `title` | `text` |  |
+| `user_id` | `text` | indexed |
+| `user_name` | `text` |  |
+| `agent` | `text` |  |
+| `state` | `TEXT` | indexed |
+| `run_id` | `text` | indexed |
+| `about_run_id` | `text` | indexed |
+| `about_workflow_run_id` | `text` | indexed |
+| `origin` | `text` | indexed |
+| `area` | `text` |  |
+| `fork_of` | `text` |  |
+| `report_markdown` | `text` |  |
+| `deleted_at` | `timestamp` | indexed |
+| `created_at` | `timestamp` |  |
+| `updated_at` | `timestamp` |  |
 ### `user`
 
 User

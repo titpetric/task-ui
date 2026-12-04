@@ -32,35 +32,25 @@ Artifact
 | `created_at` | `timestamp` |  |
 | `commit_id` | `text` | indexed |
 | `user_name` | `text` |  |
-### `note`
+### `comment`
 
-Note
+Comment
 
 | Column | Type | Key |
 |--------|------|-----|
 | `id` | `text` | primary |
-| `channel` | `TEXT` | indexed |
-| `parent_id` | `text` | indexed |
+| `thread_id` | `text` | indexed |
 | `user_id` | `text` | indexed |
 | `user_name` | `text` |  |
 | `body` | `text` |  |
 | `mentions` | `text` |  |
-| `state` | `TEXT` | indexed |
-| `run_id` | `text` | indexed |
-| `created_at` | `timestamp` |  |
-| `updated_at` | `timestamp` |  |
-| `about_run_id` | `text` | indexed |
-| `about_workflow_run_id` | `text` | indexed |
-| `agent` | `text` | indexed |
-| `area` | `text` |  |
-| `edited_at` | `timestamp` |  |
-| `fork_of` | `text` |  |
-| `origin` | `text` | indexed |
-| `deleted_at` | `timestamp` | indexed |
-| `audio_path` | `text` |  |
 | `spoken` | `text` |  |
-| `workspace_id` | `text` | indexed |
-| `dir` | `text` | indexed |
+| `audio_path` | `text` | indexed |
+| `state` | `TEXT` |  |
+| `run_id` | `text` | indexed |
+| `agent` | `text` |  |
+| `edited_at` | `timestamp` |  |
+| `created_at` | `timestamp` |  |
 ### `run`
 
 Run
@@ -102,6 +92,43 @@ Run Summary
 | `run_id` | `text` | primary |
 | `summary` | `text` |  |
 | `user_name` | `text` |  |
+| `created_at` | `timestamp` |  |
+### `thread`
+
+Thread
+
+| Column | Type | Key |
+|--------|------|-----|
+| `id` | `text` | primary |
+| `workspace_id` | `text` | indexed |
+| `project_id` | `text` | indexed |
+| `folder` | `text` | indexed |
+| `kind` | `TEXT` |  |
+| `title` | `text` |  |
+| `user_id` | `text` | indexed |
+| `user_name` | `text` |  |
+| `agent` | `text` |  |
+| `state` | `TEXT` | indexed |
+| `run_id` | `text` | indexed |
+| `about_run_id` | `text` | indexed |
+| `about_workflow_run_id` | `text` | indexed |
+| `origin` | `text` | indexed |
+| `area` | `text` |  |
+| `fork_of` | `text` |  |
+| `report_markdown` | `text` |  |
+| `deleted_at` | `timestamp` | indexed |
+| `created_at` | `timestamp` |  |
+| `updated_at` | `timestamp` |  |
+### `thread_artifact`
+
+Thread Artifact
+
+| Column | Type | Key |
+|--------|------|-----|
+| `thread_id` | `text` | primary |
+| `comment_id` | `text` | indexed |
+| `path` | `text` | primary |
+| `kind` | `text` |  |
 | `created_at` | `timestamp` |  |
 ### `user`
 

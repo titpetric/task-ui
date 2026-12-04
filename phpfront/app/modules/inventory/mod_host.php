@@ -1,6 +1,7 @@
 <?php
 
 // @route GET /w/{workspace}/inventory/hosts/{name}
+// @route GET /inventory/hosts/{name}
 
 require "ext/autoload.php";
 

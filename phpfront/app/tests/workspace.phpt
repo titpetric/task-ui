@@ -89,11 +89,11 @@ fx-ws-charlie,fx-ws-delta,fx-ws-bravo,fx-ws-alpha
 true false
 {"fx-ws-alpha":3,"fx-ws-bravo":2,"fx-ws-charlie":0,"fx-ws-delta":1}
 {}
-/f/internal
+/f
 /f/fx-ws-alpha
 /f/fx-ws-alpha/deploy
-/f/internal/fx-ws-elsewhere
+/f/fx-ws-elsewhere
 /f/fx-ws-alpha
 /f/fx-ws-alpha/docker
-/f/internal/fx-ws-elsewhere/docker
+/f/fx-ws-elsewhere/docker
 fx-ws-alpha fx-ws-alpha/docker

@@ -1,6 +1,7 @@
 <?php
 
 // @route GET /w/{workspace}/settings/projects/{rest...}
+// @route GET /settings/workspaces/projects/{rest...}
 
 require "ext/autoload.php";
 
@@ -76,8 +77,9 @@ class mod_project_edit implements Module {
 		$space = Task\WorkspaceNav::asked();
 		$id = self::id($space, self::asked());
 		$found = self::held($chrome->all(), $id);
+		$want = $space === "" ? Task\Route::INTERNAL : $space;
 
-		if ($id === "" || Task\Project::workspace($id, $chrome->workspaces()) !== $space) {
+		if ($id === "" || Task\Project::workspace($id, $chrome->workspaces()) !== $want) {
 			$view->missing(Task\Project::says($id));
 
 			return;
@@ -124,7 +126,7 @@ class mod_project_edit implements Module {
 			return "";
 		}
 
-		return $space === Task\Route::INTERNAL ? $rest : $space . "/" . $rest;
+		return $space === "" || $space === Task\Route::INTERNAL ? $rest : $space . "/" . $rest;
 	}
 
 	/** head is the page head: the heading and the lead. */
@@ -146,10 +148,16 @@ class mod_project_edit implements Module {
 	 */
 	static function asked() {
 		$path = Task\Route::unscoped("/" . Task\Route::path());
-		$under = Task\Project::SETTINGS . "/";
-		$rest = substr($path, strlen($under));
 
-		return trim($rest, "/");
+		foreach ([Task\Project::SETTINGS . "/", "/settings/workspaces/projects/"] as $under) {
+			if (strpos($path, $under) !== 0) {
+				continue;
+			}
+
+			return trim(substr($path, strlen($under)), "/");
+		}
+
+		return "";
 	}
 
 	/**

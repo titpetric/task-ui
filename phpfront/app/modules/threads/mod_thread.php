@@ -1,6 +1,7 @@
 <?php
 
 // @route GET /w/{workspace}/threads/{id}
+// @route GET /threads/{id}
 
 require "ext/autoload.php";
 
@@ -67,8 +68,11 @@ class mod_thread implements Module {
 		$store = new Task\Threads\Notes;
 		$note = $store->get(Task\Route::param("id"));
 		$pane = Task\Route::input("pane") === "1";
+		$workspace = $nav->id($folder);
 
-		if ($note === null || $note->getParentId() !== "" || (!Task\Note::isChat($note) && $note->getWorkspaceId() !== $nav->id($folder))) {
+		// The root's page lists every thread, and its notes are any of them; a
+		// workspace's page lists its own alone.
+		if ($note === null || $note->getParentId() !== "" || ($workspace !== "" && !Task\Note::isChat($note) && $note->getWorkspaceId() !== $workspace)) {
 			$this->problem($view, $pane, Task\Threads\Conversation::MISSING);
 
 			return;

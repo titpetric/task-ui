@@ -242,7 +242,7 @@ class mod_dashboard implements Module {
 
 			$out[] = [
 				"id" => $space,
-				"title" => isset($titles[$space]) && $titles[$space] !== "" ? $titles[$space] : Task\Route::crumbName($space),
+				"title" => $space === Task\Route::INTERNAL ? Task\Setup::INSTANCE : (isset($titles[$space]) && $titles[$space] !== "" ? $titles[$space] : Task\Route::crumbName($space)),
 				"icon" => $space === Task\Route::INTERNAL ? "terminal" : "folder",
 				"href" => Task\Route::href(Task\Route::folderHref($space, $named)),
 				"stats" => self::badge($sums[$space] ?? null),

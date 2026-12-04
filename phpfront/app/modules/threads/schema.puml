@@ -5,6 +5,35 @@ hide empty members
 skinparam linetype ortho
 skinparam shadowing false
 skinparam backgroundColor transparent
+entity "comment" {
+  * id : text
+  + thread_id : text
+  + user_id : text
+  + user_name : text
+  + body : text
+  + mentions : text
+  + spoken : text
+  + audio_path : text
+  + state : TEXT
+  + run_id : text
+  + agent : text
+  + edited_at : timestamp
+  + created_at : timestamp
+}
+
+entity "comment_event" {
+  * id : text
+  + comment_id : text
+  + run_id : text
+  + question_id : text
+  + seq : integer
+  + kind : TEXT
+  + tool_id : text
+  + body : text
+  + data : text
+  + created_at : timestamp
+}
+
 entity "live_session" {
   * thread_id : text
   + user_id : text
@@ -36,53 +65,6 @@ entity "live_turn" {
   + answered_at : timestamp
 }
 
-entity "note" {
-  * id : text
-  + channel : TEXT
-  + parent_id : text
-  + user_id : text
-  + user_name : text
-  + body : text
-  + mentions : text
-  + state : TEXT
-  + run_id : text
-  + created_at : timestamp
-  + updated_at : timestamp
-  + about_run_id : text
-  + about_workflow_run_id : text
-  + agent : text
-  + area : text
-  + edited_at : timestamp
-  + fork_of : text
-  + origin : text
-  + deleted_at : timestamp
-  + audio_path : text
-  + spoken : text
-  + workspace_id : text
-  + dir : text
-}
-
-entity "note_event" {
-  * id : text
-  + note_id : text
-  + run_id : text
-  + question_id : text
-  + seq : integer
-  + kind : TEXT
-  + tool_id : text
-  + body : text
-  + data : text
-  + created_at : timestamp
-}
-
-entity "note_participant" {
-  * note_id : text
-  * user_id : text
-  + user_name : text
-  + last_read_at : timestamp
-  + created_at : timestamp
-}
-
 entity "run" {
   * id : text
   + folder : text
@@ -112,6 +94,45 @@ entity "run" {
   + claude_session : text
 }
 
+entity "thread" {
+  * id : text
+  + workspace_id : text
+  + project_id : text
+  + folder : text
+  + kind : TEXT
+  + title : text
+  + user_id : text
+  + user_name : text
+  + agent : text
+  + state : TEXT
+  + run_id : text
+  + about_run_id : text
+  + about_workflow_run_id : text
+  + origin : text
+  + area : text
+  + fork_of : text
+  + report_markdown : text
+  + deleted_at : timestamp
+  + created_at : timestamp
+  + updated_at : timestamp
+}
+
+entity "thread_artifact" {
+  * thread_id : text
+  + comment_id : text
+  * path : text
+  + kind : text
+  + created_at : timestamp
+}
+
+entity "thread_participant" {
+  * thread_id : text
+  * user_id : text
+  + user_name : text
+  + last_read_at : timestamp
+  + created_at : timestamp
+}
+
 entity "user" {
   * id : text
   + name : text
@@ -124,13 +145,20 @@ entity "user" {
   + agent_reply : boolean
 }
 
+comment }o--|| thread : thread_id
+comment }o--|| user : user_id
+comment }o--|| run : run_id
+comment_event }o--|| comment : comment_id
+comment_event }o--|| run : run_id
+live_session }o--|| thread : thread_id
 live_session }o--|| user : user_id
+live_turn }o--|| thread : thread_id
 live_turn }o--|| user : user_id
-note }o--|| user : user_id
-note }o--|| run : run_id
-note_event }o--|| note : note_id
-note_event }o--|| run : run_id
-note_participant }o--|| note : note_id
-note_participant }o--|| user : user_id
 run }o--|| user : user_id
+thread }o--|| user : user_id
+thread }o--|| run : run_id
+thread_artifact }o--|| thread : thread_id
+thread_artifact }o--|| comment : comment_id
+thread_participant }o--|| thread : thread_id
+thread_participant }o--|| user : user_id
 @enduml

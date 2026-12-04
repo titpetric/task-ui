@@ -1,10 +1,10 @@
 # Threads
 
-Every prompt is a thread. A question from a folder's **Prompt** box, a run's page, a workflow step or `ask_prompt` starts one, and the page at `/w/<workspace>/threads/<id>` holds the question, what Claude did and its answer.
+Every prompt is a thread. A question from a folder's **Prompt** box, a run's page, a workflow step or `ask_prompt` starts one, and the page at `/threads/<id>`, or `/w/<workspace>/threads/<id>` in a named workspace, holds the question, what Claude did and its answer.
 
 ## Asking
 
-The Threads page is a list and a conversation side by side: the threads the reader may see down the leading side, the selected thread on the other. A row opens `/w/<workspace>/threads/<id>` without leaving the page, and the address follows, so Back returns to the box that starts a thread.
+The Threads page is a list and a conversation side by side: the threads the reader may see down the leading side, the selected thread on the other. A row opens `/threads/<id>`, or `/w/<workspace>/threads/<id>` in a named workspace, without leaving the page, and the address follows, so Back returns to the box that starts a thread.
 
 The page does not scroll: the header, the sidebar and the rail stay put, and the thread list and the conversation scroll in their own columns. A reader above the newest message gets a button back to it, above the box, which lists the talk again without a jump through the backlog.
 
@@ -30,9 +30,9 @@ The page follows the thread over Server-Sent Events at `/api/sse/thread/<id>`. E
 
 ## The list
 
-`/w/<workspace>/threads` lists every thread the reader may see, the working threads first and the rest newest first: board notes with `note/view`, prompts with `prompt/view` in a place the reader sees, and chats they are in. The search box narrows the list by words of the body, and **+ Filters** adds a place, a state and a user. Press `/` to reach the search box. A selected row is marked in the list, and **All threads** on a thread's own page returns to it. Recents and the dashboard show a working thread at the top with a pulsing marker, the number of replies and the context it read, and they do not also list its Claude run. A thread, a run or a workflow that is working now comes before the rest; the rest are ordered by the last time their row changed, not when they started.
+`/threads` lists every thread the reader may see at the root, and `/w/<workspace>/threads` one workspace's, the working threads first and the rest newest first: board notes with `note/view`, prompts with `prompt/view` in a place the reader sees, and chats they are in. The search box narrows the list by words of the body, and **+ Filters** adds a place, a state and a user. Press `/` to reach the search box. A selected row is marked in the list, and **All threads** on a thread's own page returns to it. Recents and the dashboard show a working thread at the top with a pulsing marker, the number of replies and the context it read, and they do not also list its Claude run. A thread, a run or a workflow that is working now comes before the rest; the rest are ordered by the last time their row changed, not when they started.
 
-`GET /w/<workspace>/threads?id=<id>` answers a redirect to `/w/<workspace>/threads/<id>`, so an old link and a stale history entry both land on the conversation.
+`GET /w/<workspace>/threads?id=<id>` answers a redirect to `/w/<workspace>/threads/<id>`, and `/threads?id=<id>` to `/threads/<id>`, so an old link and a stale history entry both land on the conversation.
 
 ## API
 

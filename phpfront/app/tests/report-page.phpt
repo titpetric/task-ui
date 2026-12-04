@@ -178,8 +178,8 @@ fx-doc-1
 fx-doc-1
 fx-doc-3
 fx-doc-2
-Run /runs/fx-doc-1, Job /f/internal/fx-doc/build
-Run /runs/fx-doc-1, Claude's run /runs/fx-doc-2, Job /f/internal/fx-doc/build
+Run /runs/fx-doc-1, Job /f/fx-doc/build
+Run /runs/fx-doc-1, Claude's run /runs/fx-doc-2, Job /f/fx-doc/build
 Run /runs/fx-doc-2
 Claude's summary of the run of <stamp> by fx-doc-ann, which ended ok; asked by claude, written just now.
 Claude's answer about the run of <stamp> by fx-doc-ann, which ended ok; asked by fx-doc-ann, written just now.
@@ -190,4 +190,4 @@ fx-doc / build report true [<p></p>]
 fx-doc / build false
 <p>why did this run end the way it did</p>
 <p>the cache was cold</p>
-Run /runs/fx-doc-1, Claude's run /runs/fx-doc-2, Job /f/internal/fx-doc/build
+Run /runs/fx-doc-1, Claude's run /runs/fx-doc-2, Job /f/fx-doc/build
