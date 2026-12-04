@@ -6360,6 +6360,11 @@
     return (days === 1 ? "1 day" : days + " days") + " ago";
   }
 
+  // userHTML is who ran it, as the template draws it: a mention after the place.
+  function userHTML(name) {
+    return name ? ' · <span class="mention">@' + escapeHTML(name) + "</span>" : "";
+  }
+
   // recentHTML draws one entry of the recents: a workflow run, a thread, or a run.
   function recentHTML(e) {
     if (e.thread) {
@@ -6369,7 +6374,7 @@
         escapeHTML("Open the thread: " + threadLabel(t) + ", " + t.user_name + ", " + (t.state || "a message")) + '">' +
         '<i class="dot ' + escapeHTML(dot) + '"></i>' +
         '<span class="what"><b>' + escapeHTML(threadLabel(t)) + '</b><small>' +
-        iconHTML(t.workspace_id ? "prompt" : "note") + escapeHTML(t.dir || "board") + '</small></span>' +
+        iconHTML(t.workspace_id ? "prompt" : "note") + escapeHTML(t.dir || "board") + userHTML(t.user_name) + '</small></span>' +
         (t.messages ? '<span class="badge" title="' + t.messages + ' replies">' + t.messages + "</span>" : "") +
         (t.tokens ? '<span class="recent-ctx" title="Context: ' + t.tokens + ' tokens">' + tokenLabel(t.tokens) + "</span>" : "") +
         (t.state === "working" ? '<i class="ic ic-pulse act live" title="Claude is working" aria-label="Working"></i>' : (t.state === "open" ? '<i class="ic ic-eye act" aria-hidden="true"></i>' : "")) +
@@ -6380,7 +6385,7 @@
       return '<a href="' + pageHref("/workflows/" + encodeURIComponent(f.workflow_id)) + '" class="recent flow" title="' +
         escapeHTML("Workflow " + f.name + ", " + f.user_name + ", " + f.state) + '">' +
         '<i class="dot ' + escapeHTML(f.state) + '"></i>' +
-        '<span class="what"><b>' + escapeHTML(f.name) + '</b><small>' + iconHTML("flow") + 'workflow</small></span>' +
+        '<span class="what"><b>' + escapeHTML(f.name) + '</b><small>' + iconHTML("flow") + 'workflow' + userHTML(f.user_name) + '</small></span>' +
         (f.state === "running" ? '<i class="ic ic-eye act" aria-hidden="true"></i>' : "") +
         avatarHTML(f.user_name) + "</a>";
     }
@@ -6389,7 +6394,7 @@
     return '<a href="' + mount() + "/runs/" + encodeURIComponent(r.id) + '" class="recent" title="' +
       escapeHTML("Open " + runTitle(r) + ", " + r.user_name + ", " + r.state) + '">' +
       '<i class="dot ' + escapeHTML(r.state) + '"></i>' +
-      '<span class="what"><b>' + escapeHTML(runLead(r)) + '</b><small>' + iconHTML(runIcon(r)) + escapeHTML(runTrail(r)) + '</small></span>' +
+      '<span class="what"><b>' + escapeHTML(runLead(r)) + '</b><small>' + iconHTML(runIcon(r)) + escapeHTML(runTrail(r)) + userHTML(r.user_name) + '</small></span>' +
       (e.children ? '<span class="badge" title="Runs it started">' + e.children + "</span>" : "") +
       (running ? '<i class="ic ic-' + (r.can_run ? "play" : "eye") + ' act" aria-hidden="true"></i>' : "") +
       avatarHTML(r.user_name) + "</a>";
