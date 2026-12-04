@@ -63,7 +63,7 @@ func (h *host) ReachAs(_ context.Context, address, user string) string {
 	return "debian@" + address
 }
 
-func (h *host) HostFacts(_ context.Context, name string, hosts bool) phpfront.HostFacts {
+func (h *host) HostFacts(_ context.Context, name string, hosts bool, held map[string]string) phpfront.HostFacts {
 	if name != "web1" {
 		return phpfront.HostFacts{}
 	}

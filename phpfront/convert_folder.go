@@ -63,16 +63,12 @@ func groups(found []Group) *model.Array {
 	return out
 }
 
-// where is the folder a row's jobs run as as a PHP array. The keys are the
-// ones Task\Folders::allows reads of a folder, so a row's gate is the folder's
-// gate and not a second rule.
+// where is the folder a row's jobs run as, keyed the way Task\Folders::allows reads it.
 func where(found Where) *model.Array {
 	return phpMap("id", found.ID, "rel", found.Rel, "allow", texts(found.Allow), "hours", found.Hours)
 }
 
-// targets is the jobs of one row of the Jobs table as a PHP array: what a
-// button says, what it starts and what gates it, and none of the detail only
-// the job's own page draws.
+// targets is the jobs of one row of the Jobs table, with the edges the graph draws.
 func targets(found []Job) *model.Array {
 	out := model.NewArraySize(len(found))
 	for _, j := range found {
@@ -90,6 +86,9 @@ func targets(found []Job) *model.Array {
 			"shell", j.Shell,
 			"host", j.Host,
 			"allow", texts(j.Allow),
+			"depends", depends(j.Depends),
+			"invokes", depends(j.Invokes),
+			"steps", texts(j.Steps),
 			"confirm", j.Confirm,
 		))
 	}

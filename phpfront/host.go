@@ -131,10 +131,8 @@ type Host interface {
 	Reach(ctx context.Context, address string) string
 	ReachAs(ctx context.Context, address, user string) string
 
-	// HostFacts is one host of the inventory in full: its containers as
-	// Beszel and docker ps report them together, its durable filesystems,
-	// and the records its charts draw.
-	HostFacts(ctx context.Context, name string, hosts bool) HostFacts
+	// HostFacts is one host of the inventory in full, held as the address its stored row names where the hub reports none.
+	HostFacts(ctx context.Context, name string, hosts bool, held map[string]string) HostFacts
 
 	// Reachable is the hosts a command can be run on: the ones Beszel
 	// monitors that task-ui has an ssh login to, largest capacity first.

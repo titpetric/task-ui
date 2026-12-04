@@ -218,7 +218,7 @@ func TestFrontHost_Inventory(t *testing.T) {
 	host := &FrontHost{}
 	assert.True(t, host.Inventory(context.Background(), true, nil).Off)
 
-	facts := host.HostFacts(context.Background(), "web1", true)
+	facts := host.HostFacts(context.Background(), "web1", true, nil)
 	assert.False(t, facts.Found)
 	assert.Equal(t, beszel.ErrOff.Error(), facts.Error)
 }

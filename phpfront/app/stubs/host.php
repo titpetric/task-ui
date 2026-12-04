@@ -497,7 +497,7 @@ class Host {
 	 * `samples` its charts draw. `found` is false where Beszel monitors no
 	 * such host.
 	 */
-	static function host($name, $hosts) {
+	static function host($name, $hosts, $held = []) {
 		if (isset(self::$hosts[$name])) {
 			return self::$hosts[$name];
 		}

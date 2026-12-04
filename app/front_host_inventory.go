@@ -113,7 +113,7 @@ func (h *FrontHost) ReachAs(ctx context.Context, address, user string) string {
 // HostFacts is one host of the inventory in full, the expanded row of its
 // line: its containers as Beszel and docker ps report them together, its
 // durable filesystems, and the records its charts draw.
-func (h *FrontHost) HostFacts(ctx context.Context, name string, hosts bool) phpfront.HostFacts {
+func (h *FrontHost) HostFacts(ctx context.Context, name string, hosts bool, held map[string]string) phpfront.HostFacts {
 	if h.Hosts == nil {
 		return phpfront.HostFacts{Error: beszel.ErrOff.Error()}
 	}
@@ -125,6 +125,16 @@ func (h *FrontHost) HostFacts(ctx context.Context, name string, hosts bool) phpf
 	for i := range systems {
 		if systems[i].Name == name {
 			found = &systems[i]
+		}
+	}
+	// A held host the hub stopped reporting is still a host of the inventory,
+	// so its page draws from the stored address.
+	if found == nil {
+		for address, heldName := range held {
+			if heldName == name || address == name {
+				found = &beszel.System{Name: name, Host: address}
+				break
+			}
 		}
 	}
 	if found == nil {

@@ -372,11 +372,11 @@ func Bind(rt *runner.Runtime, opts Options, static *assets.Tree) {
 		}
 		return opts.Host.ReachAs(ctx, address, user), nil
 	})
-	rt.RegisterFunc(HostClass+"::host", func(ctx context.Context, name string, hosts bool) (*model.Array, error) {
+	rt.RegisterFunc(HostClass+"::host", func(ctx context.Context, name string, hosts bool, held any) (*model.Array, error) {
 		if opts.Host == nil {
 			return facts(HostFacts{}), nil
 		}
-		return facts(opts.Host.HostFacts(ctx, name, hosts)), nil
+		return facts(opts.Host.HostFacts(ctx, name, hosts, pairs(held))), nil
 	})
 	rt.RegisterFunc(HostClass+"::reachable", func(ctx context.Context) ([]string, error) {
 		if opts.Host == nil {

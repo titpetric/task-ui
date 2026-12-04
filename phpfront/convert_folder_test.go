@@ -75,6 +75,8 @@ func TestGroups(t *testing.T) {
 			Description: "build the image", Key: "infra/build",
 			Interactive: true, TakesArgs: true, ArgsCommand: "task build --",
 			Allow: []string{"ann"}, Confirm: "this rebuilds from scratch",
+			Depends: []Depends{{Text: "setup", Found: true, ID: "setup", Name: "setup"}},
+			Invokes: []Depends{{Text: "test:introspection", Found: true, ID: "test:introspection", Name: "test:introspection"}},
 		}},
 	}, {
 		Kind:  "task",
@@ -101,6 +103,10 @@ func TestGroups(t *testing.T) {
 	assert.Equal(t, "task build --", text(t, job, "args_command"))
 	assert.Equal(t, "this rebuilds from scratch", text(t, job, "confirm"))
 	assert.Equal(t, 1, list(t, job, "allow").Len())
+
+	// The graph draws the edges, so a row of the table carries them too.
+	assert.Equal(t, "setup", text(t, at(t, list(t, job, "depends"), 0), "text"))
+	assert.Equal(t, "test:introspection", text(t, at(t, list(t, job, "invokes"), 0), "text"))
 
 	// A source with no targets is a row that says so and lists nothing, not
 	// a row left out: the page states what it read.

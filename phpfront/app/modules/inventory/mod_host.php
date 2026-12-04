@@ -64,7 +64,14 @@ class mod_host implements Module {
 		}
 
 		$name = Task\Route::param("name");
-		$facts = Task\Host::host($name, $hosts);
+		$store = new Task\Inventory\Hosts(Task\DB::writer());
+		$held = [];
+
+		foreach ($store->all() as $row) {
+			$held[(string)$row->address] = (string)$row->name;
+		}
+
+		$facts = Task\Host::host($name, $hosts, $held);
 
 		if ($facts["error"] !== "") {
 			$view->missing($facts["error"]);
