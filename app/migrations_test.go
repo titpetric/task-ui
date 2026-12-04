@@ -165,4 +165,3 @@ func TestMigrationsCoverEveryOwner(t *testing.T) {
 		assert.Contains(t, string(data), "CREATE TABLE IF NOT EXISTS", name)
 	}
 }
-

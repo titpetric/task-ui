@@ -17,16 +17,16 @@ import (
 
 // liveProcess is one thread's Claude process and the turn it answers.
 type liveProcess struct {
-	threadID string
-	root     *model.Note
-	userID   string
-	userName string
-	session  string
-	folder   string
-	dir      string
-	cmd      interface{ Wait() error }
-	stdin    io.WriteCloser
-	cleanup  func()
+	threadID  string
+	root      *model.Note
+	userID    string
+	userName  string
+	session   string
+	folder    string
+	dir       string
+	cmd       interface{ Wait() error }
+	stdin     io.WriteCloser
+	cleanup   func()
 	wake      chan struct{}
 	done      chan struct{}
 	stopOnce  sync.Once
@@ -439,4 +439,3 @@ func (p *liveProcess) shutdown() {
 		}
 	}
 }
-
