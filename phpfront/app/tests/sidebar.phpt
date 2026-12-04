@@ -136,6 +136,28 @@ foreach ($real as $module) {
 }
 
 echo count($real), " ", $shown, " ", $real[0]->getSideBarHref(), "\n";
+
+// The instance settings row is the index's alone: a workspace page carries
+// the settings of its workspace, and the index keeps the instance's own.
+$instance = new Task\Sidebar(null, [mod("taskui/settings", "Settings", "settings", "/settings", true, "settings")], "", "fx-sb-ws");
+$links = [];
+
+foreach ($instance->items($keeper, "/w/fx-sb-ws/workflows") as $item) {
+	$links[$item["title"]] = $item["href"];
+}
+
+echo $links["Settings"], "\n";
+
+foreach ($instance->items($keeper, "/") as $item) {
+	$links[$item["title"]] = $item["href"];
+}
+
+echo $links["Settings"], "\n";
+
+// Observability is the instance's: the inventory row is the index's alone.
+$observability = new Task\Sidebar(null, [mod("taskui/inventory", "Inventory", "server", "/inventory", true, "")], "", "fx-sb-ws");
+
+echo count($observability->items($keeper, "/w/fx-sb-ws/workflows")), " ", count($observability->items($keeper, "/")), "\n";
 ---
 Open=/development/fx-sb/open,Runs=/development/fx-sb/runs,A module=/m/titpetric/fx-sb,New=/development/fx-sb/new
 Open=/development/fx-sb/open,Runs=/development/fx-sb/runs,Settings=/development/fx-sb/settings,A module=/m/titpetric/fx-sb,New=/development/fx-sb/new
@@ -153,3 +175,6 @@ false false true
 play note-o script box
 module A module NULL
 10 8 /artifacts
+/development/w/fx-sb-ws/settings
+/development/settings
+0 1

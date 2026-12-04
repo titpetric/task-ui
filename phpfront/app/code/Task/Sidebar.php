@@ -29,11 +29,15 @@ class Sidebar {
 	/** user is whose order the block reads, "" for the instance's own. */
 	var $user;
 
-	function __construct($db = null, $modules = null, $user = "") {
+	/** workspace is the folder the page is in, which a settings link is scoped by. */
+	var $workspace;
+
+	function __construct($db = null, $modules = null, $user = "", $workspace = "") {
 		require_once dirname(__DIR__) . "/modules.php";
 
 		$this->store = new Settings\Sidebars($db);
 		$this->modules = $modules === null ? task_modules() : $modules;
+		$this->workspace = $workspace;
 		$this->user = $user;
 	}
 
@@ -70,9 +74,28 @@ class Sidebar {
 				continue;
 			}
 
+			$link = $row["link"];
+			$base = Host::base();
+			$target = $link;
+
+			if ($base !== "" && strpos($target, $base) === 0) {
+				$target = substr($target, strlen($base));
+			}
+
+			// Observability is the instance's, so the index alone carries it.
+			if ($target === "/inventory" && $path !== "/") {
+				continue;
+			}
+
+			// The instance page is the index's alone: a workspace page carries
+			// the settings of its workspace, and a user page its own.
+			if ($target === "/settings" && $this->workspace !== "" && $path !== "/") {
+				$link = $base . "/w/" . $this->workspace . "/settings";
+			}
+
 			$out[] = [
 				"title" => $row["title"],
-				"href" => $row["link"],
+				"href" => $link,
 				"icon" => $row["icon"],
 				"active" => self::active($row["href"], $path),
 				"flows" => $row["href"] === "/workflows",

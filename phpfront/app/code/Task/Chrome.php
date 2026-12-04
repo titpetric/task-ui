@@ -49,9 +49,6 @@ class Chrome {
 	/** workspace is the folder the reader's pages are grouped by, null until read. */
 	var $workspace = null;
 
-	/** workspacesOnly draws the sidebar as the workspace choices alone, which only the dashboard sets. */
-	var $workspacesOnly = false;
-
 	/** catalogue, discovered and named are read once a request, by several readers each. */
 	var $catalogue = null;
 	var $discovered = null;
@@ -583,7 +580,8 @@ class Chrome {
 			return $this->anonymous($path);
 		}
 
-		$sidebar = new Sidebar($this->db, null, $this->user->getId());
+		$workspace = $this->workspace();
+		$sidebar = new Sidebar($this->db, null, $this->user->getId(), $workspace);
 
 		return [
 			"base" => Host::base(),
@@ -591,7 +589,7 @@ class Chrome {
 			"assets" => Host::assets(),
 			"assetVersion" => Host::assetVersion(),
 			"title" => $this->title,
-			"workspace" => $this->workspace(),
+			"workspace" => $workspace,
 			"path" => $path,
 			"crumbs" => $this->crumbs,
 			"notice" => $this->notice !== "" ? $this->notice : Route::input("notice"),
@@ -604,7 +602,6 @@ class Chrome {
 			"loginRequired" => Host::login(),
 			"settings" => Sidebar::settings($this->access),
 			"sidebar" => $sidebar->items($this->access, $path),
-			"workspacesOnly" => $this->workspacesOnly,
 			"folders" => $this->folderTree(),
 			"workspacePicker" => $this->spaces(),
 			"workflows" => $this->workflows(),

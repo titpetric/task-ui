@@ -39,13 +39,17 @@ class mod_dashboard implements Module {
 	function serve() {
 		$chrome = new Task\Chrome;
 		$chrome->rail = true;
-		$chrome->workspacesOnly = true;
 		$chrome->heading("Dashboard");
 		$view = new Task\View($this, $chrome);
+		$folder = $chrome->requireWorkspace($view);
 
-		if ($chrome->requireWorkspace($view) === null) {
+		if ($folder === null) {
 			return;
 		}
+
+		// The dashboard is the page of its workspace, so its sidebar marks the
+		// workspace's own row as the one being read, as /f/<workspace> does.
+		$chrome->at($folder);
 
 		$processes = $this->processes($chrome);
 
