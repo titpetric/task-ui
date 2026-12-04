@@ -70,10 +70,10 @@ class Project {
 	 */
 	static function settingsPath($space) {
 		if ($space === "" || $space === Route::INTERNAL) {
-			return "/settings/workspaces/projects";
+			return Workspace::PAGE;
 		}
 
-		return "/w/" . $space . self::SETTINGS;
+		return "/w/" . $space . "/settings";
 	}
 
 	/**
@@ -82,9 +82,12 @@ class Project {
 	 */
 	static function path($id, $workspaces) {
 		$space = self::workspace($id, $workspaces);
-		$rest = $space === Route::INTERNAL ? $id : substr($id, strlen($space) + 1);
 
-		return self::settingsPath($space) . "/" . $rest;
+		if ($space === Route::INTERNAL) {
+			return Workspace::PAGE . "/projects/" . $id;
+		}
+
+		return "/w/" . $space . self::SETTINGS . "/" . substr($id, strlen($space) + 1);
 	}
 
 	/** href is the whole link of a project's settings page. */
@@ -94,7 +97,11 @@ class Project {
 
 	/** newHref is the form that adds a project to a workspace. */
 	static function newHref($space) {
-		return Route::href(self::settingsPath($space) . "/new");
+		if ($space === "" || $space === Route::INTERNAL) {
+			return Route::href(Workspace::PAGE . "/projects/new");
+		}
+
+		return Route::href("/w/" . $space . self::SETTINGS . "/new");
 	}
 
 	/**

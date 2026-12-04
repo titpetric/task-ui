@@ -186,6 +186,24 @@ func TestSetupThroughHTTP(t *testing.T) {
 		assert.Equal(t, test.want, page.StatusCode, test.path)
 	}
 
+	// The root has no /w/ page: its projects are the Workspaces step's block,
+	// where Add project opens the root's form.
+	request, err = http.NewRequest(http.MethodGet, server.URL+"/settings/workspaces", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request.AddCookie(second)
+	page, err = client.Do(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err = io.ReadAll(page.Body)
+	page.Body.Close()
+	assert.NoError(t, err)
+	assert.Equal(t, http.StatusOK, page.StatusCode)
+	assert.Contains(t, string(body), "Root projects")
+	assert.Contains(t, string(body), "/settings/workspaces/projects/new")
+
 	answer = post("/login", url.Values{"username": {"admin"}, "password": {"admin"}, "back": {"/"}}, nil)
 	assert.Equal(t, http.StatusSeeOther, answer.StatusCode)
 	assert.Contains(t, answer.Header.Get("Location"), "/login?error=credentials")

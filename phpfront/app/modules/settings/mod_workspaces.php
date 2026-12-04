@@ -17,7 +17,7 @@ require "ext/autoload.php";
 // that posts a bundle; each gates the change again.
 class mod_workspaces implements Module {
 	/** LEAD is the sentence under the heading, as HTML: it names the directories. */
-	const LEAD = "Directories under the root, each with a home, the <code>HOME</code> of the workspace's runs and a checkout of its home repository when it has one, and its projects side by side under <code>src/</code>. The folder name is the projects' namespace. The root is the instance's own workspace and is not listed here.";
+	const LEAD = "The root is the instance's own workspace: its projects are listed above, and it is not a row here. Every other workspace is a directory under the root, each with a home, the <code>HOME</code> of the workspace's runs and a checkout of its home repository when it has one, and its projects side by side under <code>src/</code>. The folder name is the projects' namespace.";
 
 	/** BLOCKED is what the Secrets count says a delete waits for. */
 	const BLOCKED = "delete them before deleting the workspace";
@@ -65,11 +65,15 @@ class mod_workspaces implements Module {
 		$nested = Task\Workspace::nested($entries, $projects->folders(), $named);
 		$counts = Task\Workspace::counts($secrets->scopes(), $named);
 		$homes = Task\Workspace::homes($rows);
+		$inside = Task\Workspace::inside($entries, Task\Route::INTERNAL, $named);
+		$spaces = Task\Host::spaces($this->dirs($inside));
 		$instance = Task\Host::instance(false);
 		$steps = Task\Setup::steps($chrome, Task\Setup::WORKSPACES);
 		$admin = Task\User::admin($chrome->user);
 		$view->page([
 			"head" => $this->head($admin),
+			"projects" => $this->rootProjects($chrome, $inside),
+			"table" => Task\Project::table($chrome, $inside, $spaces, self::RELOAD, true),
 			"rows" => $this->rows($chrome, $rows, $nested, $counts, $homes, $named),
 			"root" => Task\Row::text($instance, "root"),
 			"imports" => $admin,
@@ -93,6 +97,41 @@ class mod_workspaces implements Module {
 		$head->buttons($buttons->data());
 
 		return $head->data();
+	}
+
+	/** dirs is the directory of each entry, which the measure of them is asked for. */
+	function dirs($entries) {
+		$out = [];
+
+		foreach ($entries as $entry) {
+			$out[] = Task\Row::text($entry, "dir");
+		}
+
+		return $out;
+	}
+
+	/**
+	 * rootProjects is the Projects block of the root, which is the instance's
+	 * own workspace: the projects at the top of the root and the one Add project.
+	 */
+	function rootProjects($chrome, $inside) {
+		$buttons = new Task\Buttons(true);
+		$empty = count($inside) === 0 ? "No projects at the root yet." : "";
+		$buttons->when($chrome->allowed("project/edit"), "plus", "Add project", ["href" => Task\Project::newHref(Task\Route::INTERNAL)]);
+		$sync = $chrome->allowed("integration/edit") && Task\Sidebar::configured("forgejo");
+		$buttons->when($sync, "rotate", "Sync", [
+			"data-run" => "",
+			"data-folder" => Task\Route::INTERNAL,
+			"data-job" => "@forgejo-sync",
+			"data-title" => Task\Route::INTERNAL . " / forgejo-sync",
+		]);
+
+		return [
+			"title" => "Root projects",
+			"note" => "at the root, outside every named workspace",
+			"empty" => $empty,
+			"buttons" => $buttons->data(),
+		];
 	}
 
 	/**

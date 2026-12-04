@@ -1,6 +1,10 @@
 {eval $data_head = $data.head}
 {include components/page-head.tpl}
 
+<section class="block" id="projects">
+{eval $data_block = $data.projects}{include components/block-head.tpl}{eval $data_projects = $data.table}{if $data_projects.rows}{include components/project-table.tpl}
+{/if}</section>
+
 <section class="block">
 	<h3>Workspaces</h3>
 	<div class="table-wrap">

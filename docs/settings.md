@@ -12,10 +12,10 @@ The URL names the workspace **folder** (`malta`, `internal`). Workspace IDs stay
 | Inventory, workflows, threads, artifacts, schedules | `/<page>` at the root and `/w/<workspace>/<page>` in a named workspace, and their sub-pages |
 | Instance settings | `/settings` and its steps |
 | Instance keys, secrets | `/settings/keys`, `/settings/secrets` |
-| Workspaces list, add | `/settings/workspaces`, `/settings/workspaces/new` |
+| Workspaces list, add, and the root's projects | `/settings/workspaces`, `/settings/workspaces/new` |
 | Workspace settings | `/w/<workspace>/settings` |
 | Workspace secrets | `/w/<workspace>/settings/secrets` |
-| Add a project, edit a project | `/w/<workspace>/settings/projects/new`, `/w/<workspace>/settings/projects/<rest...>` |
+| Add a project, edit a project | `/w/<workspace>/settings/projects/new`, `/w/<workspace>/settings/projects/<rest...>`; at the root `/settings/workspaces/projects/new`, `/settings/workspaces/projects/<rest...>` |
 | User settings | `/users/<name>/settings` |
 | User profile, edit | `/users/<name>`, `/users/<name>/edit` |
 
@@ -25,9 +25,25 @@ The URL names the workspace **folder** (`malta`, `internal`). Workspace IDs stay
 
 **Instance**, `/settings`: what the server runs with, data retention, telemetry, the instance's keys, secrets, integrations, users, permissions, and the list of workspaces.
 
-**Workspace**, `/w/<workspace>/settings`: title, description, hours, home repository, projects, the workspace's SSH keys, and a link to the variables that reach it. Projects are added, edited and removed here and nowhere else.
+**Workspace**, `/w/<workspace>/settings`: title, description, hours, home repository, projects, the workspace's SSH keys, and a link to the variables that reach it. Projects are added, edited and removed here and nowhere else. The root is the instance's own workspace and has no `/w/` page: its settings are the Workspaces step, `/settings/workspaces`, which lists the root's projects above the named workspaces.
 
 **User**, `/users/<name>/settings`: the workspace the pages open on, the agent and folder a prompt starts from, the sidebar's order and visibility, the user's own SSH keys, and the instance keys granted by role or name. An admin edits another user's page with `user/edit`; the user's own page takes no permission beyond the session.
+
+Where each area lives:
+
+| Area | Scope | Page |
+|---|---|---|
+| Instance, data retention, telemetry | instance | `/settings/instance`, `/settings/retention`, `/settings/telemetry` |
+| Instance keys, instance secrets | instance | `/settings/keys`, `/settings/secrets` |
+| Integrations, users, permissions | instance | `/settings/integrations`, `/settings/users`, `/settings/permissions` |
+| Workspaces list, add, import | instance | `/settings/workspaces`, `/settings/workspaces/new` |
+| Root projects | workspace, the root | `/settings/workspaces#projects`; add and edit under `/settings/workspaces/projects/...` |
+| Workspace title, description, hours, recursive, sidebar limit | workspace | `/w/<workspace>/settings` |
+| Home repository | workspace | `/w/<workspace>/settings#home` |
+| Projects | workspace | `/w/<workspace>/settings#projects`; add and edit under `/w/<workspace>/settings/projects/...` |
+| Workspace SSH keys | workspace | `/w/<workspace>/settings#keys` |
+| Workspace secrets | workspace | `/w/<workspace>/settings/secrets` |
+| User defaults, sidebar, SSH keys | user | `/users/<name>/settings` |
 
 ## Keys
 

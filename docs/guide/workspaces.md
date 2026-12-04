@@ -98,7 +98,7 @@ Settings, **Workspaces** manages them: Allow View on Workspaces, `workspace/view
 
 An instance runs without a default workspace. Without `internal`, the Workspaces page lists the named workspaces alone, and task-ui makes no `home/` or `src/` at the root again. What changes:
 
-- **Add project** needs a workspace: it is in the Projects block of a workspace's settings page, so the named workspaces' pages still add their own, and `POST /api/projects` with no `workspace` answers `400` "pick a workspace: the instance has no default workspace".
+- **Add project** needs a workspace: it is in the Projects block of a workspace's settings page, and in **Root projects** on `/settings/workspaces` for the root, so the named workspaces' pages still add their own, and `POST /api/projects` with no `workspace` answers `400` "pick a workspace: the instance has no default workspace".
 - The Projects page, the dashboard and the sidebar list no projects at the root; the sidebar starts with the workspaces.
 - `/f` still opens: the root's page, with its built-in jobs, `@host:*`, `@forgejo-sync` and `@cleanup`, which keep running, on their schedules too. A run of one of them has no workspace: no `TASK_UI_WORKSPACE`, no `TASK_UI_WORKSPACE_DIR`, and `HOME` stays the server's. Its keys are the instance keys linked to it, as before.
 - A prompt at the root, and `@claude-note` on the Notes board, run in the root directory with the server's `HOME`.
@@ -109,7 +109,7 @@ Like any workspace, `internal` deletes once it holds no secret and no run of the
 
 ## Clone a project into one
 
-**Add project** in a workspace's settings page opens the form with that workspace chosen, and its **Workspace** select can pick another. `internal`, the default, while the instance has it, clones the project into `src/` at the root; a named workspace clones it into its `src/`, as `malta/dockerfiles`. The Projects page lists it under that name. In the API an empty `workspace` means `internal`, and answers `400` on an instance without a default workspace. A project may not take a workspace's name, `home`, `src` or a directory that's there already: that answers `409`, or `400` for one of task-ui's names, before git runs.
+**Add project** in a workspace's settings page, or in **Root projects** on `/settings/workspaces` for the root, opens the form with that workspace chosen, and its **Workspace** select can pick another. `internal`, the default, while the instance has it, clones the project into `src/` at the root; a named workspace clones it into its `src/`, as `malta/dockerfiles`. The Projects page lists it under that name. In the API an empty `workspace` means `internal`, and answers `400` on an instance without a default workspace. A project may not take a workspace's name, `home`, `src` or a directory that's there already: that answers `409`, or `400` for one of task-ui's names, before git runs.
 
 A checkout in the workspace's `src/` without a project row lists too, when it holds a job source anywhere inside it, such as `malta/deploy` with its `scripts/atkins.yml`: it opens at `/f/malta/deploy` with its jobs and the folders inside it, as a project does (see [Where the jobs come from](projects.md#where-the-jobs-come-from)). A checkout that a project's `.gitignore` ignores right below it lists the same way.
 
