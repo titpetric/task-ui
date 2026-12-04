@@ -11,6 +11,11 @@ require "modules/dashboard/mod_dashboard.php";
 
 $mod = new mod_dashboard;
 
+// The two runs whose job a row links, which the host resolves by folder and
+// job, as a catalogue would.
+Task\Fixture::resolves("fx-dash", "", Task\Fixture::job("build"));
+Task\Fixture::resolves("atlas/src/app", "", Task\Fixture::job("test"));
+
 // at is a moment the rows record, in the shape a write leaves.
 function at($time) {
 	return "2026-11-02 " . $time . " +0000 UTC";

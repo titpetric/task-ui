@@ -320,9 +320,13 @@ class Run {
 		return Route::placeHref($run->getFolder(), $run->getDir(), $workspaces);
 	}
 
-	/** runJobHref is the page of a run's job, or "" for a run of Claude's that has none. */
+	/** runJobHref is the page of a run's job, "" for Claude's run or a job no catalogue holds. */
 	static function runJobHref($run, $workspaces) {
 		if (self::isPrompt($run) || self::isNote($run)) {
+			return "";
+		}
+
+		if (!Row::flag(Host::job($run->getFolder(), $run->getDir(), $run->getJob()), "found")) {
 			return "";
 		}
 
