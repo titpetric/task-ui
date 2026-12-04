@@ -1,19 +1,18 @@
 # Settings
 
-Not in the sidebar but in the user menu, behind your initials in the header, for whoever holds Allow View on any of its sections: Workspaces, Projects, Instance Keys, Secrets, Integrations or Users. It holds what the instance brings to every run. The page lists the steps in the order you set up an instance, numbered, and each step's page ends with a footer: **Previous** on the left, **Next** on the right, and the steps between them as links, with the current one in bold. A step's sub-pages, such as a key's grants, a user's profile or a project's settings page, end with the footer of their step. The trail lists only the steps you may open.
+Not in the sidebar but in the user menu, behind your initials in the header, for whoever holds Allow View on any of its sections: Workspaces, Instance Keys, Secrets, Integrations or Users. It holds what the instance brings to every run. The page lists the steps in the order you set up an instance, numbered, and each step's page ends with a footer: **Previous** on the left, **Next** on the right, and the steps between them as links, with the current one in bold. A step's sub-pages, such as a key's grants or a user's profile, end with the footer of their step. The trail lists only the steps you may open.
 
 1. [Instance](#instance): what the server runs with.
 2. [Data retention](#data-retention): how long the instance keeps what it records.
 3. [Telemetry](#telemetry): what the instance records of its own requests.
-4. [Keys](#keys): the encryption key and the SSH keys.
+4. [Keys](#keys): the encryption key and the instance's SSH keys.
 5. [Secrets and env](#secrets-and-env), on the instance's encryption key.
 6. [Integrations](#integrations): Claude Code, OpenRouter, Forgejo, Beszel, Spotify and Speech to text.
 7. [Users](#users): who may sign in.
 8. [Permissions](#permissions): what each role may do.
-9. [Workflows](workflows.md): chains of jobs.
-10. [Workspaces](#workspaces): directories of a home and projects under src.
-11. [Projects](#projects): the folders under the root.
-12. [Sidebar](#sidebar): the order of the sidebar, and what it leaves out.
+9. [Workspaces](#workspaces): directories of a home and projects under src.
+
+Two more scopes hang off that one. A workspace's settings are the page at `/w/<workspace>/settings`: its [workspace settings](#workspace-settings), projects, SSH keys and secrets. Your own are at `/users/<name>/settings`, behind **Your settings** in the user menu: the defaults a prompt starts with, the sidebar's [order](#sidebar) and your SSH keys. [Settings and workspaces](../settings.md) is the one page that maps the three scopes, with what each one holds and what each one implements.
 
 ![Settings](https://cdn.si/titpetric/task-ui/docs/assets/settings-dark.png)
 
@@ -118,28 +117,30 @@ Anyone who may open a step of the settings reads the page; an admin saves it, wi
 Keys have two purposes, and no key serves both:
 
 - the **encryption key** stores secrets. The instance has exactly one, and it encrypts every secret, the workspaces' and the integrations' settings. Its row reads `encryption` after the name.
-- **SSH keys** connect runs and git to hosts and remotes. A workspace has any number, for its own runs; the instance's go to the runs of the roles and users they link. Git runs over ssh, and an SSH key's purpose reads `git + ssh` in its menu, the git key's too.
+- **SSH keys** connect runs and git to hosts and remotes. A workspace has any number, for its own runs; a reader has their own, which reach the runs they start; the instance's go to the runs of the roles and users they link. Git runs over ssh, and an SSH key's purpose reads `git + ssh` in its menu, the git key's too.
 
 ![Keys](https://cdn.si/titpetric/task-ui/docs/assets/keys-dark.png)
 
-The page opens on one table, a row for the instance and one per workspace:
+`/settings/keys` is the instance's page, and it opens on one table, a row for the instance and one per workspace:
 
 - **Scope**: the instance, or the workspace with its projects under its name. The name links to the workspace's settings page.
-- **Secrets**: how many the workspace stores, linked to `/settings/secrets?workspace=<name>`. For the instance, the integrations.
+- **Secrets**: how many the workspace stores, linked to its `/w/<workspace>/settings/secrets`. For the instance, the integrations.
 - **Encryption key**: for the instance, **set**, a link to the key's row in Every key, whose **⋯** menu rotates it, and the key's fingerprint in small type; for a workspace, the instance's, which encrypts its variables too.
 - **SSH keys**: how many, and their names, each linked to its edit form. A workspace with none says its runs get only the instance SSH keys linked to them, with **Generate** and **Upload**.
 
-The only key task-ui makes on its own is the instance's encryption key, at start when it's missing. The workspace's settings page has its SSH keys in its [Keys](workspaces.md#keys) section.
+The same rows are the three scopes a key has, and each scope has a page that lists its own keys: the instance's here, a workspace's in the **SSH keys** block of `/w/<workspace>/settings`, a user's in the **SSH keys** block of `/users/<name>/settings`. The database's `key_info.scope` reads `instance`, `workspace:<workspace id>` or `user:<user id>`.
 
-Every key lives in one folder, the key folder, `TASK_UI_SSH_DIR`, `/keys` in the image: flat, `<name>.key` and `<name>.pub`, the folder `0700` and each file `0600`, beside `known_hosts`. The name ends with the algorithm and the size, `deploy_rsa4096`, `task_encryption_ed25519`, `workspace_malta_build_ed25519`, `user_alice_ed25519`, and is unique across the folder. The database says what each key is: the encryption key, or an SSH key of the instance or of a workspace, and whose runs get an SSH key. Only the key folder reads a key file: git, the inventory's logins, the secrets and the runs all go through it, and none reads `~/.ssh`.
+The only key task-ui makes on its own is the instance's encryption key, at start when it's missing. The workspace's settings page has its SSH keys in its [Keys](workspaces.md#keys) section, and the user's settings page has theirs beside the instance keys granted to them.
+
+Every key lives in one folder, the key folder, `TASK_UI_SSH_DIR`, `/keys` in the image: flat, `<name>.key` and `<name>.pub`, the folder `0700` and each file `0600`, beside `known_hosts`. The name ends with the algorithm and the size, `deploy_rsa4096`, `task_encryption_ed25519`, `workspace_malta_build_ed25519`, `user_alice_ed25519`, and is unique across the folder. The database says what each key is: the encryption key, or an SSH key of the instance, of a workspace or of a user, and whose runs get an SSH key. Only the key folder reads a key file: git, the inventory's logins, the secrets and the runs all go through it, and none reads `~/.ssh`.
 
 Under the table, **Every key** lists them all in the columns every keys table has, the Instance page's too: **Name**, as wide as the names, the encryption key marked `encryption` and a key's comment under it, **Algorithm** (ed25519, ecdsa, rsa), **Size** (256 bits, 4096 bits), **Public key**, which takes the rest of the width, as much of the line as fits with the whole in its tooltip and a copy button that copies the whole line, and the row's **⋯** menu. The menu opens on the key's details, its fingerprint, its creation and rotation dates, its backup, scope, purpose, `encryption` or `git + ssh`, and links, then Copy public key, Download public key, Edit links, Rotate key or Delete backup, and Remove last. The table fits its box at any width; a narrow one leaves Algorithm and Size out.
 
 - **Generate key** makes a key: a name, the algorithm and the size, ed25519 by default, ECDSA P-256, P-384 or P-521, RSA 2048, 3072 or 4096, and the purpose. **Upload key** takes a private key you already use, unencrypted, under a name; task-ui reads the algorithm and the size from it. A key the folder holds already, under any name or purpose, answers `409`: a key has one purpose.
 - The copy button copies a public key, to add on the hosts that accept it. **Remove**, in the **⋯** menu, retires an SSH key: its files stay in the folder as `<name>.key.bak-<time>`, nothing lists or loads them.
-- **Who gets it** picks whose runs get an instance SSH key, with the element [Who gets it](#who-gets-it) describes. A run started by someone with one of the key's roles, or by one of its users, has it in the run's ssh agent, and no other run does: that agent is the only way a key reaches a run, from memory, with no key file on disk. An instance SSH key with no link stays the instance's: the inventory's logins use it, runs don't. A workspace's SSH key has no such setting at all: it was added to one workspace and every run of that workspace gets it.
+- **Who gets it** picks whose runs get an instance SSH key, with the element [Who gets it](#who-gets-it) describes. A run started by someone with one of the key's roles, or by one of its users, has it in the run's ssh agent, and no other run does: that agent is the only way a key reaches a run, from memory, with no key file on disk. An instance SSH key with no link stays the instance's: the inventory's logins use it, runs don't. A workspace's SSH key has no such setting at all: it was added to one workspace and every run of that workspace gets it. A user's SSH key reaches the runs that user starts, and no other user's run.
 - **git pulls and clones with this key**, on a key's edit form, makes it the one key git uses for every checkout; the Instance page shows it.
-- **A key for someone**: **Generate key** in the **Keys** of her profile starts `user_alice_ed25519`, linked to her. She finds it under **SSH keys** in her user menu, and copies the public half to her git host or servers. The key files are still readable by any job, as jobs run as the server's user; links decide what a run gets, they do not hide a file. Keep the key folder out of `~/.ssh`, where `ssh` in a job would find the keys by default.
+- **A key for someone**: **Generate key** in the **SSH keys** block of `/users/alice/settings` starts `user_alice_ed25519`, scoped to her. She finds it there, or an admin opens her page with `user/edit`, and copies the public half to her git host or servers. The instance keys granted to her, by her role or her name, are listed beneath it, read only. The key files are still readable by any job, as jobs run as the server's user; links decide what a run gets, they do not hide a file. Keep the key folder out of `~/.ssh`, where `ssh` in a job would find the keys by default.
 - **Who gets which key** lists each role and each user, and the instance SSH keys their runs get: a user's own keys, then, dashed, those of their role. The **Runs as** pickers of the schedule forms and the workflow editor name the same keys after each user.
 - A project with private keys in its `.ssh/` folder gets a warning: runs do not load them. Keys belong in the key folder: upload a key it needs and link it, then delete the folder.
 
@@ -439,17 +440,21 @@ Folder visibility and the allow lists of jobs apply on top of the permissions: a
 
 ## Workflows
 
-The workflows step opens the [Workflows](workflows.md) page, the chains of jobs that run one after another. Its footer links to Permissions before it and Workspaces after it.
+A workflow belongs to a workspace and is not a step of the instance's settings: [Workflows](workflows.md) lists them at `/w/<workspace>/workflows`, the chains of jobs that run one after another.
 
 ## Workspaces
 
-Directories under the root, each with a `home`, the checkout of an organisation's tooling or an empty directory, which the workspace's runs get as `HOME`, and a `src` of projects side by side. **Add workspace** makes one under the folder you name, its home cloned from a **Home repository** when the form has one, **Move up** and **Move down** order them, and **Delete** deletes one with everything inside it. **Edit workspace** opens a workspace's settings page: its title, description, **Recursive**, the toggle a project has, and **Hours**, when its runs may start (see [Workspaces](workspaces.md#hours)), its **Home repository**, with **Pull now**, **Replace** or **Clone**, and **Remove**, its **Projects**, in the table of the Projects page, with **Add project** in that block's head, which clones a project into the workspace, and **Sync**, with the Forgejo integration set up, which runs `@forgejo-sync`, and its **Keys**, the SSH keys of its runs, which the [Keys](#keys) page also lists. `/settings/workspaces/<folder>/keys`, **SSH keys** in the **⋯** menu of the workspace's page, edits its keys in place, and **Secrets** opens the secrets page filtered to what reaches it. For an admin, **Export** in the page head downloads the workspace, encrypted to a passphrase, which **Import** at the top right of the Workspaces page reads on another instance, for an admin there. [Workspaces](workspaces.md) covers them, their keys and runs, the move between instances, what they keep apart, and the prompt against a workspace.
+Directories under the root, each with a `home`, the checkout of an organisation's tooling or an empty directory, which the workspace's runs get as `HOME`, and a `src` of projects side by side. **Add workspace** makes one under the folder you name, its home cloned from a **Home repository** when the form has one, **Move up** and **Move down** order them, and **Delete** deletes one with everything inside it.
+
+### Workspace settings
+
+**Edit workspace** opens `/w/<workspace>/settings`, and so does the workspace's own name in the main navigation: its title, description, **Recursive**, the toggle a project has, and **Hours**, when its runs may start (see [Workspaces](workspaces.md#hours)); its **Home repository**, with **Pull now**, **Replace** or **Clone**, and **Remove**; its **Projects**, with **Add project** in that block's head, which clones a project into the workspace, and **Sync**, with the Forgejo integration set up, which runs `@forgejo-sync`; its **SSH keys**, the SSH keys of its runs; and a link to its secrets, `/w/<workspace>/settings/secrets`, the variables that reach it. The same page is `SSH keys` in the **⋯** menu of the workspace's page at `/f/malta`, and the **Secrets** item beside it opens the secrets block's page. For an admin, **Export** in the page head downloads the workspace, encrypted to a passphrase, which **Import** at the top right of the Workspaces page reads on another instance, for an admin there. [Workspaces](workspaces.md) covers them, their keys and runs, the move between instances, what they keep apart, and the prompt against a workspace.
+
+The Workspaces page itself, `/settings/workspaces`, lists every workspace, its home repository and its projects, with **Import**, **Add workspace**, **Move up** and **Move down**: it is the instance's index of them, and the row's **⋯** menu opens the workspace's settings or its page.
 
 ## Projects
 
-The projects of each workspace, a block per workspace: the projects at the top of the root first, then each workspace's projects, with their sources, where they came from, and the space each takes: its files, and the git history beside them. The page reads; a project is added from its workspace's settings page. The Origin column holds a long remote on one line, whole on a hover.
-
-![Projects](https://cdn.si/titpetric/task-ui/docs/assets/projects-dark.png)
+A project is one checkout under a workspace's `src/`, or under the root for `internal`. It is added and edited in its workspace's settings page, `/w/<workspace>/settings`, in the **Projects** block: the projects, their sources, where they came from and the space each takes. A workspace's settings page is the only place **Add project** is.
 
 **Add project** on a workspace's settings page clones a git repository into its `src/`, or into the root for `internal`. It either works, and the folder appears in the sidebar, or the page shows git's output and keeps nothing. git reaches private repositories with the instance SSH keys.
 
@@ -467,9 +472,17 @@ The API sets two more on a project: `commands`, the program a kind of job runs w
 
 ![Edit project](https://cdn.si/titpetric/task-ui/docs/assets/project-edit-dark.png)
 
+## Your settings
+
+`/users/<name>/settings` is your own page, behind **Your settings** in the user menu; an admin opens another user's page with `user/edit`, and reads it without the forms. It holds three blocks:
+
+- **Defaults**, yours alone: the **workspace** your pages open on, the **agent** and the **folder** a prompt starts from. The workspace picker in the header writes the same value with `PUT /api/me/settings`. Switching workspace there and choosing it here are one setting.
+- **Sidebar**: the order and visibility below.
+- **SSH keys**: the keys added for you, `user_<name>_<key>_<algorithm>`, which the runs you start get, and **Granted keys**, the instance keys linked to you or your role, read only.
+
 ## Sidebar
 
-`/settings/sidebar` is the sidebar's menu, as a table: a row per view or module, in the order the sidebar lists them, with the columns **Order**, **Module**, **Link** and **Show in sidebar**. A module calls `enableSideBar()` in its `modinfo.php` to appear; a view of the instance is there from the start.
+`/users/<name>/settings#sidebar` is the sidebar's menu, as a table, on your own settings page: a row per view or module, in the order the sidebar lists them, with the columns **Order**, **Module**, **Link** and **Show in sidebar**. A module calls `enableSideBar()` in its `modinfo.php` to appear; a view of the instance is there from the start. The main views link under the workspace the page is in, `/w/<workspace>/...`. The table keeps the path without that prefix. The order is one order across workspaces.
 
 Drag a row by its grip to move it, or focus the grip and press the up and down arrows; **Move up** and **Move down** in the row's **⋯** menu do the same with the keyboard alone. The **Show in sidebar** switch leaves a row out without deleting it. **Save** writes the order and the visibility together with `PUT /api/sidebar`, and **Cancel** returns to Settings without writing, so a change that goes wrong is one reload away from the state before it.
 

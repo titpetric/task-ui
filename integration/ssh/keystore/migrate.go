@@ -172,3 +172,8 @@ func WorkspaceKeyName(folder, what string) string {
 	}
 	return "workspace_" + strings.ReplaceAll(folder, ".", "-") + "_" + what
 }
+
+// UserKeyName names a user's key: user_<name>_<what>.
+func UserKeyName(name, what string) string {
+	return "user_" + strings.ReplaceAll(name, ".", "-") + "_" + what
+}

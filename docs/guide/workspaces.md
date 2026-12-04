@@ -166,9 +166,9 @@ Out of hours **Run** fails, and **Run force** asks why: it needs a reason, keeps
 
 ## Keys
 
-Every workspace has SSH keys of its own, in the key folder, `TASK_UI_SSH_DIR`, out of its directory, where a `git add -A` would publish them: `workspace_<folder>_<name>_<algorithm>.key` and `.pub`, the files `0600`. The **Keys** section of a workspace's settings page, `/settings/workspaces/malta`, lists them in the keys table of the Keys page, name, algorithm, size, public key with its copy button, purpose and the **⋯** menu, never a private key. With none, it says "No keys added." beside **Upload key** and **Generate key**.
+Every workspace has SSH keys of its own, in the key folder, `TASK_UI_SSH_DIR`, out of its directory, where a `git add -A` would publish them: `workspace_<folder>_<name>_<algorithm>.key` and `.pub`, the files `0600`. The **SSH keys** section of a workspace's settings page, `/w/malta/settings`, lists them in the keys table of the Keys page, name, algorithm, size, public key with its copy button, purpose and the **⋯** menu, never a private key. With none, it says "No keys added." beside **Upload key** and **Generate key**.
 
-**SSH keys**, in the **⋯** menu at the top right of the workspace's page, `/f/malta`, opens `/settings/workspaces/malta/keys`, the workspace's keys alone, added in place: **Generate key** and **Upload key** at the top right open their forms in a dialog over the list, and **Remove** retires a key. There is no form that asks whose runs get one: a key added here is a key of this workspace, so every run of this workspace gets it. The page and the menu item take `workspace/view`, the forms `workspace/edit`, as the key routes do.
+**Edit workspace**, in the **⋯** menu of the workspace's page at `/f/malta`, or **SSH keys** in the same menu, opens `/w/malta/settings`: settings, home repository, projects, SSH keys and a link to its secrets. **Generate key** and **Upload key** in the SSH keys block open their forms in a dialog over the list, and **Remove** retires a key. There is no form that asks whose runs get one: a key added here is a key of this workspace, so every run of this workspace gets it. The page and the menu item take `workspace/view`, the forms `workspace/edit`, as the key routes do.
 
 ![The workspace page's menu with SSH keys and Secrets](https://cdn.si/titpetric/task-ui/docs/assets/workspace-menu-dark.png)
 
@@ -178,25 +178,25 @@ Every workspace has SSH keys of its own, in the key folder, `TASK_UI_SSH_DIR`, o
 
 A key has one use (see [One key, one use](settings.md#one-key-one-use)): an upload of key material the key folder holds already, under any name, answers `409`.
 
-![A workspace's settings page: its home repository, keys, and Export](https://cdn.si/titpetric/task-ui/docs/assets/workspace-edit-dark.png)
+![A workspace's settings page: its home repository, projects, keys and Export](https://cdn.si/titpetric/task-ui/docs/assets/workspace-edit-dark.png)
 
 A run gets the instance keys linked to it (see [Settings](settings.md#keys)), then its workspace's SSH keys, and the first line of its terminal names each: `$ ssh-agent: deploy_rsa4096, workspace_malta_deploy_ed25519`. A project at the root gets the keys of `internal`. The links decide what reaches a run's agent; a job can still open any key file on disk (see [What a workspace keeps apart](#what-a-workspace-keeps-apart)).
 
 ```sh
 curl -s -X POST https://task.example.com/api/workspaces/malta/keys/generate \
   -H "Authorization: Bearer $TOKEN" \
-  -d '{"algo": "ed25519", "name": "deploy", "policies": ["admin"]}'
+  -d '{"algo": "ed25519", "name": "deploy"}'
 curl -s https://task.example.com/api/workspaces/malta/keys \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-`PUT /api/workspaces/malta/keys/workspace_malta_deploy_ed25519` with `{policies, users}` sets the links, empty for every run, and `DELETE` retires the key. `"encrypt": true` on `generate` or `upload` answers `400`: one encryption key per instance. Listing the keys takes `workspace/view`; the other key routes take `workspace/edit`.
+`DELETE /api/workspaces/malta/keys/workspace_malta_deploy_ed25519` retires the key. `"encrypt": true` on `generate` or `upload` answers `400`: one encryption key per instance. Listing the keys takes `workspace/view`; the other key routes take `workspace/edit`.
 
 ## Secrets and env
 
 A workspace's variables reach its runs (see [Settings](settings.md#secrets-and-env)). A variable of scope `workspace:malta` reaches every folder in it; a project's own, scope `malta/deploy`, reaches that project, and a run there reads the project's entry of a name the workspace also holds. A variable of scope `all` reaches every workspace. The variables of `internal` reach the projects at the root and no named workspace unless their scope is `all`: a project in `malta` gets `malta`'s own variables, the `all` ones and its own, never `internal`'s. The instance's encryption key encrypts them all.
 
-**Secrets** in the **⋯** menu at the top right of the workspace's page opens `/settings/secrets?workspace=malta`, the variables that reach that workspace, on the one page that manages them. It takes `secret/view`; adding, editing and deleting take `secret/edit` and `secret/delete`.
+**Secrets** in the **⋯** menu at the top right of the workspace's page opens `/w/malta/settings/secrets`, the variables that reach that workspace. It takes `secret/view`; adding, editing and deleting take `secret/edit` and `secret/delete`.
 
 ## Move to another instance
 
@@ -249,7 +249,7 @@ A job that someone in one workspace can change can read another workspace's secr
 
 ## A prompt against a workspace
 
-A workspace's folder page, `/f/malta`, carries the **Prompt** box open for a user with Allow Edits on Prompts, `prompt/edit`, once the [Claude Code integration](settings.md#integrations) has a token for them; every other folder page, and every directory inside a folder, carries it folded until its directory holds a prompt (see [Prompt](projects.md#prompt)). The prompt runs `@claude-prompt` of the workspace as you, and its page at `/threads/<id>` holds the question and Claude's answer bubble, made when the run starts and filled when it ends.
+A workspace's folder page, `/f/malta`, carries the **Prompt** box open for a user with Allow Edits on Prompts, `prompt/edit`, once the [Claude Code integration](settings.md#integrations) has a token for them; every other folder page, and every directory inside a folder, carries it folded until its directory holds a prompt (see [Prompt](projects.md#prompt)). The prompt runs `@claude-prompt` of the workspace as you, and its page at `/w/<workspace>/threads/<id>` holds the question and Claude's answer bubble, made when the run starts and filled when it ends.
 
 ![The Prompt box on a workspace's page](https://cdn.si/titpetric/task-ui/docs/assets/workspace-prompt-dark.png)
 

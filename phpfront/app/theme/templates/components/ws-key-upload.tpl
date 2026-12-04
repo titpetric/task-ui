@@ -1,6 +1,6 @@
 <form class="form" data-api="{data_wsup.api}" data-method="POST" data-next="{data_wsup.next}">
 {if $data_wsup.dialog}	<h3 id="key-upload-title">Upload key</h3>
-	<p>Saves a private key you already use as an SSH key of {data_wsup.folder}. The folder refuses a key it holds, under any name.</p>
+	<p>Saves a private key you already use as an SSH key {data_wsup.target}. The folder refuses a key it holds, under any name.</p>
 {/if}	<div class="field">
 		<label for="wku-file">Private key file</label>
 		<input type="file" id="wku-file" data-read-into="wku-content">

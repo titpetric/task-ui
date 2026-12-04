@@ -21,7 +21,7 @@ func (m *Manager) agent(ctx context.Context, session *Session) (*sshagent.Agent,
 		fmt.Fprintf(session, "\x1b[2m$ ssh-agent: (none)\x1b[0m\r\n")
 		return nil, nil
 	}
-	names, err := m.opts.Keys.ForRun(ctx, session.role, session.Run.UserName, session.workspaceID)
+	names, err := m.opts.Keys.ForRun(ctx, session.role, session.Run.UserName, session.Run.UserID, session.workspaceID)
 	if err != nil {
 		return nil, fmt.Errorf("reading the run's keys: %w", err)
 	}

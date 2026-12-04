@@ -15,6 +15,9 @@ class Key {
 	/** WORKSPACE starts the scope of a key of one workspace, which no run of another gets. */
 	const WORKSPACE = Settings\Keys::WORKSPACE;
 
+	/** SCOPE_USER starts the scope of a user's key. */
+	const SCOPE_USER = "user:";
+
 	/**
 	 * NAME is what a key name may be, as the Name field's pattern, which the
 	 * keyname define of _layout.tpl writes.
@@ -219,7 +222,8 @@ class Key {
 			"api" => "/api/workspaces/" . $folder . "/keys/generate",
 			"next" => $next . "?notice=Key+generated",
 			"dialog" => $dialog,
-			"folder" => $folder,
+			"target" => "of " . $folder,
+			"prefix" => "workspace_" . $folder,
 			"dir" => $dir,
 			"comment" => "task-ui " . $folder,
 			"foot" => $foot,
@@ -240,12 +244,74 @@ class Key {
 			"api" => "/api/workspaces/" . $folder . "/keys/upload",
 			"next" => $next . "?notice=Key+uploaded",
 			"dialog" => $dialog,
-			"folder" => $folder,
+			"target" => "of " . $folder,
+			"prefix" => "workspace_" . $folder,
 			"dir" => $dir,
 			"rows" => $dialog ? 6 : 10,
 			"comment" => "task-ui " . $folder,
 			"foot" => $foot,
 		];
+	}
+
+	/**
+	 * userDialogs are the two dialogs that add an SSH key of one user, which
+	 * the user's own settings page opens.
+	 */
+	static function userDialogs($id, $name, $dir, $next) {
+		return [
+			"generate" => self::userGenerate($id, $name, $dir, $next, true),
+			"upload" => self::userUpload($id, $name, $dir, $next, true),
+		];
+	}
+
+	/** userGenerate is the form that generates an SSH key of one user. */
+	static function userGenerate($id, $name, $dir, $next, $dialog) {
+		$foot = self::wsFoot($next, $dialog, "Add key");
+
+		return [
+			"api" => "/api/users/" . $id . "/keys/generate",
+			"next" => $next . "?notice=Key+generated",
+			"dialog" => $dialog,
+			"target" => "for " . $name,
+			"prefix" => "user_" . $name,
+			"dir" => $dir,
+			"comment" => "task-ui " . $name,
+			"foot" => $foot,
+		];
+	}
+
+	/** userUpload is the form that stores a private key as an SSH key of one user. */
+	static function userUpload($id, $name, $dir, $next, $dialog) {
+		$foot = self::wsFoot($next, $dialog, "Add key");
+
+		return [
+			"api" => "/api/users/" . $id . "/keys/upload",
+			"next" => $next . "?notice=Key+uploaded",
+			"dialog" => $dialog,
+			"target" => "for " . $name,
+			"prefix" => "user_" . $name,
+			"dir" => $dir,
+			"rows" => $dialog ? 6 : 10,
+			"comment" => "task-ui " . $name,
+			"foot" => $foot,
+		];
+	}
+
+	/**
+	 * ofUserScope are the SSH keys of one user, by the scope its ID makes, in
+	 * the order the key folder answered them.
+	 */
+	static function ofUserScope($keys, $id) {
+		$scope = self::SCOPE_USER . $id;
+		$out = [];
+
+		foreach ($keys as $key) {
+			if ($key["purpose"] === self::SSH && $key["scope"] === $scope) {
+				$out[] = $key;
+			}
+		}
+
+		return $out;
 	}
 
 	/**
@@ -286,22 +352,22 @@ class Key {
 	 * link on its name: it was added to one workspace and every run of that
 	 * workspace gets it, so there is nothing left to choose.
 	 */
-	static function rows($chrome, $keys, $next, $workspace = "") {
+	static function rows($chrome, $keys, $next, $workspace = "", $user = null) {
 		$out = [];
 
 		foreach ($keys as $key) {
-			$out[] = self::row($chrome, $key, $next, $workspace);
+			$out[] = self::row($chrome, $key, $next, $workspace, $user);
 		}
 
 		return $out;
 	}
 
 	/** row is one key of a keys table: the cells it draws and its menu. */
-	static function row($chrome, $key, $next, $workspace = "") {
+	static function row($chrome, $key, $next, $workspace = "", $user = null) {
 		$name = $key["name"];
-		$owned = $workspace !== "";
+		$owned = $workspace !== "" || is_array($user);
 		$edit = self::editHref($name, $next);
-		$menu = self::menu($chrome, $key, $next, $workspace);
+		$menu = self::menu($chrome, $key, $next, $workspace, $user);
 		$copy = Copy::of($key["public_key"], "the public key of " . $name, null, true);
 
 		return [
@@ -383,12 +449,22 @@ class Key {
 	 * Rotate is off while a backup serves beside the key, because the folder
 	 * keeps one backup and a second rotation would drop it.
 	 */
-	static function menu($chrome, $key, $next, $workspace = "") {
+	static function menu($chrome, $key, $next, $workspace = "", $user = null) {
 		$name = $key["name"];
-		$owned = $workspace !== "";
+		$owned = $workspace !== "" || is_array($user);
 		$canEdit = $chrome->allowed("key/edit");
-		$remove = $owned ? "/api/workspaces/" . $workspace . "/keys/" . $name : "/api/keys/" . $name;
-		$canRemove = $owned ? $chrome->allowed("workspace/edit") : $chrome->allowed("key/delete");
+
+		if (is_array($user)) {
+			$remove = "/api/users/" . $user["id"] . "/keys/" . $name;
+			$canRemove = $user["own"] || $chrome->allowed("user/edit");
+		} elseif ($owned) {
+			$remove = "/api/workspaces/" . $workspace . "/keys/" . $name;
+			$canRemove = $chrome->allowed("workspace/edit");
+		} else {
+			$remove = "/api/keys/" . $name;
+			$canRemove = $chrome->allowed("key/delete");
+		}
+
 		$menu = new Menu("Actions on " . $name);
 		$menu->detail("Fingerprint", $key["fingerprint"], true);
 
@@ -404,7 +480,12 @@ class Key {
 			$menu->detail("Backup", $key["backup"] . " " . $key["backup_fingerprint"], true);
 		}
 
-		$menu->detail("Scope", $key["workspace"] === "" ? "instance" : "workspace " . $key["workspace"]);
+		if (is_array($user)) {
+			$menu->detail("Scope", "user " . $user["name"]);
+		} else {
+			$menu->detail("Scope", $key["workspace"] === "" ? "instance" : "workspace " . $key["workspace"]);
+		}
+
 		$menu->detail("Purpose", $key["encrypts"] ? "encryption" : "git + ssh", false, $key["git"] ? "git pulls and clones with it" : "");
 
 		if ($chrome->allowed("key/view") || $owned) {

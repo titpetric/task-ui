@@ -97,6 +97,7 @@ entity "secret" {
   + created_at : timestamp
   + updated_at : timestamp
   + is_secret : integer
+  + workspace_id : text
 }
 
 entity "secret_read" {
@@ -114,19 +115,6 @@ entity "secret_read" {
 entity "setting" {
   * name : text
   + value : text
-  + updated_at : timestamp
-}
-
-entity "sidebar" {
-  * id : text
-  + kind : text
-  + href : text
-  + title : text
-  + icon : text
-  + position : integer
-  + hidden : boolean
-  + rule : text
-  + created_at : timestamp
   + updated_at : timestamp
 }
 
@@ -149,15 +137,6 @@ entity "user" {
   + admin : boolean
   + mcp : boolean
   + agent_reply : boolean
-}
-
-entity "user_sidebar" {
-  * user_id : text
-  * href : text
-  + position : integer
-  + hidden : boolean
-  + created_at : timestamp
-  + updated_at : timestamp
 }
 
 entity "workflow" {
@@ -212,9 +191,9 @@ project }o--|| workspace : workspace_id
 run }o--|| user : user_id
 schedule }o--|| user : user_id
 schedule }o--|| workflow : workflow_id
+secret }o--|| workspace : workspace_id
 secret_read }o--|| secret : secret_id
 secret_read }o--|| run : run_id
-user_sidebar }o--|| user : user_id
 workflow }o--|| user : user_id
 workflow_step }o--|| workflow : workflow_id
 @enduml

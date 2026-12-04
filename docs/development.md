@@ -40,7 +40,7 @@ A keys table has the same columns on every page, the Keys page, the Instance pag
 [Sitemap](sitemap.md) lists every page with its lists, its head actions, its row actions, its forms and its empty lines. The pages follow one set of rules:
 
 - **Create actions** sit in the block head of the list they add to, with the plus icon: **Add workspace** on Workspaces, **Add user** on Users, **Add variable** on Secrets, **Add workflow** on Workflows, **Upload key** and **Generate key** on Keys, and **Add project** on a workspace's settings page, whose Projects block lists that workspace's projects. The dashboard's Add menu is gone, and a page that only shows a list links the one page that adds to it.
-- **Reach**: an entity's page links the forms that add what it owns, within two clicks of the page: a workspace's settings page adds a project; a workspace's keys and variables have their own pages, linked from its menu; a user adds a key; a project adds a schedule. A project is added in one place only: **Add project** in the Projects block of a workspace's settings page, which opens the form with that workspace chosen. An empty list says what is missing and links the page that adds it; a count of none is plain text.
+- **Reach**: an entity's page links the forms that add what it owns, within two clicks of the page: a workspace's settings page adds a project, a key and its variables; a user's settings page adds a key; a project adds a schedule. A project is added in one place only: **Add project** in the Projects block of a workspace's settings page, which opens the form with that workspace chosen. An empty list says what is missing and links the page that adds it; a count of none is plain text.
 - **Roles** are not entities with a page; a role's Permissions block lists its users and its keys, and the role on the Users list links to it.
 - **Keyboard**: the page starts with a skip link to `main`; nothing in the header carries `tabindex="-1"`; a field without a visible label has an `aria-label`.
 - **Page-level danger**, deleting what the page shows, goes in a **⋯** menu at the end of the page head, never a loose red button: a workspace, a project's checkout, a workflow, a user, every artifact.
@@ -49,8 +49,8 @@ A keys table has the same columns on every page, the Keys page, the Instance pag
 
   ```
   {{ template "blockhead" (head "Keys" "SSH keys the workspace's runs get" (and (not .Keys) "No keys added.")
-  	(item "upload" "Upload key" "href" "/settings/workspaces/acme/keys/upload")
-  	(item "key" "Generate key" "href" "/settings/workspaces/acme/keys/generate")) }}
+  	(item "upload" "Upload key" "data-dialog-open" "key-upload-dialog")
+  	(item "key" "Generate key" "data-dialog-open" "key-generate-dialog")) }}
   {{ with .Keys }}...the table...{{ end }}
   ```
 

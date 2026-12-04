@@ -93,6 +93,22 @@ entity "user_auth_token" {
   + kind : text
 }
 
+entity "user_setting" {
+  * user_id : text
+  * name : text
+  + value : text
+  + updated_at : timestamp
+}
+
+entity "user_sidebar" {
+  * user_id : text
+  * href : text
+  + position : integer
+  + hidden : boolean
+  + created_at : timestamp
+  + updated_at : timestamp
+}
+
 entity "workflow_run" {
   * id : text
   + workflow_id : text
@@ -148,6 +164,8 @@ note }o--|| run : run_id
 note }o--|| workspace : workspace_id
 run }o--|| user : user_id
 user_auth_token }o--|| user : user_id
+user_setting }o--|| user : user_id
+user_sidebar }o--|| user : user_id
 workflow_run }o--|| user : user_id
 workflow_run_step }o--|| workflow_run : workflow_run_id
 workflow_run_step }o--|| run : run_id

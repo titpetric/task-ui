@@ -1,0 +1,63 @@
+# Settings and workspaces
+
+A setting belongs to one of three scopes, and each scope has a URL of its own: the instance at `/settings`, a workspace at `/w/<workspace>/settings`, a user at `/users/<name>/settings`. The main pages of the application live under the workspace they belong to, `/w/<workspace>/inventory`, `/workflows`, `/threads`, `/artifacts` and `/schedules` among them. A link names its workspace. A page can be bookmarked or shared without losing it.
+
+The URL names the workspace **folder** (`malta`, `internal`). Workspace IDs stay internal: they are the keys of `secret.workspace_id`, `project.workspace_id` and `key_info.scope`.
+
+## Routes
+
+| Page | Path |
+|---|---|
+| Dashboard | `/`, `/w/<workspace>` |
+| Inventory, workflows, threads, artifacts, schedules | `/w/<workspace>/<page>` and their sub-pages |
+| Instance settings | `/settings` and its steps |
+| Instance keys, secrets | `/settings/keys`, `/settings/secrets` |
+| Workspaces list, add | `/settings/workspaces`, `/settings/workspaces/new` |
+| Workspace settings | `/w/<workspace>/settings` |
+| Workspace secrets | `/w/<workspace>/settings/secrets` |
+| Add a project, edit a project | `/w/<workspace>/settings/projects/new`, `/w/<workspace>/settings/projects/<rest...>` |
+| User settings | `/users/<name>/settings` |
+| User profile, edit | `/users/<name>`, `/users/<name>/edit` |
+
+`/` renders the dashboard of the reader's current workspace, the same component `/w/<workspace>` serves. The current workspace is, in order: the folder a `/w/` path names, the folder a `/f/` page belongs to, the reader's stored choice, the first workspace the reader may see. The picker in the header writes the choice with `PUT /api/me/settings` as `user_setting('workspace')`; a page load never writes it.
+
+## The three scopes
+
+**Instance**, `/settings`: what the server runs with, data retention, telemetry, the instance's keys, secrets, integrations, users, permissions, and the list of workspaces.
+
+**Workspace**, `/w/<workspace>/settings`: title, description, hours, home repository, projects, the workspace's SSH keys, and a link to the variables that reach it. Projects are added, edited and removed here and nowhere else.
+
+**User**, `/users/<name>/settings`: the workspace the pages open on, the agent and folder a prompt starts from, the sidebar's order and visibility, the user's own SSH keys, and the instance keys granted by role or name. An admin edits another user's page with `user/edit`; the user's own page takes no permission beyond the session.
+
+## Keys
+
+An SSH key has one scope: `instance`, `workspace:<workspace id>` or `user:<user id>`. Instance keys reach the runs of the roles and users linked to them; a workspace key reaches every run of its workspace; a user key reaches the runs that user starts and no other run. The encryption key is the instance's alone, and it encrypts every secret.
+
+`GET /api/keys` lists the instance's keys; `GET /api/workspaces/{folder}/keys` and `GET /api/users/{id}/keys` list the keys of one workspace or user. A user reads their own keys; another user's take `user/edit`.
+
+## What this pass implements
+
+- [x] Every main sidebar link is a `/w/<workspace>/...` path, and every internal link is swept to match.
+- [x] Old paths answer 404. No redirect stands in for a page that moved.
+- [x] A workspace switcher in the header, and the stored default in `user_setting('workspace')`.
+- [x] `/users/<name>/settings`: defaults, sidebar order and the user's own keys.
+- [x] Instance, workspace and `user:<id>` SSH key scopes, and `ForRun` deciding a run's keys by all three.
+- [x] `secret.workspace_id`, written beside the runtime scope, and `/w/<workspace>/settings/secrets`.
+- [x] `project.workspace_id`, with projects added and edited only from workspace settings.
+- [x] `note.workspace_id` holds workspace IDs; folder names are rewritten by the migration.
+- [ ] Per-workspace sidebar order and visibility. The order is one order, keyed by the path without its workspace.
+- [ ] Converting existing instance-key grants into `user:` keys. They are listed on the user's page as granted, read only.
+- [ ] Thread and comment workspace ownership. The note to thread and comment restructure is the next pass.
+- [ ] Filtering the content of inventory, workflows, threads, artifacts and schedules by workspace. This pass prefixes the navigation and isolates settings, secrets and keys.
+
+## Data
+
+| Change | Table | Migration |
+|---|---|---|
+| A user's own settings | `user_setting(user_id, name, value, updated_at)` | `modules/settings/schema/user_setting.up.sql` |
+| A secret's workspace | `secret.workspace_id`, backfilled from `scope` | `modules/settings/schema/workspace_secret.up.sql` |
+| A note's workspace | `note.workspace_id`, folder names rewritten to IDs | `modules/threads/schema/note_workspace.up.sql`, `workspace_note.up.sql` |
+| A project's workspace | `project.workspace_id` | `modules/settings/schema/workspace_project.up.sql` |
+| A key's scope | `key_info.scope` gains `user:<id>` | no column change |
+
+`user_setting` holds `workspace`, `default_agent` and `default_place`. A value that names a workspace or folder the user may not see is ignored where it is read, not where it is written.

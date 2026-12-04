@@ -182,6 +182,10 @@ func (h *Handlers) Routes() http.Handler {
 	r.Post("/users/{id}/mcp", h.issueMCP)
 	r.Delete("/users/{id}/mcp", h.disableMCP)
 	r.Delete("/users/{id}/mcp/{token}", h.deleteMCPToken)
+	r.Get("/users/{id}/keys", h.listUserKeys)
+	r.Post("/users/{id}/keys/generate", h.generateUserKey)
+	r.Post("/users/{id}/keys/upload", h.uploadUserKey)
+	r.Delete("/users/{id}/keys/{name}", h.deleteUserKey)
 
 	r.Get("/me", h.getMe)
 	r.Get("/me/settings", h.getMeSettings)

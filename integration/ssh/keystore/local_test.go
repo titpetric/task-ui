@@ -1,11 +1,26 @@
 package keystore_test
 
 import (
+	"context"
 	"testing"
 
 	"github.com/titpetric/task-ui/integration/ssh/keystore"
 	"github.com/titpetric/task-ui/internal/assert"
 )
+
+// A user's key is scoped by the user's ID, and an encryption key is refused
+// there: an encryption key belongs to the instance.
+func TestScopeUser(t *testing.T) {
+	t.Parallel()
+	assert.Equal(t, "user:u1", keystore.ScopeUser("u1"))
+
+	l := newLocal(t)
+	_, err := l.Generate(context.Background(), keystore.Spec{Name: "ann", Algo: "ed25519", Purpose: keystore.PurposeEncrypt, Scope: keystore.ScopeUser("u1")})
+	assert.ErrorIs(t, err, keystore.ErrNotSSH)
+	key, err := l.Generate(context.Background(), keystore.Spec{Name: "ann", Algo: "ed25519", Scope: keystore.ScopeUser("u1")})
+	assert.NoError(t, err)
+	assert.Equal(t, "u1", key.User())
+}
 
 func TestStem(t *testing.T) {
 	t.Parallel()

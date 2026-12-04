@@ -33,9 +33,17 @@ const (
 // scopeWorkspace starts the scope of a workspace's key.
 const scopeWorkspace = "workspace:"
 
+// scopeUser starts the scope of a user's key.
+const scopeUser = "user:"
+
 // ScopeWorkspace returns the scope of a workspace's keys.
 func ScopeWorkspace(id string) string {
 	return scopeWorkspace + id
+}
+
+// ScopeUser returns the scope of a user's keys.
+func ScopeUser(id string) string {
+	return scopeUser + id
 }
 
 // gitSetting names the setting that holds the key git pulls with.
@@ -216,8 +224,11 @@ func check(spec *Spec) error {
 	if spec.Scope == "" {
 		spec.Scope = storage.ScopeInstance
 	}
-	if spec.Scope != storage.ScopeInstance && !strings.HasPrefix(spec.Scope, scopeWorkspace) {
-		return fmt.Errorf("a key's scope is instance or workspace:<id>, not %q", spec.Scope)
+	if spec.Scope != storage.ScopeInstance && !strings.HasPrefix(spec.Scope, scopeWorkspace) && !strings.HasPrefix(spec.Scope, scopeUser) {
+		return fmt.Errorf("a key's scope is instance, workspace:<id> or user:<id>, not %q", spec.Scope)
+	}
+	if strings.HasPrefix(spec.Scope, scopeUser) && spec.Purpose == PurposeEncrypt {
+		return ErrNotSSH
 	}
 	if spec.Purpose == PurposeEncrypt && spec.Algo != "ed25519" && spec.Algo != "rsa" {
 		return ErrEncrypt

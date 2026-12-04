@@ -16,6 +16,8 @@ func TestKey(t *testing.T) {
 	assert.Equal(t, "ecdsa384", keystore.Key{Algo: "ecdsa", Bits: 384}.Kind())
 	assert.Equal(t, "w1", keystore.Key{Scope: keystore.ScopeWorkspace("w1")}.Workspace())
 	assert.Equal(t, "", keystore.Key{Scope: "instance"}.Workspace())
+	assert.Equal(t, "u1", keystore.Key{Scope: keystore.ScopeUser("u1")}.User())
+	assert.Equal(t, "", keystore.Key{Scope: keystore.ScopeWorkspace("w1")}.User())
 	assert.True(t, keystore.Key{Purpose: keystore.PurposeEncrypt}.Encrypts())
 	assert.False(t, keystore.Key{Purpose: keystore.PurposeSSH}.Encrypts())
 }

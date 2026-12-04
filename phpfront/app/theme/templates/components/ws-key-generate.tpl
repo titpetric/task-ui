@@ -1,6 +1,6 @@
 <form class="form" data-api="{data_wsgen.api}" data-method="POST" data-next="{data_wsgen.next}">
 {if $data_wsgen.dialog}	<h3 id="key-generate-title">Generate key</h3>
-	<p>Generates an SSH key of {data_wsgen.folder} in {data_wsgen.dir}, named <span class="mono">workspace_{data_wsgen.folder}_&lt;name&gt;_&lt;algorithm&gt;</span>.</p>
+	<p>Generates an SSH key {data_wsgen.target} in {data_wsgen.dir}, named <span class="mono">{data_wsgen.prefix}_&lt;name&gt;_&lt;algorithm&gt;</span>.</p>
 {/if}	<div class="field">
 		<label for="wkg-name">Name</label>
 		<input type="text" id="wkg-name" name="name" value="" autocomplete="off" placeholder="deploy">

@@ -4,9 +4,9 @@
 ">
 <?php if($_v['data_wsgen']['dialog']){?>
 	<h3 id="key-generate-title">Generate key</h3>
-	<p>Generates an SSH key of <?php echo htmlspecialchars($_v['data_wsgen']['folder'], ENT_QUOTES);?>
+	<p>Generates an SSH key <?php echo htmlspecialchars($_v['data_wsgen']['target'], ENT_QUOTES);?>
  in <?php echo htmlspecialchars($_v['data_wsgen']['dir'], ENT_QUOTES);?>
-, named <span class="mono">workspace_<?php echo htmlspecialchars($_v['data_wsgen']['folder'], ENT_QUOTES);?>
+, named <span class="mono"><?php echo htmlspecialchars($_v['data_wsgen']['prefix'], ENT_QUOTES);?>
 _&lt;name&gt;_&lt;algorithm&gt;</span>.</p>
 <?php }?>	<div class="field">
 		<label for="wkg-name">Name</label>

@@ -18,7 +18,7 @@ import (
 // the runs of that workspace are the ones that get it; asking a second
 // time who inside the workspace may have it was a question with no
 // answer anyone wanted to give.
-func (l *Local) ForRun(ctx context.Context, role, user, workspaceID string) ([]string, error) {
+func (l *Local) ForRun(ctx context.Context, role, user, userID, workspaceID string) ([]string, error) {
 	keys, err := l.List(ctx)
 	if err != nil {
 		return nil, err
@@ -41,6 +41,12 @@ func (l *Local) ForRun(ctx context.Context, role, user, workspaceID string) ([]s
 			// runs of that workspace are the ones that get it, which is
 			// what putting it there said.
 			if workspaceID != "" {
+				names = append(names, key.Name)
+			}
+		case ScopeUser(userID):
+			// A user's key goes to the runs that user starts, and to no
+			// other's, which is what its scope alone decides.
+			if userID != "" {
 				names = append(names, key.Name)
 			}
 		}

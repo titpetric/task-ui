@@ -143,7 +143,7 @@ A user with Allow Edits on Prompts, `prompt/edit`, and a token in the [Claude Co
 
 Claude also reads what task-ui is, from `config/context.md`, with your name, role and permissions, which say what you may do, and the rule that a file it writes to `$TASK_UI_ARTIFACTS` stays as an artifact (see [MCP](mcp.md#what-task-ui-is)).
 
-No window opens. The box lists the last 20 threads asked in its directory, by anyone, each a link to its page at `/threads/<id>`: the question, then Claude's answer bubble, made when the turn starts and filled when it ends, with the work streaming in between. Each thread links its turn's run, which keeps the output. A thread's Claude Code session stays open between messages: **Reply** is a turn of the same process, and the question alone reaches it, the conversation before it in the session. A session with no turn for ten minutes stops, and the next reply resumes it. The Notes board lists none of them.
+No window opens. The box lists the last 20 threads asked in its directory, by anyone, each a link to its page at `/w/<workspace>/threads/<id>`: the question, then Claude's answer bubble, made when the turn starts and filled when it ends, with the work streaming in between. Each thread links its turn's run, which keeps the output. A thread's Claude Code session stays open between messages: **Reply** is a turn of the same process, and the question alone reaches it, the conversation before it in the session. A session with no turn for ten minutes stops, and the next reply resumes it. The Notes board lists none of them.
 
 A thread is deleted from its menu, never rewritten: **Delete** removes it and every message in it, and shows once no run is working. A message is not edited.
 

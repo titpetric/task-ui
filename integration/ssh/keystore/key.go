@@ -42,6 +42,14 @@ func (k Key) Workspace() string {
 	return ""
 }
 
+// User returns the ID of the user a key belongs to, "" for another key.
+func (k Key) User() string {
+	if len(k.Scope) > len(scopeUser) && k.Scope[:len(scopeUser)] == scopeUser {
+		return k.Scope[len(scopeUser):]
+	}
+	return ""
+}
+
 // Encrypts reports an encryption key.
 func (k Key) Encrypts() bool {
 	return k.Purpose == PurposeEncrypt

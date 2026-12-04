@@ -38,7 +38,7 @@ Migration order: add `user_setting` and `user_sidebar` first, read them with a f
 
 ## Projects: one entry point
 
-The only place a project is added or synced is the workspace settings page, `/settings/workspaces/{id}`. **Add project** opens the edit form at `/settings/projects/new?workspace={id}`. **Sync** runs the workspace's `@forgejo-sync` job.
+The only place a project is added or synced is the workspace settings page, `/w/{folder}/settings`. **Add project** opens the edit form at `/w/{folder}/settings/projects/new`. **Sync** runs the workspace's `@forgejo-sync` job.
 
 Remove these duplicate affordances:
 
@@ -77,11 +77,11 @@ API: `GET/POST /api/workspaces/{id}/threads`, `GET /api/threads?workspace=&proje
 
 | View | Primary action and result | Check |
 |---|---|---|
-| Dashboard `/` | open a workspace -> `/f/{id}` | browser driver follows the first workspace link; screenshot |
-| Workspace `/f/{id}` | prompt -> `POST /api/prompts` -> `/threads/{id}` | Go integration in `app/api/prompt_test.go`; thread page step |
+| Dashboard `/` | open a workspace -> `/w/{folder}` | browser driver follows the first workspace link; screenshot |
+| Workspace `/f/{id}` | prompt -> `POST /api/prompts` -> `/w/{workspace}/threads/{id}` | Go integration in `app/api/prompt_test.go`; thread page step |
 | Project page | prompt -> a thread on this project | same prompt test with a project ID |
-| Threads `/threads` | new thread -> prompt -> thread page | `app/api/threads_integration_test.go` |
-| Thread `/threads/{id}` | reply -> `POST /api/threads/{id}/comments` | API test; SSE event assertion |
+| Threads `/w/{workspace}/threads` | new thread -> prompt -> thread page | `app/api/threads_integration_test.go` |
+| Thread `/w/{workspace}/threads/{id}` | reply -> `POST /api/threads/{id}/comments` | API test; SSE event assertion |
 | Run `/runs/{id}` | attach/view; prompt about the run | `app/api/run_test.go`, `prompt_test.go` |
 | Settings > Retention | save -> `PUT /api/retention` | phpt fixture over `Task\Retention`; Go `saveRetention` |
 | Settings > Telemetry | save -> `PUT /api/telemetry` | `app/api/telemetry_test.go` |

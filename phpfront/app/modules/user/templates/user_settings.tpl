@@ -72,7 +72,12 @@
 </form>
 {/if}{if $data.keys}{eval $keys = $data.keys}
 <section class="block" id="keys">
-{if $keys.block}{eval $data_block = $keys.block}{include components/block-head.tpl}{/if}
-{eval $data_keys = $keys.keys}{include components/key-table.tpl}
+{eval $data_block = $keys.block}{include components/block-head.tpl}
+{eval $data_keys = $keys.rows}{include components/key-table.tpl}
 </section>
+<section class="block" id="granted">
+{eval $data_block = $keys.linked}{include components/block-head.tpl}
+{eval $data_keys = $keys.granted}{include components/key-table.tpl}
+</section>
+{if $keys.dialogs}{eval $data_wsdialogs = $keys.dialogs}{include components/ws-key-dialogs.tpl}{/if}
 {/if}

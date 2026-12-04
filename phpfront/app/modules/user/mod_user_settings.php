@@ -165,26 +165,50 @@ class mod_user_settings implements Module {
 		return ["rows" => $rows];
 	}
 
-	/** keys is the Keys block: the SSH keys the user's runs get. */
+	/**
+	 * keys is the Keys block: the keys added for the user, which their runs
+	 * get, and the instance keys linked to them or to their role.
+	 */
 	function keys($chrome, $target, $own, $admin) {
 		if (!$own && !$admin) {
 			return null;
 		}
 
 		$folder = Task\Key::folder();
+		$dir = Task\Row::text($folder, "dir");
 		$next = self::NEXT . $target->getName() . "/settings";
+		$id = $target->getId();
+		$name = $target->getName();
+		$personal = Task\Key::ofUserScope($folder["keys"], $id);
+		$linked = Task\Key::mine($folder["keys"], $target);
+		$adds = $dir !== "" && ($own || $chrome->allowed("user/edit"));
+		$buttons = new Task\Buttons(true);
 
-		if ($own) {
-			return Task\Key::ofUser($chrome, $target->getName(), Task\Key::mine($folder["keys"], $target), $next);
-		}
-
-		if (!$chrome->allowed("key/view")) {
-			return null;
+		if ($adds) {
+			$buttons->item("key", "Generate key", ["data-dialog-open" => "key-generate-dialog"]);
+			$buttons->item("upload", "Upload key", ["data-dialog-open" => "key-upload-dialog"]);
 		}
 
 		return [
-			"block" => null,
-			"keys" => Task\Key::rows($chrome, Task\Key::mine($folder["keys"], $target), $next),
+			"block" => [
+				"title" => "SSH keys",
+				"note" => $own ? "added for you, in the agent of every run you start" : "added for " . $name,
+				"empty" => count($personal) === 0 ? "No key added for " . ($own ? "you" : $name) . " yet." : "",
+				"buttons" => $buttons->data(),
+			],
+			"rows" => Task\Key::rows($chrome, $personal, $next, "", [
+				"id" => $id,
+				"name" => $name,
+				"own" => $own,
+			]),
+			"linked" => [
+				"title" => "Granted keys",
+				"note" => "instance keys linked to " . ($own ? "you or your role" : $name . " or their role"),
+				"empty" => count($linked) === 0 ? "No instance key linked yet." : "",
+				"buttons" => [],
+			],
+			"granted" => Task\Key::rows($chrome, $linked, $next),
+			"dialogs" => $adds ? Task\Key::userDialogs($id, $name, $dir, $next) : [],
 		];
 	}
 

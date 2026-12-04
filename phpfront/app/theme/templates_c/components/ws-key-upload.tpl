@@ -4,7 +4,7 @@
 ">
 <?php if($_v['data_wsup']['dialog']){?>
 	<h3 id="key-upload-title">Upload key</h3>
-	<p>Saves a private key you already use as an SSH key of <?php echo htmlspecialchars($_v['data_wsup']['folder'], ENT_QUOTES);?>
+	<p>Saves a private key you already use as an SSH key <?php echo htmlspecialchars($_v['data_wsup']['target'], ENT_QUOTES);?>
 . The folder refuses a key it holds, under any name.</p>
 <?php }?>	<div class="field">
 		<label for="wku-file">Private key file</label>

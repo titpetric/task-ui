@@ -8,9 +8,9 @@ task-ui runs what your source trees declare, and lets everyone watch it run. Thi
 
 The page has three parts.
 
-- **The header.** The name goes home to the dashboard. Your initials, on the right, open the user menu: who you are, your role, **Profile**, with your activity, folders, permissions and MCP access, **SSH keys**, **Settings** with the view permission of any of its sections, and **Logout**. On a phone a menu button on the left opens the sidebar as a drawer.
+- **The header.** The name goes home to the dashboard. Your initials, on the right, open the user menu: who you are, your role, **Profile**, with your activity, folders, permissions and MCP access, **Your settings** for your defaults, sidebar and SSH keys, **Instance settings** with the view permission of any of its sections, and **Logout**. On a phone a menu button on the left opens the sidebar as a drawer.
 - **The sidebar.** Everything you can open, in a fixed order:
-  1. the views across all folders: **Dashboard**, **Inventory**, **Workflows** (with the workflows listed under it), **Runs**, **Artifacts**, **Scheduled** and **Notes**, then a row per [module](guide/modules.md) the instance found. [Settings, Sidebar](guide/settings.md#sidebar) orders this block and hides a row of it;
+  1. the views of the workspace the picker names: **Dashboard**, **Inventory**, **Workflows** (with the workflows listed under it), **Threads**, **Runs**, **Artifacts** and **Scheduled**, each at `/w/<workspace>/...`, then a row per [module](guide/modules.md) the instance found. The header's workspace picker switches workspace; [Your settings, Sidebar](guide/settings.md#sidebar) orders this block and hides a row of it;
   2. the **projects**, each with its jobs and the folders inside it, as a tree: first those at the top of the root, in the default workspace `internal`, then each named **workspace**, in its order, with the projects cloned inside it folded under its own row.
 - **Recents**, on a wide screen, a rail on the right: the latest runs and workflow runs by anyone. A narrower screen leaves it out; **Runs** lists the same runs.
 - **The page.** What you opened in the sidebar. A run you start or attach to opens in a **window** over the page: a terminal on the run, which you close without ending the run.
@@ -33,14 +33,14 @@ Every list marks a job, a workflow or a run with `#!`: faint until it has run, t
 | [Runs](guide/runs.md)                  | Runs                                     | The run window, the history, a run's page and its output                                                                    |
 | [Artifacts](guide/artifacts.md)        | Artifacts                                | Files the runs leave behind                                                                                                 |
 | [Scheduled](guide/scheduled.md)        | Scheduled                                | Jobs on a cron expression                                                                                                   |
-| [Notes](guide/notes.md)                | Notes                                    | Messages, replies, and instructions to the agent                                                                            |
+| [Notes](guide/notes.md)                | The board of a workspace's threads      | Messages, replies, and instructions to the agent                                                                            |
 | [Threads](guide/threads.md)            | Threads                                  | Prompts as conversations, the agent picker, and Claude's work rendered live                                                 |
 | [Search](guide/search.md)              | The index and its four tools             | The index of documentation and job targets, the API and MCP tools that read it, and `ci:daily` schedules                   |
 | [Modules](guide/modules.md)            | A module's row                           | The plugins written in PHP                                                                                                  |
 | [Projects and jobs](guide/projects.md) | The tree of projects, folders, jobs      | Folders, the conventions, the git line, skills, Enter Shell, the prompt, a job's page, moving a project, pulls, keys, hours |
 | [Workspaces](guide/workspaces.md)      | A workspace's row, its projects under it | Shared tooling, skills, cloning into one, keys, secrets, export and import, what it keeps apart, the prompt                 |
 | [Recents](guide/recents.md)            | Recents                                  | The latest runs, by anyone                                                                                                  |
-| [Settings](guide/settings.md)          | The user menu, Settings                  | Projects, workspaces, users, secrets and env, SSH keys, integrations                                                        |
+| [Settings](guide/settings.md)          | The user menu, Instance Settings         | The instance's steps, workspaces, users, secrets and env, SSH keys, integrations                                             |
 | [Dictation](guide/voice.md)            | The microphone in a prompt box           | Recording a prompt, the transcript, the kept clip and the reading of a reply                                                |
 | [Asks](guide/forms.md)                 | An ask block of a note's reply           | The yaml dialect: questions, sections, components, options, when, the sink and the artifacts it writes                      |
 | [MCP](guide/mcp.md)                    |                                          | Tokens, and the tools an agent runs jobs with                                                                               |
@@ -48,6 +48,7 @@ Every list marks a job, a workflow or a run with `#!`: faint until it has run, t
 
 Beside the guide:
 
+- [Settings and workspaces](settings.md): the three scopes of a setting, the routes, the key scopes, and what each pass implements;
 - [Running the server](running.md): the Docker image, the environment variables, the password file and the server commands;
 - [API](api.md): the JSON endpoints and the MCP server;
 - [Security](security.md): the threat model, identity and roles, keys, secrets, terminals and agents, with the findings of a review;

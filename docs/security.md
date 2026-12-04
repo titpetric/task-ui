@@ -171,7 +171,7 @@ A window on a run shows output to everyone who may see the run. Whether it types
 
 ### Instance keys
 
-Every key lives in one folder, `/keys` in the image (`TASK_UI_SSH_DIR`), `0700`, each file `0600`, as `<name>.key` and `<name>.pub` (`keystore/local.go`, `write`). The name ends in the algorithm and size, such as `deploy_rsa4096`. The database says what each key is for, its scope (the instance or a workspace) and whose runs get it. The page is Settings, Keys (`/settings/keys`); the API is `/api/keys`.
+Every key lives in one folder, `/keys` in the image (`TASK_UI_SSH_DIR`), `0700`, each file `0600`, as `<name>.key` and `<name>.pub` (`keystore/local.go`, `write`). The name ends in the algorithm and size, such as `deploy_rsa4096`. The database says what each key is for, its scope (the instance, a workspace or a user) and whose runs get it. The page is Settings, Keys (`/settings/keys`); the API is `/api/keys`.
 
 A key has one of two purposes (`keystore/local.go`, `ErrPurpose`):
 

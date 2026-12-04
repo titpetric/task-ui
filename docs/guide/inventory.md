@@ -12,7 +12,7 @@ A host you entered is a target of a [host command](#running-a-command-on-the-hos
 
 **Remove a host** with `inventory/delete`, from the row's **⋯** menu. Nothing else takes a row out: a host the hub stopped reporting, a host that is down and a host somebody rebuilt all stay until someone removes them. A host the hub still reports comes back on the next read, because the hub is a source and removing a row says nothing to it.
 
-A row's menu names where it came from, Beszel or entered here. The two writes are pages of the Inventory and not routes of `/api`: the form posts to `/inventory/hosts` and Remove posts to `/inventory/hosts/<id>/delete`, both redirecting back to the page with what happened. `GET /api/inventory` lists the hosts for an agent, the hub's measures on them.
+A row's menu names where it came from, Beszel or entered here. The two writes are pages of the Inventory and not routes of `/api`: the form posts to `/w/<workspace>/inventory/hosts` and Remove posts to `/w/<workspace>/inventory/hosts/<id>/delete`, both redirecting back to the page with what happened. `GET /api/inventory` lists the hosts for an agent, the hub's measures on them.
 
 ![The Inventory page: the cluster's pools and month, and the hosts](https://cdn.si/titpetric/task-ui/docs/assets/inventory-dark.png)
 
@@ -22,11 +22,11 @@ Over the hosts table, the cluster sums the hosts into pools, one a resource: **C
 
 The pools count the hosts that are up and report their measures; a host that is down, or sends none, counts in the hosts over the pools and shows struck through in the legend. The disk of a host is its durable filesystems (see [The expanded row](#the-expanded-row)) once task-ui read them over ssh, Beszel's root disk and the extra filesystems its agent watches before that. For a user with `hosts`, a view reads again, over ssh, the filesystems of a host whose filesystems task-ui read more than five minutes ago, in the background, for the next view.
 
-The SSH column is the first of `debian@` and `root@` that signs in to the host with the instance keys, without a password; **Copy ssh**, in the row's **⋯** menu, copies the `ssh` command, and **Open the host's page** opens `/inventory/hosts/<name>`. task-ui tries every ten minutes, and a host it reaches slowly fills in on the next view.
+The SSH column is the first of `debian@` and `root@` that signs in to the host with the instance keys, without a password; **Copy ssh**, in the row's **⋯** menu, copies the `ssh` command, and **Open the host's page** opens `/w/<workspace>/inventory/hosts/<name>`. task-ui tries every ten minutes, and a host it reaches slowly fills in on the next view.
 
 ## The expanded row
 
-With `hosts`, a click on a host's line, or Enter or Space on it, opens its expanded row under it, and the next click folds it; the **⋯** menu and the other controls on the line do what they do and open nothing. The row is the host's page, `/inventory/hosts/<name>`, fetched when it opens and kept half a minute. The hosts you open stay open through the page's refresh and a reload, and `/inventory#host=<name>` opens one. Over the tables, the host's address, its ssh login, cores, uptime, Beszel agent and when task-ui last read it over ssh.
+With `hosts`, a click on a host's line, or Enter or Space on it, opens its expanded row under it, and the next click folds it; the **⋯** menu and the other controls on the line do what they do and open nothing. The row is the host's page, `/w/<workspace>/inventory/hosts/<name>`, fetched when it opens and kept half a minute. The hosts you open stay open through the page's refresh and a reload, and `/w/<workspace>/inventory#host=<name>` opens one. Over the tables, the host's address, its ssh login, cores, uptime, Beszel agent and when task-ui last read it over ssh.
 
 ![A host's expanded row: its containers, filesystems and month](https://cdn.si/titpetric/task-ui/docs/assets/inventory-host-dark.png)
 
