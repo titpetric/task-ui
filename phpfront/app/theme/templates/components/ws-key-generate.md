@@ -6,7 +6,7 @@ Input scope: `data_wsgen`, from `Task\Key::wsGenerate()`.
 |-----------|--------|-------------------------------------------------------|
 | `api`     | string | The endpoint the form posts to, at the API's own root |
 | `next`    | string | Where the script goes once the key is added           |
-| `dialog`  | bool   | The form is in a dialog, which carries its heading    |
+| `dialog`  | bool   | The form is in a dialog, which draws its heading      |
 | `folder`  | string | The workspace's folder, in the sentence and the name  |
 | `dir`     | string | The key folder the key is written to                  |
 | `comment` | string | What the Comment field opens with                     |
