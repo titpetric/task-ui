@@ -4,11 +4,22 @@
 {/if}{if $data.git}{eval $data_git = $data.git}{include components/git-line.tpl}
 {/if}{if $data.error}<div class="alert bad"><b>Could not read a source.</b> {data.error}</div>
 {/if}{if $data.graphs}<section class="block folder-graphs">
-	<h3>Pipelines <small>a file, its targets, and what each target invokes</small></h3>
+	<h3>Pipelines <small>every pipeline file, its targets, and what each target invokes</small></h3>
 {foreach $data.graphs as $graph}	<div class="dag" data-graph='{graph.json|raw}'>
 		<div class="dag-head"><span class="badge">{graph.label}</span> <span class="faint">{graph.file}</span></div>
-		<svg class="dag-svg" role="img" aria-label="Targets of {graph.file}"></svg>
-	</div>
+		<svg class="dag-svg" role="img" aria-label="Pipelines of {graph.label}"></svg>
+{if $graph.files}		<nav class="dag-actions" aria-label="Workflows">
+{foreach $graph.files as $file}			<details class="pipeline">
+				<summary class="pipeline-actions" title="{file.title}">
+					<b class="pipeline-name">{file.name}</b>
+{foreach $file.shown as $action}					<span class="pipeline-sep">|</span><span class="{action.css}">{action.label}</span>
+{/foreach}{if $file.more}					<span class="pipeline-sep">|</span><span class="pipeline-more" title="More actions">[...]</span>
+{/if}				</summary>
+				<div class="pipeline-menu" role="menu">
+{foreach $file.shown as $action}{eval $data_action = $action}{include components/pipeline-action.tpl}{/foreach}{foreach $file.more as $action}{eval $data_action = $action}{include components/pipeline-action.tpl}{/foreach}				</div>
+			</details>
+{/foreach}		</nav>
+{/if}	</div>
 {/foreach}</section>
 {/if}{if $data.control}<section class="block" data-live>
 	<h3>Jobs <small>a row per job source, then files, skills and terminals</small></h3>

@@ -219,15 +219,64 @@
 </div>
 <?php }?><?php if($_v['data']['graphs']){?>
 <section class="block folder-graphs">
-	<h3>Pipelines <small>a file, its targets, and what each target invokes</small></h3>
+	<h3>Pipelines <small>every pipeline file, its targets, and what each target invokes</small></h3>
 <?php if(!empty($_v['data']['graphs']))foreach($_v['data']['graphs'] as $_v['graph']){?>	<div class="dag" data-graph='<?php echo $_v['graph']['json'];?>
 '>
 		<div class="dag-head"><span class="badge"><?php echo htmlspecialchars($_v['graph']['label'], ENT_QUOTES);?>
 </span> <span class="faint"><?php echo htmlspecialchars($_v['graph']['file'], ENT_QUOTES);?>
 </span></div>
-		<svg class="dag-svg" role="img" aria-label="Targets of <?php echo htmlspecialchars($_v['graph']['file'], ENT_QUOTES);?>
+		<svg class="dag-svg" role="img" aria-label="Pipelines of <?php echo htmlspecialchars($_v['graph']['label'], ENT_QUOTES);?>
 "></svg>
-	</div>
+<?php if($_v['graph']['files']){?>
+		<nav class="dag-actions" aria-label="Workflows">
+<?php if(!empty($_v['graph']['files']))foreach($_v['graph']['files'] as $_v['file']){?>			<details class="pipeline">
+				<summary class="pipeline-actions" title="<?php echo htmlspecialchars($_v['file']['title'], ENT_QUOTES);?>
+">
+					<b class="pipeline-name"><?php echo htmlspecialchars($_v['file']['name'], ENT_QUOTES);?>
+</b>
+<?php if(!empty($_v['file']['shown']))foreach($_v['file']['shown'] as $_v['action']){?>					<span class="pipeline-sep">|</span><span class="<?php echo htmlspecialchars($_v['action']['css'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['action']['label'], ENT_QUOTES);?>
+</span>
+<?php }?><?php if($_v['file']['more']){?>
+					<span class="pipeline-sep">|</span><span class="pipeline-more" title="More actions">[...]</span>
+<?php }?>				</summary>
+				<div class="pipeline-menu" role="menu">
+<?php if(!empty($_v['file']['shown']))foreach($_v['file']['shown'] as $_v['action']){?><?php $_v['data_action'] = $_v['action']; if($_v['data_action']['children']){?>
+<details class="pipeline-group">
+	<summary class="pipeline-item group"><?php echo htmlspecialchars($_v['data_action']['label'], ENT_QUOTES);?>
+</summary>
+	<div class="pipeline-group-menu">
+<?php if(!empty($_v['data_action']['children']))foreach($_v['data_action']['children'] as $_v['action']){?>		<a class="<?php echo htmlspecialchars($_v['action']['class'], ENT_QUOTES);?>
+" href="<?php echo htmlspecialchars($_v['action']['href'], ENT_QUOTES);?>
+" role="menuitem"><?php echo htmlspecialchars($_v['action']['label'], ENT_QUOTES);?>
+</a>
+<?php }?>	</div>
+</details>
+<?php }else{?>
+<a class="<?php echo htmlspecialchars($_v['data_action']['class'], ENT_QUOTES);?>
+" href="<?php echo htmlspecialchars($_v['data_action']['href'], ENT_QUOTES);?>
+" role="menuitem"><?php echo htmlspecialchars($_v['data_action']['label'], ENT_QUOTES);?>
+</a>
+<?php }?><?php }?><?php if(!empty($_v['file']['more']))foreach($_v['file']['more'] as $_v['action']){?><?php $_v['data_action'] = $_v['action']; if($_v['data_action']['children']){?>
+<details class="pipeline-group">
+	<summary class="pipeline-item group"><?php echo htmlspecialchars($_v['data_action']['label'], ENT_QUOTES);?>
+</summary>
+	<div class="pipeline-group-menu">
+<?php if(!empty($_v['data_action']['children']))foreach($_v['data_action']['children'] as $_v['action']){?>		<a class="<?php echo htmlspecialchars($_v['action']['class'], ENT_QUOTES);?>
+" href="<?php echo htmlspecialchars($_v['action']['href'], ENT_QUOTES);?>
+" role="menuitem"><?php echo htmlspecialchars($_v['action']['label'], ENT_QUOTES);?>
+</a>
+<?php }?>	</div>
+</details>
+<?php }else{?>
+<a class="<?php echo htmlspecialchars($_v['data_action']['class'], ENT_QUOTES);?>
+" href="<?php echo htmlspecialchars($_v['data_action']['href'], ENT_QUOTES);?>
+" role="menuitem"><?php echo htmlspecialchars($_v['data_action']['label'], ENT_QUOTES);?>
+</a>
+<?php }?><?php }?>				</div>
+			</details>
+<?php }?>		</nav>
+<?php }?>	</div>
 <?php }?></section>
 <?php }?><?php if($_v['data']['control']){?>
 <section class="block" data-live>

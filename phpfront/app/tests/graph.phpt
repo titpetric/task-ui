@@ -41,7 +41,7 @@ $group = [
 
 $graphs = Task\Graph::of([$group, ["kind" => "make", "targets" => true]], []);
 
-echo count($graphs), " ", $graphs[0]["label"], " ", $graphs[0]["file"], "\n";
+echo count($graphs), " ", $graphs[0]["label"], " ", $graphs[0]["file"], " ", count($graphs[0]["files"]), "\n";
 
 $nodes = $graphs[0]["nodes"];
 $links = $graphs[0]["links"];
@@ -52,11 +52,22 @@ foreach ($nodes as $node) {
 }
 
 echo count($nodes), " ", isset($byID["standalone"]) ? $byID["standalone"]["label"] : "no side", "\n";
-echo $byID["j0"]["label"], " ", $byID["j0"]["sub"], " ", $byID["j0"]["href"], "\n";
-echo $byID["j1"]["label"], " ", $byID["j1"]["sub"], "\n";
+echo $byID["j1"]["label"], " ", $byID["j1"]["sub"], " ", $byID["j1"]["href"], "\n";
 echo $byID["j2"]["label"], " ", $byID["j2"]["sub"], "\n";
 echo $byID["j3"]["label"], " ", $byID["j3"]["sub"], "\n";
+echo $byID["j4"]["label"], " ", $byID["j4"]["sub"], "\n";
 echo $byID["x5"]["label"], " ", $byID["x5"]["sub"], "\n";
+
+// The mobile button is the default job first, then the rest, with the rest
+// of the actions under the [...].
+$file = $graphs[0]["files"][0];
+$shown = [];
+
+foreach ($file["shown"] as $action) {
+	$shown[] = $action["label"];
+}
+
+echo $file["name"], " ", implode("|", $shown), " ", count($file["more"]), "\n";
 
 $kinds = ["root" => 0, "invoke" => 0, "standalone" => 0];
 
@@ -87,13 +98,14 @@ echo count($one["links"]), " ", $one["nodes"][2]["sub"], "\n";
 // The row names the convention and the project; the target drops the kind.
 echo Task\Control::kindName("task"), " ", Task\Control::kindName("bake"), " ", Task\Control::shortName("bake:build", "build"), " ", Task\Control::shortName("test", "test"), "\n";
 ---
-1 atkins | web atkins.yml
+1 pipelines  1
 6 no side
-default standalone /f/internal/acme/web/default
+default default /f/internal/acme/web/default
 test used from 1 job
 build used from 1 job
 setup standalone
 fmt not listed
+web default|build|setup|test 0
 4 3 0
 6 7
 atkins | web/tools /f/internal/acme/web/tools/default

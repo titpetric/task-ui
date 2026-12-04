@@ -2,143 +2,306 @@
 
 namespace Task;
 
-// Graph is the force graph of one pipeline file: the file, its targets and
-// what each target runs or calls.
+// Graph is the force graph of a place: every pipeline file it runs under, the
+// jobs of each, and what each job depends on or calls.
 //
-// The nodes and links are the browser's input, as JSON; the labels and the
-// used-from counts are computed here, once, so the script draws what it is given.
+// The nodes and links are the browser's input, as JSON. One graph holds every
+// file, so the drawing is one canvas and not one per source; each job carries
+// its steps, which the script expands under it as the second level. The files
+// block is the mobile view: the default job first, then the rest, the way a
+// button that acts on the workflow names them.
 class Graph {
 	/** KINDS are the sources whose targets are a graph: the two pipeline conventions. */
 	const KINDS = ["atkins", "task"];
 
-	/** of is one graph per pipeline source of a Jobs table. */
-	static function of($groups, $workspaces) {
-		$out = [];
+	/** SHOWN is how many actions a workflow's button prints before the [...]. */
+	const SHOWN = 4;
 
-		foreach ($groups as $group) {
+	/** KNOWN are the prefixes whose actions task-ui gives a place of their own. */
+	const KNOWN = ["bench", "ci", "compose", "db", "docker", "gen", "go", "mdox", "release", "sca", "test"];
+
+	/** of is the one graph of a place's pipeline sources, or none for a place with none. */
+	static function of($groups, $workspaces) {
+		$data = self::merge($groups, $workspaces);
+
+		if ($data === null) {
+			return [];
+		}
+
+		$json = str_replace(["&", "'", "<", ">"], ["&amp;", "&#39;", "&lt;", "&gt;"], json_encode($data));
+
+		return [$data + ["json" => $json]];
+	}
+
+	/** graph is one source's file and jobs as its own graph, for a caller that names a group. */
+	static function graph($group, $workspaces) {
+		$data = self::merge([$group], $workspaces);
+
+		if ($data === null) {
+			return [];
+		}
+
+		$folder = Row::items($group, "folder");
+		$id = Row::text($folder, "id");
+		$dir = Row::text($group, "dir");
+		$where = $dir === "" ? Row::text($folder, "rel") : $dir;
+
+		$data["label"] = Control::kindName(Row::text($group, "kind")) . " | " . Folders::nameOf($id) . ($where === "" ? "" : "/" . $where);
+		$data["file"] = Row::text($group, "source");
+		$json = str_replace(["&", "'", "<", ">"], ["&amp;", "&#39;", "&lt;", "&gt;"], json_encode($data));
+
+		return $data + ["json" => $json];
+	}
+
+	/**
+	 * merge reads every eligible group into one graph: a file node per source,
+	 * a job node per target, a root link from the file to each job, and an
+	 * invoke link from a job to each target it depends on or calls.
+	 */
+	static function merge($groups, $workspaces) {
+		$nodes = [];
+		$links = [];
+		$files = [];
+		$parts = [];
+
+		foreach ($groups as $index => $group) {
 			if (!Row::flag($group, "targets") || !in_array(Row::text($group, "kind"), self::KINDS, true)) {
 				continue;
 			}
 
-			$out[] = self::graph($group, $workspaces);
+			$part = self::part($group, "f" . $index, $workspaces, $nodes, $links, $files);
+
+			$parts[] = $part;
+		}
+
+		if (count($parts) === 0) {
+			return null;
+		}
+
+		$used = [];
+		$seen = [];
+
+		foreach ($parts as $part) {
+			foreach (Row::items($part["group"], "jobs") as $index => $job) {
+				$from = $part["jobs"]["j" . $index];
+
+				foreach (["depends", "invokes"] as $key) {
+					foreach (Row::items($job, $key) as $dep) {
+						$target = self::target($dep, $part["at"]);
+
+						if ($target === null) {
+							$text = Row::text($dep, "text");
+
+							if (!isset($part["external"][$text])) {
+								$part["external"][$text] = "x" . count($nodes);
+								$nodes[] = self::node($part["external"][$text], $text, "not listed", "external", "");
+							}
+
+							$target = $part["external"][$text];
+						}
+
+						if ($target === $from || isset($seen[$from . ">" . $target])) {
+							continue;
+						}
+
+						$seen[$from . ">" . $target] = true;
+						$links[] = [
+							"source" => $from,
+							"target" => $target,
+							"kind" => "invoke",
+						];
+						$used[$target] = isset($used[$target]) ? $used[$target] + 1 : 1;
+					}
+				}
+			}
+		}
+
+		foreach ($nodes as $index => $node) {
+			if ($node["kind"] !== "job") {
+				continue;
+			}
+
+			$count = isset($used[$node["id"]]) ? $used[$node["id"]] : 0;
+			$nodes[$index]["used"] = $count;
+
+			if ($count > 0) {
+				$nodes[$index]["sub"] = "used from " . $count . " job" . ($count === 1 ? "" : "s");
+			} elseif ($node["default"]) {
+				$nodes[$index]["sub"] = "default";
+			} else {
+				$nodes[$index]["sub"] = "standalone";
+				$nodes[$index]["standalone"] = true;
+			}
+		}
+
+		return [
+			"label" => "pipelines",
+			"file" => "",
+			"nodes" => $nodes,
+			"links" => $links,
+			"files" => array_values($files),
+		];
+	}
+
+	/** part is one source's file node and jobs, placed in the merged graph. */
+	static function part($group, $file, $workspaces, &$nodes, &$links, &$files) {
+		$folder = Row::items($group, "folder");
+		$folder_id = Row::text($folder, "id");
+		$dir = Row::text($group, "dir");
+		$where = $dir === "" ? Row::text($folder, "rel") : $dir;
+		$kind = Row::text($group, "kind");
+		$source = Row::text($group, "source");
+		$title = Control::kindName($kind) . " | " . Folders::nameOf($folder_id) . ($where === "" ? "" : "/" . $where);
+		$page = Route::href(Route::folderHref($folder_id, $workspaces));
+		$part = [
+			"group" => $group,
+			"at" => [],
+			"jobs" => [],
+			"external" => [],
+		];
+		$list = [];
+
+		$nodes[] = self::node($file, $title, $source, "file", $page);
+
+		foreach (Row::items($group, "jobs") as $index => $job) {
+			$node = "j" . count($nodes);
+			$job_id = Row::text($job, "id");
+			$job_dir = Row::text($job, "dir");
+			$href = Route::href(Route::placeHref($folder_id, $job_dir === "" ? $dir : $job_dir, $workspaces) . "/" . $job_id);
+			$default = self::isDefault($job_id);
+			$steps = [];
+
+			foreach (Row::items($job, "steps") as $step) {
+				$steps[] = (string)$step;
+			}
+
+			$part["jobs"]["j" . $index] = $node;
+			$target = self::node($node, Control::shortName($job_id, Row::text($job, "name")), "", "job", $href);
+			$target["steps"] = $steps;
+			$target["default"] = $default;
+			$target["file"] = $file;
+			$nodes[] = $target;
+			$links[] = [
+				"source" => $file,
+				"target" => $node,
+				"kind" => "root",
+			];
+
+			foreach (self::keys($job) as $key) {
+				if (!isset($part["at"][$key])) {
+					$part["at"][$key] = $node;
+				}
+			}
+
+			$list[] = [
+				"id" => $job_id,
+				"label" => Control::shortName($job_id, Row::text($job, "name")),
+				"href" => $href,
+				"default" => $default,
+				"steps" => $steps,
+			];
+		}
+
+		usort($list, function($one, $other) {
+			if ($one["default"] !== $other["default"]) {
+				return $one["default"] ? -1 : 1;
+			}
+
+			return strcmp($one["id"], $other["id"]);
+		});
+
+		$items = self::actions($list);
+		$files[] = [
+			"id" => $file,
+			"name" => Folders::nameOf($folder_id),
+			"title" => $title,
+			"file" => $source,
+			"href" => $page,
+			"jobs" => $list,
+			"shown" => array_slice($items, 0, self::SHOWN),
+			"more" => array_slice($items, self::SHOWN),
+		];
+
+		return $part;
+	}
+
+	/** node is one node of the drawing, every key the script reads. */
+	static function node($id, $label, $sub, $kind, $href) {
+		return [
+			"id" => $id,
+			"label" => $label,
+			"sub" => $sub,
+			"kind" => $kind,
+			"href" => $href,
+			"used" => 0,
+			"standalone" => false,
+			"file" => "",
+			"steps" => [],
+			"default" => false,
+		];
+	}
+
+	/**
+	 * actions is a workflow's jobs as a tree: the default job first, then the
+	 * jobs without a colon, then one group per prefix, its jobs under it.
+	 */
+	static function actions($jobs) {
+		$out = [];
+		$leaves = [];
+		$groups = [];
+
+		foreach ($jobs as $job) {
+			$cut = strpos($job["id"], ":");
+
+			if ($cut === false) {
+				$leaves[] = self::action($job["label"], $job, []);
+				continue;
+			}
+
+			$prefix = substr($job["id"], 0, $cut);
+			$groups[$prefix][] = self::action(substr($job["id"], $cut + 1), $job, []);
+		}
+
+		usort($leaves, function($one, $other) {
+			if ($one["default"] !== $other["default"]) {
+				return $one["default"] ? -1 : 1;
+			}
+
+			return strcmp($one["label"], $other["label"]);
+		});
+
+		foreach ($leaves as $leaf) {
+			$out[] = $leaf;
+		}
+
+		ksort($groups);
+
+		foreach ($groups as $prefix => $children) {
+			$out[] = self::action($prefix, $children[0], $children, in_array($prefix, self::KNOWN, true));
 		}
 
 		return $out;
 	}
 
-	/** graph is one source's file and jobs as nodes, links and the counts the drawing labels them with. */
-	static function graph($group, $workspaces) {
-		$folder = Row::items($group, "folder");
-		$id = Row::text($folder, "id");
-		$dir = Row::text($group, "dir");
-		$where = $dir === "" ? Row::text($folder, "rel") : $dir;
-		$kind = Row::text($group, "kind");
-		$source = Row::text($group, "source");
-		$label = Control::kindName($kind) . " | " . Folders::nameOf($id) . ($where === "" ? "" : "/" . $where);
-		$nodes = [
-			[
-				"id" => "file",
-				"label" => $label,
-				"sub" => $source,
-				"kind" => "file",
-				"href" => "",
-				"used" => 0,
-				"standalone" => false,
-			],
-		];
-		$links = [];
-		$at = [];
-		$jobs = [];
+	/** action is one button entry: its label, its link, the classes it draws and the children a colon names. */
+	static function action($label, $job, $children, $known = false) {
+		$class = "pipeline-item" . ($job["default"] ? " default" : "") . ($known ? " known" : "");
+		$css = "pipeline-action" . ($job["default"] ? " default" : "") . ($known ? " known" : "");
 
-		foreach (Row::items($group, "jobs") as $index => $job) {
-			$node = "j" . $index;
-			$job_id = Row::text($job, "id");
-			$job_dir = Row::text($job, "dir");
-			$href = Route::href(Route::placeHref($id, $job_dir === "" ? $dir : $job_dir, $workspaces) . "/" . $job_id);
-			$jobs[$node] = count($nodes);
-			$nodes[] = [
-				"id" => $node,
-				"label" => Control::shortName($job_id, Row::text($job, "name")),
-				"sub" => "",
-				"kind" => "job",
-				"href" => $href,
-				"used" => 0,
-				"standalone" => false,
-			];
-
-			foreach (self::keys($job) as $key) {
-				if (!isset($at[$key])) {
-					$at[$key] = $node;
-				}
-			}
-
-			$links[] = [
-				"source" => "file",
-				"target" => $node,
-				"kind" => "root",
-			];
-		}
-
-		$seen = [];
-		$external = [];
-
-		foreach (Row::items($group, "jobs") as $index => $job) {
-			foreach (["depends", "invokes"] as $key) {
-				foreach (Row::items($job, $key) as $dep) {
-					$target = self::target($dep, $at);
-
-					if ($target === null) {
-						$text = Row::text($dep, "text");
-						if (!isset($external[$text])) {
-							$external[$text] = "x" . count($nodes);
-							$nodes[] = [
-								"id" => $external[$text],
-								"label" => $text,
-								"sub" => "not listed",
-								"kind" => "external",
-								"href" => "",
-								"used" => 0,
-								"standalone" => false,
-							];
-						}
-
-						$target = $external[$text];
-					}
-
-					$from = "j" . $index;
-					if ($target === $from || isset($seen[$from . ">" . $target])) {
-						continue;
-					}
-
-					$seen[$from . ">" . $target] = true;
-					$links[] = [
-						"source" => $from,
-						"target" => $target,
-						"kind" => "invoke",
-					];
-					$at_job = isset($jobs[$target]) ? $jobs[$target] : null;
-
-					if ($at_job !== null) {
-						$nodes[$at_job]["used"]++;
-					}
-				}
-			}
-		}
-
-		foreach ($jobs as $at_job) {
-			$nodes[$at_job]["standalone"] = $nodes[$at_job]["used"] === 0;
-			$nodes[$at_job]["sub"] = $nodes[$at_job]["used"] === 0 ? "standalone" : "used from " . $nodes[$at_job]["used"] . " job" . ($nodes[$at_job]["used"] === 1 ? "" : "s");
-		}
-
-		$data = [
+		return [
 			"label" => $label,
-			"file" => $source,
-			"nodes" => $nodes,
-			"links" => $links,
+			"href" => $job["href"],
+			"default" => $job["default"],
+			"known" => $known,
+			"class" => $class,
+			"css" => $css,
+			"children" => $children,
 		];
-		$json = str_replace(["&", "'", "<", ">"], ["&amp;", "&#39;", "&lt;", "&gt;"], json_encode($data));
+	}
 
-		return $data + ["json" => $json];
+	/** isDefault reports a job the workflow runs with no name. */
+	static function isDefault($id) {
+		return $id === "default" || substr($id, -8) === ":default";
 	}
 
 	/** keys are the names a dependency may use for a job: its ID, its name and its aliases. */

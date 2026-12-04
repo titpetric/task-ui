@@ -99,3 +99,103 @@
   stroke-dasharray: 5 4;
   opacity: 0.8;
 }
+
+/* The mobile view of a workflow: its default job and children as one button,
+   and the rest under a [...] that opens the menu. The drawing takes the room
+   a reader with a pointer has; a reader with a thumb gets the actions. */
+
+.dag-actions {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .folder-graphs .dag-svg {
+    display: none;
+  }
+
+  .dag-actions {
+    display: block;
+    padding: 0.6rem;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .pipeline {
+    margin-block-end: 0.5rem;
+  }
+
+  .pipeline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: linear-gradient(120deg, var(--ink-1), var(--ink-2));
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .pipeline-actions::-webkit-details-marker {
+    display: none;
+  }
+
+  .pipeline-name {
+    color: var(--signal);
+  }
+
+  .pipeline-sep {
+    color: var(--line-2);
+  }
+
+  .pipeline-action.default {
+    color: var(--ok);
+  }
+
+  .pipeline-more {
+    color: var(--text-faint);
+  }
+
+  .pipeline-menu {
+    margin-block-start: 0.35rem;
+    padding: 0.35rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--ink-2);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+  }
+
+  .pipeline-item {
+    display: block;
+    padding: 0.5rem 0.6rem;
+    border-radius: calc(var(--radius) - 4px);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .pipeline-item + .pipeline-item {
+    border-block-start: 1px solid var(--line);
+  }
+
+  .pipeline-item.default {
+    color: var(--ok);
+  }
+
+  .pipeline-item.known::before {
+    content: "•";
+    margin-inline-end: 0.4rem;
+    color: var(--signal);
+  }
+
+  .pipeline-group {
+    border-block-start: 1px solid var(--line);
+  }
+
+  .pipeline-group-title {
+    color: var(--text-faint);
+  }
+
+  .pipeline-group-menu {
+    padding-inline-start: 0.8rem;
+  }
+}
