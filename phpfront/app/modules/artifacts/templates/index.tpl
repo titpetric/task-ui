@@ -29,7 +29,7 @@
 
 <section class="block">
 	<h3>History</h3>
-	<form method="get" action="{base}/artifacts" class="filters">
+	<form method="get" action="{data.href}" class="filters">
 		<label for="art-folder">Folder
 			<select id="art-folder" name="folder">
 				<option value="">all folders</option>

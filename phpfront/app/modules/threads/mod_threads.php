@@ -155,6 +155,7 @@ class mod_threads implements Module {
 		] : ["tag" => "li", "text" => "No threads yet: ask Claude in the box beside this list."];
 		$view->page([
 			"head" => $head->data(),
+			"href" => Task\Route::href("/threads"),
 			"agent" => $agent,
 			"editor" => self::field(),
 			"form" => $form,

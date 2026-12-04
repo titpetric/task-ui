@@ -70,6 +70,7 @@ class Conversation {
 
 		$pane = [
 			"id" => $note->getId(),
+			"href" => \Task\Route::href("/threads"),
 			"title" => $title,
 			"head" => $head->data(),
 			"head_view" => [

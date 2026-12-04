@@ -275,8 +275,7 @@
 		<thead><tr><th>Workflow</th><th>Last run</th><th>By</th><th></th></tr></thead>
 		<tbody>
 <?php if(!empty($_v['data']['rows']))foreach($_v['data']['rows'] as $_v['row']){?>			<tr>
-				<td class="key"><a href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
-/workflows/<?php echo htmlspecialchars($_v['row']['id'], ENT_QUOTES);?>
+				<td class="key"><a href="<?php echo htmlspecialchars($_v['row']['href'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['row']['name'], ENT_QUOTES);?>
 </a><?php if($_v['row']['description']){?>
 <small class="faint wf-desc"><?php echo $_v['row']['description'];?>
@@ -428,9 +427,7 @@ Show<?php }?>" aria-label="<?php if($_v['data_wffold']['open']){?>
 Hide<?php }else{?>
 Show<?php }?>"><i class="ic ic-chev chev" aria-hidden="true"></i></button><?php }else{?>
 <span class="wf-fold" aria-hidden="true"></span><?php }?>
-<a href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
-/workflows/<?php echo htmlspecialchars($_v['run']['workflowId'], ENT_QUOTES);?>
-/runs/<?php echo htmlspecialchars($_v['run']['id'], ENT_QUOTES);?>
+<a href="<?php echo htmlspecialchars($_v['run']['href'], ENT_QUOTES);?>
 " title="<?php echo htmlspecialchars($_v['run']['title'], ENT_QUOTES);?>
 "><i class="dot <?php echo htmlspecialchars($_v['run']['state'], ENT_QUOTES);?>
 "></i><?php echo htmlspecialchars($_v['run']['name'], ENT_QUOTES);?>

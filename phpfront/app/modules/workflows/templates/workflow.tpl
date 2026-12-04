@@ -13,7 +13,7 @@
 	<h3>Runs</h3>
 {if $data.activity}{eval $data_chart = $data.activity}
 {include components/chart.tpl}
-{/if}	<form method="get" action="{base}/workflows/{data.id}" class="filters">
+{/if}	<form method="get" action="{data.href}" class="filters">
 		<label class="page-size" for="page-size">Page size
 			<select id="page-size" name="n">
 {foreach $data.sizes as $size}<option value="{size}"{if $data.form.n === $size} selected{/if}>{size}</option>

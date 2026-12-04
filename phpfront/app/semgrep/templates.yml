@@ -27,3 +27,26 @@ rules:
         - "ext/**"
         - "tests/**"
     pattern-regex: 'class="[^"]*\{if [^{}"]+\}[^"]*\{if '
+
+  # A main page lives under /w/<workspace>, which the view knows and the
+  # template does not: the view answers the path through Task\Route and the
+  # template writes it whole. A mount plus the path the template spells is a
+  # link to a page outside every workspace, and a 404.
+  #
+  # History:
+  #   2026-12-04  Written at zero, after the workflows, threads and artifacts
+  #               templates held a link each that the restructure missed.
+  - id: task-ui.front.nav-link
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      A main page's path is scoped by the view: answer a href from Task\Route
+      and write it whole, never the mount plus the path.
+    paths:
+      include:
+        - "**/*.tpl"
+      exclude:
+        - "**/templates_c/**"
+        - "ext/**"
+        - "tests/**"
+    pattern-regex: '\{base\}/(workflows|threads|inventory|artifacts|schedules)(/|[^a-z])'

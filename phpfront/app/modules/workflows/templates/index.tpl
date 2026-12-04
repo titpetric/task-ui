@@ -12,7 +12,7 @@
 		<thead><tr><th>Workflow</th><th>Last run</th><th>By</th><th></th></tr></thead>
 		<tbody>
 {foreach $data.rows as $row}			<tr>
-				<td class="key"><a href="{base}/workflows/{row.id}">{row.name}</a>{if $row.description}<small class="faint wf-desc">{row.description|raw}</small>{/if}{foreach $row.schedules as $hint}<small class="faint wf-desc" title="{hint.title}"><i class="ic ic-clock lead" aria-hidden="true"></i><code>{hint.expression}</code>{if !$hint.enabled} disabled{/if}</small>{/foreach}</td>
+				<td class="key"><a href="{row.href}">{row.name}</a>{if $row.description}<small class="faint wf-desc">{row.description|raw}</small>{/if}{foreach $row.schedules as $hint}<small class="faint wf-desc" title="{hint.title}"><i class="ic ic-clock lead" aria-hidden="true"></i><code>{hint.expression}</code>{if !$hint.enabled} disabled{/if}</small>{/foreach}</td>
 				<td class="nowrap" data-label="Last run">{if $row.running}<span class="state"><i class="dot running"></i>running</span>{elseif $row.last}<span class="state"><i class="dot {row.state}"></i>{row.state}</span> <span class="faint" title="{row.stamp}">{row.ago}</span>{else}<span class="faint">never run</span>{/if}</td>
 				<td data-label="By">{eval $data_user = $row.user}{include components/user.tpl}{if $row.runAs} <span class="faint nowrap">· runs as {row.runAs}</span>{/if}</td>
 				<td class="actions">{if $row.canRun}{if $row.running}
@@ -33,7 +33,7 @@
 		<thead><tr><th>Run</th><th>By</th><th>Started</th></tr></thead>
 		<tbody>
 {foreach $data.runs as $run}			<tr data-run-id="{run.id}">
-				<td class="key">{eval $data_wffold = $run.fold}{include components/wffold.tpl}<a href="{base}/workflows/{run.workflowId}/runs/{run.id}" title="{run.title}"><i class="dot {run.state}"></i>{run.name}</a></td>
+				<td class="key">{eval $data_wffold = $run.fold}{include components/wffold.tpl}<a href="{run.href}" title="{run.title}"><i class="dot {run.state}"></i>{run.name}</a></td>
 				<td data-label="By">{eval $data_user = $run.user}{include components/user.tpl}</td>
 				<td class="nowrap" data-label="Started" title="{run.stamp}">{run.ago}</td>
 			</tr>

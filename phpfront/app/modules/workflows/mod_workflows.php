@@ -128,6 +128,7 @@ class mod_workflows implements Module {
 
 		return [
 			"id" => $id,
+			"href" => Task\Route::href("/workflows/" . $id),
 			"name" => $flow["name"],
 			"description" => Task\Chrome::line($flow["description"]),
 			"schedules" => self::hints($flow, $schedules),
@@ -223,6 +224,7 @@ class mod_workflows implements Module {
 
 		return [
 			"id" => $id,
+			"href" => Task\Route::href("/workflows/" . $run->getWorkflowId() . "/runs/" . $id),
 			"workflowId" => $run->getWorkflowId(),
 			"name" => $run->getName(),
 			"state" => $run->getState(),

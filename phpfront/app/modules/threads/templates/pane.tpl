@@ -1,5 +1,5 @@
 <div class="conversation">
-<a class="conversation-back" href="{base}/threads"><i class="ic ic-back" aria-hidden="true"></i> All threads</a>
+<a class="conversation-back" href="{data_pane.href}"><i class="ic ic-back" aria-hidden="true"></i> All threads</a>
 {eval $data_head = $data_pane.head_view}{include components/conversation-head.tpl}
 
 	<ol class="talk" data-talk data-thread="{data_pane.id}" data-last-event="{data_pane.last_event}"{if $data_pane.chat_thread} data-chat-thread="{data_pane.id}"{/if}>

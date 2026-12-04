@@ -4,8 +4,8 @@
 		<div class="chat-list-top">
 			<button type="button" class="btn btn-sm" data-new-thread title="Start a new thread"><i class="ic ic-plus" aria-hidden="true"></i> New thread</button>
 		</div>
-		<form method="get" action="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
-/threads" class="chat-filters">
+		<form method="get" action="<?php echo htmlspecialchars($_v['data']['href'], ENT_QUOTES);?>
+" class="chat-filters">
 			<input class="chat-search" type="search" name="q" value="<?php echo htmlspecialchars($_v['data']['form']['q'], ENT_QUOTES);?>
 " placeholder="Search threads" aria-label="Words of a thread" aria-keyshortcuts="/" title="Press / to search" spellcheck="false" autocomplete="off">
 			<details class="chat-filters-more"<?php if($_v['data']['detailed']){?>
@@ -29,8 +29,8 @@
 					<div class="chat-filter-actions">
 						<button class="btn btn-sm" type="submit">Apply</button>
 <?php if($_v['data']['filtered']){?>
-						<a class="btn btn-sm" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
-/threads">Clear</a>
+						<a class="btn btn-sm" href="<?php echo htmlspecialchars($_v['data']['href'], ENT_QUOTES);?>
+">Clear</a>
 <?php }?>					</div>
 				</div>
 			</details>
@@ -183,8 +183,8 @@ note<?php }?> thread-kind" role="img" aria-label="<?php echo htmlspecialchars($_
 	<section class="chat-pane" data-thread-pane>
 		<div class="conversation">
 			<div class="chat-blank">
-				<a class="conversation-back" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
-/threads"><i class="ic ic-back" aria-hidden="true"></i> All threads</a>
+				<a class="conversation-back" href="<?php echo htmlspecialchars($_v['data']['href'], ENT_QUOTES);?>
+"><i class="ic ic-back" aria-hidden="true"></i> All threads</a>
 				<h2>What should we work on?</h2>
 				<p>Ask Claude in a folder, or leave a note for the people here. Every prompt becomes a thread and stays here.</p>
 				<?php $_v['data_composer'] = $_v['data']['composer'];?>

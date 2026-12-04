@@ -123,6 +123,7 @@ class mod_workflow implements Module {
 		$view->page([
 			"head" => $this->head($flow),
 			"id" => $flow["id"],
+			"href" => Task\Route::href("/workflows/" . $id),
 			"user" => $chrome->name(),
 			"latest" => self::latest($flow["last"]),
 			"thread" => $thread,

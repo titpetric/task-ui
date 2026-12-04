@@ -278,8 +278,8 @@
 
 <section class="block">
 	<h3>History</h3>
-	<form method="get" action="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
-/artifacts" class="filters">
+	<form method="get" action="<?php echo htmlspecialchars($_v['data']['href'], ENT_QUOTES);?>
+" class="filters">
 		<label for="art-folder">Folder
 			<select id="art-folder" name="folder">
 				<option value="">all folders</option>

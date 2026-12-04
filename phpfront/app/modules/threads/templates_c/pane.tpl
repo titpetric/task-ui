@@ -1,7 +1,7 @@
 <?php $_v=&$this->vars;?>
 <div class="conversation">
-<a class="conversation-back" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
-/threads"><i class="ic ic-back" aria-hidden="true"></i> All threads</a>
+<a class="conversation-back" href="<?php echo htmlspecialchars($_v['data_pane']['href'], ENT_QUOTES);?>
+"><i class="ic ic-back" aria-hidden="true"></i> All threads</a>
 <?php $_v['data_head'] = $_v['data_pane']['head_view'];?>
 <div class="conversation-head">
 	<div class="conversation-title">

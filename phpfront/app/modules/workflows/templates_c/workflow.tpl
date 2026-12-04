@@ -401,8 +401,7 @@
 		<figcaption><span><?php echo htmlspecialchars($_v['data_chart']['durations']['caption'], ENT_QUOTES);?>
 </span></figcaption>
 	</figure>
-<?php }?></div><?php }}?>	<form method="get" action="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
-/workflows/<?php echo htmlspecialchars($_v['data']['id'], ENT_QUOTES);?>
+<?php }?></div><?php }}?>	<form method="get" action="<?php echo htmlspecialchars($_v['data']['href'], ENT_QUOTES);?>
 " class="filters">
 		<label class="page-size" for="page-size">Page size
 			<select id="page-size" name="n">

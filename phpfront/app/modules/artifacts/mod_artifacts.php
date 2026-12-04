@@ -80,6 +80,7 @@ class mod_artifacts implements Module {
 
 		$view->page([
 			"head" => $head->data(),
+			"href" => Task\Route::href("/artifacts"),
 			"space" => self::space(),
 			"block" => self::block($browse, self::archive($dir)),
 			"files" => $this->files($chrome, $artifacts, $dir),
