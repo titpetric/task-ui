@@ -76,7 +76,7 @@ class WorkspaceNav {
 		$out = [];
 
 		foreach ($store->all() as $row) {
-			$folder = Row::text($row, "folder");
+			$folder = $row->getFolder();
 
 			if (self::visible($this->user, $folder)) {
 				$out[] = $folder;

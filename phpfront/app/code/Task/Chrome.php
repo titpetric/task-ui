@@ -313,7 +313,8 @@ class Chrome {
 		$this->folderTree();
 
 		$counts = $this->built->counts;
-		$here = $this->workspace();
+		$here = $this->workspaceHere();
+		$nav = $this->workspace();
 		$ranks = Workspace::ranked($this->workspaces());
 
 		if ($here !== "" && !isset($counts[$here])) {
@@ -354,6 +355,15 @@ class Chrome {
 
 			if ($id === $here) {
 				$selected = $space;
+			}
+		}
+
+		if ($selected === null) {
+			foreach ($spaces as $space) {
+				if ($space["id"] === $nav) {
+					$selected = $space;
+					break;
+				}
 			}
 		}
 

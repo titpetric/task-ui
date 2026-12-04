@@ -57,6 +57,32 @@ $db->replace("workspace", [
 	"sort" => 2,
 ]);
 
+// Readers for workspace-nav.phpt: one sees both workspaces, one a project of
+// one, and one whose pages open on a stored choice.
+$db->replace("user", [
+	"id" => "fx-wn-u1",
+	"name" => "fx-wn-open",
+	"role" => "runner",
+	"folders" => '["fx-wp-alpha","fx-wp-beta"]',
+]);
+$db->replace("user", [
+	"id" => "fx-wn-u2",
+	"name" => "fx-wn-limited",
+	"role" => "runner",
+	"folders" => '["fx-wp-beta/project"]',
+]);
+$db->replace("user", [
+	"id" => "fx-wn-u3",
+	"name" => "fx-wn-stored",
+	"role" => "runner",
+	"folders" => '["fx-wp-alpha","fx-wp-beta"]',
+]);
+$db->replace("user_setting", [
+	"user_id" => "fx-wn-u3",
+	"name" => "workspace",
+	"value" => "fx-wp-beta",
+]);
+
 // A thread with a live Claude session, for threads.phpt.
 $db->replace("live_session", [
 	"thread_id" => "fx-th-live",

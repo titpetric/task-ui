@@ -16,6 +16,10 @@ $db = Task\DB::writer();
 
 $db->replace("user", ["id" => "fx-rp-u1", "name" => "fx-rp-ann", "role" => "admin", "admin" => 1]);
 
+// The page names no place, so its links carry the default workspace, which
+// another fixture may already have written.
+$db->query("INSERT OR IGNORE INTO workspace (id, folder, sort) VALUES (?, ?, 0)", "fx-rp-ws", Task\Route::INTERNAL);
+
 // at is a moment of the day the rows record, in the shape a write leaves.
 function at($time) {
 	return "2026-11-02 " . $time . " +0000 UTC";
@@ -578,7 +582,7 @@ the window of the job is closed bad out of hours
 true true 2
 [] @claude-prompt
 /runs/fx-rp-1 play fx-rp / build run fx-rp-1
-/workflows/fx-rp-wf/runs/fx-rp-wr flow release workflow run fx-rp-wr
+/w/internal/workflows/fx-rp-wf/runs/fx-rp-wr flow release workflow run fx-rp-wr
 Artifacts [files left under $TASK_UI_ARTIFACTS] []
 report.html /api/artifacts/fx-rp-a1 2.0 KB text/html
 build.log 300 B
@@ -590,7 +594,7 @@ Prompt [ask Claude Code about this run and its output, in fx-rp/] false false /a
 run fx-rp-1 [why did this run end the way it did]
 [Runs @claude-prompt as ] [ in fx-rp/, with this run's output. If Claude makes a fix, it commits to main. Claude replies under your question.]
 1 fx-rp-n1 why did this run end the way it did done
-/threads/fx-rp-n1
+/w/internal/threads/fx-rp-n1
 true true 0
 NULL
 NULL

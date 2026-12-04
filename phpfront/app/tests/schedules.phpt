@@ -130,6 +130,10 @@ echo labels($mod->menu($job, "infra / plan", false)), "\n";
 // from the user table, as a request resolves one.
 $db = Task\DB::writer();
 
+// The page names no place, so its links carry the default workspace, which
+// another fixture may already have written.
+$db->query("INSERT OR IGNORE INTO workspace (id, folder, sort) VALUES (?, ?, 0)", "fx-sch-ws", Task\Route::INTERNAL);
+
 $db->replace("user", ["id" => "fx-sch-u1", "name" => "fx-sched-ann", "role" => "admin", "admin" => 1]);
 $db->replace("user", ["id" => "fx-sch-u2", "name" => "fx-sched-bob", "role" => "runner", "folders" => '["fx-sched/seen"]']);
 
@@ -321,7 +325,7 @@ false malta/deploy /f/malta/deploy plan /f/malta/deploy/plan
 2 10 true true true
 fx-sched-bob runner FS
 Edit,Delete
-true [] fx Mixed /workflows/fx-sch-w2
+true [] fx Mixed /w/internal/workflows/fx-sch-w2
 0 false false fx-sched-ann
 Edit,Delete
 fx-sch-s2,fx-sch-s1
