@@ -1,6 +1,20 @@
 (function () {
   "use strict";
 
+  // mount is the prefix this application is served under.
+  function mount() {
+    var home = document.querySelector("header h1 a");
+    var href = home ? home.getAttribute("href") || "/" : "/";
+    return href === "/" ? "" : href.replace(/\/+$/, "");
+  }
+
+  // threadHref is a thread's page, or the board, in the workspace being read.
+  function threadHref(id) {
+    var workspace = document.body.getAttribute("data-workspace") || "";
+    var path = "/threads" + (id ? "/" + encodeURIComponent(id) : "");
+    return mount() + (workspace ? "/w/" + encodeURIComponent(workspace) : "") + path;
+  }
+
   function node(tag, className, text) {
     var el = document.createElement(tag);
     if (className) {
@@ -488,7 +502,7 @@
       return Promise.resolve();
     }
     var seq = ++want;
-    return fetch("/threads/" + encodeURIComponent(id) + "?pane=1", {
+    return fetch(threadHref(id) + "?pane=1", {
       credentials: "same-origin",
       headers: { Accept: "text/html" }
     }).then(function (res) {
@@ -506,7 +520,7 @@
       scrollEnd();
       latest();
       if (push) {
-        history.pushState({ thread: id }, "", "/threads/" + encodeURIComponent(id));
+        history.pushState({ thread: id }, "", threadHref(id));
       }
     });
   }
@@ -522,7 +536,7 @@
     var bottom = nearBottom();
     var box = scroller();
     var y = box.scrollTop;
-    return fetch("/threads/" + encodeURIComponent(id) + "?pane=1", {
+    return fetch(threadHref(id) + "?pane=1", {
       credentials: "same-origin",
       headers: { Accept: "text/html" }
     }).then(function (res) {
@@ -558,7 +572,7 @@
       return;
     }
     if (!blank) {
-      window.location.assign("/threads");
+      window.location.assign(threadHref(""));
       return;
     }
     want++;
@@ -585,7 +599,7 @@
     scroller().scrollTop = 0;
     latest();
     if (push) {
-      history.pushState({ thread: "" }, "", "/threads");
+      history.pushState({ thread: "" }, "", threadHref(""));
     }
   }
 

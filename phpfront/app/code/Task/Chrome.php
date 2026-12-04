@@ -92,7 +92,7 @@ class Chrome {
 		}
 
 		$nav = new WorkspaceNav($this->db, $this->user);
-		$folder = $nav->current($this->workspaceHere());
+		$folder = $nav->current($this->workspaceHere(), $this->folders());
 		$this->workspace = $folder;
 		Route::workspace($folder);
 
@@ -363,7 +363,7 @@ class Chrome {
 			$space = $this->space($id, $count, $titles);
 			$spaces[] = $space;
 
-			if ($id === $here) {
+			if ($id === $here && $here !== "") {
 				$selected = $space;
 			}
 		}
@@ -382,14 +382,15 @@ class Chrome {
 		}
 
 		$sidebar = new Sidebar($this->db, null, $this->user === null ? "" : $this->user->getId(), $nav);
+		$current = $selected === null ? "" : $selected["id"];
 
 		return [
 			"spaces" => $spaces,
 			"here" => $here,
-			"current" => $selected === null ? "" : $selected["id"],
+			"current" => $current,
 			"selected" => $selected,
 			"multiple" => count($spaces) > 1,
-			"views" => $sidebar->owned($this->access, $nav, "/" . Route::path()),
+			"views" => $current === "" ? [] : $sidebar->owned($this->access, $current, "/" . Route::path()),
 		];
 	}
 

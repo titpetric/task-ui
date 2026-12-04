@@ -15,6 +15,8 @@ Task\Host::$folders = [
 
 // A page that names no place reads the first workspace, and every workspace
 // with a project is one the picker offers.
+$_SERVER["REQUEST_URI"] = "/";
+
 $chrome = new Task\Chrome;
 $picker = $chrome->data()["workspacePicker"];
 
@@ -49,17 +51,17 @@ $picker = $chrome->spaces();
 
 echo count($picker["spaces"]), " ", $picker["current"], " ", var_export($picker["multiple"], true), "\n";
 ---
-  true
+fx-wp-alpha  true
  Instance 1 project, 1 folder /
 fx-wp-alpha Alpha 2 projects, 1 folder /w/fx-wp-alpha
 fx-wp-beta fx-wp-beta 1 project, 0 folders /w/fx-wp-beta
-Artifacts=/artifacts
-Scheduled=/schedules
-Threads=/threads
-Workflows=/workflows
+Artifacts=/w/fx-wp-alpha/artifacts
+Scheduled=/w/fx-wp-alpha/schedules
+Threads=/w/fx-wp-alpha/threads
+Workflows=/w/fx-wp-alpha/workflows
 fx-wp-alpha fx-wp-alpha Alpha
 Artifacts=/w/fx-wp-alpha/artifacts
 Scheduled=/w/fx-wp-alpha/schedules
 Threads=/w/fx-wp-alpha/threads
 Workflows=/w/fx-wp-alpha/workflows
-2  true
+2 fx-wp-beta true

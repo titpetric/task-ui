@@ -36,7 +36,7 @@ class WorkspaceNav {
 	 * A /w/ path names its workspace, and a folder page names the workspace
 	 * its first segment is: the root's own pages are what neither names.
 	 */
-	function current($here = "") {
+	function current($here = "", $folders = []) {
 		$asked = self::asked();
 
 		// The root is no /w/ workspace: its pages carry no prefix, and a path
@@ -53,7 +53,58 @@ class WorkspaceNav {
 			return $here;
 		}
 
+		// The index opens on the reader's workspace, so its links are that
+		// workspace's pages; a folder page outside one still opens on the root.
+		if (Route::path() === "") {
+			$stored = $this->stored();
+
+			if ($stored !== "" && (count($folders) === 0 || self::holds($folders, $stored))) {
+				return $stored;
+			}
+
+			foreach ($this->rows() as $folder) {
+				if ($folder === Route::INTERNAL || $folder === Route::LEGACY) {
+					continue;
+				}
+
+				if (count($folders) === 0 || self::holds($folders, $folder)) {
+					return $folder;
+				}
+			}
+
+			return "";
+		}
+
 		return "";
+	}
+
+	/** holds reports whether the catalogue has a folder in a workspace. */
+	static function holds($folders, $workspace) {
+		foreach ($folders as $folder) {
+			$id = Row::text($folder, "id");
+
+			if ($id === $workspace || strpos($id, $workspace . "/") === 0) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/** stored is the workspace the reader's pages open on, "" when they chose none they may see. */
+	function stored() {
+		if ($this->user === null || $this->user->getId() === "") {
+			return "";
+		}
+
+		$settings = new Settings\UserSettings($this->db);
+		$folder = $settings->get($this->user->getId(), "workspace");
+
+		if ($folder === Route::INTERNAL || $folder === Route::LEGACY) {
+			return "";
+		}
+
+		return $this->row($folder) === null ? "" : $folder;
 	}
 
 	/** remember writes the reader's choice of workspace. */

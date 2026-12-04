@@ -170,6 +170,17 @@ $scoped = new Task\Sidebar(null, [
 ], "", "fx-sb-ws");
 
 echo count($scoped->items($keeper, "/")), " ", count($scoped->items($keeper, "/w/fx-sb-ws")), "\n";
+
+// A workspace page links each of the four under its own prefix.
+Task\Route::workspace("fx-sb-ws");
+
+$links = [];
+
+foreach ($scoped->items($keeper, "/w/fx-sb-ws/workflows") as $item) {
+	$links[$item["title"]] = $item["href"];
+}
+
+echo $links["Workflows"], " ", $links["Threads"], " ", $links["Artifacts"], " ", $links["Scheduled"], "\n";
 ---
 Open=/development/fx-sb/open,Runs=/development/fx-sb/runs,A module=/m/titpetric/fx-sb,New=/development/fx-sb/new
 Open=/development/fx-sb/open,Runs=/development/fx-sb/runs,Settings=/development/fx-sb/settings,A module=/m/titpetric/fx-sb,New=/development/fx-sb/new
@@ -191,3 +202,4 @@ module A module NULL
 /development/settings
 1 1
 0 4
+/development/w/fx-sb-ws/workflows /development/w/fx-sb-ws/threads /development/w/fx-sb-ws/artifacts /development/w/fx-sb-ws/schedules

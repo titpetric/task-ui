@@ -19,7 +19,7 @@ The URL names the workspace **folder** (`malta`, `internal`). Workspace IDs stay
 | User settings | `/users/<name>/settings` |
 | User profile, edit | `/users/<name>`, `/users/<name>/edit` |
 
-`/` renders the root's dashboard, the same component `/w/<workspace>` serves for a named workspace. The current workspace is the folder a `/w/` path names, the folder a `/f/` page belongs to, and the root for neither. The picker in the header writes the reader's choice with `PUT /api/me/settings` as `user_setting('workspace')`, which is the picker's default and no page's; a page load never writes it.
+`/` renders the dashboard for the reader's workspace: the stored choice when they see it, else the first workspace with a folder, else the root. The same component serves `/w/<workspace>` for a named workspace. The current workspace is the folder a `/w/` path names, the folder a `/f/` page belongs to, and the root for neither. The picker in the header writes the reader's choice with `PUT /api/me/settings` as `user_setting('workspace')`; a page load never writes it.
 
 ## The three scopes
 
