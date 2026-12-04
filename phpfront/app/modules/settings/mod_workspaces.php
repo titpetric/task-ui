@@ -17,7 +17,7 @@ require "ext/autoload.php";
 // that posts a bundle; each gates the change again.
 class mod_workspaces implements Module {
 	/** LEAD is the sentence under the heading, as HTML: it names the directories. */
-	const LEAD = "Directories under the root, each with a home, the <code>HOME</code> of the workspace's runs and a checkout of its home repository when it has one, and its projects side by side under <code>src/</code>. The folder name is the projects' namespace; <code>internal</code>, the root itself; the instance runs without it after Delete.";
+	const LEAD = "Directories under the root, each with a home, the <code>HOME</code> of the workspace's runs and a checkout of its home repository when it has one, and its projects side by side under <code>src/</code>. The folder name is the projects' namespace. The root itself is <code>internal</code>, the instance's own workspace, and is not listed here.";
 
 	/** BLOCKED is what the Secrets count says a delete waits for. */
 	const BLOCKED = "delete them before deleting the workspace";
@@ -109,10 +109,15 @@ class mod_workspaces implements Module {
 		$out = [];
 
 		if ($last > 0 && $rows[0]->getFolder() === Task\Route::INTERNAL) {
-			$first = 1;
+			$last--;
 		}
 
 		foreach ($rows as $at => $row) {
+			// internal is the root, which the instance runs without a row for.
+			if ($row->getFolder() === Task\Route::INTERNAL) {
+				continue;
+			}
+
 			$out[] = $this->row($chrome, $row, $nested, $counts, $homes, $named, $at, $first, $last);
 		}
 
