@@ -110,7 +110,7 @@ class mod_wiki implements Module {
 		$head = new Task\Head($title);
 		$view->page([
 			"head" => $head->data(),
-			"body" => Task::markdown(self::relink($body, "/w/" . $folder . "/wiki/"), ""),
+			"body" => Task\Host::markdown(self::relink($body, "/w/" . $folder . "/wiki/"), ""),
 			"path" => $rest,
 			"git" => $git,
 			"back" => Task\Route::href("/w/" . $folder . "/" . self::ROOT),
