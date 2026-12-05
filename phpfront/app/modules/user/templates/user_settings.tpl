@@ -27,6 +27,21 @@
 {/foreach}			</select>
 			<small class="faint">The folder a new prompt asks in.</small>
 		</div>
+		<div class="field">
+			<label for="us-template">System prompt</label>
+			<textarea id="us-template" name="system_template" rows="4" placeholder="Extra instructions every run you start carries.">{defaults.system_template}</textarea>
+			<small class="faint">Text every Claude run you start appends after the workspace's AGENTS.md.</small>
+		</div>
+		<div class="field">
+			<label for="us-git-name">Git author name</label>
+			<input id="us-git-name" name="git_author_name" value="{defaults.git_author_name}" autocomplete="name">
+			<small class="faint">The name the commits your runs make carry.</small>
+		</div>
+		<div class="field">
+			<label for="us-git-email">Git author email</label>
+			<input id="us-git-email" name="git_author_email" type="email" value="{defaults.git_author_email}" autocomplete="email">
+			<small class="faint">The email the commits your runs make carry.</small>
+		</div>
 		<div class="form-foot">
 			<button class="btn btn-primary" type="submit">Save</button>
 		</div>

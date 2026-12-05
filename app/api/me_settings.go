@@ -3,7 +3,9 @@ package api
 import (
 	"errors"
 	"net/http"
+	"net/mail"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/titpetric/task-ui/app/model"
@@ -12,12 +14,22 @@ import (
 
 // MeSettingsRequest changes a reader's own values; a field left out stays.
 type MeSettingsRequest struct {
-	Workspace    *string `json:"workspace,omitempty"`
-	DefaultAgent *string `json:"default_agent,omitempty"`
-	DefaultPlace *string `json:"default_place,omitempty"`
-	VoiceMic     *string `json:"voice_mic,omitempty"`
-	VoiceLang    *string `json:"voice_lang,omitempty"`
+	Workspace      *string `json:"workspace,omitempty"`
+	DefaultAgent   *string `json:"default_agent,omitempty"`
+	DefaultPlace   *string `json:"default_place,omitempty"`
+	VoiceMic       *string `json:"voice_mic,omitempty"`
+	VoiceLang      *string `json:"voice_lang,omitempty"`
+	SystemTemplate *string `json:"system_template,omitempty"`
+	GitAuthorName  *string `json:"git_author_name,omitempty"`
+	GitAuthorEmail *string `json:"git_author_email,omitempty"`
 }
+
+// meSettingLimits bound the free text a reader stores, in bytes.
+const (
+	meTemplateLimit = 8192
+	meNameLimit     = 128
+	meEmailLimit    = 320
+)
 
 // meSettings returns the reader and answers 401 or 404 when their values are off.
 func (h *Handlers) meSettings(w http.ResponseWriter, r *http.Request) (*model.User, bool) {
@@ -89,6 +101,30 @@ func (h *Handlers) putMeSettings(w http.ResponseWriter, r *http.Request) {
 	if req.VoiceLang != nil {
 		changes["voice_lang"] = *req.VoiceLang
 	}
+	if req.SystemTemplate != nil {
+		value, err := meSettingText(*req.SystemTemplate, meTemplateLimit)
+		if err != nil {
+			fail(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		changes["system_template"] = value
+	}
+	if req.GitAuthorName != nil {
+		value, err := meSettingLine(*req.GitAuthorName, meNameLimit)
+		if err != nil {
+			fail(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		changes["git_author_name"] = value
+	}
+	if req.GitAuthorEmail != nil {
+		value, err := meSettingEmail(*req.GitAuthorEmail)
+		if err != nil {
+			fail(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		changes["git_author_email"] = value
+	}
 	if err := h.opts.UserSettings.Set(r.Context(), user.ID, changes); err != nil {
 		failErr(w, err)
 		return
@@ -133,6 +169,43 @@ func (h *Handlers) meSettingPlace(user *model.User, value string) (string, error
 		return "", errors.New("you can't see the folder " + place)
 	}
 	return place, nil
+}
+
+// meSettingLine returns trimmed text of a length the environment can carry, without control bytes.
+func meSettingLine(value string, limit int) (string, error) {
+	value = strings.TrimSpace(value)
+	if len(value) > limit {
+		return "", errors.New("the value is longer than " + strconv.Itoa(limit) + " bytes")
+	}
+	if strings.ContainsFunc(value, func(r rune) bool { return r < 0x20 || r == 0x7f }) {
+		return "", errors.New("the value carries a control character")
+	}
+	return value, nil
+}
+
+// meSettingText returns trimmed text of a length the environment can carry, with line feeds and tabs only of the control bytes.
+func meSettingText(value string, limit int) (string, error) {
+	value = strings.TrimSpace(strings.ReplaceAll(value, "\r\n", "\n"))
+	if len(value) > limit {
+		return "", errors.New("the value is longer than " + strconv.Itoa(limit) + " bytes")
+	}
+	if strings.ContainsFunc(value, func(r rune) bool { return (r < 0x20 && r != '\n' && r != '\t') || r == 0x7f }) {
+		return "", errors.New("the value carries a control character")
+	}
+	return value, nil
+}
+
+// meSettingEmail returns a bare address, which the run's git identity carries.
+func meSettingEmail(value string) (string, error) {
+	value, err := meSettingLine(value, meEmailLimit)
+	if err != nil || value == "" {
+		return value, err
+	}
+	address, err := mail.ParseAddress(value)
+	if err != nil || address.Address != value || !strings.Contains(value, "@") {
+		return "", errors.New("the email is not a bare address")
+	}
+	return value, nil
 }
 
 // meSettingAgent returns a name of a user whose mention starts the Notes agent.

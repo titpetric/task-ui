@@ -9,12 +9,7 @@ import (
 	"github.com/titpetric/task-ui/internal/folder"
 )
 
-// Projects lists the projects of a workspace, the folders a workflow
-// that runs over it walks, in order. A run walks every step once per
-// project: a step whose folder is in a project of the workspace runs in
-// each project in turn, at the same path inside it, a prompt at the
-// workspace root asks in each project's root, and any other step runs as
-// it stands. app.Catalogue is one.
+// Projects lists the projects of a workspace in the order a workflow over it walks them. A run walks every step once per project: a step inside a project runs at the same path in every project in turn, a prompt at the workspace root asks in the root of every project, and any other step runs as written. app.Catalogue is one.
 type Projects interface {
 	WorkspaceProjects(ctx context.Context, workspace string) []*folder.Folder
 }
@@ -42,22 +37,12 @@ func Expand(steps []model.WorkflowStep, workspace string, projects []string) ([]
 	return expanded, groups
 }
 
-// atRoot reports whether a step's place is the root of the workspace the
-// run walks: none, which is the workspaces root, or the workspace's own
-// folder, internal for the default workspace.
-//
-// A pass is over one project, so a prompt there asks in that project's
-// root rather than once per project in the one directory above them all:
-// it works where the project is, with its checkout, its CLAUDE.md and the
-// keys and secrets of its workspace. A prompt at a folder of another
-// workspace names a place of its own and keeps it.
+// atRoot reports whether a step's place is the root of the workspace the run walks: none, or the workspace's own folder.
 func atRoot(id, workspace string) bool {
 	return id == "" || id == workspace
 }
 
-// projectOf splits a folder ID of the workspace into its project's name
-// and the path below it, with its leading slash; false for a folder of
-// another workspace.
+// projectOf returns the project name and the path below it of a folder ID in workspace; false outside the workspace.
 func projectOf(id, workspace string) (name, rest string, ok bool) {
 	rel := id
 	if workspace != "" && workspace != model.Default {
@@ -75,9 +60,7 @@ func projectOf(id, workspace string) (name, rest string, ok bool) {
 	return name, rest, true
 }
 
-// over returns the steps a run of the workflow walks, each with its
-// project's index, and the projects' folders by ID: the steps as they
-// stand for a workflow that runs over no workspace.
+// over returns the steps a workflow run walks, with the project index of each, and the projects by folder ID.
 func (r *Runner) over(ctx context.Context, wf *model.Workflow, steps []model.WorkflowStep) ([]model.WorkflowStep, []int, map[string]*folder.Folder, error) {
 	if wf == nil || wf.RunsOver == "" {
 		return steps, make([]int, len(steps)), nil, nil

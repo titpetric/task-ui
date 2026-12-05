@@ -39,14 +39,11 @@ func (a *Agent) signedIn() bool {
 	return a.getenv("ANTHROPIC_AUTH_TOKEN") != "" && a.getenv("ANTHROPIC_BASE_URL") != ""
 }
 
-// environ returns a.Env with IS_SANDBOX=1 and the flag that reads the CLAUDE.md of every added directory.
+// environ returns a.Env with IS_SANDBOX=1 and the session's CLAUDE_CONFIG_DIR.
 func (a *Agent) environ() []string {
 	env := append(append([]string{}, a.Env...), "IS_SANDBOX=1")
 	if config := a.getenv("TASK_UI_CLAUDE_CONFIG"); config != "" {
 		env = append(env, "CLAUDE_CONFIG_DIR="+config)
-	}
-	if a.getenv("TASK_UI_HOME") != "" {
-		env = append(env, "CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1")
 	}
 	return env
 }
@@ -60,7 +57,7 @@ func (a *Agent) homeArgs(dir string) []string {
 	return []string{"--add-dir", home}
 }
 
-// context returns the system prompt every Claude run here appends, in the order system joins it: artifacts, MCP tools, tooling, then claude.Context.
+// context returns the system prompt every Claude run here appends, in the order system joins it: artifacts, MCP tools, tooling, claude.Context, the workspace's prompt files, then the user's system text.
 func (a *Agent) context() string {
 	artifacts := ""
 	if dir := a.getenv("TASK_UI_ARTIFACTS"); dir != "" {
@@ -73,7 +70,7 @@ func (a *Agent) context() string {
 			"its tools list and run jobs and workflows, read runs, make and change workflows with get_workflow, create_workflow and update_workflow, " +
 			"and read and leave notes. Use them for what the question asks of task-ui; the access ends with the run."
 	}
-	return system(artifacts, tools, toolset(a.getenv("TASK_UI_TOOLING")), claude.Context(a.getenv("TASK_UI_USER"), a.getenv("TASK_UI_ROLE"), a.getenv("TASK_UI_PERMISSIONS")))
+	return system(artifacts, tools, toolset(a.getenv("TASK_UI_TOOLING")), claude.Context(a.getenv("TASK_UI_USER"), a.getenv("TASK_UI_ROLE"), a.getenv("TASK_UI_PERMISSIONS")), strings.TrimSpace(a.getenv("TASK_UI_SYSTEM_CONTEXT")), strings.TrimSpace(a.getenv("TASK_UI_SYSTEM_TEMPLATE")))
 }
 
 // claudePath finds claude in the PATH of the environment.

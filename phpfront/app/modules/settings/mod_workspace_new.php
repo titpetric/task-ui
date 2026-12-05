@@ -20,7 +20,7 @@ class mod_workspace_new implements Module {
 	const TITLE = "Add workspace";
 
 	/** LEAD is the sentence under the heading, as HTML: it names the directories. */
-	const LEAD = "Makes a directory under the root, the folder you name, with an empty <code>home/</code>, the <code>HOME</code> of the workspace's runs, and a <code>src/</code> for its projects. With a repository URL, it clones the repository into the home, where atkins finds <code>.atkins/skills</code> and Claude its <code>CLAUDE.md</code>. If the clone fails, you see git's output here and task-ui keeps nothing. Then add its projects from its settings page.";
+	const LEAD = "Makes a directory under the root, the folder you name, with an <code>agent-data/</code>, the <code>HOME</code> and context of the workspace's runs, and a <code>tree/</code> for its projects. With a repository URL, it clones the repository into <code>agent-data/</code>, where atkins finds <code>.atkins/skills</code> and Claude its <code>AGENTS.md</code>. If the clone fails, you see git's output here and task-ui keeps nothing. Then add its projects from its settings page.";
 
 	/**
 	 * NEXT is the page the workspace that was added opens, which the script

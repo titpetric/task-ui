@@ -199,7 +199,7 @@ class Prompt {
 
 		$panel = [
 			"title" => "Prompt",
-			"note" => "ask Claude Code in " . $where . "; it reads the CLAUDE.md and .claude/ there, in the folders above and in the workspace's home",
+			"note" => "ask Claude Code in " . $where . "; it reads the AGENTS.md and .claude/ there, in the folders above, and the workspace's AGENTS.md and prompts in its agent-data",
 			"open" => $open || count($threads) > 0,
 			"hidden" => false,
 			"watch" => false,

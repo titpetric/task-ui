@@ -66,6 +66,9 @@ type Options struct {
 	// Users say what the user of a run may do, which the run reads in
 	// TASK_UI_PERMISSIONS, so Claude in it knows. Nil leaves it out.
 	Users *storage.UserStorage
+	// UserSettings give a run the git identity its user set; nil leaves
+	// git to fall back to the server's own.
+	UserSettings *storage.UserSettingStorage
 	// Backlog caps the runs that wait for a free slot; a start over it
 	// answers ErrBacklogFull. Nil is the automatic length.
 	Backlog *Backlog

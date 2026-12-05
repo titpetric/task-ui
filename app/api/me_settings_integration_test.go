@@ -103,6 +103,21 @@ func TestMeSettings(t *testing.T) {
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.Equal(t, "", meValues(t, rec)["default_agent"])
 
+	rec = meCall(t, handler, ann, http.MethodPut, `{"system_template":"Be brief.\nName the file.","git_author_name":"Ann Example","git_author_email":"ann@example.com"}`)
+	assert.Equal(t, http.StatusOK, rec.Code)
+	values = meValues(t, rec)
+	assert.Equal(t, "Be brief.\nName the file.", values["system_template"])
+	assert.Equal(t, "Ann Example", values["git_author_name"])
+	assert.Equal(t, "ann@example.com", values["git_author_email"])
+
+	rec = meCall(t, handler, ann, http.MethodPut, `{"git_author_email":"not-an-address"}`)
+	assert.Equal(t, http.StatusBadRequest, rec.Code)
+	rec = meCall(t, handler, ann, http.MethodPut, `{"git_author_name":"two\nlines"}`)
+	assert.Equal(t, http.StatusBadRequest, rec.Code)
+	rec = meCall(t, handler, ann, http.MethodPut, `{"git_author_email":""}`)
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Equal(t, "", meValues(t, rec)["git_author_email"])
+
 	rec = meCall(t, handler, nil, http.MethodGet, "")
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
 

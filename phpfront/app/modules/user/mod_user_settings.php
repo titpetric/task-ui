@@ -141,6 +141,9 @@ class mod_user_settings implements Module {
 			"places" => $places,
 			"none" => $agent === "",
 			"root" => $place === "",
+			"system_template" => isset($values["system_template"]) ? $values["system_template"] : "",
+			"git_author_name" => isset($values["git_author_name"]) ? $values["git_author_name"] : "",
+			"git_author_email" => isset($values["git_author_email"]) ? $values["git_author_email"] : "",
 		];
 	}
 

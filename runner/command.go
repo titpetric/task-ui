@@ -27,6 +27,28 @@ func (m *Manager) claudeEnv(session *Session) []string {
 	return env
 }
 
+// userEnv returns what a run reads of its user's settings: the git identity its commits carry and the system text it appends.
+func (m *Manager) userEnv(ctx context.Context, run *model.Run) []string {
+	if m.opts.UserSettings == nil || run.UserID == "" {
+		return nil
+	}
+	values, err := m.opts.UserSettings.Values(ctx, run.UserID)
+	if err != nil {
+		return nil
+	}
+	var env []string
+	if name := strings.TrimSpace(values["git_author_name"]); name != "" {
+		env = append(env, "GIT_AUTHOR_NAME="+name, "GIT_COMMITTER_NAME="+name)
+	}
+	if email := strings.TrimSpace(values["git_author_email"]); email != "" {
+		env = append(env, "GIT_AUTHOR_EMAIL="+email, "GIT_COMMITTER_EMAIL="+email)
+	}
+	if template := strings.TrimSpace(values["system_template"]); template != "" {
+		env = append(env, "TASK_UI_SYSTEM_TEMPLATE="+template)
+	}
+	return env
+}
+
 // command builds the process and its environment for a session.
 func (m *Manager) command(ctx context.Context, session *Session) (*exec.Cmd, error) {
 	f, job, run := session.Folder, session.Job, session.Run
@@ -47,6 +69,7 @@ func (m *Manager) command(ctx context.Context, session *Session) (*exec.Cmd, err
 	}
 	cmd.Env = m.parentEnv(ctx)
 	cmd.Env = append(cmd.Env, HomeEnv(cmd.Env, session.home)...)
+	cmd.Env = append(cmd.Env, ContextEnv(session.home, ProjectHome(cmd.Dir))...)
 	// Every run gets its folder's secrets, Claude's built-ins too, and
 	// the log of each secret records the run.
 	if m.opts.Secrets != nil && !session.noWorkspace {
@@ -74,6 +97,7 @@ func (m *Manager) command(ctx context.Context, session *Session) (*exec.Cmd, err
 			cmd.Env = append(cmd.Env, key+"="+vars[key])
 		}
 	}
+	cmd.Env = append(cmd.Env, m.userEnv(ctx, run)...)
 	cmd.Env = append(cmd.Env, session.env...)
 	if session.transcript != "" {
 		cmd.Env = append(cmd.Env, "TASK_UI_TRANSCRIPT="+session.transcript)

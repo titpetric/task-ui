@@ -33,7 +33,7 @@
 {eval $data_block = $home.block}{include components/block-head.tpl}{if !$home.empty}	<p><a class="mono-break" href="{home.href}"><i class="ic ic-folder-open" aria-hidden="true"></i> {home.folder}</a> <span class="faint mono-break">{home.url}</span>{if $home.branch} <span class="badge">{home.branch}</span>{/if}</p>
 {eval $git = $home.checkout}{if $git.found}	<p class="dim">{git.branch} <span class="faint">{git.commit}</span> {git.subject}{if $git.ago} <span class="faint">{git.ago}</span>{/if}; pulled before every run.</p>
 {else}	<p class="dim">The home holds no checkout: the clone failed, or someone replaced the directory by hand. Replace clones it again.</p>
-{/if}{/if}	<p class="dim">Every run in {home.workspace} gets <code>HOME</code> here: <code>bash -l</code> reads its <code>.bash_profile</code>, atkins its <code>.atkins/skills</code> and <code>.atkins/atkins.db</code>, Claude its <code>CLAUDE.md</code> and <code>.claude</code> skills. Registry logins, Claude Code's settings and the build caches stay in the server's home.</p>
+{/if}{/if}	<p class="dim">Every run in {home.workspace} gets <code>HOME</code> here: <code>bash -l</code> reads its <code>.bash_profile</code>, atkins its <code>.atkins/skills</code> and <code>.atkins/atkins.db</code>, Claude its <code>AGENTS.md</code> and <code>.claude</code> skills. Registry logins, Claude Code's settings and the build caches stay in the server's home.</p>
 </section>
 {if $home.edit}
 <dialog class="confirm" id="home-replace-dialog" aria-labelledby="home-replace-title">

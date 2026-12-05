@@ -91,6 +91,7 @@ func (a *App) wire(version string) error {
 		Root:             cfg.Root,
 		Workspaces:       store.Workspaces,
 		Users:            store.Users,
+		UserSettings:     store.UserSettings,
 		Backlog:          &runner.Backlog{Settings: store.Settings},
 		Environment:      &runner.Environment{Settings: store.Settings},
 		APIURL:           func() string { return strings.TrimSuffix(MCPURL(a.Addr()), "/mcp") },
