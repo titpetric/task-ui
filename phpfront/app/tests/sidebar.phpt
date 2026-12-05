@@ -197,7 +197,7 @@ true true
 false false true
 play note-o script box
 module A module NULL
-10 8 /artifacts
+12 8 /artifacts
 /development/w/fx-sb-ws/settings
 /development/settings
 1 1

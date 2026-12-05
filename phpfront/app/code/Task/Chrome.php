@@ -445,9 +445,27 @@ class Chrome {
 	 * replaced would have.
 	 */
 	function upload() {
-		$prompt = $this->prompt === null ? Prompt::root() : $this->prompt;
+		$prompt = $this->promptHere();
 
 		return Upload::ofPlace(Route::place($prompt["folder"], $prompt["dir"]));
+	}
+
+	/**
+	 * promptHere is where the header asks when the page names no place: the
+	 * workspace's own folder on a page of it, and nowhere on the instance.
+	 */
+	function promptHere() {
+		if ($this->prompt !== null) {
+			return $this->prompt;
+		}
+
+		$workspace = $this->workspace();
+
+		if ($workspace === "") {
+			return Prompt::closed();
+		}
+
+		return Prompt::at($workspace, "", $this->folders(), $this->workspaces());
 	}
 
 	/** asksOfRun is where it asks on a run's page, which is about the run. */
@@ -588,7 +606,7 @@ class Chrome {
 			"folders" => $this->folderTree(),
 			"workspacePicker" => $this->spaces(),
 			"workflows" => $this->workflows(),
-			"prompt" => $this->prompt === null ? Prompt::root() : $this->prompt,
+			"prompt" => $this->promptHere(),
 			"upload" => $this->upload(),
 			"runAs" => $this->runAs(),
 			"agents" => $this->agents(),

@@ -79,11 +79,12 @@ foreach ($runAs["users"] as $option) {
 echo $runAs["selected"], " ", var_export($runAs["short"], true), "\n";
 
 // The scope the theme reads, for the facts the body and the header carry. The
-// prompt asks at the root, because this page named no place; the two maps are
-// the whole instance's, so the shape is read and not the whole of either.
+// prompt asks nowhere, because this page named no place and names no workspace;
+// the two maps are the whole instance's, so the shape is read and not the whole
+// of either.
 $data = $chrome->data();
 
-echo $data["prompt"]["folder"], " ", $data["prompt"]["label"], " ", $data["prompt"]["href"], "\n";
+echo json_encode([$data["prompt"]["folder"], $data["prompt"]["label"], $data["prompt"]["href"]]), "\n";
 echo var_export($data["loginRequired"], true), "\n";
 echo var_export(strpos($data["roles"], '"fx-chrome-bob":"runner"') !== false, true), " ", var_export(strpos($data["workspaces"], '"fx-chrome-alpha":') !== false, true), "\n";
 
@@ -140,7 +141,7 @@ admin runner
 fx-chrome-ann admin [] no keys
 fx-chrome-bob runner [fx-chrome-deploy] keys: fx-chrome-deploy
 fx-chrome-ann true
-internal Instance /f
+["","",""]
 true
 true true
 false []

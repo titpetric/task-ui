@@ -31,6 +31,8 @@ class Setup {
 
 	const WORKSPACES = "Workspaces";
 
+	const PROMPTS = "Prompts";
+
 	const PROJECTS = "Projects";
 
 	const SIDEBAR = "Sidebar";
@@ -109,6 +111,13 @@ class Setup {
 				"icon" => "folder-open",
 				"desc" => "Directories that hold projects and their tooling.",
 				"rule" => "workspace/view",
+			],
+			[
+				"name" => self::PROMPTS,
+				"href" => "/settings/prompts",
+				"icon" => "file",
+				"desc" => "The prompt files a run composes its context from.",
+				"rule" => "prompt/view",
 			],
 		];
 	}

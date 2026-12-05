@@ -58,6 +58,7 @@ class Host {
 	public static $places = [];
 	public static $groups = [];
 	public static $listings = [];
+	public static $reads = [];
 	public static $rootTrees = [];
 	public static $modTimes = [];
 	public static $statuses = [];
@@ -582,6 +583,13 @@ class Host {
 		$key = $folder . "|" . $rel;
 
 		return isset(self::$listings[$key]) ? self::$listings[$key] : [];
+	}
+
+	/** The text of one file of a folder, "" where there is none. */
+	static function read($folder, $rel) {
+		$key = $folder . "|" . $rel;
+
+		return isset(self::$reads[$key]) ? self::$reads[$key] : "";
 	}
 
 	/**

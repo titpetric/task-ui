@@ -12,9 +12,9 @@ echo Task\Upload::ofPlace("titpetric/mdedit"), "\n";
 echo Task\Upload::ofPlace("titpetric/mdedit/docs"), "\n";
 echo Task\Upload::ofPlace("malta/apps/incubator/blog"), "\n";
 
-// The root is one step and names itself, and a place of nothing is the root
-// too: a page that says where it is reaches this, and one that says nothing
-// reaches it through Task\Prompt::root().
+// A place named internal is one step that names itself, and a place of nothing
+// is the instance's own directory: a page that says where it is reaches this,
+// and one that says nothing is no workspace's page.
 echo Task\Upload::ofPlace(Task\Route::INTERNAL), "\n";
 echo Task\Upload::ofPlace(""), "\n";
 echo Task\Upload::ofPlace("/"), "\n";
@@ -31,8 +31,8 @@ prompts/titpetric-mdedit
 prompts/titpetric-mdedit
 prompts/malta-apps
 prompts/internal
-prompts/internal
-prompts/internal
+prompts/instance
+prompts/instance
 prompts/malta-apps-incubator
 prompts/etc
 prompts/hidden-x

@@ -37,7 +37,7 @@ class Upload {
 		}
 
 		if (count($steps) === 0) {
-			return self::PROMPTS . "/" . Route::INTERNAL;
+			return self::PROMPTS . "/instance";
 		}
 
 		return self::PROMPTS . "/" . implode("-", $steps);

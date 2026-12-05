@@ -141,6 +141,13 @@ func (h *host) Status(context.Context, string) phpfront.Status {
 
 func (h *host) Readme(context.Context, string) string { return "" }
 
+func (h *host) Read(_ context.Context, id, rel string) string {
+	if id == "infra" && rel == "wiki/README.md" {
+		return "# Wiki\n"
+	}
+	return ""
+}
+
 func (h *host) Checkout(context.Context, string) phpfront.Checkout {
 	return phpfront.Checkout{}
 }

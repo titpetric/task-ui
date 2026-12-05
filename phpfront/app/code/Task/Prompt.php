@@ -28,6 +28,17 @@ class Prompt {
 		];
 	}
 
+	/** closed is the header on an instance page, which asks in no workspace and draws no prompt. */
+	static function closed() {
+		return [
+			"folder" => "",
+			"dir" => "",
+			"run" => "",
+			"label" => "",
+			"href" => "",
+		];
+	}
+
 	/**
 	 * at is where the prompt asks on the page of a folder and a directory
 	 * inside it, which is the place itself.

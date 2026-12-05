@@ -168,6 +168,13 @@ func Bind(rt *runner.Runtime, opts Options, static *assets.Tree) {
 
 	// git's answer again, through the cache both front ends share: a project
 	// costs one git process a minute between them.
+	rt.RegisterFunc(HostClass+"::read", func(ctx context.Context, folder, rel string) (string, error) {
+		if opts.Host == nil {
+			return "", nil
+		}
+		return opts.Host.Read(ctx, folder, rel), nil
+	})
+
 	rt.RegisterFunc(HostClass+"::commit", func(ctx context.Context, dir string) (string, error) {
 		if opts.Host == nil {
 			return "", nil

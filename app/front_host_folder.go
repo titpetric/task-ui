@@ -315,6 +315,33 @@ func frontTime(at time.Time) string {
 // frontReadmeMax caps the README a page reads.
 const frontReadmeMax = 256 << 10
 
+// frontReadMax caps the text a page reads of one file.
+const frontReadMax = 1 << 20
+
+// Read returns the text of a file of a folder, empty when it is missing, sealed or too large.
+func (h *FrontHost) Read(_ context.Context, id, rel string) string {
+	if h.Catalogue == nil || rel == "" {
+		return ""
+	}
+	f := h.Catalogue.Find(id)
+	if f == nil {
+		return ""
+	}
+	full, ok := f.Path(rel)
+	if !ok {
+		return ""
+	}
+	info, err := os.Stat(full)
+	if err != nil || !info.Mode().IsRegular() || info.Size() > frontReadMax {
+		return ""
+	}
+	body, err := os.ReadFile(full)
+	if err != nil {
+		return ""
+	}
+	return string(body)
+}
+
 // Readme returns the text of a directory's README.md, empty when it has none.
 func (h *FrontHost) Readme(_ context.Context, dir string) string {
 	if dir == "" {

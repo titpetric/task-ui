@@ -1,4 +1,4 @@
-{if $data.can['prompt/edit'] && $data.can['prompt/view'] && $data.can['note/view'] && $data.claude}	<header class="top" data-prompt-folder="{data.prompt.folder}" data-prompt-dir="{data.prompt.dir}" data-prompt-run="{data.prompt.run}" data-prompt-label="{data.prompt.label}" data-prompt-href="{data.prompt.href}">
+{if $data.can['prompt/edit'] && $data.can['prompt/view'] && $data.can['note/view'] && $data.claude && $data.prompt.folder}	<header class="top" data-prompt-folder="{data.prompt.folder}" data-prompt-dir="{data.prompt.dir}" data-prompt-run="{data.prompt.run}" data-prompt-label="{data.prompt.label}" data-prompt-href="{data.prompt.href}">
 		<button type="button" class="btn-icon menu-toggle" id="menu-toggle" aria-label="Menu" aria-controls="side" aria-expanded="false"><i class="ic ic-menu" aria-hidden="true"></i></button>
 		<h1><a href="{data.base}/"><span>TaskUI</span>{include components/logo.tpl}</a></h1>
 		<span class="spacer"></span>

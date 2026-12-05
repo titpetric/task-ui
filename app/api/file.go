@@ -79,6 +79,15 @@ func (h *Handlers) viewFile(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, view)
 }
 
+// managedFile reports the files task-ui renders, which the editor refuses: every AGENTS.md and the old SKILLS.md.
+func managedFile(rel string) bool {
+	switch path.Base(rel) {
+	case "AGENTS.md", "SKILLS.md", "skills.md":
+		return true
+	}
+	return false
+}
+
 // maxFileWrite bounds a file written into a checkout from the editor.
 const maxFileWrite = 16 << 20
 
@@ -115,6 +124,10 @@ func (h *Handlers) writeFile(w http.ResponseWriter, r *http.Request) {
 	f, rel := folder.Resolve(h.opts.Catalogue, param(r, "*"))
 	if f == nil || rel == "" || !access.UserFrom(r.Context()).CanSee(f.ID) {
 		failErr(w, storage.ErrNotFound)
+		return
+	}
+	if managedFile(rel) {
+		fail(w, http.StatusForbidden, "AGENTS.md is rendered by task-ui: edit the prompt files it composes, not this one")
 		return
 	}
 	full, ok := f.Path(rel)
