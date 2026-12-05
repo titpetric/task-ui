@@ -91,7 +91,7 @@ Every command runs through `task-ui step -- <command>`, which writes its output 
 
 ## Isolation
 
-A workspace is the data boundary: reads, writes, execution, secrets, artifacts and git. The context is inside the boundary: whoever can commit to a workspace's `agent-data/` shapes every run in it, through its `AGENTS.md`, its skills, its `memory.db` and its prompts. Runner rights and the right to push a workspace's repositories belong with people you would trust with every workspace on the instance.
+A workspace is the data boundary: reads, writes, execution, secrets, artifacts and git. The context is inside the boundary: whoever can commit to a workspace's `agent-data/` shapes every run in it, through its `AGENTS.md`, its skills, its `memory.db` and its prompts. Runner rights and the right to push a workspace's repositories belong with people you would trust with every workspace on the instance. Destructive acts (delete, force-push, production deploy, host power operations) require the acting user's confirmation; everything else runs.
 
 ---
 

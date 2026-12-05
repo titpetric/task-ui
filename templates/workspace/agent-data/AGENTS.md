@@ -23,4 +23,5 @@ Rules:
 - A learning that applies to two or more projects belongs to the workspace.
 - Write to `state/` before starting a step and after finishing one.
 - Run a command as `task-ui step -- <command>`: its output goes to `logs/`, and only a non-zero exit brings the last lines back.
+- Ask before a destructive act: a delete, a force-push, a production deploy, a host power operation. Everything else runs.
 - The code says what it does. Do not restate it in a memory or a wiki page.
