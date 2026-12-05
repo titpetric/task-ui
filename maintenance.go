@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path"
 	"path/filepath"
 
 	"github.com/titpetric/task-ui/app"
@@ -15,7 +14,6 @@ import (
 	"github.com/titpetric/task-ui/integration/forgejo"
 	"github.com/titpetric/task-ui/integration/git"
 	"github.com/titpetric/task-ui/integration/ssh/keystore"
-	"github.com/titpetric/task-ui/internal/folder"
 	"github.com/titpetric/task-ui/storage"
 )
 
@@ -74,80 +72,6 @@ func cleanup(ctx context.Context, args []string, stdout io.Writer) error {
 	return cleaner.Clean(ctx, dry, stdout)
 }
 
-// migrateLayout runs task-ui migrate-layout: the moves that bring the
-// workspace folder to the home and src layout, read from the
-// configuration and the database, and prints each; --dry-run
-// prints them and moves nothing. A root laid out already prints nothing
-// and changes nothing, so the command runs again without harm. Run it
-// with the server stopped.
-func migrateLayout(ctx context.Context, args []string, stdout io.Writer) error {
-	dry, err := dryRun(args, "usage: task-ui migrate-layout [--dry-run]")
-	if err != nil {
-		return err
-	}
-	cfg, err := maintenanceConfig()
-	if err != nil {
-		return err
-	}
-	db, err := storage.Open(cfg.DB)
-	if err != nil {
-		return err
-	}
-	defer db.Close()
-	workspaces, homes, err := layoutRows(ctx, db)
-	if err != nil {
-		return err
-	}
-	moves, err := folder.Plan(cfg.Root, workspaces, homes)
-	if err != nil {
-		return err
-	}
-	if len(moves) == 0 {
-		_, err := fmt.Fprintf(stdout, "%s is laid out already: nothing to move\n", cfg.Root)
-		return err
-	}
-	for _, move := range moves {
-		fmt.Fprintln(stdout, move)
-	}
-	if dry {
-		_, err := fmt.Fprintln(stdout, "a dry run: nothing moved")
-		return err
-	}
-	return folder.Apply(moves)
-}
-
-// layoutRows reads the workspaces, the default one first when the
-// instance has it, and, by workspace, the name of the directory of its
-// home project, from a database before or after the migration that
-// replaced the home project with the home repository: a database
-// already migrated names no home project, and its workspace table has
-// no column for one, which is the error read as none here.
-func layoutRows(ctx context.Context, db storage.DB) ([]string, map[string]string, error) {
-	workspaces, err := storage.NewWorkspaceStorage(db).LayoutFolders(ctx)
-	if err != nil {
-		return nil, nil, err
-	}
-	homes := map[string]string{}
-	projectIDs, err := storage.NewWorkspaceStorage(db).HomeProjectIDs(ctx)
-	if err != nil {
-		return workspaces, homes, nil
-	}
-	ids := make([]string, 0, len(projectIDs))
-	for _, id := range projectIDs {
-		ids = append(ids, id)
-	}
-	folders, err := storage.NewProjectStorage(db).FoldersByID(ctx, ids)
-	if err != nil {
-		return nil, nil, err
-	}
-	for workspace, id := range projectIDs {
-		if folder, ok := folders[id]; ok {
-			homes[workspace] = path.Base(folder)
-		}
-	}
-	return workspaces, homes, nil
-}
-
 // errForgejoOff refuses a sync while the Forgejo integration lacks its
 // URL or token.
 var errForgejoOff = errors.New("the Forgejo integration is not set up: set its URL and token in Settings, Integrations")
@@ -198,6 +122,7 @@ func forgejoSync(ctx context.Context, args []string, stdout io.Writer) error {
 		Workspaces: storage.NewWorkspaceStorage(db),
 		Projects:   storage.NewProjectStorage(db),
 		Root:       cfg.Root,
+		Data:       cfg.DataDir,
 		Secret:     values["secret"],
 		HTTPS:      values["clone"] == "https",
 		DryRun:     dry,

@@ -85,7 +85,7 @@ echo $out["id"], " ", $out["name"], " ", $out["top"] ? "top" : "bare", " ", $out
 echo isset($out["jobs"]) ? "jobs" : "no jobs", " ", isset($out["nested"]) ? "nested" : "no nested", " ", count($out["projects"]), "\n";
 
 // A workspace's home is no project: the root's home and every workspace's, and nothing else.
-echo (int)Task\Folders::workspaceHome("home"), (int)Task\Folders::workspaceHome("malta/home"), (int)Task\Folders::workspaceHome("malta/src"), "\n";
+echo (int)Task\Folders::workspaceHome("agent-data"), (int)Task\Folders::workspaceHome("malta/agent-data"), (int)Task\Folders::workspaceHome("malta/tree"), "\n";
 ---
 infra,malta/deploy/api,malta/deploy,malta,nowhere
 1

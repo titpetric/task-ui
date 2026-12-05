@@ -11,11 +11,11 @@ namespace Task;
 // there and the homes, each workspace cut to its sidebar limit. A row reads
 // nothing for itself: the whole tree is one scope and the components walk it.
 class Folders {
-	/** HOME is the folder of a workspace's home, which the tree leaves out. */
-	const HOME = "home";
+	/** HOME is the folder of a workspace's context, which the tree leaves out. */
+	const HOME = "agent-data";
 
-	/** SRC is where a named workspace keeps the checkouts of its projects. */
-	const SRC = "src";
+	/** SRC is where a named workspace keeps its projects. */
+	const SRC = "tree";
 
 	var $db;
 	var $access;
@@ -147,9 +147,9 @@ class Folders {
 		return $side;
 	}
 
-	/** workspaceHome reports an ID naming a workspace's home, home at the root and <workspace>/home. */
+	/** workspaceHome reports an ID naming a workspace's home, agent-data at the root and <workspace>/agent-data. */
 	static function workspaceHome($id) {
-		return $id === self::HOME || (substr_count($id, "/") === 1 && substr($id, -5) === "/" . self::HOME);
+		return $id === self::HOME || (substr_count($id, "/") === 1 && substr($id, -strlen("/" . self::HOME)) === "/" . self::HOME);
 	}
 
 	/**

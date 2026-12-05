@@ -70,6 +70,8 @@ type Options struct {
 	Cleaner *retention.Cleaner
 	// Root is the folder that holds cloned projects.
 	Root string
+	// Data is the instance's data directory, where the context repositories are kept.
+	Data string
 	// Board is the notes board and the chat; nil turns them off.
 	Board *note.Board
 	// Integrations keep the integrations' settings, and Hosts reads what

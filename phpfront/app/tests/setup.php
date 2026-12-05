@@ -102,3 +102,17 @@ foreach ($runs as $run) {
 	unset($run["ago"]);
 	$db->replace("run", $run);
 }
+
+// Two workspaces and a row of each kind in both, for scope.phpt.
+foreach ([["scope-ws-a", "fx-scope-a"], ["scope-ws-b", "fx-scope-b"]] as $space) {
+	$db->replace("workspace", ["id" => $space[0], "folder" => $space[1], "sort" => 99]);
+}
+
+$db->replace("workflow", ["id" => "scope-flow-a", "name" => "a-flow", "workspace_id" => "scope-ws-a"]);
+$db->replace("workflow", ["id" => "scope-flow-b", "name" => "b-flow", "workspace_id" => "scope-ws-b"]);
+$db->replace("schedule", ["id" => "scope-sched-a", "folder" => "fx-scope-a/x", "job" => "build", "expression" => "@daily", "workspace_id" => "scope-ws-a"]);
+$db->replace("schedule", ["id" => "scope-sched-b", "folder" => "fx-scope-b/x", "job" => "build", "expression" => "@daily", "workspace_id" => "scope-ws-b"]);
+$db->replace("artifact", ["id" => "scope-art-a", "run_id" => "", "folder" => "fx-scope-a/x", "job" => "build", "name" => "a.txt", "path" => "scope/a.txt", "workspace_id" => "scope-ws-a"]);
+$db->replace("artifact", ["id" => "scope-art-b", "run_id" => "", "folder" => "fx-scope-b/x", "job" => "build", "name" => "b.txt", "path" => "scope/b.txt", "workspace_id" => "scope-ws-b"]);
+$db->replace("run", ["id" => "scope-run-a", "folder" => "fx-scope-a/x", "job" => "build", "workspace_id" => "scope-ws-a"]);
+$db->replace("run", ["id" => "scope-run-b", "folder" => "fx-scope-b/x", "job" => "build", "workspace_id" => "scope-ws-b"]);

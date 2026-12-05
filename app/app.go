@@ -21,6 +21,7 @@ import (
 	"github.com/titpetric/task-ui/integration/ssh/diskusage"
 	"github.com/titpetric/task-ui/internal/access"
 	"github.com/titpetric/task-ui/internal/folder"
+	"github.com/titpetric/task-ui/internal/migration"
 	"github.com/titpetric/task-ui/phpfront"
 	"github.com/titpetric/task-ui/runner"
 	"github.com/titpetric/task-ui/storage"
@@ -120,6 +121,9 @@ func (a *App) prepare(ctx context.Context) error {
 	}
 	if err := a.seedCleanup(ctx); err != nil {
 		return err
+	}
+	if err := a.restructure(ctx); err != nil {
+		return fmt.Errorf("restructuring the workspaces: %w", err)
 	}
 	if err := a.ensureWorkspaces(ctx); err != nil {
 		return err
@@ -247,7 +251,18 @@ func (a *App) Close() error {
 	return a.Storage.DB.Close()
 }
 
-// ensureWorkspaces makes each workspace's home and src.
+// restructure moves the data directory to the tree and agent-data layout.
+func (a *App) restructure(ctx context.Context) error {
+	rows, err := a.Storage.Workspaces.List(ctx)
+	if err != nil {
+		return err
+	}
+	return migration.Run(ctx, migration.Options{
+		Root: a.Config.Root, Data: a.Config.DataDir, Workspaces: rows, Projects: a.Storage.Projects, Log: slog.Default(),
+	})
+}
+
+// ensureWorkspaces makes each workspace's context and tree.
 func (a *App) ensureWorkspaces(ctx context.Context) error {
 	workspaces := a.Storage.Workspaces
 	rows, err := workspaces.List(ctx)

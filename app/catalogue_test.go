@@ -12,12 +12,14 @@ import (
 	"github.com/titpetric/task-ui/internal/folder"
 )
 
-// projects writes n projects with a job each in a workspace's src.
+// projects writes n projects with a job each in a workspace's tree.
 func projects(t *testing.T, root, workspace string, n int) {
 	t.Helper()
 	for i := range n {
-		dir := filepath.Join(folder.SrcDir(root, workspace), "p"+strconv.Itoa(i))
+		id := "p" + strconv.Itoa(i)
+		dir := folder.ProjectCheckoutDir(root, workspace, id)
 		assert.NoError(t, os.MkdirAll(dir, 0o755))
+		assert.NoError(t, os.MkdirAll(folder.ProjectAgentDataDir(root, workspace, id), 0o755))
 		body := "tasks:\n  build:\n    desc: Build\n"
 		assert.NoError(t, os.WriteFile(filepath.Join(dir, "Taskfile.yml"), []byte(body), 0o644))
 	}
@@ -26,12 +28,13 @@ func projects(t *testing.T, root, workspace string, n int) {
 func TestCatalogueSteps(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
+	assert.NoError(t, os.MkdirAll(filepath.Join(root, "tree", "proj", "agent-data"), 0o755))
 	for path, body := range map[string]string{
-		"proj/Taskfile.yml":  "tasks:\n  build:\n    desc: Build\n",
-		"proj/sub/Makefile":  "test:\n\techo test\n",
-		"proj/docs/index.md": "nothing to run",
+		"Taskfile.yml":  "tasks:\n  build:\n    desc: Build\n",
+		"sub/Makefile":  "test:\n\techo test\n",
+		"docs/index.md": "nothing to run",
 	} {
-		path = filepath.Join(root, "src", filepath.FromSlash(path))
+		path = filepath.Join(root, "tree", "proj", "tree", filepath.FromSlash(path))
 		assert.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
 		assert.NoError(t, os.WriteFile(path, []byte(body), 0o644))
 	}

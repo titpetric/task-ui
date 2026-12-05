@@ -9,32 +9,27 @@ import (
 	"github.com/titpetric/task-ui/internal/folder"
 )
 
-// A folder ID maps to its directory and back: a project of _ under
-// <root>/src, a project of a named workspace under <root>/<ws>/src, the
-// home of each at <root>[/<ws>]/home, and a folder inside a project
-// under the project.
+// A folder ID maps to its directory and back: a project of a workspace
+// under <root>/<ws>/tree/<name>/tree, the workspace under its tree, the
+// context at <root>/<ws>/agent-data, and a folder inside a project under
+// the checkout.
 func TestDirAndID(t *testing.T) {
 	t.Parallel()
 	named := []string{"malta"}
 	root := filepath.FromSlash("/data")
 	for _, c := range []struct{ id, dir string }{
-		{"internal", "/data/src"},
-		{"apps", "/data/src/apps"},
-		{"apps/blog", "/data/src/apps/blog"},
-		{"home", "/data/home"},
-		{"home/.atkins", "/data/home/.atkins"},
-		{"malta", "/data/malta/src"},
-		{"malta/dockerfiles", "/data/malta/src/dockerfiles"},
-		{"malta/dockerfiles/task", "/data/malta/src/dockerfiles/task"},
-		{"malta/home", "/data/malta/home"},
-		{"malta/home/skills", "/data/malta/home/skills"},
+		{"malta", "/data/malta/tree"},
+		{"malta/dockerfiles", "/data/malta/tree/dockerfiles/tree"},
+		{"malta/dockerfiles/task", "/data/malta/tree/dockerfiles/tree/task"},
+		{"malta/agent-data", "/data/malta/agent-data"},
+		{"malta/agent-data/skills", "/data/malta/agent-data/skills"},
 	} {
 		assert.Equal(t, filepath.FromSlash(c.dir), folder.Dir(root, named, c.id), c.id)
 		id, ok := folder.ID(root, named, filepath.FromSlash(c.dir))
 		assert.True(t, ok, c.dir)
 		assert.Equal(t, c.id, id, c.dir)
 	}
-	for _, dir := range []string{"/data", "/data/malta", "/elsewhere", "/data/notes", "/data/malta/notes"} {
+	for _, dir := range []string{"/data", "/data/malta", "/elsewhere", "/data/notes", "/data/malta/tree/dockerfiles", "/data/malta/notes"} {
 		_, ok := folder.ID(root, named, filepath.FromSlash(dir))
 		assert.False(t, ok, dir)
 	}
@@ -43,14 +38,15 @@ func TestDirAndID(t *testing.T) {
 func TestDirs(t *testing.T) {
 	t.Parallel()
 	root := filepath.FromSlash("/data")
-	assert.Equal(t, root, folder.WorkspaceDir(root, "internal"))
 	assert.Equal(t, filepath.FromSlash("/data/malta"), folder.WorkspaceDir(root, "malta"))
-	assert.Equal(t, filepath.FromSlash("/data/home"), folder.HomeDir(root, "internal"))
-	assert.Equal(t, filepath.FromSlash("/data/malta/home"), folder.HomeDir(root, "malta"))
-	assert.Equal(t, filepath.FromSlash("/data/src"), folder.SrcDir(root, ""))
-	assert.Equal(t, filepath.FromSlash("/data/malta/src/apps/blog"), folder.ProjectDir(root, "malta", "apps/blog"))
-	assert.Equal(t, "home", folder.HomeID("internal"))
-	assert.Equal(t, "malta/home", folder.HomeID("malta"))
+	assert.Equal(t, filepath.FromSlash("/data/malta/agent-data"), folder.AgentDataDir(root, "malta"))
+	assert.Equal(t, filepath.FromSlash("/data/malta/tree"), folder.TreeDir(root, "malta"))
+	assert.Equal(t, filepath.FromSlash("/data/malta/tree/apps"), folder.ProjectRootDir(root, "malta", "apps"))
+	assert.Equal(t, filepath.FromSlash("/data/malta/tree/apps/tree"), folder.ProjectCheckoutDir(root, "malta", "apps"))
+	assert.Equal(t, filepath.FromSlash("/data/malta/tree/apps/agent-data"), folder.ProjectAgentDataDir(root, "malta", "apps"))
+	assert.Equal(t, filepath.FromSlash("/data/malta/tree/apps/tree/blog"), folder.ProjectDir(root, "malta", "apps/blog"))
+	assert.Equal(t, filepath.FromSlash("/data/internal/git/w1.git"), folder.BareRepoDir("/data", "w", "1"))
+	assert.Equal(t, "malta/agent-data", folder.HomeID("malta"))
 }
 
 // Split and Join tell a workspace apart from a project of _ by the
@@ -74,15 +70,15 @@ func TestSplitJoin(t *testing.T) {
 	assert.Equal(t, "apps", folder.Join("internal", "apps"))
 	assert.Equal(t, "malta", folder.Join("malta", ""))
 	assert.Equal(t, "malta/apps", folder.Join("malta", "apps"))
-	assert.True(t, folder.IsHome(named, "home"))
-	assert.True(t, folder.IsHome(named, "malta/home/skills"))
-	assert.False(t, folder.IsHome(named, "malta/homes"))
-	assert.False(t, folder.IsHome(named, "apps/home"))
-	assert.True(t, folder.Reserved("home"))
-	assert.True(t, folder.Reserved("src"))
+	assert.True(t, folder.IsHome(named, "malta/agent-data"))
+	assert.True(t, folder.IsHome(named, "malta/agent-data/skills"))
+	assert.False(t, folder.IsHome(named, "malta/agent-datas"))
+	assert.False(t, folder.IsHome(named, "apps/agent-data"))
+	assert.True(t, folder.Reserved("agent-data"))
+	assert.True(t, folder.Reserved("tree"))
 	assert.True(t, folder.Reserved("internal"))
 	assert.True(t, folder.Reserved("_"))
-	assert.False(t, folder.Reserved("homes"))
+	assert.False(t, folder.Reserved("agent-datas"))
 }
 
 // Workspace names the workspace a directory is in, and Ensure makes the
@@ -92,15 +88,15 @@ func TestWorkspaceEnsure(t *testing.T) {
 	root := t.TempDir()
 	assert.NoError(t, folder.Ensure(root, "internal"))
 	assert.NoError(t, folder.Ensure(root, "malta"))
-	for _, dir := range []string{"home", "src", "malta/home", "malta/src"} {
+	for _, dir := range []string{"agent-data", "tree", "malta/agent-data", "malta/tree"} {
 		info, err := os.Stat(filepath.Join(root, filepath.FromSlash(dir)))
 		assert.NoError(t, err, dir)
 		assert.True(t, info.IsDir(), dir)
 	}
-	ws, ok := folder.Workspace(root, []string{"malta"}, filepath.Join(root, "malta", "src", "apps"))
+	ws, ok := folder.Workspace(root, []string{"malta"}, filepath.Join(root, "malta", "tree", "apps", "tree"))
 	assert.True(t, ok)
 	assert.Equal(t, "malta", ws)
-	ws, ok = folder.Workspace(root, []string{"malta"}, filepath.Join(root, "src", "apps"))
+	ws, ok = folder.Workspace(root, []string{"malta"}, filepath.Join(root, "tree", "apps", "tree"))
 	assert.True(t, ok)
 	assert.Equal(t, "internal", ws)
 	_, ok = folder.Workspace(root, nil, filepath.Dir(root))

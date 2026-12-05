@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/titpetric/task-ui/app/model"
+	"github.com/titpetric/task-ui/internal/agentdata"
 	"github.com/titpetric/task-ui/internal/folder"
 )
 
@@ -29,6 +30,8 @@ type Sync struct {
 	Projects   Projects
 	// Root is the directory that holds the workspaces.
 	Root string
+	// Data is the instance's data directory, where a new context repository is kept.
+	Data string
 	// HookURL is where Forgejo posts a push, <URL>/api/webhooks/forgejo;
 	// empty installs no hook, and the report says why.
 	HookURL string
@@ -185,6 +188,9 @@ func (s *Sync) owner(ctx context.Context, owner Owner, repos []Repo, synced map[
 		s.home(ctx, ws, row, *home)
 		hooked = append(hooked, *home)
 	}
+	if row != nil {
+		s.context(ctx, agentdata.Workspace, row.ID, folder.AgentDataDir(s.Root, ws), "agent-data: the workspace's context starts")
+	}
 	for _, repo := range repos {
 		if home != nil && repo.Name == home.Name {
 			continue
@@ -310,7 +316,7 @@ func (s *Sync) project(ctx context.Context, ws string, repo Repo) bool {
 	case s.Git.IsRepo(dir):
 		s.add("project", id, "checkout exists, %s row", s.did("add"))
 	case !empty(dir):
-		s.alone("project", id, "src/%s exists and is no checkout: left alone", repo.Name)
+		s.alone("project", id, "tree/%s/tree exists and is no checkout: left alone", repo.Name)
 		return false
 	default:
 		s.count["project"]++
@@ -326,6 +332,7 @@ func (s *Sync) project(ctx context.Context, ws string, repo Repo) bool {
 		if err := s.Projects.Upsert(ctx, row); err != nil {
 			s.fail("project", id, err)
 		}
+		s.context(ctx, agentdata.Project, row.ID, folder.ProjectAgentDataDir(s.Root, ws, repo.Name), "agent-data: the project's context starts")
 	}
 	return true
 }
@@ -387,6 +394,16 @@ func (s *Sync) orphans(ctx context.Context, synced map[string]map[string]bool) {
 		}
 		s.count["alone"]++
 		s.line("%s orphan %s: not on Forgejo, left alone", s.paint.Red("!"), s.paint.Blue(project.Folder))
+	}
+}
+
+// context renders, commits and pushes the context of a workspace or a project a sync made.
+func (s *Sync) context(ctx context.Context, kind agentdata.Kind, id, dir, message string) {
+	if s.DryRun || s.Data == "" || id == "" {
+		return
+	}
+	if err := agentdata.Ensure(ctx, s.Data, kind, id, dir, message); err != nil {
+		s.fail("context", dir, err)
 	}
 }
 

@@ -16,6 +16,7 @@ import (
 	"github.com/titpetric/task-ui/feature/workspace"
 	"github.com/titpetric/task-ui/integration/ssh/keystore"
 	"github.com/titpetric/task-ui/internal/access"
+	"github.com/titpetric/task-ui/internal/agentdata"
 	"github.com/titpetric/task-ui/internal/envfile"
 	"github.com/titpetric/task-ui/internal/folder"
 	"github.com/titpetric/task-ui/storage"
@@ -79,6 +80,10 @@ func (h *Handlers) importWorkspace(w http.ResponseWriter, r *http.Request) {
 		if err != nil && output == "" {
 			home.Output = err.Error()
 		}
+	}
+	h.seedContext(ctx, agentdata.Workspace, row.ID, folder.AgentDataDir(h.opts.Root, row.Folder), "agent-data: the workspace's context starts")
+	for _, project := range projects {
+		h.seedContext(ctx, agentdata.Project, project.ID, folder.ProjectAgentDataDir(h.opts.Root, row.Folder, strings.TrimPrefix(project.Folder, row.Folder+"/")), "agent-data: the project's context starts")
 	}
 	cloned := h.cloneImported(ctx, projects)
 	h.writeImportedEnv(ctx, target, bundle.Manifest.EnvFiles)

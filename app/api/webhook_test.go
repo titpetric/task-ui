@@ -42,7 +42,7 @@ func hookInstance(root string, values map[string]string) (*api.Webhook, *[]strin
 		},
 		Root: root,
 		Pull: func(_ context.Context, dir string, w io.Writer) error {
-			if strings.HasSuffix(dir, "infra") {
+			if strings.HasSuffix(dir, filepath.Join("infra", "tree")) {
 				return errors.New("index.lock held")
 			}
 			pulled = append(pulled, dir)
@@ -84,17 +84,17 @@ func TestWebhook(t *testing.T) {
 	assert.NoError(t, json.Unmarshal(rec.Body.Bytes(), &answer))
 	assert.Equal(t, []string{"malta/apps"}, answer.Pulled)
 	assert.Contains(t, answer.Output, "Already up to date.")
-	assert.Equal(t, []string{filepath.Join(root, "malta", "src", "apps")}, *pulled)
+	assert.Equal(t, []string{filepath.Join(root, "malta", "tree", "apps", "tree")}, *pulled)
 
 	rec = hook(h, "push", "s3", `{"repository":{"full_name":"malta/malta","clone_url":"https://git.cdn.si/malta/malta.git"}}`)
 	assert.Equal(t, http.StatusAccepted, rec.Code)
-	assert.Contains(t, rec.Body.String(), `"pulled":["malta/home"]`)
-	assert.Equal(t, filepath.Join(root, "malta", "home"), (*pulled)[1])
+	assert.Contains(t, rec.Body.String(), `"pulled":["malta/agent-data"]`)
+	assert.Equal(t, filepath.Join(root, "malta", "agent-data"), (*pulled)[1])
 
 	rec = hook(h, "push", "s3", `{"ref":"refs/heads/main","repository":{"full_name":"black/dotfiles","ssh_url":"ssh://git@git.cdn.si:2222/black/dotfiles.git","clone_url":"https://git.cdn.si/black/dotfiles.git"}}`)
 	assert.Equal(t, http.StatusAccepted, rec.Code)
 	assert.Contains(t, rec.Body.String(), `"pulled":["black/dotfiles"]`)
-	assert.Equal(t, filepath.Join(root, "black", "src", "dotfiles"), (*pulled)[2])
+	assert.Equal(t, filepath.Join(root, "black", "tree", "dotfiles", "tree"), (*pulled)[2])
 
 	rec = hook(h, "ping", "s3", `{"zen":"Forgejo"}`)
 	assert.Equal(t, http.StatusOK, rec.Code)
@@ -166,8 +166,8 @@ func TestWebhook_Partial(t *testing.T) {
 	assert.Contains(t, rec.Body.String(), "a/infra: index.lock held")
 	assert.Contains(t, rec.Body.String(), `"pulled":["m/infra","z/infra"]`)
 	assert.Equal(t, []string{
-		filepath.Join(root, "m", "src", "infra"),
-		filepath.Join(root, "z", "src", "infra"),
+		filepath.Join(root, "m", "tree", "infra", "tree"),
+		filepath.Join(root, "z", "tree", "infra", "tree"),
 	}, pulled)
 }
 

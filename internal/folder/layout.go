@@ -9,20 +9,24 @@ import (
 	"github.com/titpetric/task-ui/app/model"
 )
 
-// Home is the directory of a workspace's home under its directory, and
-// the last segment of the home's folder ID.
-const Home = "home"
+// Home is the context directory of a workspace or a project, the HOME of
+// its runs and the last segment of its folder ID.
+const Home = "agent-data"
 
-// Src is the directory of a workspace's projects under its directory.
-const Src = "src"
+// Src is the directory of a workspace's projects.
+const Src = "tree"
 
-// Reserved reports a name that is task-ui's own: home, src, internal or _.
+// Checkout is the directory of a project's source inside the project's
+// directory.
+const Checkout = "tree"
+
+// Reserved reports a name that is task-ui's own: agent-data, tree, internal or _.
 func Reserved(name string) bool {
 	return name == Home || name == Src || model.IsReserved(name)
 }
 
-// WorkspaceDir returns the directory of a workspace: the root for _,
-// else its folder below it.
+// WorkspaceDir returns the directory of a workspace: the root for _, else
+// its folder below it.
 func WorkspaceDir(root, workspace string) string {
 	if workspace == "" || workspace == model.Default {
 		return root
@@ -30,23 +34,59 @@ func WorkspaceDir(root, workspace string) string {
 	return filepath.Join(root, filepath.FromSlash(workspace))
 }
 
-// HomeDir returns the home of a workspace, the HOME of its runs.
-func HomeDir(root, workspace string) string {
+// AgentDataDir returns the context directory of a workspace, the HOME of its runs.
+func AgentDataDir(root, workspace string) string {
 	return filepath.Join(WorkspaceDir(root, workspace), Home)
+}
+
+// HomeDir returns the context directory of a workspace, the HOME of its runs.
+func HomeDir(root, workspace string) string {
+	return AgentDataDir(root, workspace)
+}
+
+// TreeDir returns the directory that holds a workspace's projects.
+func TreeDir(root, workspace string) string {
+	return filepath.Join(WorkspaceDir(root, workspace), Src)
 }
 
 // SrcDir returns the directory that holds a workspace's projects.
 func SrcDir(root, workspace string) string {
-	return filepath.Join(WorkspaceDir(root, workspace), Src)
+	return TreeDir(root, workspace)
 }
 
-// ProjectDir returns the directory of a project, or a folder inside one, of a workspace.
+// ProjectRootDir returns a project's directory: its checkout and its context beside it.
+func ProjectRootDir(root, workspace, project string) string {
+	top, _, _ := strings.Cut(project, "/")
+	return filepath.Join(TreeDir(root, workspace), filepath.FromSlash(top))
+}
+
+// ProjectCheckoutDir returns the source directory of a project, or a folder inside it, of a workspace.
+func ProjectCheckoutDir(root, workspace, project string) string {
+	top, rest, _ := strings.Cut(project, "/")
+	dir := filepath.Join(TreeDir(root, workspace), filepath.FromSlash(top), Checkout)
+	if rest != "" {
+		dir = filepath.Join(dir, filepath.FromSlash(rest))
+	}
+	return dir
+}
+
+// ProjectDir returns the source directory of a project, or a folder inside it, of a workspace.
 func ProjectDir(root, workspace, project string) string {
-	return filepath.Join(SrcDir(root, workspace), filepath.FromSlash(project))
+	return ProjectCheckoutDir(root, workspace, project)
 }
 
-// HomeID returns the folder ID of a workspace's home: home for _, else
-// <workspace>/home.
+// ProjectAgentDataDir returns a project's context directory.
+func ProjectAgentDataDir(root, workspace, project string) string {
+	return filepath.Join(ProjectRootDir(root, workspace, project), Home)
+}
+
+// BareRepoDir returns the bare repository task-ui keeps for a workspace, w, or a project, p.
+func BareRepoDir(data, prefix, id string) string {
+	return filepath.Join(data, "internal", "git", prefix+id+".git")
+}
+
+// HomeID returns the folder ID of a workspace's context: agent-data for _, else
+// <workspace>/agent-data.
 func HomeID(workspace string) string {
 	if workspace == "" || workspace == model.Default {
 		return Home
@@ -54,7 +94,7 @@ func HomeID(workspace string) string {
 	return workspace + "/" + Home
 }
 
-// IsHome reports whether a folder ID is a workspace's home or a directory inside it.
+// IsHome reports whether a folder ID is a workspace's context or a directory inside it.
 func IsHome(named []string, id string) bool {
 	_, rel := Split(named, id)
 	return rel == Home || strings.HasPrefix(rel, Home+"/")
@@ -90,23 +130,23 @@ func Join(workspace, rel string) string {
 	return workspace + "/" + rel
 }
 
-// Dir returns the directory of a folder ID among the named workspaces:
-// the home for <workspace>/home, the src directory for a workspace's own
-// ID, and the project's directory under src for the rest.
+// Dir returns the directory of a folder ID among the named workspaces: the
+// tree for a workspace's own ID, its context for agent-data, and the
+// project's checkout for the rest.
 func Dir(root string, named []string, id string) string {
 	workspace, rel := Split(named, id)
 	switch {
 	case rel == "":
-		return SrcDir(root, workspace)
+		return TreeDir(root, workspace)
 	case rel == Home || strings.HasPrefix(rel, Home+"/"):
 		return filepath.Join(WorkspaceDir(root, workspace), filepath.FromSlash(rel))
 	}
-	return ProjectDir(root, workspace, rel)
+	return ProjectCheckoutDir(root, workspace, rel)
 }
 
 // ID returns the folder ID of a directory under the root, Dir's inverse:
-// false for a directory outside the root, the root itself, a
-// workspace's directory, or one that is neither in a home nor in src.
+// false for a directory outside the root, a workspace's directory, or one
+// that is neither a context nor a checkout.
 func ID(root string, named []string, dir string) (string, bool) {
 	rel, err := filepath.Rel(root, dir)
 	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
@@ -127,14 +167,16 @@ func ID(root string, named []string, dir string) (string, bool) {
 		if len(parts) == 1 {
 			return Join(workspace, ""), true
 		}
-		return Join(workspace, strings.Join(parts[1:], "/")), true
+		if len(parts) >= 3 && parts[2] == Checkout {
+			return Join(workspace, strings.Join(append(parts[1:2], parts[3:]...), "/")), true
+		}
 	}
 	return "", false
 }
 
-// Workspace returns the workspace a directory under the root belongs
-// to, by its folder: a named one whose directory holds dir, else _.
-// False for a directory outside the root.
+// Workspace returns the workspace a directory under the root belongs to,
+// by its folder: a named one whose directory holds dir, else _. False for
+// a directory outside the root.
 func Workspace(root string, named []string, dir string) (string, bool) {
 	rel, err := filepath.Rel(root, dir)
 	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
@@ -147,9 +189,9 @@ func Workspace(root string, named []string, dir string) (string, bool) {
 	return model.Default, true
 }
 
-// Ensure makes the home and src directories of a workspace.
+// Ensure makes the context and tree directories of a workspace.
 func Ensure(root, workspace string) error {
-	for _, dir := range []string{HomeDir(root, workspace), SrcDir(root, workspace)} {
+	for _, dir := range []string{AgentDataDir(root, workspace), TreeDir(root, workspace)} {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return err
 		}

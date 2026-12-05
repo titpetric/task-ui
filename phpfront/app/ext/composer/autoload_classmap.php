@@ -103,6 +103,7 @@ return array(
     'Task\\Schedules\\Catalogue' => $baseDir . '/modules/schedules/storage/Catalogue.php',
     'Task\\Schedules\\Lookup' => $baseDir . '/modules/schedules/storage/Lookup.php',
     'Task\\Schedules\\Schedules' => $baseDir . '/modules/schedules/storage/Schedules.php',
+    'Task\\Scope' => $baseDir . '/code/Task/Scope.php',
     'Task\\Secret' => $baseDir . '/code/Task/Secret.php',
     'Task\\Seen' => $baseDir . '/code/Task/Seen.php',
     'Task\\Settings\\Keys' => $baseDir . '/modules/settings/storage/Keys.php',

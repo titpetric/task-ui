@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/titpetric/task-ui/app/model"
+	"github.com/titpetric/task-ui/internal/agentdata"
 	"github.com/titpetric/task-ui/internal/detector"
 	"github.com/titpetric/task-ui/internal/folder"
 	"github.com/titpetric/task-ui/storage"
@@ -145,6 +146,7 @@ func (h *Handlers) cloneProject(w http.ResponseWriter, r *http.Request) {
 		failErr(w, err)
 		return
 	}
+	h.seedContext(r.Context(), agentdata.Project, project.ID, folder.ProjectAgentDataDir(h.opts.Root, req.Workspace, req.ID), "agent-data: the project's context starts")
 	writeJSON(w, http.StatusCreated, map[string]any{"project": project, "runnable": detector.Any(dir), "output": output})
 }
 

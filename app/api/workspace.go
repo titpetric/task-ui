@@ -10,6 +10,7 @@ import (
 	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/feature/workspace"
 	"github.com/titpetric/task-ui/integration/ssh/keystore"
+	"github.com/titpetric/task-ui/internal/agentdata"
 	"github.com/titpetric/task-ui/internal/folder"
 )
 
@@ -81,6 +82,7 @@ func (h *Handlers) createWorkspace(w http.ResponseWriter, r *http.Request) {
 		failErr(w, err)
 		return
 	}
+	h.seedContext(ctx, agentdata.Workspace, workspace.ID, folder.AgentDataDir(h.opts.Root, workspace.Folder), "agent-data: the workspace's context starts")
 	// folder is at the top for the form's data-next, which fills {folder}.
 	writeJSON(w, http.StatusCreated, map[string]any{"folder": workspace.Folder, "workspace": workspace, "output": output})
 }

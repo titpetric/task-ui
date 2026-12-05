@@ -262,16 +262,16 @@ class Project {
 	/** note is what the heading says after the title: where the projects are. */
 	static function note($workspace, $root) {
 		if ($workspace === Route::INTERNAL) {
-			return "in " . $root . "/src";
+			return "in " . $root . "/tree";
 		}
 
-		return "inside " . $workspace . "/src/";
+		return "inside " . $workspace . "/tree/";
 	}
 
 	/** empty is the line of a block with no project in it. */
 	static function empty($workspace) {
 		if ($workspace === Route::INTERNAL) {
-			return "No projects yet: add one from a git repository, or put a folder with jobs under src.";
+			return "No projects yet: add one from a git repository, or put a folder with jobs under tree.";
 		}
 
 		return "No projects in " . $workspace . " yet.";

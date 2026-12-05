@@ -78,7 +78,7 @@ func TestSync_Color(t *testing.T) {
 	s, _ = newSync(t, fake, workspaces, projects, root)
 	s.Color = true
 	fake.hooks["Malta/deploy"] = []forgejo.Hook{{ID: 7, Config: map[string]string{"url": hookURL, "content_type": "json"}, Events: []string{"push"}, Active: false}}
-	assert.NoError(t, os.MkdirAll(filepath.Join(root, "malta", "home", ".git"), 0o755))
+	assert.NoError(t, os.MkdirAll(filepath.Join(root, "malta", "agent-data", ".git"), 0o755))
 	out.Reset()
 	assert.NoError(t, s.Run(context.Background(), &out))
 	assert.Contains(t, out.String(), "  \x1b[33m~\x1b[0m home \x1b[36mMalta/malta\x1b[0m: pulled\n")

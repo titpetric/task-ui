@@ -317,7 +317,7 @@ func (w walker) walk(dir, id string, depth int, underPipeline bool, ignored map[
 	entries, _ := os.ReadDir(dir)
 	for _, entry := range entries {
 		name := entry.Name()
-		if !entry.IsDir() || strings.HasPrefix(name, ".") || skipped[name] || strings.Contains(name, brokenSuffix) {
+		if !entry.IsDir() || strings.HasPrefix(name, ".") || name == Home || skipped[name] || strings.Contains(name, brokenSuffix) {
 			continue
 		}
 		sub := filepath.Join(dir, name)
@@ -328,6 +328,19 @@ func (w walker) walk(dir, id string, depth int, underPipeline bool, ignored map[
 		subID := SafeID(name)
 		if id != "" {
 			subID = id + "/" + subID
+		}
+		// A project directory holds its checkout and its context; the
+		// folder is the checkout, under the project's ID.
+		if checkout := filepath.Join(sub, Checkout); isDir(checkout) && isDir(filepath.Join(sub, Home)) {
+			pipeline := detector.HasPipeline(checkout)
+			if pipeline || (!underPipeline && detector.Any(checkout)) {
+				w.found(subID, checkout)
+			}
+			if last && !w.roots[sub] {
+				continue
+			}
+			w.walk(checkout, subID, depth+1, !w.every && (underPipeline || pipeline), w.ignore(checkout, ignored), w.shallow[sub] || w.shallow[checkout])
+			continue
 		}
 		pipeline := detector.HasPipeline(sub)
 		if pipeline || (!underPipeline && detector.Any(sub)) {

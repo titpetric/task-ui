@@ -126,6 +126,7 @@ class ComposerStaticInit39923e1d69df8bede3d4f74d4bb35bda
         'Task\\Schedules\\Catalogue' => __DIR__ . '/../..' . '/modules/schedules/storage/Catalogue.php',
         'Task\\Schedules\\Lookup' => __DIR__ . '/../..' . '/modules/schedules/storage/Lookup.php',
         'Task\\Schedules\\Schedules' => __DIR__ . '/../..' . '/modules/schedules/storage/Schedules.php',
+        'Task\\Scope' => __DIR__ . '/../..' . '/code/Task/Scope.php',
         'Task\\Secret' => __DIR__ . '/../..' . '/code/Task/Secret.php',
         'Task\\Seen' => __DIR__ . '/../..' . '/code/Task/Seen.php',
         'Task\\Settings\\Keys' => __DIR__ . '/../..' . '/modules/settings/storage/Keys.php',

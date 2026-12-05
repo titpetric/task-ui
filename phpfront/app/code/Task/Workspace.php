@@ -183,8 +183,9 @@ class Workspace {
 	}
 
 	/**
-	 * homeId is the folder ID of a workspace's home, the HOME of its runs:
-	 * home at the root and <folder>/home inside a named workspace. layout.HomeID.
+	 * homeId is the folder ID of a workspace's context, the HOME of its runs:
+	 * agent-data at the root and <folder>/agent-data inside a named workspace.
+	 * layout.HomeID.
 	 */
 	static function homeId($folder) {
 		if ($folder === "" || $folder === Route::INTERNAL) {

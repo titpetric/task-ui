@@ -77,7 +77,7 @@ func (h *Handlers) moveProject(w http.ResponseWriter, r *http.Request, project *
 		}
 		defer release()
 	}
-	src, dst := h.dirOf(ctx, from), h.dirOf(ctx, to)
+	src, dst := filepath.Dir(h.dirOf(ctx, from)), filepath.Dir(h.dirOf(ctx, to))
 	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 		failErr(w, err)
 		return

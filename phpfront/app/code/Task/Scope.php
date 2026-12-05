@@ -26,7 +26,8 @@ class Scope {
 		}
 
 		$db = $db === null ? DB::reader() : $db;
-		$row = $db->get("SELECT id FROM workspace WHERE folder = ?", $folder);
+		$workspaces = new Settings\Workspaces($db);
+		$row = $workspaces->row($folder);
 
 		if (is_array($row)) {
 			self::$id = Row::text($row, "id");
