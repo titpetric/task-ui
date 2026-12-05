@@ -47,4 +47,14 @@ func TestRender(t *testing.T) {
 	if got := read(t, context); got != "mine\n" {
 		t.Fatalf("render rewrote a file: %q", got)
 	}
+	// A managed AGENTS.md is rendered again, and an edit of it does not survive.
+	if err := os.WriteFile(agents, []byte("edited\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := agentdata.Render(agentdata.Project, dir); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(t, agents); got == "edited\n" {
+		t.Fatal("render kept an edit of a managed file")
+	}
 }

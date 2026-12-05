@@ -26,7 +26,7 @@ The workspace's `agent-data/` holds what every project shares. A project's `agen
 | `wiki/` | The agent-written knowledge base, rendered at `/w/<workspace>/wiki` |
 | `actions/`, `optim/`, `tools/`, `scratchpad/`, `artifacts/` | Dispatchable acts, context budget, executable helpers, transient work, artifact types |
 
-The directories are created with the templates in `templates/workspace/agent-data/` and `templates/project/agent-data/`; a missing file is written when the workspace or project is created or imported, and an existing file is left alone.
+The directories are created with the templates in `templates/workspace/agent-data/` and `templates/project/agent-data/`. An `AGENTS.md` is rendered again on the workspace's or project's next start, and every other file is written only when it is missing.
 
 ## The repository
 

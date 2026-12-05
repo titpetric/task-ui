@@ -2,6 +2,7 @@
 package agentdata
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -33,7 +34,7 @@ var identity = []string{
 	"GIT_COMMITTER_NAME=task-ui", "GIT_COMMITTER_EMAIL=task-ui@localhost",
 }
 
-// Render writes the template files of kind under dir, missing files only.
+// Render writes the template files of kind under dir: every AGENTS.md as rendered, the rest missing only.
 func Render(kind Kind, dir string) error {
 	root := path.Join(string(kind), Dir)
 	return fs.WalkDir(templates.FS, root, func(name string, d fs.DirEntry, err error) error {
@@ -42,12 +43,12 @@ func Render(kind Kind, dir string) error {
 		}
 		rel := strings.TrimPrefix(name, root+"/")
 		at := filepath.Join(dir, filepath.FromSlash(rel))
-		if _, err := os.Stat(at); err == nil {
-			return nil
-		}
 		body, err := fs.ReadFile(templates.FS, name)
 		if err != nil {
 			return err
+		}
+		if current, err := os.ReadFile(at); err == nil && (bytes.Equal(current, body) || filepath.Base(rel) != "AGENTS.md") {
+			return nil
 		}
 		if err := os.MkdirAll(filepath.Dir(at), 0o755); err != nil {
 			return err
