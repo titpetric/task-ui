@@ -1,6 +1,8 @@
 package folder
 
 import (
+	"strings"
+
 	"github.com/titpetric/task-ui/app/model"
 )
 
@@ -8,10 +10,10 @@ import (
 // applies the Data retention settings.
 const CleanupID = "@cleanup"
 
-// CleanupJob returns the root's cleanup job, task-ui cleanup, or nil for any other folder or a directory in it.
+// CleanupJob returns a workspace's cleanup job, task-ui cleanup, or nil for a folder it does not run in, a directory inside one.
 // Admins run it by hand, on the daily schedule task-ui seeds, or in a workflow step; --dry-run prints what would go.
 func (f *Folder) CleanupJob() *Job {
-	if f == nil || f.ID != model.Default || f.Rel != "" {
+	if f == nil || f.Rel != "" || f.ID == "" || strings.Contains(f.ID, "/") {
 		return nil
 	}
 	job := &Job{

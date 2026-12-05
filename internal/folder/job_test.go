@@ -30,6 +30,22 @@ func TestJob_ArgsCommand(t *testing.T) {
 	}
 }
 
+func TestJob_Instance(t *testing.T) {
+	for _, kind := range []string{"cleanup", "forgejo-sync", "host"} {
+		if !(&Job{Kind: kind}).Instance() {
+			t.Fatalf("%s is the instance's", kind)
+		}
+	}
+	for _, kind := range []string{"", "script", "prompt"} {
+		if (&Job{Kind: kind}).Instance() {
+			t.Fatalf("%s runs in a workspace", kind)
+		}
+	}
+	if (*Job)(nil).Instance() {
+		t.Fatal("nil job")
+	}
+}
+
 func TestDefaultFirst(t *testing.T) {
 	jobs := []*Job{{ID: "build"}, {ID: "test"}, {ID: "task:default"}, {ID: "lint"}, {ID: "@git:default"}}
 	got := []string{}

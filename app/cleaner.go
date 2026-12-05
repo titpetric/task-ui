@@ -76,8 +76,15 @@ const seededCleanup = "cleanup.seeded"
 func (a *App) seedCleanup(ctx context.Context) error {
 	settings := a.Storage.Settings
 	values, err := settings.Values(ctx)
-	if err != nil || values[seededCleanup] != "" {
+	if err != nil {
 		return err
+	}
+	if seeded := values[seededCleanup]; seeded != "" {
+		if schedule, err := a.Storage.Schedules.Get(ctx, seeded); err == nil {
+			if _, err := a.Storage.Workspaces.GetByFolder(ctx, schedule.Folder); err == nil {
+				return nil
+			}
+		}
 	}
 	var admin *model.User
 	if users, err := a.Storage.Users.List(ctx); err == nil {

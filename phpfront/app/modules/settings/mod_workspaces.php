@@ -9,7 +9,7 @@ require "ext/autoload.php";
 // would leave.
 
 // mod_workspaces is the directories under the root: a row per workspace with
-// its home repository, how many projects sit under its src and how many
+// its home repository, how many projects sit under its tree and how many
 // variables reach it.
 //
 // The page reads and does not write. Move up and Move down put the order to
@@ -17,7 +17,7 @@ require "ext/autoload.php";
 // that posts a bundle; each gates the change again.
 class mod_workspaces implements Module {
 	/** LEAD is the sentence under the heading, as HTML: it names the directories. */
-	const LEAD = "Every workspace is a directory under the root, with a home, the <code>HOME</code> of the workspace's runs and a checkout of its home repository when it has one, and its projects side by side under <code>src/</code>. The folder name is the projects' namespace.";
+	const LEAD = "Every workspace is a directory under the root, with <code>agent-data/</code>, the <code>HOME</code> of the workspace's runs and its home repository, and its projects side by side under <code>tree/</code>. The folder name is the projects' namespace.";
 
 	/** BLOCKED is what the Secrets count says a delete waits for. */
 	const BLOCKED = "delete them before deleting the workspace";

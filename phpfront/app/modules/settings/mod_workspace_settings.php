@@ -9,8 +9,8 @@ require "ext/autoload.php";
 // would leave.
 
 // mod_workspace_settings is one workspace's own settings: its name and hours,
-// the home its runs get as HOME, the projects under its src and the SSH keys
-// of every run in it.
+// the home repository its runs get as HOME, the projects under its tree and
+// the SSH keys of every run in it.
 //
 // The page reads and does not write. Save puts the settings to the API, the
 // home dialog clones a repository into the home through it, Remove empties
@@ -21,7 +21,7 @@ class mod_workspace_settings implements Module {
 	const CRUMB = "Settings";
 
 	/** LEAD is the sentence under the heading, as HTML: what the page holds. */
-	const LEAD = "The workspace's settings, its home repository, its projects and the SSH keys its runs get. The workspace holds its home, the <code>HOME</code> of its runs, and its projects side by side under <code>src/</code>; its folder stays as added.";
+	const LEAD = "The workspace's settings, its home repository, its projects and the SSH keys its runs get. The workspace holds <code>agent-data/</code>, the <code>HOME</code> of its runs, and its projects side by side under <code>tree/</code>; its folder stays as added.";
 
 	/** ROOT_LEAD is what the lead adds for the default workspace, which is the root. */
 	const ROOT_LEAD = " The root is the instance's own workspace: deleting it removes the root's home and projects, and the instance runs without one.";
@@ -338,7 +338,7 @@ class mod_workspace_settings implements Module {
 	 * are, the line for a workspace with none and the one Add project.
 	 */
 	function block($chrome, $folder, $inside) {
-		$note = $folder === Task\Route::INTERNAL ? self::ROOT_NOTE : "inside " . $folder . "/src/";
+		$note = $folder === Task\Route::INTERNAL ? self::ROOT_NOTE : "inside " . $folder . "/tree/";
 		$empty = count($inside) === 0 ? "No projects in " . $folder . " yet." : "";
 		$buttons = new Task\Buttons(true);
 		$href = Task\Project::newHref($folder);

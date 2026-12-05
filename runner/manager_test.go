@@ -23,6 +23,15 @@ func TestNew(t *testing.T) {
 	assert.ErrorIs(t, m.Kill("missing"), runner.ErrNotFound)
 }
 
+// A start with no folder or job is refused, and a manager with no runs shuts down at once.
+func TestManager_Start(t *testing.T) {
+	t.Parallel()
+	m := runner.New(runner.Options{})
+	_, err := m.Start(context.Background(), runner.Request{})
+	assert.Error(t, err)
+	m.Shutdown(context.Background())
+}
+
 func TestErrors(t *testing.T) {
 	t.Parallel()
 	for _, err := range []error{runner.ErrBusy, runner.ErrNotRunning, runner.ErrNotInteractive, runner.ErrNotFound} {

@@ -8,7 +8,7 @@ import (
 	"github.com/titpetric/task-ui/internal/folder"
 )
 
-// @cleanup is the root's alone: task-ui cleanup, for admins, with no one
+// @cleanup runs in any workspace: task-ui cleanup, for admins, with no one
 // at the keyboard.
 func TestFolder_CleanupJob(t *testing.T) {
 	t.Parallel()
@@ -22,6 +22,7 @@ func TestFolder_CleanupJob(t *testing.T) {
 	assert.Equal(t, "cleanup", job.Command[len(job.Command)-1])
 	assert.Equal(t, []string{model.RoleAdmin}, job.Allow)
 	assert.Equal(t, "internal/@cleanup", job.Key())
+	assert.Equal(t, "acme/@cleanup", (&folder.Folder{ID: "acme"}).Job(folder.CleanupID).Key())
 
 	assert.Nil(t, checkout(t).Job(folder.CleanupID))
 	assert.Nil(t, (*folder.Folder)(nil).CleanupJob())

@@ -21,7 +21,6 @@ import (
 
 	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/event"
-	"github.com/titpetric/task-ui/internal/folder"
 	"github.com/titpetric/task-ui/internal/memwatch"
 )
 
@@ -99,7 +98,7 @@ func (m *Manager) Get(id string) (*Session, bool) {
 	return session, ok
 }
 
-// Position is where a run stands in the line for a slot, 0 off it.
+// Position returns a run's place in the line for a slot, 0 off it.
 func (m *Manager) Position(id string) int {
 	return m.slots.Position(id)
 }
@@ -131,7 +130,8 @@ func (m *Manager) List() []*Session {
 // place; or unless the request queues: then the new run waits, queued,
 // and starts once the runs before it ended. A run that does work while
 // runs fill every slot waits, queued, for one, unless the line holds
-// the backlog already: then Start answers ErrBacklogFull.
+// the backlog already: then Start answers ErrBacklogFull. An instance
+// job, the Forgejo sync or a host command, starts in no workspace.
 func (m *Manager) Start(ctx context.Context, req Request) (*Session, error) {
 	if req.Folder == nil || req.Job == nil {
 		return nil, errors.New("a run needs a folder and a job")
@@ -148,6 +148,9 @@ func (m *Manager) Start(ctx context.Context, req Request) (*Session, error) {
 	}
 	run := req.NewRun()
 	run.WorkspaceID = m.WorkspaceID(ctx, req)
+	if run.WorkspaceID == "" && req.Job.Instance() {
+		req.NoWorkspace = true
+	}
 	if run.WorkspaceID == "" && !req.NoWorkspace {
 		return nil, ErrNoWorkspace
 	}
@@ -189,8 +192,7 @@ func (m *Manager) Start(ctx context.Context, req Request) (*Session, error) {
 	return session, nil
 }
 
-// newSession is the session of a run a request starts, with what the
-// run needs of the request.
+// newSession returns the session of a run a request starts.
 func (m *Manager) newSession(ctx context.Context, req Request, run *model.Run) *Session {
 	session := NewSession(run, req.Folder, req.Job)
 	session.env = req.Env
@@ -287,8 +289,7 @@ func (m *Manager) Shutdown(ctx context.Context) {
 	}
 }
 
-// serve runs a session from start to finish: the recording, the pull, the
-// process, the pump, the outcome, the artifacts.
+// serve runs a session from start to finish.
 func (m *Manager) serve(session *Session) {
 	ctx := context.Background()
 	run := session.Run
@@ -339,9 +340,7 @@ func (m *Manager) settle(ctx context.Context, session *Session, status Status) {
 	session.finish(status)
 }
 
-// execute does the run: a pull when the folder is in a checkout, the
-// keys the policies grant the run's user in an agent, then the process,
-// pumped until it exits.
+// execute does the run: the pull, the keys, the process and the pump.
 func (m *Manager) execute(ctx context.Context, session *Session) Status {
 	job, run := session.Job, session.Run
 	if len(job.Command) == 0 && !job.IsScript() {
@@ -414,79 +413,6 @@ func (m *Manager) watchMemory(session *Session, proc *Process, run *model.Run) f
 	return stop
 }
 
-// workspace returns the folder and the directory of the request's
-// workspace: the one it names, or the workspace of the first segment
-// of WorkspaceOf, else of the folder, under the root, or the default
-// workspace, _ at the root, for a folder in no named one. Empty with no
-// workspace known: without a default workspace a run at the root gets
-// no workspace, no TASK_UI_WORKSPACE and the server's HOME.
-func (m *Manager) workspace(ctx context.Context, req Request) (string, string) {
-	if req.NoWorkspace {
-		return "", ""
-	}
-	if req.Workspace != "" {
-		if m.opts.Root != "" && filepath.Clean(req.Workspace) == filepath.Clean(m.opts.Root) {
-			return model.Default, req.Workspace
-		}
-		return filepath.Base(req.Workspace), req.Workspace
-	}
-	of := req.Folder.ID
-	if req.WorkspaceOf != "" {
-		of = req.WorkspaceOf
-	}
-	if m.opts.Workspaces == nil {
-		return "", ""
-	}
-	top, _, _ := strings.Cut(of, "/")
-	if top != model.Default {
-		if _, err := m.opts.Workspaces.GetByFolder(ctx, top); err == nil {
-			return top, folder.WorkspaceDir(m.opts.Root, top)
-		}
-	}
-	if _, err := m.opts.Workspaces.GetByFolder(ctx, model.Default); err != nil {
-		return "", ""
-	}
-	return model.Default, m.opts.Root
-}
-
-// WorkspaceID returns the ID of the workspace row a run of req takes, as Start finds it, "" for none or internal.
-func (m *Manager) WorkspaceID(ctx context.Context, req Request) string {
-	name, _ := m.workspace(ctx, req)
-	return m.workspaceID(ctx, name)
-}
-
-// home returns the home of a workspace, by its folder, the HOME of its
-// runs: "" with no workspace known.
-func (m *Manager) home(ctx context.Context, name string) string {
-	if name == "" || m.opts.Workspaces == nil {
-		return ""
-	}
-	return folder.HomeDir(m.opts.Root, name)
-}
-
-// dirOf returns the directory of a folder ID, as the layout places it
-// among the named workspaces.
-func (m *Manager) dirOf(ctx context.Context, id string) string {
-	var named []string
-	if m.opts.Workspaces != nil {
-		named, _ = m.opts.Workspaces.Folders(ctx)
-	}
-	return folder.Dir(m.opts.Root, folder.ScanWorkspaces(m.opts.Root, named), id)
-}
-
-// workspaceID returns the ID of the workspace row of a folder, "" for
-// none or with no workspaces known.
-func (m *Manager) workspaceID(ctx context.Context, name string) string {
-	if name == "" || m.opts.Workspaces == nil {
-		return ""
-	}
-	workspace, err := m.opts.Workspaces.GetByFolder(ctx, name)
-	if err != nil {
-		return ""
-	}
-	return workspace.ID
-}
-
 func (m *Manager) artifactDir(run *model.Run) string {
 	if m.opts.ArtifactRoot == "" {
 		return ""
@@ -494,8 +420,7 @@ func (m *Manager) artifactDir(run *model.Run) string {
 	return filepath.Join(m.opts.ArtifactRoot, run.ID)
 }
 
-// parentEnv returns the server's variables a run starts with, under the
-// mode in effect.
+// parentEnv returns the server's variables a run starts with.
 func (m *Manager) parentEnv(ctx context.Context) []string {
 	if m.opts.Environment == nil {
 		return inherited(m.opts.Environment.environ())
