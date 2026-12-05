@@ -24,7 +24,7 @@
 <dialog class="confirm workspace-import" id="import-dialog" aria-labelledby="import-title">
 	<form class="form" data-import="/api/workspaces/import">
 		<h3 id="import-title">Import a workspace</h3>
-		<p>Adds a workspace from a bundle another task-ui exported, opened with its passphrase. Import makes the workspace's folder with its home and src, adds its SSH keys to the key folder, encrypts its secrets with this instance's encryption key, adds its projects, env files and grants, and then clones its home repository and each project. If a clone fails, it stays listed with git's output. If anything before the clones fails, task-ui keeps nothing.</p>
+		<p>Adds a workspace from a bundle another task-ui exported, opened with its passphrase. Import makes the workspace's folder with its agent-data and tree, adds its SSH keys to the key folder, encrypts its secrets with this instance's encryption key, adds its projects, env files and grants, and then clones its context repository and each project. If a clone fails, it stays listed with git's output. If anything before the clones fails, task-ui keeps nothing.</p>
 		<div class="field">
 			<label for="wi-bundle">Bundle <span class="faint">a .tui.age file</span></label>
 			<input type="file" id="wi-bundle" name="bundle" accept=".age" required>
