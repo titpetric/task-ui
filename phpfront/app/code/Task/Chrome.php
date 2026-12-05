@@ -308,99 +308,63 @@ class Chrome {
 	}
 
 	/**
-	 * spaces is the workspace picker's list: each workspace the tree holds a
-	 * project of, ordered as the sidebar lists them, with the projects and the
-	 * folders below them and the one the page is about picked.
+	 * spaces is the workspace picker's list: every named workspace the reader
+	 * may see, ordered as the sidebar lists them, with its counts. The index
+	 * selects none of them.
 	 */
 	function spaces() {
 		$this->folderTree();
 
 		$counts = [];
 
-		// The root is the instance's own workspace, at no prefix: its counts
-		// are the folders at the top of the root.
 		foreach ($this->built->counts as $id => $count) {
-			$counts[$id === Route::INTERNAL ? "" : $id] = $count;
+			if ($id === "" || $id === Route::INTERNAL || $id === Route::LEGACY) {
+				continue;
+			}
+
+			$counts[$id] = $count;
 		}
 
 		$here = $this->workspaceHere();
-		$nav = $this->workspace();
-		$ranks = Workspace::ranked($this->workspaces());
-
-		if (!isset($counts[$here])) {
-			$counts[$here] = ["projects" => 0, "folders" => 0];
-		}
-
-		$ids = array_keys($counts);
-		usort($ids, function($one, $other) use ($ranks) {
-			if ($one === $other) {
-				return 0;
-			}
-
-			if ($one === "") {
-				return -1;
-			}
-
-			if ($other === "") {
-				return 1;
-			}
-
-			return Folders::byRank($one, $other, $ranks);
-		});
-
+		$current = $this->workspace();
 		$store = new Workspace($this->db);
 		$titles = $store->titles();
 		$spaces = [];
 		$selected = null;
 
-		foreach ($ids as $id) {
-			$count = $counts[$id];
-
-			if ($id !== $here && $count["projects"] === 0 && $count["folders"] === 0) {
+		foreach ($this->workspaces() as $id) {
+			if (!WorkspaceNav::visible($this->user, $id)) {
 				continue;
 			}
 
-			$space = $this->space($id, $count, $titles);
+			$space = $this->space($id, $counts[$id] ?? ["projects" => 0, "folders" => 0], $titles);
 			$spaces[] = $space;
 
-			if ($id === $here && $here !== "") {
+			if ($id === $current) {
 				$selected = $space;
 			}
 		}
 
-		if ($selected === null) {
-			foreach ($spaces as $space) {
-				if ($space["id"] === $nav) {
-					$selected = $space;
-					break;
-				}
-			}
-		}
-
-		if ($selected === null && count($spaces) > 0) {
-			$selected = $spaces[0];
-		}
-
-		$sidebar = new Sidebar($this->db, null, $this->user === null ? "" : $this->user->getId(), $nav);
-		$current = $selected === null ? "" : $selected["id"];
+		$sidebar = new Sidebar($this->db, null, $this->user === null ? "" : $this->user->getId(), $current);
+		$count = count($spaces);
 
 		return [
 			"spaces" => $spaces,
 			"here" => $here,
 			"current" => $current,
 			"selected" => $selected,
-			"multiple" => count($spaces) > 1,
+			"count" => $count,
+			"countLabel" => $count . " workspace" . ($count === 1 ? "" : "s"),
+			"multiple" => $count > 1,
 			"views" => $current === "" ? [] : $sidebar->owned($this->access, $current, "/" . Route::path()),
 		];
 	}
 
-	/** space is one workspace picker row: its title, counts and page, the instance's own first. */
+	/** space is one workspace picker row: its title, counts and page. */
 	function space($id, $count, $titles) {
 		$title = isset($titles[$id]) ? $titles[$id] : "";
 
-		if ($id === "") {
-			$title = Setup::INSTANCE;
-		} elseif ($title === "") {
+		if ($title === "") {
 			$title = $id;
 		}
 
@@ -630,8 +594,8 @@ class Chrome {
 			"agents" => $this->agents(),
 			"contacts" => $this->contacts(),
 			"rail" => $this->rail,
-			"recents" => $this->rail ? $this->recents() : [],
-			"running" => count($this->live()) > 0,
+			"recents" => $this->rail && $workspace !== "" ? $this->recents() : [],
+			"running" => $workspace !== "" && count($this->live()) > 0,
 		];
 	}
 

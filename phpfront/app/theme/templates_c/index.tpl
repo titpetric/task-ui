@@ -107,18 +107,18 @@ view<?php }?>">
 <?php $_v['data'] = $_v['chrome']['workspacePicker'];if($_v['data']['spaces']){?>
 
 			<div class="workspace-picker">
-<?php if($_v['data']['multiple']){?>
-
 				<details class="workspace-switch">
 					<summary class="workspace-pick" title="Switch workspace" aria-label="Switch workspace">
-						<i class="ic ic-<?php echo htmlspecialchars($_v['data']['selected']['icon'], ENT_QUOTES);?>
-" aria-hidden="true"></i>
+						<i class="ic ic-<?php if($_v['data']['selected']){ echo htmlspecialchars($_v['data']['selected']['icon'], ENT_QUOTES); }else{?>
+folder<?php }?>" aria-hidden="true"></i>
 						<span class="workspace-pick-text">
-							<span class="workspace-pick-title" data-workspace-title><?php echo htmlspecialchars($_v['data']['selected']['title'], ENT_QUOTES);?>
-</span>
+							<span class="workspace-pick-title" data-workspace-title><?php if($_v['data']['selected']){ echo htmlspecialchars($_v['data']['selected']['title'], ENT_QUOTES); }else{ echo htmlspecialchars($_v['data']['countLabel'], ENT_QUOTES); }?></span>
+<?php if($_v['data']['selected']){?>
+
 							<span class="workspace-pick-meta"><span data-workspace-projects><?php echo htmlspecialchars($_v['data']['selected']['projectsLabel'], ENT_QUOTES);?>
 </span>, <span data-workspace-folders><?php echo htmlspecialchars($_v['data']['selected']['foldersLabel'], ENT_QUOTES);?>
 </span></span>
+<?php }?>
 						</span>
 						<i class="ic ic-chev chev" aria-hidden="true"></i>
 					</summary>
@@ -141,21 +141,7 @@ view<?php }?>">
 <?php }?>
 					</div>
 				</details>
-<?php }else{?>
-
-				<div class="workspace-pick single" title="<?php echo htmlspecialchars($_v['data']['selected']['title'], ENT_QUOTES);?>
-">
-					<i class="ic ic-<?php echo htmlspecialchars($_v['data']['selected']['icon'], ENT_QUOTES);?>
-" aria-hidden="true"></i>
-					<span class="workspace-pick-text">
-						<span class="workspace-pick-title"><?php echo htmlspecialchars($_v['data']['selected']['title'], ENT_QUOTES);?>
-</span>
-						<span class="workspace-pick-meta"><?php echo htmlspecialchars($_v['data']['selected']['projectsLabel'], ENT_QUOTES);?>
-, <?php echo htmlspecialchars($_v['data']['selected']['foldersLabel'], ENT_QUOTES);?>
-</span>
-					</span>
-				</div>
-<?php } if($_v['chrome']['path'] == "/" && $_v['data']['views']){?>
+<?php if($_v['chrome']['path'] == "/" && $_v['data']['views']){?>
 
 				<nav class="workspace-views">
 <?php if(!empty($_v['data']['views']))foreach($_v['data']['views'] as $_v['view']){?>

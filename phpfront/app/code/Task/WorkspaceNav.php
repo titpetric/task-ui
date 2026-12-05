@@ -3,8 +3,7 @@
 namespace Task;
 
 // WorkspaceNav is the workspace the reader is in: the folder a /w/ path
-// names, else the folder page's workspace, else the reader's stored
-// choice, else the first workspace they may see.
+// names, else the folder page's workspace, and "" for the index.
 class WorkspaceNav {
 	/** SEGMENT is the path segment a workspace's pages sit under. */
 	const SEGMENT = "w";
@@ -34,7 +33,7 @@ class WorkspaceNav {
 	 * instance's own pages and for a page in no workspace at all.
 	 *
 	 * A /w/ path names its workspace, and a folder page names the workspace
-	 * its first segment is: the root's own pages are what neither names.
+	 * its first segment is: the index names neither and is the instance's own.
 	 */
 	function current($here = "", $folders = []) {
 		$asked = self::asked();
@@ -51,28 +50,6 @@ class WorkspaceNav {
 
 		if ($here !== "" && $here !== Route::INTERNAL && $this->row($here) !== null) {
 			return $here;
-		}
-
-		// The index opens on the reader's workspace, so its links are that
-		// workspace's pages; a folder page outside one still opens on the root.
-		if (Route::path() === "") {
-			$stored = $this->stored();
-
-			if ($stored !== "" && (count($folders) === 0 || self::holds($folders, $stored))) {
-				return $stored;
-			}
-
-			foreach ($this->rows() as $folder) {
-				if ($folder === Route::INTERNAL || $folder === Route::LEGACY) {
-					continue;
-				}
-
-				if (count($folders) === 0 || self::holds($folders, $folder)) {
-					return $folder;
-				}
-			}
-
-			return "";
 		}
 
 		return "";
@@ -129,6 +106,10 @@ class WorkspaceNav {
 
 		foreach ($store->all() as $row) {
 			$folder = $row->getFolder();
+
+			if ($folder === Route::INTERNAL || $folder === Route::LEGACY) {
+				continue;
+			}
 
 			if (self::visible($this->user, $folder)) {
 				$out[] = $folder;

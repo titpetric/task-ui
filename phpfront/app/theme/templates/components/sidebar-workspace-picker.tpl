@@ -1,12 +1,13 @@
 {if $data.spaces}
 			<div class="workspace-picker">
-{if $data.multiple}
 				<details class="workspace-switch">
 					<summary class="workspace-pick" title="Switch workspace" aria-label="Switch workspace">
-						<i class="ic ic-{data.selected.icon}" aria-hidden="true"></i>
+						<i class="ic ic-{if $data.selected}{data.selected.icon}{else}folder{/if}" aria-hidden="true"></i>
 						<span class="workspace-pick-text">
-							<span class="workspace-pick-title" data-workspace-title>{data.selected.title}</span>
+							<span class="workspace-pick-title" data-workspace-title>{if $data.selected}{data.selected.title}{else}{data.countLabel}{/if}</span>
+{if $data.selected}
 							<span class="workspace-pick-meta"><span data-workspace-projects>{data.selected.projectsLabel}</span>, <span data-workspace-folders>{data.selected.foldersLabel}</span></span>
+{/if}
 						</span>
 						<i class="ic ic-chev chev" aria-hidden="true"></i>
 					</summary>
@@ -22,15 +23,6 @@
 {/foreach}
 					</div>
 				</details>
-{else}
-				<div class="workspace-pick single" title="{data.selected.title}">
-					<i class="ic ic-{data.selected.icon}" aria-hidden="true"></i>
-					<span class="workspace-pick-text">
-						<span class="workspace-pick-title">{data.selected.title}</span>
-						<span class="workspace-pick-meta">{data.selected.projectsLabel}, {data.selected.foldersLabel}</span>
-					</span>
-				</div>
-{/if}
 {if $chrome.path == "/" && $data.views}
 				<nav class="workspace-views">
 {foreach $data.views as $view}

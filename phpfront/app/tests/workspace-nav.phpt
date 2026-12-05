@@ -1,5 +1,5 @@
 name: workspace-nav
-description: WorkspaceNav reads the workspace a page belongs to, a stored choice, and keeps a workspace visible to a reader limited to a folder inside it.
+description: WorkspaceNav reads the workspace a page belongs to, leaves the index without one, and keeps a workspace visible to a reader limited to a folder inside it.
 ---
 <?php
 
@@ -20,7 +20,7 @@ $nav = new Task\WorkspaceNav(null, $limited);
 echo implode(",", $nav->rows()), "\n";
 echo $nav->current(), "\n";
 
-// A stored choice is the workspace the index opens on.
+// A stored choice is the user's default, not the workspace the index opens on.
 $nav = new Task\WorkspaceNav(null, $stored);
 echo $nav->current(), "\n";
 
@@ -36,10 +36,10 @@ echo $nav->current(), "\n";
 Task\Host::$base = $base;
 $_SERVER["REQUEST_URI"] = $uri;
 ---
-fx-wp-alpha
+
 fx-wp-alpha,fx-wp-beta
 fx-wp-beta
 fx-wp-beta
-fx-wp-beta
-fx-wp-beta
+
+
 fx-wp-alpha

@@ -1,5 +1,5 @@
 name: workspace-picker
-description: Task\Chrome answers the workspace picker with the workspaces the tree holds a project of, each with its projects and folders and the one the page reads by.
+description: Task\Chrome answers the workspace picker with every named workspace, no selection on the index, and the page's own workspace on a workspace page.
 ---
 <?php
 
@@ -13,25 +13,23 @@ Task\Host::$folders = [
 	Task\Fixture::folder("fx-wp-beta/tool"),
 ];
 
-// A page that names no place reads the first workspace, and every workspace
-// with a project is one the picker offers.
+// The index names no workspace: the picker offers the named workspaces and
+// selects none of them.
 $_SERVER["REQUEST_URI"] = "/";
 
 $chrome = new Task\Chrome;
 $picker = $chrome->data()["workspacePicker"];
 
-echo $picker["current"], " ", $picker["here"], " ", var_export($picker["multiple"], true), "\n";
+echo $picker["current"], " ", $picker["here"], " ", var_export($picker["multiple"], true), " ", var_export($picker["selected"], true), "\n";
+echo $picker["count"], " ", $picker["countLabel"], "\n";
 
 foreach ($picker["spaces"] as $space) {
 	echo $space["id"], " ", $space["title"], " ", $space["projectsLabel"], ", ", $space["foldersLabel"], " ", $space["href"], "\n";
 }
 
-// The picker carries the selected workspace's own pages, linked under it.
-foreach ($picker["views"] as $view) {
-	echo $view["title"], "=", $view["href"], "\n";
-}
+echo count($picker["views"]), "\n";
 
-// A page inside a workspace selects that workspace, whatever the fallback.
+// A page inside a workspace selects that workspace.
 $chrome->at("fx-wp-alpha/one/inner");
 $picker = $chrome->spaces();
 
@@ -42,26 +40,23 @@ foreach ($picker["views"] as $view) {
 	echo $view["title"], "=", $view["href"], "\n";
 }
 
-// One workspace holds a project: the picker offers the root and that one
-// workspace, with no page of its own selected.
+// One workspace holds a project: the picker counts it and still selects
+// nothing on the index.
 Task\Host::$folders = [Task\Fixture::folder("fx-wp-beta/tool")];
 
 $chrome = new Task\Chrome;
 $picker = $chrome->spaces();
 
-echo count($picker["spaces"]), " ", $picker["current"], " ", var_export($picker["multiple"], true), "\n";
+echo count($picker["spaces"]), " ", $picker["current"], " ", var_export($picker["multiple"], true), " ", $picker["countLabel"], "\n";
 ---
-fx-wp-alpha  true
- Instance 1 project, 1 folder /
+  true NULL
+2 2 workspaces
 fx-wp-alpha Alpha 2 projects, 1 folder /w/fx-wp-alpha
 fx-wp-beta fx-wp-beta 1 project, 0 folders /w/fx-wp-beta
-Artifacts=/w/fx-wp-alpha/artifacts
-Scheduled=/w/fx-wp-alpha/schedules
-Threads=/w/fx-wp-alpha/threads
-Workflows=/w/fx-wp-alpha/workflows
+0
 fx-wp-alpha fx-wp-alpha Alpha
 Artifacts=/w/fx-wp-alpha/artifacts
 Scheduled=/w/fx-wp-alpha/schedules
 Threads=/w/fx-wp-alpha/threads
 Workflows=/w/fx-wp-alpha/workflows
-2 fx-wp-beta true
+2  true 2 workspaces

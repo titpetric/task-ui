@@ -42,8 +42,8 @@ seed_note($db,[
 $db->replace("user", [
 	"id" => "fx-wp-u1",
 	"name" => "fx-wp-ann",
-	"role" => "admin",
-	"admin" => 1,
+	"role" => "runner",
+	"folders" => '["fx-wp-alpha","fx-wp-alpha/one","fx-wp-alpha/one/inner","fx-wp-alpha/two","fx-wp-beta","fx-wp-beta/tool"]',
 ]);
 $db->replace("workspace", [
 	"id" => "fx-wp-w1",
