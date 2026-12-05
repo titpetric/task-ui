@@ -21,12 +21,21 @@ const maxWait = 15 * time.Minute
 var pollEvery = time.Second
 
 type runArgs struct {
-	Folder string `json:"folder"`
-	Job    string `json:"job"`
-	Force  bool   `json:"force"`
-	Reason string `json:"reason"`
-	Wait   int    `json:"wait"`
-	Lines  *int   `json:"lines"`
+	Folder  string `json:"folder"`
+	Job     string `json:"job"`
+	Force   bool   `json:"force"`
+	Confirm bool   `json:"confirm"`
+	Reason  string `json:"reason"`
+	Wait    int    `json:"wait"`
+	Lines   *int   `json:"lines"`
+}
+
+// forceConfirmed refuses a forced run the user did not confirm.
+func forceConfirmed(force, confirm bool) error {
+	if force && !confirm {
+		return errors.New("a forced run stops the run of the job that is in progress: ask the user first, then call again with confirm true")
+	}
+	return nil
 }
 
 // busyRun is the API's answer to a job that is running already.
@@ -37,6 +46,9 @@ type busyRun struct {
 func runJob(ctx context.Context, c *client, args json.RawMessage) (string, error) {
 	var in runArgs
 	if err := decode(args, &in); err != nil {
+		return "", err
+	}
+	if err := forceConfirmed(in.Force, in.Confirm); err != nil {
 		return "", err
 	}
 	data, err := c.call(ctx, http.MethodPost, "/runs", api.RunRequest{Folder: in.Folder, Job: in.Job, Force: in.Force, Reason: in.Reason, Cols: 120, Rows: 40})
@@ -73,8 +85,18 @@ func getRun(ctx context.Context, c *client, args json.RawMessage) (string, error
 	return showRun(ctx, c, in.ID, 0, in.Lines)
 }
 
-// showRun waits up to wait seconds for a run to end, then describes it
-// with the end of its output.
+// outputLines returns the lines of output a tool shows: the caller's count, none for a run that succeeded, 40 otherwise.
+func outputLines(run *model.Run, lines *int) int {
+	if lines != nil {
+		return max(*lines, 0)
+	}
+	if run.Finished() && run.State == model.StateOK {
+		return 0
+	}
+	return 40
+}
+
+// showRun waits up to wait seconds for a run to end, then describes it with the lines outputLines names.
 func showRun(ctx context.Context, c *client, id string, wait int, lines *int) (string, error) {
 	path := "/runs/" + url.PathEscape(id)
 	var view api.RunView
@@ -102,9 +124,9 @@ func showRun(ctx context.Context, c *client, id string, wait int, lines *int) (s
 	if view.Title != "" {
 		fmt.Fprintf(&b, "title: %s\n", view.Title)
 	}
-	n := 100
-	if lines != nil {
-		n = *lines
+	n := outputLines(&view.Run, lines)
+	if n == 0 {
+		fmt.Fprintf(&b, "output: %s/runs/%s\n", c.base, view.ID)
 	}
 	if n > 0 {
 		data, err := c.call(ctx, http.MethodGet, path+"/frame.txt?all=1", nil)

@@ -16,7 +16,7 @@ func tools() []Tool {
 	str := func(text string) Property { return Property{Type: "string", Description: text} }
 	num := func(text string) Property { return Property{Type: "integer", Description: text} }
 	wait := num("Seconds to wait for the run to end, up to 900; 0 returns once it started.")
-	lines := num("Lines of output to return from the end, 100 unless given; 0 for none.")
+	lines := num("Lines of output to return from the end, 40 unless given; a run that succeeded returns its page and no output unless you ask. 0 for none.")
 	return append([]Tool{
 		{
 			Name:        "list_jobs",
@@ -32,14 +32,15 @@ func tools() []Tool {
 		},
 		{
 			Name:        "run_job",
-			Description: "Start a job of a folder, and wait for it to end if asked. Returns the run and the end of its output.",
+			Description: "Start a job of a folder, and wait for it to end if asked. Returns the run and, for a run that failed, the end of its output. A forced run needs confirm true, after the user agrees to it.",
 			InputSchema: object(map[string]Property{
-				"folder": str("The folder, such as deploy/scripts."),
-				"job":    str("The job, as list_jobs names it."),
-				"force":  {Type: "boolean", Description: "Run out of hours, or in place of a run of the job that is in progress."},
-				"reason": str("Why the run is forced; required out of hours."),
-				"wait":   wait,
-				"lines":  lines,
+				"folder":  str("The folder, such as deploy/scripts."),
+				"job":     str("The job, as list_jobs names it."),
+				"force":   {Type: "boolean", Description: "Run out of hours, or in place of a run of the job that is in progress."},
+				"confirm": {Type: "boolean", Description: "The user agreed to a forced run; a force without it is refused."},
+				"reason":  str("Why the run is forced; required out of hours."),
+				"wait":    wait,
+				"lines":   lines,
 			}, "folder", "job"),
 			call: runJob,
 		},
