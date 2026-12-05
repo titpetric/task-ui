@@ -24,6 +24,7 @@ var want = []string{
 	"prompts/TOOLS.md",
 	"prompts/context.md",
 	"scratchpad/.gitkeep",
+	"state/spec.md",
 	"tools/.gitkeep",
 	"tools/lint/AGENTS.md",
 	"wiki/AGENTS.md",

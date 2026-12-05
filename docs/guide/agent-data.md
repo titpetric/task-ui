@@ -26,7 +26,7 @@ The workspace's `agent-data/` holds what every project shares. A project's `agen
 | `wiki/` | The agent-written knowledge base, rendered at `/w/<workspace>/wiki` |
 | `actions/`, `optim/`, `tools/`, `scratchpad/`, `artifacts/` | Dispatchable acts, context budget, executable helpers, transient work, artifact types |
 
-The directories are created with the templates in `templates/workspace/agent-data/` and `templates/project/agent-data/`; a missing file is written on the workspace's or project's next start, and an existing file is left alone.
+The directories are created with the templates in `templates/workspace/agent-data/` and `templates/project/agent-data/`; a missing file is written when the workspace or project is created or imported, and an existing file is left alone.
 
 ## The repository
 
@@ -83,7 +83,7 @@ The database is chosen the same way for both commands: the project's `agent-data
 
 Long work is a relay. Before a step, write the session to `state/session/<session>.json`: objective, plan, current step, files touched and questions left. After the step, write it again. A restarted session reads that record and the last log.
 
-Every command runs through `task-ui step -- <command>`, which writes its output to `logs/<run>/<step>.log` and its command, exit code, log path and stamps to `state/session/<run>.json`. An exit code of 0 prints the command, the code and the log path; a non-zero code adds the last 40 lines of the log. The run is `$TASK_UI_RUN_ID`, else `session`; `-run` and `-name` override both. Observations already acted on are not knowledge. Only outcomes, decisions and specs are.
+Every command runs through `task-ui step -- <command>`, which writes its output to `logs/<run>/<step>.log` and its command, exit code, log path and stamps to `state/session/<run>.json`. An exit code of 0 prints the command, the code and the log path; a non-zero code adds the last 40 lines of the log. The run is `$TASK_UI_RUN_ID`, else `session`; `-run` and `-name` override both. The context is the nearest project's when the working directory is inside its checkout, else the workspace's; `-home` names another. Observations already acted on are not knowledge. Only outcomes, decisions and specs are.
 
 ## Wiki
 

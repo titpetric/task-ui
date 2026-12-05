@@ -9,6 +9,7 @@ import (
 	"os"
 
 	"github.com/titpetric/task-ui/internal/step"
+	"github.com/titpetric/task-ui/runner"
 )
 
 // stepUsage is what task-ui step answers to a call it does not know.
@@ -42,10 +43,15 @@ func stepCommand(ctx context.Context, args []string, stdout io.Writer) error {
 	return err
 }
 
-// stepHome returns the directory where a step writes: the argument, then $TASK_UI_HOME, then $HOME.
+// stepHome returns the directory where a step writes: the argument, the nearest project's context, then $TASK_UI_HOME, then $HOME.
 func stepHome(home string) string {
 	if home != "" {
 		return home
+	}
+	if wd, err := os.Getwd(); err == nil {
+		if project := runner.ProjectHome(wd); project != "" {
+			return project
+		}
 	}
 	if value := os.Getenv("TASK_UI_HOME"); value != "" {
 		return value
