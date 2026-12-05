@@ -29,6 +29,7 @@ $chart = $mod->chart($calendar, $rows, $today, "table", "fx-dash-ws");
 echo $chart["total"], "/", $chart["failed"], " ", count($chart["bars"]), "\n";
 echo $chart["bars"][$last]["runs"], "/", $chart["bars"][$last]["failed"], " ", $chart["bars"][$last]["active"] ? "active" : "-", "\n";
 echo strpos($chart["bars"][$last]["hx"], "day=" . $today) !== false ? "day-link" : "bad", "\n";
+echo preg_match('/^[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2}$/', $chart["label"]) === 1 ? "label" : "bad", " ", strlen($chart["bars"][0]["label"]), "\n";
 echo $chart["bars"][$last - 1]["active"] ? "wrong" : "single", " ", $chart["bars"][$last - 3]["runs"], "\n";
 
 // A day outside the window and a malformed one both read as today.
@@ -51,6 +52,7 @@ echo count($byId->daily(14)), " ", count($byFolder->daily(14)), "\n";
 5/1 14
 3/1 active
 day-link
+label 3
 single 2
 fallback fallback
 excel-link 0

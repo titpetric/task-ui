@@ -497,7 +497,7 @@ class mod_dashboard implements Module {
 			$bad = $sums[$on]["failed"] ?? 0;
 			$height = $max === 0 || $runs === 0 ? 1 : max(3, (int)round($runs / $max * 30));
 			$query = "day=" . $on . ($mode === "excel" ? "&view=excel" : "");
-			$stamp = Task\Clock::format($on . " 00:00:00", "j M");
+			$stamp = Task\Clock::format($on . " 00:00:00", "2 Jan");
 			$level = $runs === 0 ? 0 : min(4, 1 + (int)floor(3 * $runs / $max));
 			$active = $on === $day;
 			$today = $index === $last - 1;
@@ -507,7 +507,7 @@ class mod_dashboard implements Module {
 				"x" => $index * 10 + 1,
 				"y" => 34 - $height,
 				"height" => $height,
-				"label" => Task\Clock::format($on . " 00:00:00", "D"),
+				"label" => Task\Clock::format($on . " 00:00:00", "Mon"),
 				"stamp" => $stamp,
 				"runs" => $runs,
 				"failed" => $bad,
@@ -526,7 +526,7 @@ class mod_dashboard implements Module {
 			"bars" => $bars,
 			"total" => $total,
 			"failed" => $failed,
-			"label" => $day === "" ? "" : Task\Clock::format($day . " 00:00:00", "D j M"),
+			"label" => $day === "" ? "" : Task\Clock::format($day . " 00:00:00", "Mon 2 Jan"),
 			"folder" => $folder,
 		];
 	}
@@ -718,7 +718,7 @@ class mod_dashboard implements Module {
 			"color" => $agent["color"],
 			"who" => $agent["who"],
 			"day" => $day,
-			"day_label" => Task\Clock::format($day . " 00:00:00", "D j M"),
+			"day_label" => Task\Clock::format($day . " 00:00:00", "Mon 2 Jan"),
 			"runs" => $agent["day_runs"],
 			"failed" => $agent["day_failed"],
 			"week" => $agent["week_runs"],
@@ -740,7 +740,7 @@ class mod_dashboard implements Module {
 			$failed += $agent["day_failed"];
 		}
 
-		$label = $day === "" ? "This day" : Task\Clock::format($day . " 00:00:00", "D j M");
+		$label = $day === "" ? "This day" : Task\Clock::format($day . " 00:00:00", "Mon 2 Jan");
 
 		return sprintf("%s: %d acts by %d agents, %d failed.", $label, $acts, count($agents), $failed);
 	}
