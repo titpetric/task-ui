@@ -41,17 +41,31 @@ class Runs {
 
 	var $db;
 
-	function __construct($db = null) {
+	/** workspace is the workspace the rows are read in, "" for the instance. */
+	var $workspace;
+
+	function __construct($db = null, $workspace = null) {
 		$this->db = $db === null ? \Task\DB::reader() : $db;
+		$this->workspace = $workspace === null ? \Task\Scope::workspaceID($this->db) : $workspace;
 	}
 
-	/** get is one run by ID, or null. */
+	/** scope narrows a query by the workspace, at the keyword the caller is at. */
+	function scope($keyword) {
+		if ($this->workspace === "") {
+			return ["", []];
+		}
+
+		return [" " . $keyword . " workspace_id = ?", [$this->workspace]];
+	}
+
+	/** get is one run of the workspace by ID, or null. */
 	function get($id) {
 		if ($id === "") {
 			return null;
 		}
 
-		$row = $this->db->get("SELECT " . self::COLUMNS . " FROM run WHERE id = ?", $id);
+		list($where, $args) = $this->scope("AND");
+		$row = \Task\DB::row($this->db, "SELECT " . self::COLUMNS . " FROM run WHERE id = ?" . $where, array_merge([$id], $args));
 
 		return is_array($row) ? self::hydrate($row) : null;
 	}
@@ -96,6 +110,11 @@ class Runs {
 
 		self::narrowed($filter, $where, $args);
 
+		if ($this->workspace !== "") {
+			$where[] = "workspace_id = ?";
+			$args[] = $this->workspace;
+		}
+
 		// A page read after a cursor reads up from it, oldest first, for the
 		// caller to reverse: the rows either side of a cursor are the newer
 		// ones, and LIMIT takes from the top. A cursor either side of a row
@@ -139,9 +158,10 @@ class Runs {
 			return [];
 		}
 
-		$sql = "SELECT " . self::COLUMNS . " FROM run WHERE parent_id = ? ORDER BY started_at ASC, id ASC";
+		list($where, $args) = $this->scope("AND");
+		$sql = "SELECT " . self::COLUMNS . " FROM run WHERE parent_id = ?" . $where . " ORDER BY started_at ASC, id ASC";
 
-		return self::rows(\Task\DB::all($this->db, $sql, [$id]));
+		return self::rows(\Task\DB::all($this->db, $sql, array_merge([$id], $args)));
 	}
 
 	/**
@@ -156,8 +176,9 @@ class Runs {
 			return [];
 		}
 
-		$sql = "SELECT " . self::CHILD_COLUMNS . " FROM run WHERE parent_id IN (" . \Task\Row::placeholders($ids) . ")";
-		$found = \Task\DB::all($this->db, $sql, $ids);
+		list($where, $args) = $this->scope("AND");
+		$sql = "SELECT " . self::CHILD_COLUMNS . " FROM run WHERE parent_id IN (" . \Task\Row::placeholders($ids) . ")" . $where;
+		$found = \Task\DB::all($this->db, $sql, array_merge($ids, $args));
 
 		return is_array($found) ? $found : [];
 	}
@@ -181,6 +202,11 @@ class Runs {
 			foreach ($folders as $folder) {
 				$args[] = $folder;
 			}
+		}
+
+		if ($this->workspace !== "") {
+			$where .= " AND workspace_id = ?";
+			$args[] = $this->workspace;
 		}
 
 		$ranked = "SELECT id, ROW_NUMBER() OVER (PARTITION BY folder, dir, job ORDER BY started_at DESC, id DESC) AS latest FROM run WHERE " . $where;
@@ -209,6 +235,11 @@ class Runs {
 		$args = [];
 
 		self::narrowed($filter, $where, $args);
+
+		if ($this->workspace !== "") {
+			$where[] = "workspace_id = ?";
+			$args[] = $this->workspace;
+		}
 
 		$limit = isset($filter["limit"]) ? (int)$filter["limit"] : \Task\Activity::LIMIT;
 		$sql = "SELECT " . self::CHART_COLUMNS . " FROM run";

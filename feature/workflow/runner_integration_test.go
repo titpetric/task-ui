@@ -27,14 +27,15 @@ func TestRunnerStepParent(t *testing.T) {
 	assert.NoError(t, err)
 	defer db.Close()
 
-	runs := storage.NewRunStorage(db)
-	manager := runner.New(runner.Options{Runs: runs, Recordings: &recording.Store{Root: t.TempDir()}})
-	infra := &folder.Folder{ID: "infra", Dir: t.TempDir(), Jobs: []*folder.Job{job("build", "echo built")}}
+	runs, workspaces := storage.NewRunStorage(db), storage.NewWorkspaceStorage(db)
+	assert.NoError(t, workspaces.Create(ctx, &model.Workspace{Folder: "malta", Title: "malta"}))
+	manager := runner.New(runner.Options{Runs: runs, Workspaces: workspaces, Recordings: &recording.Store{Root: t.TempDir()}})
+	infra := &folder.Folder{ID: "malta/infra", Dir: t.TempDir(), Jobs: []*folder.Job{job("build", "echo built")}}
 	workflows, flows := storage.NewWorkflowStorage(db), storage.NewWorkflowRunStorage(db)
 	wf := &model.Workflow{Name: "release"}
-	assert.NoError(t, workflows.Create(ctx, wf, []model.WorkflowStep{{Kind: model.StepJob, Folder: "infra", Job: "build"}}))
+	assert.NoError(t, workflows.Create(ctx, wf, []model.WorkflowStep{{Kind: model.StepJob, Folder: "malta/infra", Job: "build"}}))
 
-	r := workflow.New(workflows, flows, catalogue{"infra": infra}, manager)
+	r := workflow.New(workflows, flows, catalogue{"malta/infra": infra}, manager)
 	run, err := r.Start(ctx, wf, &model.User{ID: "u1", Name: "ops"}, "")
 	assert.NoError(t, err)
 	<-r.Done(run.ID)

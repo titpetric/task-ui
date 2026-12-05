@@ -15,37 +15,25 @@ class Workspaces {
 		$this->db = $db === null ? \Task\DB::reader() : $db;
 	}
 
-	/** folders is the folder of every named workspace, in the sidebar's order. */
+	/** folders is the folder of every workspace, in the sidebar's order. */
 	function folders() {
 		$out = [];
 
-		foreach ($this->db->get_all("SELECT folder FROM workspace WHERE folder != ? ORDER BY sort, folder", \Task\Route::INTERNAL) as $row) {
+		foreach ($this->db->get_all("SELECT folder FROM workspace ORDER BY sort, folder") as $row) {
 			$out[] = \Task\Row::text($row, "folder");
 		}
 
 		return $out;
 	}
 
-	/**
-	 * names is the folder of every workspace row, the default one first and
-	 * the named ones in the sidebar's order after it.
-	 */
+	/** names is the folder of every workspace, in the sidebar's order. */
 	function names() {
-		$out = [];
-
-		foreach ($this->db->get_all("SELECT folder FROM workspace ORDER BY CASE WHEN folder = ? THEN 0 ELSE 1 END, sort, folder", \Task\Route::INTERNAL) as $row) {
-			$out[] = \Task\Row::text($row, "folder");
-		}
-
-		return $out;
+		return $this->folders();
 	}
 
-	/**
-	 * all is every workspace row, the default one first and the named ones in
-	 * the sidebar's order after it, which is storage/workspace_storage.go:69.
-	 */
+	/** all is every workspace row, in the sidebar's order. */
 	function all() {
-		return \Task\Model\Workspace::rows($this->db->get_all("SELECT * FROM workspace ORDER BY CASE WHEN folder = ? THEN 0 ELSE 1 END, sort, folder", \Task\Route::INTERNAL));
+		return \Task\Model\Workspace::rows($this->db->get_all("SELECT * FROM workspace ORDER BY sort, folder"));
 	}
 
 	/** row is one workspace row by folder, or null. */

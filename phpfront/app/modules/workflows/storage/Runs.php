@@ -26,17 +26,31 @@ class Runs {
 
 	var $db;
 
-	function __construct($db = null) {
+	/** workspace is the workspace the rows are read in, "" for the instance. */
+	var $workspace;
+
+	function __construct($db = null, $workspace = null) {
 		$this->db = $db === null ? \Task\DB::reader() : $db;
+		$this->workspace = $workspace === null ? \Task\Scope::workspaceID($this->db) : $workspace;
 	}
 
-	/** get is one workflow run by ID, or null. */
+	/** scope narrows a query by the workspace, at the keyword the caller is at. */
+	function scope($keyword) {
+		if ($this->workspace === "") {
+			return ["", []];
+		}
+
+		return [" " . $keyword . " workspace_id = ?", [$this->workspace]];
+	}
+
+	/** get is one workflow run of the workspace by ID, or null. */
 	function get($id) {
 		if ($id === "") {
 			return null;
 		}
 
-		$row = $this->db->get("SELECT " . self::COLUMNS . " FROM workflow_run WHERE id = ?", $id);
+		list($where, $args) = $this->scope("AND");
+		$row = \Task\DB::row($this->db, "SELECT " . self::COLUMNS . " FROM workflow_run WHERE id = ?" . $where, array_merge([$id], $args));
 
 		return is_array($row) ? self::hydrate($row) : null;
 	}
@@ -49,7 +63,10 @@ class Runs {
 			$limit = 20;
 		}
 
-		return self::rows($this->db->get_all("SELECT " . self::COLUMNS . " FROM workflow_run ORDER BY started_at DESC, id DESC LIMIT ?", $limit));
+		list($where, $args) = $this->scope("WHERE");
+		$args[] = $limit;
+
+		return self::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . " FROM workflow_run" . $where . " ORDER BY started_at DESC, id DESC LIMIT ?", $args));
 	}
 
 	/**
@@ -74,8 +91,9 @@ class Runs {
 
 		$before = \Task\Run::pick($filter, "before");
 		$after = \Task\Run::pick($filter, "after");
-		$sql = "SELECT " . self::COLUMNS . " FROM workflow_run WHERE workflow_id = ?";
-		$args = [$id];
+		list($where, $scopeArgs) = $this->scope("AND");
+		$sql = "SELECT " . self::COLUMNS . " FROM workflow_run WHERE workflow_id = ?" . $where;
+		$args = array_merge([$id], $scopeArgs);
 		$order = "started_at DESC, id DESC";
 
 		if ($before !== "") {

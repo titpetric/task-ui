@@ -12,13 +12,11 @@ require "ext/autoload.php";
 
 $db = Task\DB::writer();
 
-// The default workspace is no named one: its projects are the root's, which is
-// why both readers leave it out. The rows are written with replace, because a
-// folder is unique and another fixture may have written this one.
+// The rows are written with replace, because a folder is unique and another
+// fixture may have written this one.
 //
 // The sort column runs against the names on purpose, so the two orders tell
 // each other apart, and two rows share a sort so the tie is read too.
-$db->replace("workspace", ["id" => "fx-ws-0", "folder" => Task\Route::INTERNAL, "sort" => 0]);
 $db->replace("workspace", ["id" => "fx-ws-1", "folder" => "fx-ws-alpha", "sort" => 3]);
 $db->replace("workspace", ["id" => "fx-ws-2", "folder" => "fx-ws-bravo", "sort" => 2]);
 $db->replace("workspace", ["id" => "fx-ws-3", "folder" => "fx-ws-charlie", "sort" => 1]);
@@ -60,7 +58,7 @@ for ($i = 1; $i < count($order); $i++) {
 	}
 }
 
-echo var_export($rising, true), " ", var_export(isset($ranks[Task\Route::INTERNAL]), true), "\n";
+echo var_export($rising, true), "\n";
 
 // The body carries the ranks as one attribute: a JSON object with its keys
 // sorted, and {} for an instance that names no workspace, which is the shape a
@@ -86,7 +84,7 @@ echo Task\Route::place("fx-ws-alpha", ""), " ", Task\Route::place("fx-ws-alpha",
 ---
 fx-ws-charlie,fx-ws-delta,fx-ws-bravo,fx-ws-alpha
 fx-ws-charlie,fx-ws-delta,fx-ws-bravo,fx-ws-alpha
-true false
+true
 {"fx-ws-alpha":3,"fx-ws-bravo":2,"fx-ws-charlie":0,"fx-ws-delta":1}
 {}
 /f

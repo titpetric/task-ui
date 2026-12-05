@@ -24,6 +24,7 @@ class WorkflowRun {
 		"updated_at",
 		"input",
 		"answer",
+		"workspace_id",
 	];
 
 	/** primary is the primary key columns. */
@@ -57,6 +58,8 @@ class WorkflowRun {
 	var $input = "";
 	/** Answer */
 	var $answer = "";
+	/** Workspace ID */
+	var $workspace_id = "";
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");
@@ -72,6 +75,7 @@ class WorkflowRun {
 		$this->updated_at = \Task\Row::stamp($row, "updated_at");
 		$this->input = \Task\Row::text($row, "input");
 		$this->answer = \Task\Row::text($row, "answer");
+		$this->workspace_id = \Task\Row::text($row, "workspace_id");
 	}
 	/** getId is ID. */
 	function getId() {
@@ -213,6 +217,17 @@ class WorkflowRun {
 	/** setAnswer sets Answer. */
 	function setAnswer($value) {
 		$this->answer = $value;
+
+		return $this;
+	}
+	/** getWorkspaceId is Workspace ID. */
+	function getWorkspaceId() {
+		return $this->workspace_id;
+	}
+
+	/** setWorkspaceId sets Workspace ID. */
+	function setWorkspaceId($value) {
+		$this->workspace_id = $value;
 
 		return $this;
 	}

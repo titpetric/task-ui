@@ -149,6 +149,7 @@ func describeArtifact(run *model.Run, dir, path string, entry fs.DirEntry) (*mod
 	}
 	return &model.Artifact{
 		RunID:       run.ID,
+		WorkspaceID: run.WorkspaceID,
 		Folder:      run.Folder,
 		Job:         run.Job,
 		Name:        filepath.ToSlash(rel),

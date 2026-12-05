@@ -16,3 +16,4 @@ Workflow.
 | run_as_user_id | varchar  | MUL | Run As User ID |
 | runs_over      | varchar  |     | Runs Over      |
 | sidebar_hidden | boolean  |     | Sidebar Hidden |
+| workspace_id   | char(26) | MUL | Workspace ID   |

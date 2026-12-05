@@ -30,3 +30,4 @@ Run.
 | parent_id      | char(26) | MUL | Parent ID      |
 | parent_kind    | varchar  |     | Parent Kind    |
 | claude_session | char(26) |     | Claude Session |
+| workspace_id   | char(26) | MUL | Workspace ID   |

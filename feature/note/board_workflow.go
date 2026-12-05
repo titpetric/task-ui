@@ -34,7 +34,7 @@ const WorkflowSummaryQuestion = "Summarize this workflow run."
 
 // PromptPlace checks a place a workflow's prompt runs in as the user: a folder or directory the user sees, internal, or none.
 func (b *Board) PromptPlace(ctx context.Context, user *model.User, place string) error {
-	_, err := b.promptRequest(ctx, user, place, true)
+	_, err := b.promptRequest(ctx, user, place)
 	return err
 }
 
@@ -71,7 +71,7 @@ func (b *Board) askWorkflowRun(stop context.Context, user *model.User, run *mode
 	if !b.permissions(ctx, user).Allowed("prompt/edit") {
 		return nil, false, ErrForbidden
 	}
-	req, err := b.promptRequest(ctx, user, place, true)
+	req, err := b.promptRequest(ctx, user, place)
 	if err != nil {
 		return nil, false, err
 	}

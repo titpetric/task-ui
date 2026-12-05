@@ -51,11 +51,14 @@ func (h *Handlers) startPrompt(w http.ResponseWriter, r *http.Request) {
 func (h *Handlers) promptPlace(r *http.Request, folderID, dir string) (string, string) {
 	dir = strings.Trim(dir, "/")
 	folderID = model.Canonical(folderID)
-	if folderID == model.Default && dir == "" {
-		return model.Default, ""
+	if folderID == "" || folderID == model.Default {
+		return "", "a prompt runs in a workspace folder"
 	}
 	f := h.visibleFolder(access.UserFrom(r.Context()), folderID)
 	if f == nil {
+		if dir == "" && h.isWorkspace(r, folderID) && access.UserFrom(r.Context()).CanSee(folderID) {
+			return folderID, ""
+		}
 		return "", "no such folder"
 	}
 	at, ok := f.Path(dir)
@@ -97,7 +100,8 @@ func (h *Handlers) askArea(w http.ResponseWriter, r *http.Request, req PromptReq
 		return
 	}
 	if req.Folder == "" {
-		req.Folder = model.Default
+		fail(w, http.StatusBadRequest, "a prompt runs in a workspace folder")
+		return
 	}
 	where, problem := h.promptPlace(r, req.Folder, req.Dir)
 	if problem != "" {
@@ -182,8 +186,8 @@ func (h *Handlers) listPrompts(w http.ResponseWriter, r *http.Request) {
 
 // seesPlace reports whether the user sees the place a prompt ran in.
 func seesPlace(c folder.Catalogue, user *model.User, place string) bool {
-	if place == model.Default {
-		return user != nil && len(user.FolderList()) == 0
+	if place == "" || place == model.Default || c == nil || user == nil {
+		return false
 	}
 	f, _ := folder.Resolve(c, place)
 	return f != nil && user.CanSee(f.ID)

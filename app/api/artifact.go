@@ -28,8 +28,9 @@ func (h *Handlers) listArtifacts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	visible := []model.Artifact{}
+	scope, scoped := h.workspaceScope(r)
 	for _, artifact := range artifacts {
-		if user.SeesArtifact(&artifact) && h.threadPathAllowed(r, artifact.Name, artifact.Path) {
+		if user.SeesArtifact(&artifact) && inScope(artifact.WorkspaceID, scoped, scope) && h.threadPathAllowed(r, artifact.Name, artifact.Path) {
 			visible = append(visible, artifact)
 		}
 	}

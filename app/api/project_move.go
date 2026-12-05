@@ -24,8 +24,8 @@ type ProjectMoved struct {
 // moveTarget returns the ID a project takes in a workspace, or why it may not move.
 func (h *Handlers) moveTarget(r *http.Request, id, ws string) (string, int, string) {
 	ctx := r.Context()
-	if ws == "" {
-		ws = model.Default
+	if ws == "" || ws == model.Default {
+		return "", http.StatusBadRequest, "pick a workspace: the instance has none"
 	}
 	if _, err := h.opts.Workspaces.GetByFolder(ctx, id); err == nil {
 		return "", http.StatusConflict, id + " is a workspace: a workspace does not move"
@@ -37,30 +37,26 @@ func (h *Handlers) moveTarget(r *http.Request, id, ws string) (string, int, stri
 		}
 		from, last = top, rest
 	}
+	if from == model.Default {
+		return "", http.StatusBadRequest, "only a project in a workspace moves"
+	}
 	if ws == from {
 		return id, 0, ""
 	}
-	if (ws != model.Default && folder.Reserved(ws)) || folder.IsHome(h.workspaceFolders(ctx), id) {
+	if folder.Reserved(ws) || folder.IsHome(h.workspaceFolders(ctx), id) {
 		return "", http.StatusBadRequest, reservedRefused
 	}
-	to := last
-	if ws != model.Default {
-		if _, err := h.opts.Workspaces.GetByFolder(ctx, ws); err != nil {
-			return "", http.StatusConflict, "there is no workspace named " + ws
-		}
-		to = ws + "/" + last
+	if _, err := h.opts.Workspaces.GetByFolder(ctx, ws); err != nil {
+		return "", http.StatusConflict, "there is no workspace named " + ws
 	}
+	to := ws + "/" + last
 	if model.IsReserved(to) || folder.Reserved(last) {
 		return "", http.StatusBadRequest, reservedRefused
 	}
 	if _, err := h.opts.Projects.GetByFolder(ctx, to); err == nil {
 		return "", http.StatusConflict, "a project " + to + " exists already"
 	}
-	if ws == model.Default {
-		if problem := h.rootTaken(r, to); problem != "" {
-			return "", http.StatusConflict, problem
-		}
-	} else if _, err := os.Lstat(h.dirOf(ctx, to)); err == nil {
+	if _, err := os.Lstat(h.dirOf(ctx, to)); err == nil {
 		return "", http.StatusConflict, to + " exists in the workspace already"
 	}
 	return to, 0, ""

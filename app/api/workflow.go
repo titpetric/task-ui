@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -123,12 +124,7 @@ func (h *Handlers) workflowView(r *http.Request, flow *workflow.Flow) WorkflowVi
 func (h *Handlers) checkSteps(r *http.Request, req WorkflowRequest) ([]model.WorkflowStep, error) {
 	requested := req.Steps
 	if prompt := strings.TrimSpace(req.Prompt); prompt != "" {
-		folder := req.PromptFolder
-		if folder == "" {
-			// The old field named the root by leaving its folder out.
-			folder = model.Default
-		}
-		requested = append(slices.Clip(requested), StepRequest{Kind: model.StepPrompt, Folder: folder, Prompt: prompt})
+		requested = append(slices.Clip(requested), StepRequest{Kind: model.StepPrompt, Folder: req.PromptFolder, Prompt: prompt})
 	}
 	steps := make([]model.WorkflowStep, 0, len(requested))
 	for i, step := range requested {
@@ -249,7 +245,11 @@ func (h *Handlers) listWorkflows(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	views := []WorkflowView{}
+	scope, scoped := h.workspaceScope(r)
 	for _, wf := range workflows {
+		if !inScope(wf.WorkspaceID, scoped, scope) {
+			continue
+		}
 		steps, err := h.opts.Workflows.Steps(r.Context(), wf.ID)
 		if err != nil {
 			failErr(w, err)
@@ -279,12 +279,47 @@ func (h *Handlers) createWorkflow(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	wf.WorkspaceID = h.workspaceOfSteps(r, steps)
+	h.placePrompts(r.Context(), wf.WorkspaceID, steps)
+	if wf.WorkspaceID == "" {
+		fail(w, http.StatusBadRequest, "a workflow needs a step in a workspace")
+		return
+	}
 	if err := h.opts.Workflows.Create(r.Context(), wf, steps); err != nil {
 		fail(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	steps, _ = h.opts.Workflows.Steps(r.Context(), wf.ID)
 	writeJSON(w, http.StatusCreated, h.workflowView(r, h.opts.Flows.Flow(wf, steps)))
+}
+
+// workspaceOfSteps returns the workspace the first folder step of a workflow names.
+func (h *Handlers) workspaceOfSteps(r *http.Request, steps []model.WorkflowStep) string {
+	for _, step := range steps {
+		if step.Folder == "" {
+			continue
+		}
+		if id := h.workspaceIDOf(r.Context(), step.Folder); id != "" {
+			return id
+		}
+	}
+	return ""
+}
+
+// placePrompts puts a prompt step with no folder in the workspace's home.
+func (h *Handlers) placePrompts(ctx context.Context, workspaceID string, steps []model.WorkflowStep) {
+	if workspaceID == "" || h.opts.Workspaces == nil {
+		return
+	}
+	space, err := h.opts.Workspaces.Get(ctx, workspaceID)
+	if err != nil {
+		return
+	}
+	for i := range steps {
+		if steps[i].Folder == "" && (steps[i].Kind == model.StepPrompt || steps[i].Kind == model.StepSummary) {
+			steps[i].Folder = space.Folder
+		}
+	}
 }
 
 // getWorkflow returns one workflow.
@@ -324,6 +359,12 @@ func (h *Handlers) updateWorkflow(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.Sidebar != nil {
 		wf.SidebarHidden = !*req.Sidebar
+	}
+	wf.WorkspaceID = h.workspaceOfSteps(r, steps)
+	h.placePrompts(r.Context(), wf.WorkspaceID, steps)
+	if wf.WorkspaceID == "" {
+		fail(w, http.StatusBadRequest, "a workflow needs a step in a workspace")
+		return
 	}
 	if err := h.opts.Workflows.Update(r.Context(), wf, steps); err != nil {
 		fail(w, http.StatusBadRequest, err.Error())
@@ -439,8 +480,9 @@ func (h *Handlers) listRecentWorkflowRuns(w http.ResponseWriter, r *http.Request
 		return
 	}
 	views := []model.WorkflowRun{}
+	scope, scoped := h.workspaceScope(r)
 	for _, run := range runs {
-		if h.visibleRun(r, run.ID) {
+		if inScope(run.WorkspaceID, scoped, scope) && h.visibleRun(r, run.ID) {
 			views = append(views, run)
 		}
 	}

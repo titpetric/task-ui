@@ -105,32 +105,21 @@ func TestWorkspaceStorage_Delete(t *testing.T) {
 	assert.ErrorIs(t, err, storage.ErrNotFound)
 }
 
-// EnsureDefault adds the default workspace where the table holds none, so a
-// root project's page has a workspace however many named ones came first.
-func TestWorkspaceStorage_EnsureDefault(t *testing.T) {
+// List returns every workspace by sort, and Folders returns each one's folder.
+func TestWorkspaceStorage_Order(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	workspaces := storage.NewWorkspaceStorage(newDB(t))
-	assert.NoError(t, workspaces.Create(ctx, &model.Workspace{Folder: "malta"}))
-	assert.NoError(t, workspaces.EnsureDefault(ctx))
-	def, err := workspaces.GetByFolder(ctx, model.Default)
-	assert.NoError(t, err)
-	assert.Equal(t, "Internal", def.Title)
-
-	// Again, it keeps the row and its title.
-	def.Title = "The root"
-	assert.NoError(t, workspaces.Update(ctx, def))
-	assert.NoError(t, workspaces.EnsureDefault(ctx))
+	assert.NoError(t, workspaces.Create(ctx, &model.Workspace{Folder: "malta", Sort: 2}))
+	assert.NoError(t, workspaces.Create(ctx, &model.Workspace{Folder: "acme", Sort: 1}))
 	list, err := workspaces.List(ctx)
 	assert.NoError(t, err)
 	assert.Len(t, list, 2)
-	// The default comes first at any sort, and Folders leaves it out.
-	assert.Equal(t, model.Default, list[0].Folder)
-	assert.Equal(t, def.ID, list[0].ID)
-	assert.Equal(t, "The root", list[0].Title)
+	assert.Equal(t, "acme", list[0].Folder)
+	assert.Equal(t, "malta", list[1].Folder)
 	folders, err := workspaces.Folders(ctx)
 	assert.NoError(t, err)
-	assert.Equal(t, []string{"malta"}, folders)
+	assert.Equal(t, []string{"acme", "malta"}, folders)
 }
 
 // A workspace's home repository, its URL and branch, is a column of the
@@ -171,7 +160,7 @@ func TestWorkspaceStorage_Layout(t *testing.T) {
 
 	folders, err := workspaces.LayoutFolders(ctx)
 	assert.NoError(t, err)
-	assert.Equal(t, []string{model.Default, "acme", "zulu"}, folders)
+	assert.Equal(t, []string{"acme", model.Default, "zulu"}, folders)
 
 	homes, err := workspaces.HomeProjectIDs(ctx)
 	assert.NoError(t, err)
@@ -208,7 +197,6 @@ func TestWorkspaceStorage_Closed(t *testing.T) {
 	assert.ErrorContains(t, err, errClosed)
 	_, err = workspaces.Folders(ctx)
 	assert.ErrorContains(t, err, errClosed)
-	assert.ErrorContains(t, workspaces.EnsureDefault(ctx), errClosed)
 	assert.ErrorContains(t, workspaces.Update(ctx, &model.Workspace{ID: "w1"}), errClosed)
 	assert.ErrorContains(t, workspaces.Delete(ctx, "w1"), errClosed)
 }

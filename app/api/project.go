@@ -116,28 +116,20 @@ func (h *Handlers) cloneProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.Workspace = model.Canonical(strings.TrimSpace(req.Workspace))
-	if req.Workspace == "" {
-		req.Workspace = model.Default
+	if req.Workspace == "" || req.Workspace == model.Default {
+		fail(w, http.StatusBadRequest, "pick a workspace: the instance has none")
+		return
 	}
 	if top, _, _ := strings.Cut(req.ID, "/"); folder.Reserved(top) {
 		fail(w, http.StatusBadRequest, reservedRefused)
 		return
 	}
-	id := req.ID
 	space, err := h.opts.Workspaces.GetByFolder(r.Context(), req.Workspace)
-	if err != nil && req.Workspace == model.Default {
-		fail(w, http.StatusBadRequest, "pick a workspace: the instance has no default workspace")
-		return
-	} else if err != nil {
+	if err != nil {
 		fail(w, http.StatusBadRequest, "there is no workspace named "+req.Workspace)
 		return
 	}
-	if req.Workspace != model.Default {
-		id = req.Workspace + "/" + req.ID
-	} else if problem := h.rootTaken(r, id); problem != "" {
-		fail(w, http.StatusConflict, problem)
-		return
-	}
+	id := req.Workspace + "/" + req.ID
 	dir := h.dirOf(r.Context(), id)
 	output, err := h.opts.Git.Clone(r.Context(), req.URL, dir, req.Branch)
 	if err != nil {
@@ -158,12 +150,11 @@ func (h *Handlers) cloneProject(w http.ResponseWriter, r *http.Request) {
 
 // workspaceIDOf returns the workspace ID a project's folder belongs to.
 func (h *Handlers) workspaceIDOf(ctx context.Context, id string) string {
-	top, _, nested := strings.Cut(id, "/")
-	ws := model.Default
-	if nested {
-		ws = top
+	top, _, _ := strings.Cut(id, "/")
+	if top == "" {
+		return ""
 	}
-	row, err := h.opts.Workspaces.GetByFolder(ctx, ws)
+	row, err := h.opts.Workspaces.GetByFolder(ctx, top)
 	if err != nil {
 		return ""
 	}

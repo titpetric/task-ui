@@ -37,6 +37,7 @@ class Run {
 		"parent_id",
 		"parent_kind",
 		"claude_session",
+		"workspace_id",
 	];
 
 	/** primary is the primary key columns. */
@@ -96,6 +97,8 @@ class Run {
 	var $parent_kind = "";
 	/** Claude Session */
 	var $claude_session = "";
+	/** Workspace ID */
+	var $workspace_id = "";
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");
@@ -124,6 +127,7 @@ class Run {
 		$this->parent_id = \Task\Row::text($row, "parent_id");
 		$this->parent_kind = \Task\Row::text($row, "parent_kind");
 		$this->claude_session = \Task\Row::text($row, "claude_session");
+		$this->workspace_id = \Task\Row::text($row, "workspace_id");
 	}
 	/** getId is ID. */
 	function getId() {
@@ -408,6 +412,17 @@ class Run {
 	/** setClaudeSession sets Claude Session. */
 	function setClaudeSession($value) {
 		$this->claude_session = $value;
+
+		return $this;
+	}
+	/** getWorkspaceId is Workspace ID. */
+	function getWorkspaceId() {
+		return $this->workspace_id;
+	}
+
+	/** setWorkspaceId sets Workspace ID. */
+	function setWorkspaceId($value) {
+		$this->workspace_id = $value;
 
 		return $this;
 	}

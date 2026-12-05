@@ -27,6 +27,7 @@ class Schedule {
 		"args",
 		"triage",
 		"workflow_id",
+		"workspace_id",
 	];
 
 	/** primary is the primary key columns. */
@@ -66,6 +67,8 @@ class Schedule {
 	var $triage = 0;
 	/** Workflow ID */
 	var $workflow_id = "";
+	/** Workspace ID */
+	var $workspace_id = "";
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");
@@ -84,6 +87,7 @@ class Schedule {
 		$this->args = \Task\Row::text($row, "args");
 		$this->triage = \Task\Row::number($row, "triage");
 		$this->workflow_id = \Task\Row::text($row, "workflow_id");
+		$this->workspace_id = \Task\Row::text($row, "workspace_id");
 	}
 	/** getId is ID. */
 	function getId() {
@@ -258,6 +262,17 @@ class Schedule {
 	/** setWorkflowId sets Workflow ID. */
 	function setWorkflowId($value) {
 		$this->workflow_id = $value;
+
+		return $this;
+	}
+	/** getWorkspaceId is Workspace ID. */
+	function getWorkspaceId() {
+		return $this->workspace_id;
+	}
+
+	/** setWorkspaceId sets Workspace ID. */
+	function setWorkspaceId($value) {
+		$this->workspace_id = $value;
 
 		return $this;
 	}

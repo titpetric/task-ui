@@ -130,8 +130,14 @@ var migrations = []string{
 	"workspaces_internal_title.up.sql",
 	"zz_comment_event_import.up.sql",
 	"zz_comment_import.up.sql",
+	"zz_run_workspace.up.sql",
+	"zz_schedule_workspace.up.sql",
 	"zz_thread_import.up.sql",
 	"zz_thread_participant_import.up.sql",
+	"zz_workflow_owner.up.sql",
+	"zz_workflow_run_workspace.up.sql",
+	"zzz_artifact_workspace.up.sql",
+	"zzz_remove_internal_workspace.up.sql",
 	"zzz_thread_drop_note.up.sql",
 }
 

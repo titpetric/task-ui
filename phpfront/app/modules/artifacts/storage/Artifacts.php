@@ -14,8 +14,21 @@ class Artifacts {
 
 	var $db;
 
-	function __construct($db = null) {
+	/** workspace is the workspace the rows are read in, "" for the instance. */
+	var $workspace;
+
+	function __construct($db = null, $workspace = null) {
 		$this->db = $db === null ? \Task\DB::reader() : $db;
+		$this->workspace = $workspace === null ? \Task\Scope::workspaceID($this->db) : $workspace;
+	}
+
+	/** scope narrows a query by the workspace, at the keyword the caller is at. */
+	function scope($keyword) {
+		if ($this->workspace === "") {
+			return ["", []];
+		}
+
+		return [" " . $keyword . " workspace_id = ?", [$this->workspace]];
 	}
 
 	/** get is one artifact by ID, or null. */
@@ -24,7 +37,8 @@ class Artifacts {
 			return null;
 		}
 
-		$row = $this->db->get("SELECT * FROM artifact WHERE id = ?", $id);
+		list($where, $args) = $this->scope("AND");
+		$row = \Task\DB::row($this->db, "SELECT * FROM artifact WHERE id = ?" . $where, array_merge([$id], $args));
 
 		if (!is_array($row)) {
 			return null;
@@ -61,6 +75,13 @@ class Artifacts {
 			}
 		}
 
+		list($scope, $scopeArgs) = $this->scope("AND");
+
+		if ($scope !== "") {
+			$where[] = "workspace_id = ?";
+			$args = array_merge($args, $scopeArgs);
+		}
+
 		$sql = "SELECT * FROM artifact";
 
 		if (count($where) > 0) {
@@ -89,14 +110,15 @@ class Artifacts {
 	 * they were inserted in is the order they were written in.
 	 */
 	function latest() {
+		list($scope, $args) = $this->scope("AND");
 		$sql = "SELECT * FROM artifact WHERE id IN (
 			SELECT id FROM (
 				SELECT id, ROW_NUMBER() OVER (PARTITION BY path ORDER BY rowid DESC) AS version
-				FROM artifact WHERE commit_id != ''
+				FROM artifact WHERE commit_id != ''" . $scope . "
 			) WHERE version = 1
 		) ORDER BY path";
 
-		return self::rows($this->db->get_all($sql));
+		return self::rows($this->db->get_all($sql, $args));
 	}
 
 	/** rows turns what the database answered into artifacts. */

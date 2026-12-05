@@ -49,8 +49,21 @@ class Notes {
 
 	var $db;
 
-	function __construct($db = null) {
+	/** workspace is the workspace the rows are read in, "" for the instance. */
+	var $workspace;
+
+	function __construct($db = null, $workspace = null) {
 		$this->db = $db === null ? \Task\DB::reader() : $db;
+		$this->workspace = $workspace === null ? \Task\Scope::workspaceID($this->db) : $workspace;
+	}
+
+	/** scope narrows a query by the workspace, at the keyword the caller is at. */
+	function scope($keyword) {
+		if ($this->workspace === "") {
+			return ["", []];
+		}
+
+		return [" " . $keyword . " t.workspace_id = ?", [$this->workspace]];
 	}
 
 	/** session returns a thread's Claude session state, empty when it has none. */
@@ -66,12 +79,28 @@ class Notes {
 			return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.kind = ? AND " . self::LIVE . " ORDER BY t.rowid DESC LIMIT ?", [self::CHAT, $limit]));
 		}
 
-		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.kind <> ? AND t.workspace_id = '' AND " . self::LIVE . " ORDER BY t.rowid DESC LIMIT ?", [self::CHAT, $limit]));
+		$board = $this->workspace === "" ? "t.workspace_id = ''" : "t.workspace_id = ?";
+		$args = [self::CHAT];
+		if ($this->workspace !== "") {
+			$args[] = $this->workspace;
+		}
+
+		$args[] = $limit;
+
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.kind <> ? AND " . $board . " AND " . self::LIVE . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/** timeline is every board thread, newest first; a chat is listed by chats(). */
 	function timeline($limit = self::LIMIT) {
-		return \Task\Model\Note::rows($this->db->get_all("SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.kind <> ? AND t.workspace_id = '' AND " . self::LIVE . " ORDER BY t.rowid DESC LIMIT ?", self::CHAT, $limit));
+		$board = $this->workspace === "" ? "t.workspace_id = ''" : "t.workspace_id = ?";
+		$args = [self::CHAT];
+		if ($this->workspace !== "") {
+			$args[] = $this->workspace;
+		}
+
+		$args[] = $limit;
+
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.kind <> ? AND " . $board . " AND " . self::LIVE . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/**
@@ -110,6 +139,9 @@ class Notes {
 		if (($filter["workspace_id"] ?? "") !== "") {
 			$where .= " AND t.workspace_id = ?";
 			$args[] = $filter["workspace_id"];
+		} elseif ($this->workspace !== "") {
+			$where .= " AND t.workspace_id = ?";
+			$args[] = $this->workspace;
 		} elseif (!empty($filter["board"])) {
 			$where .= " AND t.workspace_id = ''";
 		}
@@ -124,12 +156,18 @@ class Notes {
 
 	/** live is the board threads and prompts the agent is working on, newest first. */
 	function live($limit = self::LIMIT) {
-		return \Task\Model\Note::rows($this->db->get_all("SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.kind <> ? AND t.state IN ('open', 'working') AND " . self::LIVE . " ORDER BY t.rowid DESC LIMIT ?", self::CHAT, $limit));
+		list($where, $args) = $this->scope("AND");
+		$args = array_merge([self::CHAT], $args, [$limit]);
+
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.kind <> ? AND t.state IN ('open', 'working') AND " . self::LIVE . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/** recent is the live threads and the ones that moved in the last hour, newest first. */
 	function recent($limit = self::LIMIT) {
-		return \Task\Model\Note::rows($this->db->get_all("SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.kind <> ? AND (t.state IN ('open', 'working') OR t.updated_at >= datetime('now', '-1 hour')) AND " . self::LIVE . " ORDER BY t.rowid DESC LIMIT ?", self::CHAT, $limit));
+		list($where, $args) = $this->scope("AND");
+		$args = array_merge([self::CHAT], $args, [$limit]);
+
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.kind <> ? AND (t.state IN ('open', 'working') OR t.updated_at >= datetime('now', '-1 hour')) AND " . self::LIVE . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/**
@@ -196,32 +234,56 @@ class Notes {
 	 * a profile lists threads, as the board does.
 	 */
 	function byUser($channel, $name, $limit = self::PROFILE) {
-		return \Task\Model\Note::rows($this->db->get_all("SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.kind <> ? AND t.workspace_id = '' AND t.user_name = ? AND " . self::LIVE . " ORDER BY t.rowid DESC LIMIT ?", self::CHAT, $name, $limit));
+		$board = $this->workspace === "" ? "t.workspace_id = ''" : "t.workspace_id = ?";
+		$args = [self::CHAT];
+		if ($this->workspace !== "") {
+			$args[] = $this->workspace;
+		}
+
+		$args[] = $name;
+		$args[] = $limit;
+
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.kind <> ? AND " . $board . " AND t.user_name = ? AND " . self::LIVE . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/** promptsByUser is the prompts one user asked, newest first. */
 	function promptsByUser($name, $limit = self::PROFILE) {
-		return \Task\Model\Note::rows($this->db->get_all("SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.user_name = ? AND " . self::LIVE . " ORDER BY t.rowid DESC LIMIT ?", $name, $limit));
+		list($where, $args) = $this->scope("AND");
+		$args = array_merge([$name], $args, [$limit]);
+
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.user_name = ? AND " . self::LIVE . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/** prompts is the prompt threads asked about one run, newest first. */
 	function prompts($runID, $limit = self::PROMPTS) {
-		return \Task\Model\Note::rows($this->db->get_all("SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.about_run_id = ? AND " . self::LIVE . " ORDER BY t.rowid DESC LIMIT ?", $runID, $limit));
+		list($where, $args) = $this->scope("AND");
+		$args = array_merge([$runID], $args, [$limit]);
+
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.about_run_id = ? AND " . self::LIVE . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/** inPlace is the prompts asked from one directory, about no run and no area. */
 	function inPlace($dir, $limit = self::PROMPTS) {
-		return \Task\Model\Note::rows($this->db->get_all("SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.folder = ? AND " . self::LIVE . " AND t.about_run_id = '' AND t.about_workflow_run_id = '' AND t.area = '' ORDER BY t.rowid DESC LIMIT ?", $dir, $limit));
+		list($where, $args) = $this->scope("AND");
+		$args = array_merge([$dir], $args, [$limit]);
+
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.folder = ? AND " . self::LIVE . " AND t.about_run_id = '' AND t.about_workflow_run_id = '' AND t.area = ''" . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/** ofArea is the prompts asked from one page of the instance. */
 	function ofArea($area, $limit = self::PROMPTS) {
-		return \Task\Model\Note::rows($this->db->get_all("SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.area = ? AND " . self::LIVE . " ORDER BY t.rowid DESC LIMIT ?", $area, $limit));
+		list($where, $args) = $this->scope("AND");
+		$args = array_merge([$area], $args, [$limit]);
+
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.area = ? AND " . self::LIVE . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/** ofWorkflowRun is the prompts asked about one workflow run. */
 	function ofWorkflowRun($runID, $limit = 5) {
-		return \Task\Model\Note::rows($this->db->get_all("SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.about_workflow_run_id = ? AND " . self::LIVE . " ORDER BY t.rowid DESC LIMIT ?", $runID, $limit));
+		list($where, $args) = $this->scope("AND");
+		$args = array_merge([$runID], $args, [$limit]);
+
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.about_workflow_run_id = ? AND " . self::LIVE . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/** promptsAbout is the prompts asked about many runs at once, newest first. */
@@ -230,14 +292,16 @@ class Notes {
 			return [];
 		}
 
-		$sql = "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND " . self::LIVE . " AND t.about_run_id IN (" . \Task\Row::placeholders($runIDs) . ") ORDER BY t.rowid DESC";
+		list($where, $args) = $this->scope("AND");
+		$sql = "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND " . self::LIVE . " AND t.about_run_id IN (" . \Task\Row::placeholders($runIDs) . ")" . $where . " ORDER BY t.rowid DESC";
 
-		return \Task\Model\Note::rows(\Task\DB::all($this->db, $sql, $runIDs));
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, $sql, array_merge($runIDs, $args)));
 	}
 
 	/** get is one note by ID, or null for one that is gone. */
 	function get($id) {
-		$row = $this->db->get("SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = ? AND " . self::LIVE, $id);
+		list($where, $args) = $this->scope("AND");
+		$row = \Task\DB::row($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = ? AND " . self::LIVE . $where, array_merge([$id], $args));
 
 		if (!is_array($row)) {
 			return null;
@@ -252,7 +316,8 @@ class Notes {
 			return null;
 		}
 
-		$row = $this->db->get("SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND (t.run_id = ? OR EXISTS (SELECT 1 FROM comment r WHERE r.thread_id = t.id AND r.run_id = ?)) AND " . self::LIVE . " ORDER BY t.rowid LIMIT 1", $runID, $runID);
+		list($where, $args) = $this->scope("AND");
+		$row = \Task\DB::row($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND (t.run_id = ? OR EXISTS (SELECT 1 FROM comment r WHERE r.thread_id = t.id AND r.run_id = ?)) AND " . self::LIVE . $where . " ORDER BY t.rowid LIMIT 1", array_merge([$runID, $runID], $args));
 
 		if (!is_array($row)) {
 			return null;

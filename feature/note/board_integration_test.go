@@ -48,15 +48,17 @@ func askingBoard(t *testing.T) (*note.Board, *storage.RunStorage, *model.User) {
 	db, err := storage.OpenAndMigrate(ctx, ":memory:", app.Migrations())
 	assert.NoError(t, err)
 	t.Cleanup(func() { db.Close() })
-	users, runs := storage.NewUserStorage(db), storage.NewRunStorage(db)
+	users, runs, workspaces := storage.NewUserStorage(db), storage.NewRunStorage(db), storage.NewWorkspaceStorage(db)
 	ops := &model.User{Name: "ops", Role: model.RoleAdmin}
 	assert.NoError(t, users.Create(ctx, ops))
+	assert.NoError(t, workspaces.Create(ctx, &model.Workspace{Folder: "infra", Title: "infra"}))
 	root := t.TempDir()
-	assert.NoError(t, os.Mkdir(filepath.Join(root, "infra"), 0o755))
-	infra := &folder.Folder{ID: "infra", Title: "infra", Dir: filepath.Join(root, "infra")}
-	manager := runner.New(runner.Options{Runs: runs, Recordings: &recording.Store{Root: t.TempDir()}})
+	home := filepath.Join(root, "infra", "home")
+	assert.NoError(t, os.MkdirAll(home, 0o755))
+	infra := &folder.Folder{ID: "infra", Title: "infra", Dir: home}
+	manager := runner.New(runner.Options{Runs: runs, Workspaces: workspaces, Recordings: &recording.Store{Root: t.TempDir()}})
 	board := &note.Board{
-		Notes: storage.NewNoteStorage(db), Users: users, Runs: runs,
+		Notes: storage.NewNoteStorage(db), Users: users, Runs: runs, Workspaces: workspaces,
 		Catalogue: folders{infra}, Runner: manager, Events: event.NewBus(),
 		Root: root, AgentCommand: []string{"true"},
 	}
@@ -222,17 +224,19 @@ func resumingBoard(t *testing.T) (*note.Board, *storage.RunStorage, *storage.Not
 	db, err := storage.OpenAndMigrate(ctx, ":memory:", app.Migrations())
 	assert.NoError(t, err)
 	t.Cleanup(func() { db.Close() })
-	users, runs, notes := storage.NewUserStorage(db), storage.NewRunStorage(db), storage.NewNoteStorage(db)
+	users, runs, notes, workspaces := storage.NewUserStorage(db), storage.NewRunStorage(db), storage.NewNoteStorage(db), storage.NewWorkspaceStorage(db)
 	ops := &model.User{Name: "ops", Role: model.RoleAdmin}
 	assert.NoError(t, users.Create(ctx, ops))
+	assert.NoError(t, workspaces.Create(ctx, &model.Workspace{Folder: "infra", Title: "infra"}))
 
 	root, claudeDir := t.TempDir(), t.TempDir()
-	assert.NoError(t, os.Mkdir(filepath.Join(root, "infra"), 0o755))
+	home := filepath.Join(root, "infra", "home")
+	assert.NoError(t, os.MkdirAll(home, 0o755))
 	seen := filepath.Join(t.TempDir(), "env")
-	manager := runner.New(runner.Options{Runs: runs, Recordings: &recording.Store{Root: t.TempDir()}, ClaudeDir: claudeDir})
+	manager := runner.New(runner.Options{Runs: runs, Workspaces: workspaces, Recordings: &recording.Store{Root: t.TempDir()}, ClaudeDir: claudeDir})
 	board := &note.Board{
-		Notes: notes, Users: users, Runs: runs,
-		Catalogue: folders{{ID: "infra", Title: "infra", Dir: filepath.Join(root, "infra")}},
+		Notes: notes, Users: users, Runs: runs, Workspaces: workspaces,
+		Catalogue: folders{{ID: "infra", Title: "infra", Dir: home}},
 		Runner:    manager, Root: root, ClaudeDir: claudeDir, Events: event.NewBus(),
 		AgentCommand: []string{"sh", "-c", "env > " + seen},
 	}

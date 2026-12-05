@@ -22,6 +22,7 @@ class Artifact {
 		"created_at",
 		"commit_id",
 		"user_name",
+		"workspace_id",
 	];
 
 	/** primary is the primary key columns. */
@@ -51,6 +52,8 @@ class Artifact {
 	var $commit_id = "";
 	/** User Name */
 	var $user_name = "";
+	/** Workspace ID */
+	var $workspace_id = "";
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");
@@ -64,6 +67,7 @@ class Artifact {
 		$this->created_at = \Task\Row::stamp($row, "created_at");
 		$this->commit_id = \Task\Row::text($row, "commit_id");
 		$this->user_name = \Task\Row::text($row, "user_name");
+		$this->workspace_id = \Task\Row::text($row, "workspace_id");
 	}
 	/** getId is ID. */
 	function getId() {
@@ -183,6 +187,17 @@ class Artifact {
 	/** setUserName sets User Name. */
 	function setUserName($value) {
 		$this->user_name = $value;
+
+		return $this;
+	}
+	/** getWorkspaceId is Workspace ID. */
+	function getWorkspaceId() {
+		return $this->workspace_id;
+	}
+
+	/** setWorkspaceId sets Workspace ID. */
+	function setWorkspaceId($value) {
+		$this->workspace_id = $value;
 
 		return $this;
 	}

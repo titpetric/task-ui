@@ -158,6 +158,9 @@ type Artifact struct {
 
 	// User Name
 	UserName string `db:"user_name" json:"user_name"`
+
+	// Workspace ID
+	WorkspaceID string `db:"workspace_id" json:"workspace_id"`
 }
 
 // GetID will return the value of ID.
@@ -226,11 +229,17 @@ func (a *Artifact) GetUserName() string { return a.UserName }
 // SetUserName sets UserName to the provided value.
 func (a *Artifact) SetUserName(val string) { a.UserName = val }
 
+// GetWorkspaceID will return the value of WorkspaceID.
+func (a *Artifact) GetWorkspaceID() string { return a.WorkspaceID }
+
+// SetWorkspaceID sets WorkspaceID to the provided value.
+func (a *Artifact) SetWorkspaceID(val string) { a.WorkspaceID = val }
+
 // ArtifactTable is the name of the table in the DB.
 const ArtifactTable = "`artifact`"
 
 // ArtifactFields is a list of all columns in the DB table.
-var ArtifactFields = []string{"id", "run_id", "folder", "job", "name", "path", "byte_size", "content_type", "created_at", "commit_id", "user_name"}
+var ArtifactFields = []string{"id", "run_id", "folder", "job", "name", "path", "byte_size", "content_type", "created_at", "commit_id", "user_name", "workspace_id"}
 
 // ArtifactPrimaryFields are the primary key fields in the DB table.
 var ArtifactPrimaryFields = []string{"id"}
@@ -1607,6 +1616,9 @@ type Run struct {
 
 	// Claude Session
 	ClaudeSession string `db:"claude_session" json:"claude_session"`
+
+	// Workspace ID
+	WorkspaceID string `db:"workspace_id" json:"workspace_id"`
 }
 
 // GetID will return the value of ID.
@@ -1765,11 +1777,17 @@ func (r *Run) GetClaudeSession() string { return r.ClaudeSession }
 // SetClaudeSession sets ClaudeSession to the provided value.
 func (r *Run) SetClaudeSession(val string) { r.ClaudeSession = val }
 
+// GetWorkspaceID will return the value of WorkspaceID.
+func (r *Run) GetWorkspaceID() string { return r.WorkspaceID }
+
+// SetWorkspaceID sets WorkspaceID to the provided value.
+func (r *Run) SetWorkspaceID(val string) { r.WorkspaceID = val }
+
 // RunTable is the name of the table in the DB.
 const RunTable = "`run`"
 
 // RunFields is a list of all columns in the DB table.
-var RunFields = []string{"id", "folder", "job", "user_id", "user_name", "state", "exit_code", "forced", "scheduled", "term_cols", "term_rows", "cast_path", "reason", "started_at", "finished_at", "created_at", "updated_at", "dir", "args", "target", "batch_id", "message", "title", "parent_id", "parent_kind", "claude_session"}
+var RunFields = []string{"id", "folder", "job", "user_id", "user_name", "state", "exit_code", "forced", "scheduled", "term_cols", "term_rows", "cast_path", "reason", "started_at", "finished_at", "created_at", "updated_at", "dir", "args", "target", "batch_id", "message", "title", "parent_id", "parent_kind", "claude_session", "workspace_id"}
 
 // RunPrimaryFields are the primary key fields in the DB table.
 var RunPrimaryFields = []string{"id"}
@@ -1873,6 +1891,9 @@ type Schedule struct {
 
 	// Workflow ID
 	WorkflowID string `db:"workflow_id" json:"workflow_id"`
+
+	// Workspace ID
+	WorkspaceID string `db:"workspace_id" json:"workspace_id"`
 }
 
 // GetID will return the value of ID.
@@ -1971,11 +1992,17 @@ func (s *Schedule) GetWorkflowID() string { return s.WorkflowID }
 // SetWorkflowID sets WorkflowID to the provided value.
 func (s *Schedule) SetWorkflowID(val string) { s.WorkflowID = val }
 
+// GetWorkspaceID will return the value of WorkspaceID.
+func (s *Schedule) GetWorkspaceID() string { return s.WorkspaceID }
+
+// SetWorkspaceID sets WorkspaceID to the provided value.
+func (s *Schedule) SetWorkspaceID(val string) { s.WorkspaceID = val }
+
 // ScheduleTable is the name of the table in the DB.
 const ScheduleTable = "`schedule`"
 
 // ScheduleFields is a list of all columns in the DB table.
-var ScheduleFields = []string{"id", "folder", "job", "user_id", "user_name", "expression", "enabled", "last_run_at", "next_run_at", "created_at", "updated_at", "source", "target", "args", "triage", "workflow_id"}
+var ScheduleFields = []string{"id", "folder", "job", "user_id", "user_name", "expression", "enabled", "last_run_at", "next_run_at", "created_at", "updated_at", "source", "target", "args", "triage", "workflow_id", "workspace_id"}
 
 // SchedulePrimaryFields are the primary key fields in the DB table.
 var SchedulePrimaryFields = []string{"id"}
@@ -3608,6 +3635,9 @@ type Workflow struct {
 
 	// Sidebar Hidden
 	SidebarHidden bool `db:"sidebar_hidden" json:"sidebar_hidden"`
+
+	// Workspace ID
+	WorkspaceID string `db:"workspace_id" json:"workspace_id"`
 }
 
 // GetID will return the value of ID.
@@ -3682,11 +3712,17 @@ func (w *Workflow) GetSidebarHidden() bool { return w.SidebarHidden }
 // SetSidebarHidden sets SidebarHidden to the provided value.
 func (w *Workflow) SetSidebarHidden(val bool) { w.SidebarHidden = val }
 
+// GetWorkspaceID will return the value of WorkspaceID.
+func (w *Workflow) GetWorkspaceID() string { return w.WorkspaceID }
+
+// SetWorkspaceID sets WorkspaceID to the provided value.
+func (w *Workflow) SetWorkspaceID(val string) { w.WorkspaceID = val }
+
 // WorkflowTable is the name of the table in the DB.
 const WorkflowTable = "`workflow`"
 
 // WorkflowFields is a list of all columns in the DB table.
-var WorkflowFields = []string{"id", "name", "user_id", "user_name", "created_at", "updated_at", "description", "prompt", "prompt_folder", "run_as_user_id", "runs_over", "sidebar_hidden"}
+var WorkflowFields = []string{"id", "name", "user_id", "user_name", "created_at", "updated_at", "description", "prompt", "prompt_folder", "run_as_user_id", "runs_over", "sidebar_hidden", "workspace_id"}
 
 // WorkflowPrimaryFields are the primary key fields in the DB table.
 var WorkflowPrimaryFields = []string{"id"}
@@ -3733,6 +3769,9 @@ type WorkflowRun struct {
 
 	// Answer
 	Answer string `db:"answer" json:"answer"`
+
+	// Workspace ID
+	WorkspaceID string `db:"workspace_id" json:"workspace_id"`
 }
 
 // GetID will return the value of ID.
@@ -3813,11 +3852,17 @@ func (w *WorkflowRun) GetAnswer() string { return w.Answer }
 // SetAnswer sets Answer to the provided value.
 func (w *WorkflowRun) SetAnswer(val string) { w.Answer = val }
 
+// GetWorkspaceID will return the value of WorkspaceID.
+func (w *WorkflowRun) GetWorkspaceID() string { return w.WorkspaceID }
+
+// SetWorkspaceID sets WorkspaceID to the provided value.
+func (w *WorkflowRun) SetWorkspaceID(val string) { w.WorkspaceID = val }
+
 // WorkflowRunTable is the name of the table in the DB.
 const WorkflowRunTable = "`workflow_run`"
 
 // WorkflowRunFields is a list of all columns in the DB table.
-var WorkflowRunFields = []string{"id", "workflow_id", "name", "user_id", "user_name", "state", "message", "started_at", "finished_at", "created_at", "updated_at", "input", "answer"}
+var WorkflowRunFields = []string{"id", "workflow_id", "name", "user_id", "user_name", "state", "message", "started_at", "finished_at", "created_at", "updated_at", "input", "answer", "workspace_id"}
 
 // WorkflowRunPrimaryFields are the primary key fields in the DB table.
 var WorkflowRunPrimaryFields = []string{"id"}

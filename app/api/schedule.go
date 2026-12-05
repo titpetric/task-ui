@@ -90,8 +90,9 @@ func (h *Handlers) listSchedules(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	visible := []model.Schedule{}
+	scope, scoped := h.workspaceScope(r)
 	for _, schedule := range schedules {
-		if h.seesSchedule(r, &schedule) {
+		if h.seesSchedule(r, &schedule) && inScope(schedule.WorkspaceID, scoped, scope) {
 			visible = append(visible, schedule)
 		}
 	}
@@ -148,7 +149,7 @@ func (h *Handlers) createSchedule(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	schedule := &model.Schedule{Folder: f.ID, Job: job.ID, UserID: runAs.ID, UserName: runAs.Name, Expression: req.Expression, Enabled: 1, NextRunAt: &next, Args: model.EncodeList(req.Args)}
+	schedule := &model.Schedule{WorkspaceID: h.workspaceIDOf(r.Context(), f.ID), Folder: f.ID, Job: job.ID, UserID: runAs.ID, UserName: runAs.Name, Expression: req.Expression, Enabled: 1, NextRunAt: &next, Args: model.EncodeList(req.Args)}
 	if req.Enabled != nil && !*req.Enabled {
 		schedule.Enabled = 0
 	}
@@ -192,7 +193,7 @@ func (h *Handlers) createWorkflowSchedule(w http.ResponseWriter, r *http.Request
 		fail(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	schedule := &model.Schedule{WorkflowID: wf.ID, UserID: user.ID, UserName: user.Name, Expression: req.Expression, Enabled: 1, NextRunAt: &next}
+	schedule := &model.Schedule{WorkspaceID: wf.WorkspaceID, WorkflowID: wf.ID, UserID: user.ID, UserName: user.Name, Expression: req.Expression, Enabled: 1, NextRunAt: &next}
 	if req.Enabled != nil && !*req.Enabled {
 		schedule.Enabled = 0
 	}

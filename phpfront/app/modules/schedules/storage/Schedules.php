@@ -14,13 +14,28 @@ namespace Task\Schedules;
 class Schedules {
 	var $db;
 
-	function __construct($db = null) {
+	/** workspace is the workspace the rows are read in, "" for the instance. */
+	var $workspace;
+
+	function __construct($db = null, $workspace = null) {
 		$this->db = $db === null ? \Task\DB::reader() : $db;
+		$this->workspace = $workspace === null ? \Task\Scope::workspaceID($this->db) : $workspace;
 	}
 
-	/** all is every schedule, by folder and job. */
+	/** scope narrows a query by the workspace, at the keyword the caller is at. */
+	function scope($keyword) {
+		if ($this->workspace === "") {
+			return ["", []];
+		}
+
+		return [" " . $keyword . " workspace_id = ?", [$this->workspace]];
+	}
+
+	/** all is every schedule of the workspace, by folder and job. */
 	function all() {
-		return \Task\Model\Schedule::rows($this->db->get_all("SELECT * FROM schedule ORDER BY folder, job, id"));
+		list($where, $args) = $this->scope("WHERE");
+
+		return \Task\Model\Schedule::rows($this->db->get_all("SELECT * FROM schedule" . $where . " ORDER BY folder, job, id", $args));
 	}
 
 	/**
@@ -31,12 +46,16 @@ class Schedules {
 	 * jobs and of hosts and nothing else.
 	 */
 	function byFolder($folder) {
-		return \Task\Model\Schedule::rows($this->db->get_all("SELECT * FROM schedule WHERE folder = ? ORDER BY job, id", $folder));
+		list($where, $args) = $this->scope("AND");
+
+		return \Task\Model\Schedule::rows(\Task\DB::all($this->db, "SELECT * FROM schedule WHERE folder = ?" . $where . " ORDER BY job, id", array_merge([$folder], $args)));
 	}
 
 	/** byWorkflow is the schedules of one workflow, by ID. */
 	function byWorkflow($id) {
-		return \Task\Model\Schedule::rows($this->db->get_all("SELECT * FROM schedule WHERE workflow_id = ? ORDER BY id", $id));
+		list($where, $args) = $this->scope("AND");
+
+		return \Task\Model\Schedule::rows(\Task\DB::all($this->db, "SELECT * FROM schedule WHERE workflow_id = ?" . $where . " ORDER BY id", array_merge([$id], $args)));
 	}
 
 	/**
@@ -55,7 +74,8 @@ class Schedules {
 
 	/** get is one schedule by ID, or null. */
 	function get($id) {
-		$row = $this->db->get("SELECT * FROM schedule WHERE id = ?", $id);
+		list($where, $args) = $this->scope("AND");
+		$row = \Task\DB::row($this->db, "SELECT * FROM schedule WHERE id = ?" . $where, array_merge([$id], $args));
 
 		if (!is_array($row)) {
 			return null;

@@ -63,7 +63,7 @@ func (b *Board) ask(ctx context.Context, user *model.User, parentID, dir, aboutR
 		}
 		dir, aboutRun, area = parent.Dir, parent.AboutRunID, parent.Area
 	}
-	req, err := b.promptRequest(ctx, user, dir, parent != nil && parent.AboutWorkflowRunID != "")
+	req, err := b.promptRequest(ctx, user, dir)
 	if err != nil {
 		return nil, err
 	}
@@ -126,7 +126,7 @@ func (b *Board) Retry(ctx context.Context, user *model.User, thread, question *m
 	if !b.permissions(ctx, user).Allowed("prompt/edit") {
 		return nil, ErrForbidden
 	}
-	req, err := b.promptRequest(ctx, user, thread.Dir, thread.AboutWorkflowRunID != "")
+	req, err := b.promptRequest(ctx, user, thread.Dir)
 	if err != nil {
 		return nil, err
 	}
@@ -145,7 +145,7 @@ func (b *Board) reask(ctx context.Context, note *model.Note) {
 		b.finish(ctx, note, model.NoteFailed, "The user "+note.UserName+" who asked is not there any more.", nil)
 		return
 	}
-	req, err := b.promptRequest(ctx, user, note.Dir, note.AboutWorkflowRunID != "")
+	req, err := b.promptRequest(ctx, user, note.Dir)
 	if err != nil {
 		b.finish(ctx, note, model.NoteFailed, "The prompt did not start: "+err.Error(), nil)
 		return
@@ -349,7 +349,7 @@ func (b *Board) hosts(ctx context.Context) []string {
 }
 
 // promptRequest resolves the place dir names and returns the prompt job's request for it.
-func (b *Board) promptRequest(ctx context.Context, user *model.User, dir string, none bool) (runner.Request, error) {
+func (b *Board) promptRequest(ctx context.Context, user *model.User, dir string) (runner.Request, error) {
 	var req runner.Request
 	if b.Catalogue == nil || b.Runner == nil {
 		return req, fmt.Errorf("%w: prompts aren't available on this instance", ErrNoPrompt)
@@ -359,24 +359,9 @@ func (b *Board) promptRequest(ctx context.Context, user *model.User, dir string,
 	switch f, rest := folder.Resolve(b.Catalogue, dir); {
 	case !sees(user, f, dir):
 		return req, fmt.Errorf("%w: no such directory", ErrNoPrompt)
-	case dir == "" && none:
-		// No workspace: Claude works at the workspaces root, over every
-		// workspace, with the server's HOME and none of a workspace's
-		// secrets or keys. Only a user who sees every folder asks so.
-		place = &folder.Folder{ID: model.Default, Title: model.Default, Dir: b.Root}
-		req.NoWorkspace = true
-		req.Env = []string{"TASK_UI_PROMPT_DIR=" + at}
-	case dir == model.Default && b.isWorkspace(ctx, model.Default):
-		// The root with a default workspace: Claude works at the root, over
-		// every workspace, with the workspace's secrets, keys and HOME.
-		place = &folder.Folder{ID: model.Default, Title: model.Default, Dir: folder.SrcDir(b.Root, model.Default)}
-		req.Workspace = b.Root
-		req.Env = []string{"TASK_UI_PROMPT_DIR=" + at}
-	case dir == model.Default:
-		// The root without one: Claude works in the root directory, as
-		// the Notes agent does, with the server's HOME.
-		place = &folder.Folder{ID: model.Default, Title: model.Default, Dir: b.Root}
-		req.Env = []string{"TASK_UI_PROMPT_DIR=" + at}
+	case dir == "" || dir == model.Default:
+		// A prompt runs in a workspace's folder: the instance runs none.
+		return req, fmt.Errorf("%w: no such directory", ErrNoPrompt)
 	case f != nil && rest == "" && b.isWorkspace(ctx, f.ID):
 		// A workspace: Claude works in its home, TASK_UI_HOME.
 		at, place = folder.HomeDir(b.Root, f.ID), f

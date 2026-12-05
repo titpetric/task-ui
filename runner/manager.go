@@ -43,6 +43,8 @@ var (
 	// ErrQueueFull refuses a run that would wait behind MaxQueued runs of
 	// its job.
 	ErrQueueFull = fmt.Errorf("%d runs of the job wait already; start it again once one of them started", MaxQueued)
+	// ErrNoWorkspace refuses a run of a folder in no workspace.
+	ErrNoWorkspace = errors.New("the folder is in no workspace: pick a workspace to run in")
 )
 
 // MaxQueued is how many runs of a job wait at most for the run going.
@@ -145,6 +147,10 @@ func (m *Manager) Start(ctx context.Context, req Request) (*Session, error) {
 		return nil, backlogFull(m.slots.Waiting())
 	}
 	run := req.NewRun()
+	run.WorkspaceID = m.WorkspaceID(ctx, req)
+	if run.WorkspaceID == "" && !req.NoWorkspace {
+		return nil, ErrNoWorkspace
+	}
 	if run.Parallel() && run.ID == "" {
 		// The run's own lock takes its ID.
 		run.ID = model.NewID()

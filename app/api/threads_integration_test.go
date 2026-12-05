@@ -17,9 +17,22 @@ import (
 	"github.com/titpetric/task-ui/feature/note"
 	"github.com/titpetric/task-ui/internal/access"
 	"github.com/titpetric/task-ui/internal/assert"
+	"github.com/titpetric/task-ui/internal/folder"
 	"github.com/titpetric/task-ui/internal/permission"
 	"github.com/titpetric/task-ui/storage"
 )
+
+// oneFolder is a catalogue of the one folder a thread names.
+type oneFolder struct{}
+
+func (oneFolder) List() []*folder.Folder { return []*folder.Folder{{ID: "malta/infra"}} }
+
+func (oneFolder) Find(id string) *folder.Folder {
+	if id == "malta/infra" {
+		return &folder.Folder{ID: id}
+	}
+	return nil
+}
 
 // asUser calls a handler with the user a request is served for.
 func asUser(user *model.User, next http.Handler) http.Handler {
@@ -60,9 +73,9 @@ func TestThreadAgentAPI(t *testing.T) {
 	assert.NoError(t, policies.Put(ctx, permission.KindRole, model.RoleRunner, "prompt/view", permission.Allow))
 	notes := storage.NewNoteStorage(db)
 	board := &note.Board{Notes: notes, Chats: storage.NewChatStorage(db), Users: users}
-	routes := api.New(api.Options{Users: users, Board: board}).Routes()
+	routes := api.New(api.Options{Users: users, Board: board, Catalogue: oneFolder{}}).Routes()
 
-	thread := &model.Note{Channel: model.ChannelNotes, UserID: alice.ID, UserName: alice.Name, Body: "why did the build fail", WorkspaceID: model.Default, Dir: model.Default, State: model.NoteDone, Agent: "claude"}
+	thread := &model.Note{Channel: model.ChannelNotes, UserID: alice.ID, UserName: alice.Name, Body: "why did the build fail", WorkspaceID: "w1", Dir: "malta/infra", State: model.NoteDone, Agent: "claude"}
 	assert.NoError(t, notes.Create(ctx, thread))
 	path := "/threads/" + thread.ID + "/agent"
 

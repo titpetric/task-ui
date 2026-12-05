@@ -57,7 +57,7 @@ func (b *Board) replyPrompt(ctx context.Context, user *model.User, parent *model
 	if !plan.asks() {
 		return note, nil
 	}
-	req, err := b.promptRequest(ctx, user, parent.Dir, parent.AboutWorkflowRunID != "")
+	req, err := b.promptRequest(ctx, user, parent.Dir)
 	if err != nil {
 		slog.Warn("a report's branch did not start", "note", note.ID, "err", err)
 		return note, nil

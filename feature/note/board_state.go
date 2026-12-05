@@ -236,7 +236,7 @@ func (b *Board) retryLive(ctx context.Context, thread *model.Note, turn *model.L
 	if err != nil {
 		return pendingLive{}, false
 	}
-	req, err := b.promptRequest(ctx, user, thread.Dir, thread.AboutWorkflowRunID != "")
+	req, err := b.promptRequest(ctx, user, thread.Dir)
 	if err != nil {
 		return pendingLive{}, false
 	}
@@ -271,7 +271,7 @@ func (b *Board) resumePrompt(ctx context.Context, note *model.Note, seen, keep m
 	if err != nil {
 		return pendingResume{}, false
 	}
-	req, err := b.promptRequest(ctx, user, note.Dir, note.AboutWorkflowRunID != "")
+	req, err := b.promptRequest(ctx, user, note.Dir)
 	if err != nil {
 		return pendingResume{}, false
 	}

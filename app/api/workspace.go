@@ -393,6 +393,25 @@ func (h *Handlers) workspaceFolders(ctx context.Context) []string {
 	return folders
 }
 
+// workspaceScope returns the workspace ID a request names by ?workspace=, and
+// whether it names one; the ID is "" for a folder no workspace has.
+func (h *Handlers) workspaceScope(r *http.Request) (string, bool) {
+	folderID := strings.Trim(r.URL.Query().Get("workspace"), "/")
+	if folderID == "" || h.opts.Workspaces == nil {
+		return "", false
+	}
+	row, err := h.opts.Workspaces.GetByFolder(r.Context(), folderID)
+	if err != nil {
+		return "", true
+	}
+	return row.ID, true
+}
+
+// inScope reports whether a row of workspaceID is read under a scope.
+func inScope(workspaceID string, scoped bool, scope string) bool {
+	return !scoped || (scope != "" && workspaceID == scope)
+}
+
 // workspaceRows returns every workspace, none without the storage or on
 // an error.
 func (h *Handlers) workspaceRows(ctx context.Context) []model.Workspace {

@@ -55,28 +55,12 @@ func (s *WorkspaceStorage) GetByFolder(ctx context.Context, folder string) (*mod
 	return workspace, notFound(err)
 }
 
-// EnsureDefault adds the default workspace where the table holds none, so the root has a page.
-func (s *WorkspaceStorage) EnsureDefault(ctx context.Context) error {
-	_, err := s.GetByFolder(ctx, model.Default)
-
-	if err == nil {
-		return nil
-	}
-
-	if !errors.Is(err, ErrNotFound) {
-		return err
-	}
-
-	return s.Create(ctx, &model.Workspace{Folder: model.Default, Title: "Internal"})
-}
-
-// List returns every workspace: the default first, then by sort, then by folder.
+// List returns every workspace by sort, then by folder.
 func (s *WorkspaceStorage) List(ctx context.Context) ([]model.Workspace, error) {
-	return client(s.db).Select[model.Workspace](ctx, "SELECT * FROM workspace ORDER BY CASE WHEN folder = ? THEN 0 ELSE 1 END, sort, folder", model.Default)
+	return client(s.db).Select[model.Workspace](ctx, "SELECT * FROM workspace ORDER BY sort, folder")
 }
 
-// Folders returns the folder of every named workspace, in List's order,
-// without the default workspace: its projects are the root's.
+// Folders returns the folder of every workspace, in List's order.
 func (s *WorkspaceStorage) Folders(ctx context.Context) ([]string, error) {
 	workspaces, err := s.List(ctx)
 	if err != nil {
@@ -84,17 +68,14 @@ func (s *WorkspaceStorage) Folders(ctx context.Context) ([]string, error) {
 	}
 	folders := make([]string, 0, len(workspaces))
 	for _, workspace := range workspaces {
-		if workspace.Folder != model.Default {
-			folders = append(folders, workspace.Folder)
-		}
+		folders = append(folders, workspace.Folder)
 	}
 	return folders, nil
 }
 
-// LayoutFolders is every workspace's folder, the default one first, as task-ui migrate-layout lays them out.
+// LayoutFolders is every workspace's folder, as task-ui migrate-layout lays them out.
 func (s *WorkspaceStorage) LayoutFolders(ctx context.Context) ([]string, error) {
-	return client(s.db).Select[string](ctx,
-		"SELECT folder FROM workspace ORDER BY CASE WHEN folder = ? THEN 0 ELSE 1 END, folder", model.Default)
+	return client(s.db).Select[string](ctx, "SELECT folder FROM workspace ORDER BY folder")
 }
 
 // workspaceHome is a workspace's folder and home project, a missing column reading as no home.

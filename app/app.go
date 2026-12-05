@@ -247,12 +247,9 @@ func (a *App) Close() error {
 	return a.Storage.DB.Close()
 }
 
-// ensureWorkspaces adds the default workspace row and makes each workspace's home and src.
+// ensureWorkspaces makes each workspace's home and src.
 func (a *App) ensureWorkspaces(ctx context.Context) error {
 	workspaces := a.Storage.Workspaces
-	if err := workspaces.EnsureDefault(ctx); err != nil {
-		return err
-	}
 	rows, err := workspaces.List(ctx)
 	if err != nil {
 		return err

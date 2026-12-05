@@ -41,6 +41,7 @@
       datatype: varchar
     - name: created_at
       type: timestamp
+      key: MUL
       comment: Created At
       datatype: datetime
     - name: commit_id
@@ -52,6 +53,11 @@
       type: text
       comment: User Name
       datatype: varchar
+    - name: workspace_id
+      type: text
+      key: MUL
+      comment: Workspace ID
+      datatype: char(26)
   indexes:
     - name: sqlite_autoindex_artifact_1
       columns:
@@ -68,6 +74,10 @@
     - name: idx_artifact_run_id
       columns:
         - run_id
+    - name: idx_artifact_workspace
+      columns:
+        - workspace_id
+        - created_at
 - name: comment
   comment: Comment
   columns:
@@ -989,6 +999,11 @@
       type: text
       comment: Claude Session
       datatype: char(26)
+    - name: workspace_id
+      type: text
+      key: MUL
+      comment: Workspace ID
+      datatype: char(26)
   indexes:
     - name: sqlite_autoindex_run_1
       columns:
@@ -1013,6 +1028,10 @@
     - name: idx_run_state
       columns:
         - state
+    - name: idx_run_workspace_started
+      columns:
+        - workspace_id
+        - started_at
 - name: run_summary
   comment: Run Summary
   columns:
@@ -1115,6 +1134,11 @@
       key: MUL
       comment: Workflow ID
       datatype: char(26)
+    - name: workspace_id
+      type: text
+      key: MUL
+      comment: Workspace ID
+      datatype: char(26)
   indexes:
     - name: sqlite_autoindex_schedule_1
       columns:
@@ -1129,6 +1153,10 @@
       columns:
         - folder
         - job
+    - name: idx_schedule_workspace
+      columns:
+        - workspace_id
+        - next_run_at
 - name: search_document
   comment: Search Document
   columns:
@@ -2178,6 +2206,11 @@
       type: boolean
       comment: Sidebar Hidden
       datatype: boolean
+    - name: workspace_id
+      type: text
+      key: MUL
+      comment: Workspace ID
+      datatype: char(26)
   indexes:
     - name: sqlite_autoindex_workflow_1
       columns:
@@ -2186,6 +2219,10 @@
       unique: true
     - name: idx_workflow_name
       columns:
+        - name
+    - name: idx_workflow_workspace
+      columns:
+        - workspace_id
         - name
 - name: workflow_run
   comment: Workflow Run
@@ -2252,6 +2289,11 @@
       type: text
       comment: Answer
       datatype: varchar
+    - name: workspace_id
+      type: text
+      key: MUL
+      comment: Workspace ID
+      datatype: char(26)
   indexes:
     - name: sqlite_autoindex_workflow_run_1
       columns:
@@ -2264,6 +2306,10 @@
     - name: idx_workflow_run_workflow
       columns:
         - workflow_id
+        - started_at
+    - name: idx_workflow_run_workspace
+      columns:
+        - workspace_id
         - started_at
 - name: workflow_run_step
   comment: Workflow Run Step

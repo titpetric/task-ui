@@ -8,7 +8,6 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/feature/artifacts"
 	"github.com/titpetric/task-ui/feature/note"
 	"github.com/titpetric/task-ui/internal/access"
@@ -43,13 +42,14 @@ func (d *Dispatcher) Dispatch(ctx context.Context, root, comment, action, folder
 	if user == nil {
 		return "", errors.New("a module run needs the user who asked for it")
 	}
+	if folder == "" {
+		return "", errors.New("a module run names the folder it runs in")
+	}
 	body, err := d.prompt(root, comment, action, folder)
 	if err != nil {
 		return "", err
 	}
-	// model.Default is the root folder, where a prompt with no folder of
-	// its own runs: a module is not a checkout and has no folder.
-	asked, err := d.Board.AskAs(ctx, user, "", model.Default, body, note.Spoken{}, "", origin(root))
+	asked, err := d.Board.AskAs(ctx, user, "", folder, body, note.Spoken{}, "", origin(root))
 	if err != nil {
 		return "", err
 	}

@@ -186,8 +186,7 @@ func TestSetupThroughHTTP(t *testing.T) {
 		assert.Equal(t, test.want, page.StatusCode, test.path)
 	}
 
-	// The root has no /w/ page: its projects are the Workspaces step's block,
-	// where Add project opens the root's form.
+	// The workspaces page lists workspaces alone: a project belongs to one.
 	request, err = http.NewRequest(http.MethodGet, server.URL+"/settings/workspaces", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -201,8 +200,8 @@ func TestSetupThroughHTTP(t *testing.T) {
 	page.Body.Close()
 	assert.NoError(t, err)
 	assert.Equal(t, http.StatusOK, page.StatusCode)
-	assert.Contains(t, string(body), "Root projects")
-	assert.Contains(t, string(body), "/settings/workspaces/projects/new")
+	assert.Contains(t, string(body), "Add workspace")
+	assert.NotContains(t, string(body), "Root projects")
 
 	answer = post("/login", url.Values{"username": {"admin"}, "password": {"admin"}, "back": {"/"}}, nil)
 	assert.Equal(t, http.StatusSeeOther, answer.StatusCode)

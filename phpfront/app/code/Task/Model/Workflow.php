@@ -23,6 +23,7 @@ class Workflow {
 		"run_as_user_id",
 		"runs_over",
 		"sidebar_hidden",
+		"workspace_id",
 	];
 
 	/** primary is the primary key columns. */
@@ -54,6 +55,8 @@ class Workflow {
 	var $runs_over = "";
 	/** Sidebar Hidden */
 	var $sidebar_hidden = false;
+	/** Workspace ID */
+	var $workspace_id = "";
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");
@@ -68,6 +71,7 @@ class Workflow {
 		$this->run_as_user_id = \Task\Row::text($row, "run_as_user_id");
 		$this->runs_over = \Task\Row::text($row, "runs_over");
 		$this->sidebar_hidden = \Task\Row::flag($row, "sidebar_hidden");
+		$this->workspace_id = \Task\Row::text($row, "workspace_id");
 	}
 	/** getId is ID. */
 	function getId() {
@@ -198,6 +202,17 @@ class Workflow {
 	/** setSidebarHidden sets Sidebar Hidden. */
 	function setSidebarHidden($value) {
 		$this->sidebar_hidden = $value;
+
+		return $this;
+	}
+	/** getWorkspaceId is Workspace ID. */
+	function getWorkspaceId() {
+		return $this->workspace_id;
+	}
+
+	/** setWorkspaceId sets Workspace ID. */
+	function setWorkspaceId($value) {
+		$this->workspace_id = $value;
 
 		return $this;
 	}

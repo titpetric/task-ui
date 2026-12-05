@@ -72,7 +72,7 @@ func atkins() func(ctx context.Context, args ...string) ([]byte, error) {
 // seededCleanup is the setting that says the @cleanup schedule went in.
 const seededCleanup = "cleanup.seeded"
 
-// seedCleanup adds the daily schedule of the root's @cleanup once, run as the first admin by name.
+// seedCleanup adds the daily schedule of @cleanup once, in the first workspace, run as the first admin by name.
 func (a *App) seedCleanup(ctx context.Context) error {
 	settings := a.Storage.Settings
 	values, err := settings.Values(ctx)
@@ -91,14 +91,19 @@ func (a *App) seedCleanup(ctx context.Context) error {
 	if admin == nil {
 		return nil
 	}
+	spaces, err := a.Storage.Workspaces.List(ctx)
+	if err != nil || len(spaces) == 0 {
+		return err
+	}
+	space := spaces[0]
 	next, err := scheduler.NextRun("@daily", a.Config.Clock()())
 	if err != nil {
 		return err
 	}
-	schedule := &model.Schedule{Folder: model.Default, Job: folder.CleanupID, UserID: admin.ID, UserName: admin.Name, Expression: "@daily", Enabled: 1, NextRunAt: &next}
+	schedule := &model.Schedule{WorkspaceID: space.ID, Folder: space.Folder, Job: folder.CleanupID, UserID: admin.ID, UserName: admin.Name, Expression: "@daily", Enabled: 1, NextRunAt: &next}
 	if err := a.Storage.Schedules.Create(ctx, schedule); err != nil {
 		return err
 	}
-	slog.Info("scheduled the data retention cleanup", "job", model.Default+"/"+folder.CleanupID, "expression", "@daily", "user", admin.Name)
+	slog.Info("scheduled the data retention cleanup", "job", space.Folder+"/"+folder.CleanupID, "expression", "@daily", "user", admin.Name)
 	return settings.Set(ctx, map[string]string{seededCleanup: schedule.ID})
 }

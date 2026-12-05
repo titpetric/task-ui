@@ -295,7 +295,7 @@ class mod_workflows implements Module {
 			"after" => " with the task tools: it saves the workflow and runs it up to 3 times.",
 			"next" => Task\Route::href("/threads/{id}"),
 			"options" => $chrome->runAs(),
-			"place" => Task\Route::INTERNAL,
+			"place" => $chrome->workspace(),
 			"area" => Task\Note::AREA_WORKFLOWS,
 			"threads" => $threads,
 		];
@@ -318,15 +318,17 @@ class mod_workflows implements Module {
 		return Task\Route::heldHref($place, $chrome->folders(), $chrome->workspaces()) !== "";
 	}
 
-	/** picks are the folders the prompt box offers to run in, the root first. */
+	/** picks are the folders of the workspace the prompt box offers. */
 	function picks($chrome) {
-		$out = [
-			["value" => Task\Route::INTERNAL, "text" => Task\Route::INTERNAL . " (the root)"],
-		];
+		$workspace = $chrome->workspace();
+		$out = [];
 
 		foreach ($chrome->folders() as $folder) {
 			$id = Task\Row::text($folder, "id");
-			$out[] = ["value" => $id, "text" => $id];
+
+			if ($workspace === "" || $id === $workspace || strpos($id, $workspace . "/") === 0) {
+				$out[] = ["value" => $id, "text" => $id];
+			}
 		}
 
 		return $out;

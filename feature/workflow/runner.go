@@ -149,7 +149,7 @@ func (r *Runner) Start(ctx context.Context, workflow *model.Workflow, user *mode
 	if _, busy := r.byFlow[workflow.ID]; busy {
 		return nil, ErrBusy
 	}
-	run := &model.WorkflowRun{WorkflowID: workflow.ID, Name: workflow.Name, UserID: user.ID, UserName: user.Name, Input: input}
+	run := &model.WorkflowRun{WorkflowID: workflow.ID, WorkspaceID: workflow.WorkspaceID, Name: workflow.Name, UserID: user.ID, UserName: user.Name, Input: input}
 	if err := r.runs.Create(ctx, run, steps); err != nil {
 		return nil, err
 	}

@@ -117,8 +117,9 @@ func (h *Handlers) listRuns(w http.ResponseWriter, r *http.Request) {
 	}
 	views := []RunView{}
 	prompts, notes := h.can(r, "prompt/view"), h.can(r, "note/view")
+	scope, scoped := h.workspaceScope(r)
 	for _, run := range runs {
-		if user.SeesRun(&run, prompts, notes) {
+		if user.SeesRun(&run, prompts, notes) && inScope(run.WorkspaceID, scoped, scope) {
 			views = append(views, h.view(r, run))
 		}
 	}
