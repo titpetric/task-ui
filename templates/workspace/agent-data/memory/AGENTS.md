@@ -6,11 +6,13 @@
 what failed and why. Read it first; rewrite it last. It is one page, the state
 of the work, not a diary.
 
-Durable knowledge worth keeping beyond the current task goes to `ask.db`:
+Durable knowledge worth keeping beyond the current task goes to `memory.db`:
 
 ```text
 task-ui memory add --scope workspace --kind fact "question" "answer"
 task-ui memory ask "what changed about the deploy"
+task-ui memory show <id>
+task-ui memory related <id>
 task-ui memory link <id> supersedes <id>
 ```
 

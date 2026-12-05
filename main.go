@@ -83,9 +83,7 @@ func passwd(path string, args []string, stdin io.Reader, stdout io.Writer) error
 	return err
 }
 
-// openUser opens the database and finds a user by name, for the commands
-// that change what the user signs in with. Users come from the password
-// file, and reach the database when the server reads it.
+// openUser opens the database and finds a user by name.
 func openUser(ctx context.Context, dsn, name string) (storage.DB, *model.User, error) {
 	if name == "" {
 		return nil, nil, errors.New("no user named")
@@ -224,10 +222,7 @@ func token(ctx context.Context, dsn string, args []string, stdout io.Writer) err
 	return nil
 }
 
-// userCommand runs task-ui user, over the database without the server:
-// list prints every user with the admin flag, role and MCP flags; admin,
-// role and mcp set one of them. Taking the admin flag from the last
-// admin needs --force.
+// userCommand runs task-ui user over the database without the server: list prints the users, and admin, role, mcp and agent change their flags.
 func userCommand(ctx context.Context, dsn string, args []string, stdout io.Writer) error {
 	const usage = "usage: task-ui user list | admin <user> on|off [--force] | role <user> runner|viewer | mcp <user> on|off | agent <user> on|off"
 	force := false
@@ -374,6 +369,12 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout io.Writer) 
 	}
 	if len(args) > 0 && args[0] == "forgejo-sync" {
 		return forgejoSync(ctx, args[1:], stdout)
+	}
+	if len(args) > 0 && args[0] == "ask" {
+		return askCommand(ctx, args[1:], stdout)
+	}
+	if len(args) > 0 && args[0] == "memory" {
+		return memoryCommand(ctx, args[1:], stdout)
 	}
 	if len(args) > 0 && args[0] == "agent" {
 		a := &agent.Agent{Env: os.Environ(), Stdin: stdin, Stdout: stdout, Stderr: os.Stderr}

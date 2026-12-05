@@ -11,5 +11,5 @@ the workspace, then update the index through the tool that writes it, not by
 hand.
 
 `ask.db` beside it is the searchable index: documents, chunks and their source
-paths. Query it through `task-ui ask` or the workspace Ask page. A result names
-the file and line it came from.
+paths. Query it through `task-ui ask`; build it with `task-ui ask index`. A
+result names the file, line and ingest time it came from.

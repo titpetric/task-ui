@@ -5,7 +5,7 @@
 `progress.md` is the state of the work in this project. Read it first and
 rewrite it last; it is one page.
 
-Knowledge that outlives the task goes to `ask.db`:
+Knowledge that outlives the task goes to `memory.db`:
 
 ```text
 task-ui memory add --scope project --kind procedure "how to cut a release" "steps"
