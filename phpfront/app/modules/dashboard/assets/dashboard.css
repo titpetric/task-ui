@@ -68,15 +68,27 @@
 
 /* .dash-chart draws a bar per day; every bar is the link to its day. */
 .dash-chart {
-  display: block;
-  width: 100%;
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
   height: 5.6rem;
   margin-top: 0.4rem;
-  overflow: visible;
 
   & a.day {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100%;
     color: inherit;
     outline-offset: 2px;
+  }
+
+  & svg {
+    display: block;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
   }
 
   & rect {
@@ -98,18 +110,20 @@
     stroke: var(--text);
     stroke-width: 0.4;
   }
+}
 
-  & text {
-    fill: var(--text-dim);
-    font-family: var(--font-ui);
-    font-size: 5px;
-  }
+.dash-day-label {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--text-dim);
+  font-size: var(--fs-label);
+  text-align: center;
+}
 
-  & a.active text,
-  & a.today text {
-    fill: var(--text);
-    font-weight: 600;
-  }
+.dash-chart a.active .dash-day-label,
+.dash-chart a.today .dash-day-label {
+  color: var(--text);
+  font-weight: 600;
 }
 
 /* .dash-rail lists the agents of the window, one chip each. */
