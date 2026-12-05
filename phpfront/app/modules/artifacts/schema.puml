@@ -17,6 +17,7 @@ entity "artifact" {
   + created_at : timestamp
   + commit_id : text
   + user_name : text
+  + workspace_id : text
 }
 
 entity "user" {

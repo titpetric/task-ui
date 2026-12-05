@@ -51,6 +51,7 @@ entity "schedule" {
   + args : text
   + triage : integer
   + workflow_id : text
+  + workspace_id : text
 }
 
 entity "user" {
@@ -78,6 +79,7 @@ entity "workflow" {
   + run_as_user_id : text
   + runs_over : text
   + sidebar_hidden : boolean
+  + workspace_id : text
 }
 
 entity "workflow_step" {
@@ -115,6 +117,8 @@ entity "workspace" {
 
 schedule }o--|| user : user_id
 schedule }o--|| workflow : workflow_id
+schedule }o--|| workspace : workspace_id
 workflow }o--|| user : user_id
+workflow }o--|| workspace : workspace_id
 workflow_step }o--|| workflow : workflow_id
 @enduml

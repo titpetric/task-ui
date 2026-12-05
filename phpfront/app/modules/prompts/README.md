@@ -1,13 +1,26 @@
 # Prompts
 
-The prompt files a run of a workspace reads.
+Generated from the module by `atkins docs`. DO NOT EDIT.
 
-`/settings/prompts` describes the defaults every workspace starts with.
-`/w/{workspace}/settings/prompts` lists the workspace's own files under
-`agent-data/prompts` and opens them in the file editor. `AGENTS.md` is rendered
-by task-ui and opens read only; `context.md`, `TOOLS.md` and any file added
-beside them are the workspace's.
+mod_prompts is the prompt files a run of a workspace reads: the context the workspace starts with, the tools it adds and the map of the rest.
 
-## Tables
+The instance page describes the defaults every workspace starts from; the workspace page lists its own files and opens them in the file editor. Every file but a managed AGENTS.md writes back to the workspace's context repository, committed as the reader.
 
-`workspace`, read through the chrome for the workspace's folder.
+## Pages
+
+| Method | Path                              | Answered by                          |
+|--------|-----------------------------------|--------------------------------------|
+| `GET`  | `/settings/prompts`               | [`mod_prompts.php`](mod_prompts.php) |
+| `GET`  | `/w/{workspace}/settings/prompts` | [`mod_prompts.php`](mod_prompts.php) |
+
+## The data model
+
+No page of this module reads a table of its own. The chrome every page draws reads the instance's, which `docs/phpfront.md` lists once.
+
+## Operations
+
+This module owns no data model of its own. It reads the instance's tables through `code/Task`.
+
+---
+
+The tables come from `tables()` on `mod_prompts`. The operations are the classes of `storage/`, which hold every statement this module runs.

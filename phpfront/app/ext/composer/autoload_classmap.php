@@ -10,6 +10,7 @@ return array(
     'Module' => $baseDir . '/code/Module.php',
     'Task\\Access' => $baseDir . '/code/Task/Access.php',
     'Task\\Activity' => $baseDir . '/code/Task/Activity.php',
+    'Task\\AgentColor' => $baseDir . '/code/Task/AgentColor.php',
     'Task\\Artifacts\\Artifacts' => $baseDir . '/modules/artifacts/storage/Artifacts.php',
     'Task\\Buttons' => $baseDir . '/code/Task/Buttons.php',
     'Task\\Chain' => $baseDir . '/code/Task/Chain.php',

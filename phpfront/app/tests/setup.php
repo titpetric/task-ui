@@ -103,6 +103,30 @@ foreach ($runs as $run) {
 	$db->replace("run", $run);
 }
 
+// The users the dashboard panel opens on, and one act of theirs at the start
+// of today, so the panel's day never depends on when the suite runs.
+$db->replace("user", ["id" => "fx-panel-u1", "name" => "fx-panel-ann", "role" => "runner"]);
+$db->replace("run", [
+	"id" => "scope-run-today",
+	"folder" => "fx-scope-a/x",
+	"job" => "build",
+	"dir" => "",
+	"user_name" => "fx-scope-ann",
+	"state" => "ok",
+	"workspace_id" => "scope-ws-a",
+	"started_at" => \DateTime::now()->format("2006-01-02") . " 00:00:45.000 +0000 UTC",
+]);
+$db->replace("run", [
+	"id" => "fx-panel-r1",
+	"folder" => "internal",
+	"job" => "build",
+	"dir" => "",
+	"user_id" => "fx-panel-u1",
+	"user_name" => "fx-panel-ann",
+	"state" => "ok",
+	"started_at" => \DateTime::now()->format("2006-01-02") . " 00:00:30.000 +0000 UTC",
+]);
+
 // Two workspaces and a row of each kind in both, for scope.phpt.
 foreach ([["scope-ws-a", "fx-scope-a"], ["scope-ws-b", "fx-scope-b"]] as $space) {
 	$db->replace("workspace", ["id" => $space[0], "folder" => $space[1], "sort" => 99]);

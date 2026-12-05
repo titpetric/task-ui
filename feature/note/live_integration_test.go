@@ -51,7 +51,7 @@ func liveBoardWith(t *testing.T, claude string) (*note.Board, *note.LiveSessions
 	assert.NoError(t, users.Create(ctx, ops))
 	assert.NoError(t, workspaces.Create(ctx, &model.Workspace{Folder: "infra", Title: "infra"}))
 	root := t.TempDir()
-	home := filepath.Join(root, "infra", "home")
+	home := folder.HomeDir(root, "infra")
 	assert.NoError(t, os.MkdirAll(home, 0o755))
 	infra := &folder.Folder{ID: "infra", Title: "infra", Dir: home}
 	manager := runner.New(runner.Options{Runs: runs, Workspaces: workspaces, Recordings: &recording.Store{Root: t.TempDir()}, Integrations: liveIntegrations{}})
@@ -97,7 +97,7 @@ func TestLiveSessions_Dispatch(t *testing.T) {
 	assert.Len(t, replies[thread.ID], 1)
 	assert.Equal(t, "answered", replies[thread.ID][0].Body)
 
-	sent, err := os.ReadFile(filepath.Join(board.Root, "infra", "home", "input.log"))
+	sent, err := os.ReadFile(filepath.Join(folder.HomeDir(board.Root, "infra"), "input.log"))
 	assert.NoError(t, err)
 	assert.Contains(t, string(sent), `"content":"ops:\nfirst"`)
 
@@ -112,7 +112,7 @@ func TestLiveSessions_Dispatch(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Len(t, replies[thread.ID], 3, "the second question and its answer follow the first")
 
-	sent, err = os.ReadFile(filepath.Join(board.Root, "infra", "home", "input.log"))
+	sent, err = os.ReadFile(filepath.Join(folder.HomeDir(board.Root, "infra"), "input.log"))
 	assert.NoError(t, err)
 	assert.Contains(t, string(sent), `"content":"ops:\nsecond"`)
 
@@ -188,7 +188,7 @@ func TestBoard_Retry(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, "answered", saved.Body)
 
-	sent, err := os.ReadFile(filepath.Join(board.Root, "infra", "home", "input.log"))
+	sent, err := os.ReadFile(filepath.Join(folder.HomeDir(board.Root, "infra"), "input.log"))
 	assert.NoError(t, err)
 	assert.Contains(t, string(sent), `"content":"ops:\nagain"`)
 	live.Stop(root.ID)
@@ -217,7 +217,7 @@ func TestLiveSessions_RecoverRetries(t *testing.T) {
 	assert.NoError(t, board.Recover(ctx))
 	settles(t, events, root.ID)
 
-	sent, err := os.ReadFile(filepath.Join(board.Root, "infra", "home", "input.log"))
+	sent, err := os.ReadFile(filepath.Join(folder.HomeDir(board.Root, "infra"), "input.log"))
 	assert.NoError(t, err)
 	assert.Contains(t, string(sent), `"content":"ops:\nkeep going"`)
 
@@ -288,7 +288,7 @@ func TestLiveSessions_StopKillsStubborn(t *testing.T) {
 
 	thread, err := board.Ask(ctx, ops, "", "infra", "first", note.Spoken{})
 	assert.NoError(t, err)
-	pid := waitPID(t, filepath.Join(board.Root, "infra", "home", "pid"))
+	pid := waitPID(t, filepath.Join(folder.HomeDir(board.Root, "infra"), "pid"))
 	pgid, err := syscall.Getpgid(pid)
 	assert.NoError(t, err)
 	assert.Equal(t, pid, pgid, "the live process leads its own group")
@@ -316,7 +316,7 @@ func TestLiveSessions_Shutdown(t *testing.T) {
 
 	_, err := board.Ask(ctx, ops, "", "infra", "first", note.Spoken{})
 	assert.NoError(t, err)
-	pid := waitPID(t, filepath.Join(board.Root, "infra", "home", "pid"))
+	pid := waitPID(t, filepath.Join(folder.HomeDir(board.Root, "infra"), "pid"))
 	pgid, err := syscall.Getpgid(pid)
 	assert.NoError(t, err)
 	assert.Equal(t, pid, pgid, "the live process leads its own group")
@@ -376,7 +376,7 @@ func TestLiveSessions_RecoverCrashedDoesNotRetry(t *testing.T) {
 
 	assert.NoError(t, board.Recover(ctx))
 	time.Sleep(200 * time.Millisecond)
-	_, err = os.Stat(filepath.Join(board.Root, "infra", "home", "input.log"))
+	_, err = os.Stat(filepath.Join(folder.HomeDir(board.Root, "infra"), "input.log"))
 	assert.True(t, os.IsNotExist(err), "a crashed turn is not asked again")
 
 	got, err := board.Notes.Get(ctx, root.ID)

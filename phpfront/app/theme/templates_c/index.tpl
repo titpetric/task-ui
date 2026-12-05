@@ -535,6 +535,9 @@ Runs it started<?php }?>"><?php echo htmlspecialchars($_v['entry']['children'], 
 /theme/ext/d3.min.js?v=<?php echo htmlspecialchars($_v['data']['assetVersion'], ENT_QUOTES);?>
 " defer></script>
 	<script src="<?php echo htmlspecialchars($_v['data']['assets'], ENT_QUOTES);?>
+/theme/ext/htmx.min.js?v=<?php echo htmlspecialchars($_v['data']['assetVersion'], ENT_QUOTES);?>
+" defer></script>
+	<script src="<?php echo htmlspecialchars($_v['data']['assets'], ENT_QUOTES);?>
 /mdedit/mdedit.global.js?v=<?php echo htmlspecialchars($_v['data']['assetVersion'], ENT_QUOTES);?>
 " defer></script>
 	<script src="<?php echo htmlspecialchars($_v['data']['assets'], ENT_QUOTES);?>

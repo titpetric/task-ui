@@ -77,6 +77,11 @@ class Route {
 		return self::method() === "POST";
 	}
 
+	/** htmx reports whether the request asks for a fragment, which htmx sets on every call. */
+	static function htmx() {
+		return isset($_SERVER["HTTP_HX_REQUEST"]) && $_SERVER["HTTP_HX_REQUEST"] !== "false";
+	}
+
 	/** path is the request path past the prefix, without the query or the slashes at either end. */
 	static function path() {
 		$uri = isset($_SERVER["REQUEST_URI"]) ? $_SERVER["REQUEST_URI"] : "/";

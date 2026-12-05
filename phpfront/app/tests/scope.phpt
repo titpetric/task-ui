@@ -57,4 +57,4 @@ a-flow
 0
 scope-sched-a
 a.txt
-scope-run-a
+scope-run-a,scope-run-today

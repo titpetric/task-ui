@@ -68,6 +68,7 @@ entity "run" {
   + parent_id : text
   + parent_kind : text
   + claude_session : text
+  + workspace_id : text
 }
 
 entity "schedule" {
@@ -87,6 +88,7 @@ entity "schedule" {
   + args : text
   + triage : integer
   + workflow_id : text
+  + workspace_id : text
 }
 
 entity "secret" {
@@ -152,6 +154,7 @@ entity "workflow" {
   + run_as_user_id : text
   + runs_over : text
   + sidebar_hidden : boolean
+  + workspace_id : text
 }
 
 entity "workflow_step" {
@@ -189,11 +192,14 @@ entity "workspace" {
 
 project }o--|| workspace : workspace_id
 run }o--|| user : user_id
+run }o--|| workspace : workspace_id
 schedule }o--|| user : user_id
 schedule }o--|| workflow : workflow_id
+schedule }o--|| workspace : workspace_id
 secret }o--|| workspace : workspace_id
 secret_read }o--|| secret : secret_id
 secret_read }o--|| run : run_id
 workflow }o--|| user : user_id
+workflow }o--|| workspace : workspace_id
 workflow_step }o--|| workflow : workflow_id
 @enduml

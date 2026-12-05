@@ -57,6 +57,7 @@ entity "run" {
   + parent_id : text
   + parent_kind : text
   + claude_session : text
+  + workspace_id : text
 }
 
 entity "thread" {
@@ -136,6 +137,7 @@ entity "workflow_run" {
   + updated_at : timestamp
   + input : text
   + answer : text
+  + workspace_id : text
 }
 
 entity "workflow_run_step" {
@@ -176,6 +178,7 @@ comment }o--|| thread : thread_id
 comment }o--|| user : user_id
 comment }o--|| run : run_id
 run }o--|| user : user_id
+run }o--|| workspace : workspace_id
 thread }o--|| workspace : workspace_id
 thread }o--|| user : user_id
 thread }o--|| run : run_id
@@ -183,6 +186,7 @@ user_auth_token }o--|| user : user_id
 user_setting }o--|| user : user_id
 user_sidebar }o--|| user : user_id
 workflow_run }o--|| user : user_id
+workflow_run }o--|| workspace : workspace_id
 workflow_run_step }o--|| workflow_run : workflow_run_id
 workflow_run_step }o--|| run : run_id
 @enduml

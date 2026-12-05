@@ -92,6 +92,7 @@ entity "run" {
   + parent_id : text
   + parent_kind : text
   + claude_session : text
+  + workspace_id : text
 }
 
 entity "thread" {

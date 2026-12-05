@@ -53,7 +53,7 @@ func askingBoard(t *testing.T) (*note.Board, *storage.RunStorage, *model.User) {
 	assert.NoError(t, users.Create(ctx, ops))
 	assert.NoError(t, workspaces.Create(ctx, &model.Workspace{Folder: "infra", Title: "infra"}))
 	root := t.TempDir()
-	home := filepath.Join(root, "infra", "home")
+	home := folder.HomeDir(root, "infra")
 	assert.NoError(t, os.MkdirAll(home, 0o755))
 	infra := &folder.Folder{ID: "infra", Title: "infra", Dir: home}
 	manager := runner.New(runner.Options{Runs: runs, Workspaces: workspaces, Recordings: &recording.Store{Root: t.TempDir()}})
@@ -230,7 +230,7 @@ func resumingBoard(t *testing.T) (*note.Board, *storage.RunStorage, *storage.Not
 	assert.NoError(t, workspaces.Create(ctx, &model.Workspace{Folder: "infra", Title: "infra"}))
 
 	root, claudeDir := t.TempDir(), t.TempDir()
-	home := filepath.Join(root, "infra", "home")
+	home := folder.HomeDir(root, "infra")
 	assert.NoError(t, os.MkdirAll(home, 0o755))
 	seen := filepath.Join(t.TempDir(), "env")
 	manager := runner.New(runner.Options{Runs: runs, Workspaces: workspaces, Recordings: &recording.Store{Root: t.TempDir()}, ClaudeDir: claudeDir})

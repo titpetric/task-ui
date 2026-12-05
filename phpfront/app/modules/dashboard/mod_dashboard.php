@@ -2,23 +2,29 @@
 
 // @route GET /
 // @route GET /w/{workspace}
+// @route GET /w/{workspace}/dashboard
+// @route GET /w/{workspace}/dashboard/user/{id}
 
 require "ext/autoload.php";
 
-// mod_dashboard is the page the instance opens on: the latest work of every
-// workspace, and the same work by the user who ran it.
+// mod_dashboard is the page a workspace opens on: one row per agent, the acts
+// of a day, and the last fourteen days as the date navigation.
 //
-// The two tabs read the run table: a section lists the runs of the last seven
-// days the reader may see, and the badge beside its heading counts them.
+// The instance page at / lists the workspaces and their latest work. A
+// workspace page reads only that workspace's runs, and answers a fragment for
+// every region htmx swaps: the dashboard, and the panel of one user.
 class mod_dashboard implements Module {
-	/** SIZE is how many runs a workspace or a user lists. */
+	/** SIZE is how many runs a section of the instance page lists. */
 	const SIZE = 8;
 
 	/** SCAN is how many runs a section reads before the reader's own are dropped. */
 	const SCAN = 40;
 
-	/** TABS are the two views of the page. */
-	const TABS = ["workspaces", "users"];
+	/** DAYS is how many days the chart and the day navigation cover. */
+	const DAYS = 14;
+
+	/** ACTS is how many acts a user's panel lists. */
+	const ACTS = 100;
 
 	function name() {
 		return "dashboard";
@@ -47,11 +53,8 @@ class mod_dashboard implements Module {
 			return;
 		}
 
-		// The dashboard is the page of its workspace, so its sidebar marks the
-		// workspace's own row as the one being read, as /f/<workspace> does.
-		$chrome->at($folder);
-
-		$processes = $this->processes($chrome);
+		$folder = (string)$folder;
+		$processes = $this->processes($chrome, $folder);
 
 		if (Task\Route::input("processes") === "1") {
 			header("Content-Type: text/html; charset=utf-8");
@@ -60,44 +63,134 @@ class mod_dashboard implements Module {
 			return;
 		}
 
-		$head = new Task\Head("Dashboard");
-		$head->icon("grid");
+		if ($folder === "") {
+			$this->instance($chrome, $view, $processes);
 
-		$tab = Task\Route::input("view");
-		$tab = in_array($tab, self::TABS, true) ? $tab : self::TABS[0];
-		$named = $chrome->workspaces();
-		$totals = $this->totals($this->read($chrome), $named);
-		$data = [
-			"head" => $head->data(),
-			"note" => Task\Findings::note($chrome->folders(), $named),
-			"tab" => $tab,
-			"tabs" => $this->tabs($tab),
-			"workspaces" => [],
-			"users" => [],
-			"processes" => $processes,
-		];
-
-		if ($tab === "users") {
-			$data["users"] = $this->people($chrome, $totals["users"]);
-		} else {
-			$data["workspaces"] = $this->spaces($chrome, $totals["spaces"]);
+			return;
 		}
 
-		$view->page($data);
+		$chrome->at($folder);
+		$this->workspace($chrome, $view, $folder, $processes);
+	}
+
+	/** instance is the index: the workspaces and the latest work of each. */
+	function instance($chrome, $view, $processes) {
+		$head = new Task\Head("Dashboard");
+		$head->icon("grid");
+		$named = $chrome->workspaces();
+		$totals = $this->totals($this->read($chrome), $named);
+		$view->page([
+			"head" => $head->data(),
+			"note" => Task\Findings::note($chrome->folders(), $named),
+			"processes" => $processes,
+			"workspaces" => $this->spaces($chrome, $totals["spaces"]),
+			"dashboard" => null,
+		]);
+	}
+
+	/** workspace is the dashboard of one workspace: the chart, the agents and the day's acts. */
+	function workspace($chrome, $view, $folder, $processes) {
+		$named = $chrome->workspaces();
+		$nav = new Task\WorkspaceNav($chrome->db, $chrome->user);
+		$stats = new Task\Dashboard\Stats($chrome->db, $nav->id($folder));
+		$calendar = $stats->calendar(self::DAYS);
+		$today = count($calendar) === 0 ? "" : $calendar[count($calendar) - 1];
+		$day = self::pick(Task\Route::input("day"), $calendar, $today);
+		$mode = Task\Route::input("view") === "excel" ? "excel" : "table";
+		$rows = $this->readDays($stats, $chrome);
+		$week = $stats->shift($today, -6);
+		$agents = $this->agents($chrome, $rows, $day, $week, $processes, $stats);
+		$days = $this->chart($calendar, $rows, $day, $mode, $folder);
+		$asked = $this->askedUser($chrome);
+		$data = [
+			"folder" => $folder,
+			"day" => $day,
+			"view" => $mode,
+			"status" => $this->status($day, $agents),
+			"days" => $days,
+			"rail" => $this->rail($agents, $day, $mode, $folder, $asked),
+			"table" => $this->table($agents, $days, $rows, $mode, $folder, $day),
+			"panel" => $this->panel($chrome, $asked, $day, $mode, $folder, $named, $agents, $stats),
+		];
+
+		if ($asked !== "" && $data["panel"]["missing"]) {
+			$view->missing("No such user.");
+
+			return;
+		}
+
+		if ($asked !== "") {
+			if (Task\Route::htmx()) {
+				header("Content-Type: text/html; charset=utf-8");
+				echo $view->partial("dashboard_user.tpl", ["data_panel" => $data["panel"]]);
+
+				return;
+			}
+		} elseif (Task\Route::htmx()) {
+			header("Content-Type: text/html; charset=utf-8");
+			echo $view->partial("dashboard.tpl", $data);
+
+			return;
+		}
+
+		$head = new Task\Head("Dashboard", "One row per agent, the acts of a day, and the last fourteen days.");
+		$view->page([
+			"head" => $head->data(),
+			"processes" => $processes,
+			"dashboard" => $data,
+		]);
+	}
+
+	/** askedUser is the user the panel is open on, "" for none. */
+	function askedUser($chrome) {
+		$id = (string)Task\Route::param("id", "");
+
+		if ($id === "") {
+			$id = Task\Route::input("user");
+		}
+
+		if ($id === "" || $chrome->users->get($id) === null) {
+			return "";
+		}
+
+		return $id;
+	}
+
+	/** pick is the day the page reads, today for a day outside the chart's window. */
+	static function pick($asked, $calendar, $today) {
+		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $asked) === 1 && in_array($asked, $calendar, true)) {
+			return $asked;
+		}
+
+		return $today;
+	}
+
+	/** readDays is the day rows of the run table the reader may see. */
+	function readDays($stats, $chrome) {
+		$seen = new Task\Seen($chrome);
+
+		return $seen->rows($stats->daily(self::DAYS));
 	}
 
 	/**
 	 * processes is the live Claude sessions the reader may see: their own, or
 	 * every one for an admin, each with the PID and memory its group holds.
+	 *
+	 * A folder filters them to one workspace, "" for every workspace.
 	 */
-	function processes($chrome) {
+	function processes($chrome, $folder = "") {
 		$reader = $chrome->user;
 		$admin = $reader !== null && Task\User::admin($reader);
 		$id = $reader === null ? "" : $reader->getID();
+		$named = $chrome->workspaces();
 		$out = [];
 
 		foreach (Task\Host::processes() as $row) {
 			if (!$admin && Task\Row::text($row, "user_id") !== $id) {
+				continue;
+			}
+
+			if ($folder !== "" && Task\Workspace::split($named, Task\Row::text($row, "folder"))[0] !== $folder) {
 				continue;
 			}
 
@@ -116,24 +209,6 @@ class mod_dashboard implements Module {
 		}
 
 		return ["rows" => $out, "count" => count($out)];
-	}
-
-	/** tabs is the two views, the one being read marked. */
-	function tabs($tab) {
-		return [
-			[
-				"label" => "Workspaces",
-				"icon" => "folder",
-				"href" => Task\Route::href("/"),
-				"active" => $tab === "workspaces",
-			],
-			[
-				"label" => "Users",
-				"icon" => "users",
-				"href" => Task\Route::href("/?view=users"),
-				"active" => $tab === "users",
-			],
-		];
 	}
 
 	/**
@@ -230,20 +305,17 @@ class mod_dashboard implements Module {
 		$titles = $store->titles();
 		$out = [];
 
-		// The default workspace has no row on every instance, and its projects are still its own.
-		$order = array_values(array_unique(array_merge([Task\Route::INTERNAL], $store->names())));
-
-		foreach ($order as $space) {
+		foreach ($named as $space) {
 			$folders = $this->folders($chrome, $space, $named);
 
-			if ($space !== Task\Route::INTERNAL && count($folders) === 0 && !isset($sums[$space])) {
+			if (count($folders) === 0 && !isset($sums[$space])) {
 				continue;
 			}
 
 			$out[] = [
 				"id" => $space,
-				"title" => $space === Task\Route::INTERNAL ? Task\Setup::INSTANCE : (isset($titles[$space]) && $titles[$space] !== "" ? $titles[$space] : Task\Route::crumbName($space)),
-				"icon" => $space === Task\Route::INTERNAL ? "terminal" : "folder",
+				"title" => isset($titles[$space]) && $titles[$space] !== "" ? $titles[$space] : Task\Route::crumbName($space),
+				"icon" => "folder",
 				"href" => Task\Route::href(Task\Route::folderHref($space, $named)),
 				"stats" => self::badge($sums[$space] ?? null),
 				"runs" => $this->worklist($chrome, $folders, $named, $space),
@@ -290,35 +362,397 @@ class mod_dashboard implements Module {
 		return $this->workrows($chrome, $found, $named, $space);
 	}
 
-	/** people is one section per user, the latest runs they started that the reader may see. */
-	function people($chrome, $sums) {
-		$named = $chrome->workspaces();
-		$runs = new Task\Runs\Runs($chrome->db);
-		$seen = new Task\Seen($chrome);
-		$out = [];
+	/**
+	 * agents is one row per user who ran or is running in the window: the acts
+	 * of the chosen day, the week, the palette colour and the last start.
+	 */
+	function agents($chrome, $rows, $day, $week, $processes, $stats) {
+		$who = $chrome->who();
+		$people = [];
+		$live = [];
 
-		foreach ($chrome->users->all() as $user) {
-			$name = $user->getName();
-			$found = $seen->of($runs->find(["user" => $name, "limit" => self::SCAN]));
-			$out[] = [
-				"name" => $name,
-				"who" => $chrome->who()->of($name),
-				"stats" => self::badge($sums[$name] ?? null),
-				"runs" => $this->workrows($chrome, $found, $named, ""),
-			];
+		foreach ($processes["rows"] as $proc) {
+			if ($proc["state"] === "working" && $proc["user"] !== "") {
+				$live[$proc["user"]] = ($live[$proc["user"]] ?? 0) + 1;
+			}
 		}
+
+		foreach ($rows as $row) {
+			$name = (string)Task\Row::text($row, "user_name");
+
+			if ($name === "") {
+				continue;
+			}
+
+			if (!isset($people[$name])) {
+				$people[$name] = $this->agent($chrome, $name, (string)Task\Row::text($row, "user_id"), $who);
+			}
+
+			$runs = (int)Task\Row::number($row, "runs");
+			$bad = (int)Task\Row::number($row, "failed");
+			$on = (string)Task\Row::text($row, "day");
+			$seen = (string)Task\Row::text($row, "last_seen");
+
+			if ($on === $day) {
+				$people[$name]["day_runs"] += $runs;
+				$people[$name]["day_failed"] += $bad;
+			}
+
+			if ($on >= $week) {
+				$people[$name]["week_runs"] += $runs;
+				$people[$name]["week_failed"] += $bad;
+			}
+
+			if ($seen > $people[$name]["last_seen"]) {
+				$people[$name]["last_seen"] = $seen;
+			}
+		}
+
+		foreach ($live as $name => $count) {
+			if (!isset($people[$name])) {
+				$people[$name] = $this->agent($chrome, $name, "", $who);
+			}
+
+			$people[$name]["running"] = $count;
+		}
+
+		$artifacts = $stats->artifacts();
+
+		foreach ($people as $name => $agent) {
+			$people[$name]["artifacts"] = $artifacts[$name] ?? 0;
+			$people[$name]["last_ago"] = $agent["last_seen"] === "" ? "-" : Task\Clock::ago($agent["last_seen"]);
+			$people[$name]["last_stamp"] = $agent["last_seen"] === "" ? "" : Task\Clock::read($agent["last_seen"]);
+			$people[$name]["success"] = $agent["week_runs"] === 0 ? "-" : (string)round(100 * ($agent["week_runs"] - $agent["week_failed"]) / $agent["week_runs"]) . "%";
+		}
+
+		$out = array_values($people);
+		usort($out, function($one, $other) {
+			if ($one["day_runs"] !== $other["day_runs"]) {
+				return $other["day_runs"] <=> $one["day_runs"];
+			}
+
+			if ($one["week_runs"] !== $other["week_runs"]) {
+				return $other["week_runs"] <=> $one["week_runs"];
+			}
+
+			return strcasecmp($one["name"], $other["name"]);
+		});
 
 		return $out;
 	}
 
-	/** workrows is the newest SIZE runs of a list as the table reads them. */
-	function workrows($chrome, $found, $named, $space) {
+	/** agent is one user's row before the window is counted. */
+	function agent($chrome, $name, $id, $who) {
+		if ($id === "") {
+			$user = $chrome->users->byName($name);
+			$id = $user === null ? "" : $user->getId();
+		}
+
+		return [
+			"id" => $id,
+			"name" => $name,
+			"color" => Task\AgentColor::of($name),
+			"who" => $who->of($name),
+			"day_runs" => 0,
+			"day_failed" => 0,
+			"week_runs" => 0,
+			"week_failed" => 0,
+			"running" => 0,
+			"artifacts" => 0,
+			"success" => "-",
+			"last_seen" => "",
+			"last_ago" => "-",
+			"last_stamp" => "",
+		];
+	}
+
+	/**
+	 * chart is the fourteen days as bars: the chosen day marked, each bar a
+	 * link to the day it counts, and the sums over the window.
+	 */
+	function chart($calendar, $rows, $day, $mode, $folder) {
+		$sums = [];
+
+		foreach ($rows as $row) {
+			$on = (string)Task\Row::text($row, "day");
+			$sums[$on]["runs"] = ($sums[$on]["runs"] ?? 0) + (int)Task\Row::number($row, "runs");
+			$sums[$on]["failed"] = ($sums[$on]["failed"] ?? 0) + (int)Task\Row::number($row, "failed");
+		}
+
+		$max = 0;
+		$total = 0;
+		$failed = 0;
+
+		foreach ($sums as $on => $sum) {
+			$max = max($max, $sum["runs"]);
+			$total += $sum["runs"];
+			$failed += $sum["failed"];
+		}
+
+		$bars = [];
+		$last = count($calendar);
+
+		foreach ($calendar as $index => $on) {
+			$runs = $sums[$on]["runs"] ?? 0;
+			$bad = $sums[$on]["failed"] ?? 0;
+			$height = $max === 0 || $runs === 0 ? 1 : max(3, (int)round($runs / $max * 30));
+			$query = "day=" . $on . ($mode === "excel" ? "&view=excel" : "");
+			$stamp = Task\Clock::format($on . " 00:00:00", "j M");
+			$level = $runs === 0 ? 0 : min(4, 1 + (int)floor(3 * $runs / $max));
+			$active = $on === $day;
+			$today = $index === $last - 1;
+
+			$bars[] = [
+				"day" => $on,
+				"x" => $index * 10 + 1,
+				"y" => 34 - $height,
+				"height" => $height,
+				"label" => Task\Clock::format($on . " 00:00:00", "D"),
+				"stamp" => $stamp,
+				"runs" => $runs,
+				"failed" => $bad,
+				"level" => $level,
+				"active" => $active,
+				"today" => $today,
+				"class" => "day hit-" . $level . ($bad > 0 ? " bad" : "") . ($active ? " active" : "") . ($today ? " today" : ""),
+				"title" => sprintf("%s: %d acts, %d failed", $stamp, $runs, $bad),
+				"href" => Task\Route::href("/w/" . $folder . "/dashboard?" . $query),
+				"hx" => Task\Route::href("/w/" . $folder . "/dashboard?" . $query),
+				"focus" => "day-" . $on,
+			];
+		}
+
+		return [
+			"bars" => $bars,
+			"total" => $total,
+			"failed" => $failed,
+			"label" => $day === "" ? "" : Task\Clock::format($day . " 00:00:00", "D j M"),
+			"folder" => $folder,
+		];
+	}
+
+	/** rail is the agents as chips under the chart, one act count each. */
+	function rail($agents, $day, $mode, $folder, $selected) {
+		$out = [];
+
+		foreach ($agents as $agent) {
+			$query = "day=" . $day . ($mode === "excel" ? "&view=excel" : "");
+			$out[] = [
+				"id" => $agent["id"],
+				"name" => $agent["name"],
+				"who" => $agent["who"],
+				"color" => $agent["color"],
+				"count" => $agent["day_runs"],
+				"running" => $agent["running"],
+				"selected" => $agent["id"] !== "" && $agent["id"] === $selected,
+				"class" => "dash-chip" . ($agent["id"] !== "" && $agent["id"] === $selected ? " active" : ""),
+				"href" => Task\Route::href("/w/" . $folder . "/dashboard?" . $query . ($agent["id"] === "" ? "" : "&user=" . rawurlencode($agent["id"]))),
+				"hx" => $agent["id"] === "" ? "" : Task\Route::href("/w/" . $folder . "/dashboard/user/" . rawurlencode($agent["id"]) . "?" . $query),
+				"focus" => "user-" . $agent["id"],
+			];
+		}
+
+		return ["rows" => $out, "empty" => count($out) === 0];
+	}
+
+	/** table is the region under the chart: the agent table or the Excel matrix. */
+	function table($agents, $days, $rows, $mode, $folder, $day) {
+		$plain = "day=" . $day;
+		$excel = $plain . "&view=excel";
+
+		return [
+			"mode" => $mode,
+			"day" => $days["label"],
+			"folder" => $folder,
+			"plain_class" => "dash-view" . ($mode === "excel" ? "" : " active"),
+			"excel_class" => "dash-view" . ($mode === "excel" ? " active" : ""),
+			"plain_href" => Task\Route::href("/w/" . $folder . "/dashboard?" . $plain),
+			"plain_hx" => Task\Route::href("/w/" . $folder . "/dashboard?" . $plain),
+			"excel_href" => Task\Route::href("/w/" . $folder . "/dashboard?" . $excel),
+			"excel_hx" => Task\Route::href("/w/" . $folder . "/dashboard?" . $excel),
+			"rows" => $mode === "excel" ? [] : $agents,
+			"excel" => $mode === "excel" ? $this->excel($agents, $days, $rows, $folder) : [],
+			"empty" => count($agents) === 0,
+		];
+	}
+
+	/** excel is every agent by every day of the chart, the acts and the failures of each cell. */
+	function excel($agents, $days, $rows, $folder) {
+		$cells = [];
+		$max = 1;
+		$known = [];
+
+		foreach ($days["bars"] as $bar) {
+			$known[$bar["day"]] = true;
+		}
+
+		foreach ($rows as $row) {
+			$name = (string)Task\Row::text($row, "user_name");
+			$on = (string)Task\Row::text($row, "day");
+
+			if ($name === "" || $on === "" || !isset($known[$on])) {
+				continue;
+			}
+
+			$cells[$name][$on]["runs"] = ($cells[$name][$on]["runs"] ?? 0) + (int)Task\Row::number($row, "runs");
+			$cells[$name][$on]["failed"] = ($cells[$name][$on]["failed"] ?? 0) + (int)Task\Row::number($row, "failed");
+			$max = max($max, $cells[$name][$on]["runs"]);
+		}
+
+		$out = [];
+		$totals = [];
+
+		foreach ($agents as $agent) {
+			$line = [];
+			$sum = 0;
+			$bad = 0;
+
+			foreach ($days["bars"] as $index => $bar) {
+				$cell = $cells[$agent["name"]][$bar["day"]] ?? ["runs" => 0, "failed" => 0];
+				$cell["level"] = $cell["runs"] === 0 ? 0 : min(4, 1 + (int)floor(3 * $cell["runs"] / $max));
+				$cell["title"] = sprintf("%s: %d acts, %d failed", $bar["stamp"], $cell["runs"], $cell["failed"]);
+				$cell["day"] = $bar["day"];
+				$line[] = $cell;
+				$totals[$index] = ($totals[$index] ?? 0) + $cell["runs"];
+				$sum += $cell["runs"];
+				$bad += $cell["failed"];
+			}
+
+			$out[] = [
+				"name" => $agent["name"],
+				"href" => $agent["who"]["href"],
+				"color" => $agent["color"],
+				"cells" => $line,
+				"total" => $sum,
+				"failed" => $bad,
+			];
+		}
+
+		$sums = [];
+
+		foreach ($totals as $index => $count) {
+			$sums[] = ["count" => $count, "day" => $days["bars"][$index]["day"]];
+		}
+
+		return [
+			"days" => $days["bars"],
+			"rows" => $out,
+			"totals" => $sums,
+			"folder" => $folder,
+		];
+	}
+
+	/** panel is the acts of one user on the chosen day, or the hint a closed panel draws. */
+	function panel($chrome, $id, $day, $mode, $folder, $named, $agents, $stats) {
+		$query = "day=" . $day . ($mode === "excel" ? "&view=excel" : "");
+		$closed = [
+			"empty" => true,
+			"missing" => false,
+			"class" => "dash-panel empty",
+			"hint" => "Pick an agent to see the day's acts.",
+			"close_href" => "",
+			"close_hx" => "",
+		];
+
+		if ($id === "") {
+			return $closed;
+		}
+
+		$user = $chrome->users->get($id);
+
+		if ($user === null) {
+			return [
+				"empty" => true,
+				"missing" => true,
+				"class" => "dash-panel empty",
+				"hint" => "No such user.",
+				"close_href" => "",
+				"close_hx" => "",
+			];
+		}
+
+		$name = $user->getName();
+		$agent = null;
+
+		foreach ($agents as $row) {
+			if ($row["name"] === $name) {
+				$agent = $row;
+
+				break;
+			}
+		}
+
+		if ($agent === null) {
+			$agent = $this->agent($chrome, $name, $id, $chrome->who());
+		}
+
+		$runs = new Task\Runs\Runs($chrome->db, $stats->workspace);
+		$seen = new Task\Seen($chrome);
+		$found = $seen->of($runs->find([
+			"user" => $name,
+			"from" => $day . " 00:00:00",
+			"to" => $stats->shift($day, 1) . " 00:00:00",
+			"limit" => self::ACTS,
+		]));
+		$acts = [];
+
+		foreach ($this->workrows($chrome, $found, $named, "", self::ACTS) as $row) {
+			$acts[] = [
+				"id" => $row["id"],
+				"time" => substr(Task\Clock::read($row["started"]), 11, 5),
+				"task" => $row["task"],
+				"icon" => $row["icon"],
+				"href" => $row["href"],
+				"state" => $row["state"],
+				"took" => $row["took"],
+				"place" => $row["place"],
+			];
+		}
+
+		return [
+			"empty" => false,
+			"missing" => false,
+			"class" => "dash-panel",
+			"name" => $name,
+			"id" => $id,
+			"color" => $agent["color"],
+			"who" => $agent["who"],
+			"day" => $day,
+			"day_label" => Task\Clock::format($day . " 00:00:00", "D j M"),
+			"runs" => $agent["day_runs"],
+			"failed" => $agent["day_failed"],
+			"week" => $agent["week_runs"],
+			"success" => $agent["success"],
+			"last" => $agent["last_ago"],
+			"acts" => $acts,
+			"close_href" => Task\Route::href("/w/" . $folder . "/dashboard?" . $query),
+			"close_hx" => Task\Route::href("/w/" . $folder . "/dashboard?" . $query . "&panel=0"),
+		];
+	}
+
+	/** status is the sentence the swap announces to a screen reader. */
+	function status($day, $agents) {
+		$acts = 0;
+		$failed = 0;
+
+		foreach ($agents as $agent) {
+			$acts += $agent["day_runs"];
+			$failed += $agent["day_failed"];
+		}
+
+		$label = $day === "" ? "This day" : Task\Clock::format($day . " 00:00:00", "D j M");
+
+		return sprintf("%s: %d acts by %d agents, %d failed.", $label, $acts, count($agents), $failed);
+	}
+
+	/** workrows is the newest runs of a list as the table reads them. */
+	function workrows($chrome, $found, $named, $space, $limit = self::SIZE) {
 		$threads = new Task\Threads\Notes($chrome->db);
 		$threadsOK = $chrome->allowed("prompt/view") || $chrome->allowed("note/view");
 		$who = $chrome->who();
 		$out = [];
 
-		foreach (array_slice($found, 0, self::SIZE) as $run) {
+		foreach (array_slice($found, 0, $limit) as $run) {
 			$out[] = $this->work($run, $who, $threads, $threadsOK, $named, $space);
 		}
 
@@ -349,6 +783,7 @@ class mod_dashboard implements Module {
 			"place_href" => $place === "" ? "" : Task\Route::href(Task\Run::runFolderHref($run, $named)),
 			"who" => $who->ofRun($run),
 			"ago" => Task\Clock::ago($run->getStartedAt()),
+			"started" => $run->getStartedAt(),
 			"stamp" => Task\Clock::read($run->getStartedAt()),
 			"took" => Task\Run::duration(Task\Run::elapsed($run)),
 		];

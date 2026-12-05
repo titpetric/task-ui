@@ -77,6 +77,7 @@ entity "run" {
   + parent_id : text
   + parent_kind : text
   + claude_session : text
+  + workspace_id : text
 }
 
 entity "run_summary" {
@@ -103,6 +104,7 @@ entity "schedule" {
   + args : text
   + triage : integer
   + workflow_id : text
+  + workspace_id : text
 }
 
 entity "thread" {
@@ -168,8 +170,10 @@ comment }o--|| thread : thread_id
 comment }o--|| user : user_id
 comment }o--|| run : run_id
 run }o--|| user : user_id
+run }o--|| workspace : workspace_id
 run_summary }o--|| run : run_id
 schedule }o--|| user : user_id
+schedule }o--|| workspace : workspace_id
 thread }o--|| workspace : workspace_id
 thread }o--|| user : user_id
 thread }o--|| run : run_id

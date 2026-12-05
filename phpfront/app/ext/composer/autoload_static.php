@@ -33,6 +33,7 @@ class ComposerStaticInit39923e1d69df8bede3d4f74d4bb35bda
         'Module' => __DIR__ . '/../..' . '/code/Module.php',
         'Task\\Access' => __DIR__ . '/../..' . '/code/Task/Access.php',
         'Task\\Activity' => __DIR__ . '/../..' . '/code/Task/Activity.php',
+        'Task\\AgentColor' => __DIR__ . '/../..' . '/code/Task/AgentColor.php',
         'Task\\Artifacts\\Artifacts' => __DIR__ . '/../..' . '/modules/artifacts/storage/Artifacts.php',
         'Task\\Buttons' => __DIR__ . '/../..' . '/code/Task/Buttons.php',
         'Task\\Chain' => __DIR__ . '/../..' . '/code/Task/Chain.php',

@@ -17,6 +17,7 @@ entity "artifact" {
   + created_at : timestamp
   + commit_id : text
   + user_name : text
+  + workspace_id : text
 }
 
 entity "comment" {
@@ -62,6 +63,7 @@ entity "run" {
   + parent_id : text
   + parent_kind : text
   + claude_session : text
+  + workspace_id : text
 }
 
 entity "run_summary" {
@@ -131,10 +133,12 @@ entity "workspace" {
 }
 
 artifact }o--|| run : run_id
+artifact }o--|| workspace : workspace_id
 comment }o--|| thread : thread_id
 comment }o--|| user : user_id
 comment }o--|| run : run_id
 run }o--|| user : user_id
+run }o--|| workspace : workspace_id
 run_summary }o--|| run : run_id
 thread }o--|| workspace : workspace_id
 thread }o--|| user : user_id

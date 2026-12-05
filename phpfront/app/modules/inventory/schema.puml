@@ -58,6 +58,7 @@ entity "run" {
   + parent_id : text
   + parent_kind : text
   + claude_session : text
+  + workspace_id : text
 }
 
 entity "thread" {
@@ -115,6 +116,7 @@ comment }o--|| thread : thread_id
 comment }o--|| user : user_id
 comment }o--|| run : run_id
 run }o--|| user : user_id
+run }o--|| workspace : workspace_id
 thread }o--|| workspace : workspace_id
 thread }o--|| user : user_id
 thread }o--|| run : run_id
