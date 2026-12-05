@@ -205,6 +205,7 @@ class mod_workspace_settings implements Module {
 		$menu->item("folder-open", "Open", ["href" => Task\Route::href($href)]);
 		$menu->item("file", "Prompts", ["href" => Task\Route::href("/w/" . $folder . "/settings/prompts")]);
 		$menu->item("note", "Wiki", ["href" => Task\Route::href("/w/" . $folder . "/wiki")]);
+		$menu->item("magnifier", "Ask", ["href" => Task\Route::href("/w/" . $folder . "/ask")]);
 		$menu->when($deletes && $found > 0, "secret", Task\Workspace::blocked($found), ["href" => $secrets]);
 		$menu->whenDanger($deletes && $found === 0, "trash", "Delete", [
 			"data-delete" => "/api/workspaces/" . $folder,

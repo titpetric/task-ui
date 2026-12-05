@@ -54,6 +54,9 @@ type Host interface {
 	// too large to read. The folders sit outside the directory the PHP may open.
 	Read(ctx context.Context, folder, rel string) string
 
+	// Ask returns the chunks of a workspace's ask index that support a question, best first.
+	Ask(ctx context.Context, workspace, query string, limit int) []AskHit
+
 	// Commit is the time of the last commit in a directory, in the shape a
 	// timestamp column holds, in UTC, and empty for a directory in no
 	// checkout or one whose checkout has no commit. The shape is the one

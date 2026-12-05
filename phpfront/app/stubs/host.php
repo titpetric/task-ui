@@ -59,6 +59,7 @@ class Host {
 	public static $groups = [];
 	public static $listings = [];
 	public static $reads = [];
+	public static $asks = [];
 	public static $rootTrees = [];
 	public static $modTimes = [];
 	public static $statuses = [];
@@ -590,6 +591,17 @@ class Host {
 		$key = $folder . "|" . $rel;
 
 		return isset(self::$reads[$key]) ? self::$reads[$key] : "";
+	}
+
+	/**
+	 * The chunks of a workspace's ask index that match a question, best first,
+	 * each with path, line, text, ingested_at and score. A fixture writes the
+	 * answer by workspace, question and limit.
+	 */
+	static function ask($workspace, $query, $limit) {
+		$key = $workspace . "|" . $query . "|" . $limit;
+
+		return isset(self::$asks[$key]) ? self::$asks[$key] : [];
 	}
 
 	/**

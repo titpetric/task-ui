@@ -28,6 +28,8 @@ type host struct {
 
 func (h *host) Whoami(context.Context) string { return "ops" }
 
+func (h *host) Ask(context.Context, string, string, int) []phpfront.AskHit { return nil }
+
 // Every host call answers across the boundary, and a Go struct arrives as a
 // map keyed by its json tags.
 func TestBind(t *testing.T) {

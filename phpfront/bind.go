@@ -182,6 +182,14 @@ func Bind(rt *runner.Runtime, opts Options, static *assets.Tree) {
 		return opts.Host.Commit(ctx, dir), nil
 	})
 
+	// A workspace's ask index: the chunks whose words match the question, with the file and line behind each.
+	rt.RegisterFunc(HostClass+"::ask", func(ctx context.Context, workspace, query string, limit int) (*model.Array, error) {
+		if opts.Host == nil {
+			return askHits(nil), nil
+		}
+		return askHits(opts.Host.Ask(ctx, workspace, query, limit)), nil
+	})
+
 	// The runner's memory, where a run lives until it ends.
 	rt.RegisterFunc(HostClass+"::running", func(ctx context.Context) (*model.Array, error) {
 		if opts.Host == nil {

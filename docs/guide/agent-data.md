@@ -77,7 +77,7 @@ task-ui ask index            # from the directory holding the project's tree/ an
 task-ui ask "where are artifacts stored"
 ```
 
-The database is chosen the same way for both commands: the project's `agent-data/index/ask.db` when the working directory is inside its checkout, else the workspace's. `-db` names another. A Go checkout enables the `gopls` MCP server for the run when it holds `go.mod` and the PATH has `gopls`, so structural questions are answered at the definition and reference.
+The database is chosen the same way for both commands: the project's `agent-data/index/ask.db` when the working directory is inside its checkout, else the workspace's. `-db` names another. The page at `/w/<workspace>/ask` asks the workspace's index and renders the same rows: the path, the line and the ingest time behind each chunk. A Go checkout enables the `gopls` MCP server for the run when it holds `go.mod` and the PATH has `gopls`, so structural questions are answered at the definition and reference.
 
 ## State and logs
 
