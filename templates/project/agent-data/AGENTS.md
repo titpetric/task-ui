@@ -20,4 +20,4 @@ Rules:
 - Write to `state/` before a step and after it.
 - A learning specific to this checkout stays here; a rule that worked in two
   projects goes to the workspace.
-- Command output goes to `logs/`; a failed command contributes its last lines.
+- Run a command as `task-ui step -- <command>`: its output goes to `logs/`, and only a non-zero exit brings the last lines back.

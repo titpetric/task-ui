@@ -22,5 +22,5 @@ Rules:
 - Never edit an AGENTS.md file. They are rendered by task-ui and replaced.
 - A learning that applies to two or more projects belongs to the workspace.
 - Write to `state/` before starting a step and after finishing one.
-- Command output goes to `logs/`, not to a message, unless the exit code is not 0.
+- Run a command as `task-ui step -- <command>`: its output goes to `logs/`, and only a non-zero exit brings the last lines back.
 - The code says what it does. Do not restate it in a memory or a wiki page.

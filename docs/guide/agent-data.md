@@ -83,7 +83,7 @@ The database is chosen the same way for both commands: the project's `agent-data
 
 Long work is a relay. Before a step, write the session to `state/session/<session>.json`: objective, plan, current step, files touched and questions left. After the step, write it again. A restarted session reads that record and the last log.
 
-Every command writes its output to `logs/<run>/<step>.log`. An exit code of 0 puts the command, the code and the log path into the context and nothing else; a non-zero code adds the last lines of the log. Observations already acted on are not knowledge. Only outcomes, decisions and specs are.
+Every command runs through `task-ui step -- <command>`, which writes its output to `logs/<run>/<step>.log` and its command, exit code, log path and stamps to `state/session/<run>.json`. An exit code of 0 prints the command, the code and the log path; a non-zero code adds the last 40 lines of the log. The run is `$TASK_UI_RUN_ID`, else `session`; `-run` and `-name` override both. Observations already acted on are not knowledge. Only outcomes, decisions and specs are.
 
 ## Wiki
 
