@@ -118,7 +118,7 @@ class Artifacts {
 			) WHERE version = 1
 		) ORDER BY path";
 
-		return self::rows($this->db->get_all($sql, $args));
+		return self::rows(\Task\DB::all($this->db, $sql, $args));
 	}
 
 	/** rows turns what the database answered into artifacts. */

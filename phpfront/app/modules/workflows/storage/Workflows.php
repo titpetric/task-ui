@@ -36,7 +36,7 @@ class Workflows {
 	function all() {
 		list($where, $args) = $this->scope("WHERE");
 
-		return \Task\Model\Workflow::rows($this->db->get_all("SELECT * FROM workflow" . $where . " ORDER BY name COLLATE NOCASE, id", $args));
+		return \Task\Model\Workflow::rows(\Task\DB::all($this->db, "SELECT * FROM workflow" . $where . " ORDER BY name COLLATE NOCASE, id", $args));
 	}
 
 	/** get is one workflow of the workspace by ID, or null. */
@@ -100,7 +100,7 @@ class Workflows {
 		list($where, $args) = $this->scope("WHERE");
 		$out = [];
 
-		foreach (\Task\Model\WorkflowStep::rows($this->db->get_all("SELECT s.* FROM workflow_step s JOIN workflow w ON w.id = s.workflow_id" . str_replace("workspace_id", "w.workspace_id", $where) . " ORDER BY s.workflow_id, s.position", $args)) as $step) {
+		foreach (\Task\Model\WorkflowStep::rows(\Task\DB::all($this->db, "SELECT s.* FROM workflow_step s JOIN workflow w ON w.id = s.workflow_id" . str_replace("workspace_id", "w.workspace_id", $where) . " ORDER BY s.workflow_id, s.position", $args)) as $step) {
 			$id = $step->getWorkflowId();
 
 			if (!isset($out[$id])) {
@@ -123,6 +123,6 @@ class Workflows {
 	function named() {
 		list($where, $args) = $this->scope("WHERE");
 
-		return $this->db->get_all("SELECT w.id AS id, w.name AS name, u.name AS run_as FROM workflow w LEFT JOIN user u ON u.id = w.run_as_user_id" . str_replace("workspace_id", "w.workspace_id", $where) . " ORDER BY w.name, w.id", $args);
+		return \Task\DB::all($this->db, "SELECT w.id AS id, w.name AS name, u.name AS run_as FROM workflow w LEFT JOIN user u ON u.id = w.run_as_user_id" . str_replace("workspace_id", "w.workspace_id", $where) . " ORDER BY w.name, w.id", $args);
 	}
 }

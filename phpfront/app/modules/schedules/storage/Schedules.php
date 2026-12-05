@@ -35,7 +35,7 @@ class Schedules {
 	function all() {
 		list($where, $args) = $this->scope("WHERE");
 
-		return \Task\Model\Schedule::rows($this->db->get_all("SELECT * FROM schedule" . $where . " ORDER BY folder, job, id", $args));
+		return \Task\Model\Schedule::rows(\Task\DB::all($this->db, "SELECT * FROM schedule" . $where . " ORDER BY folder, job, id", $args));
 	}
 
 	/**
