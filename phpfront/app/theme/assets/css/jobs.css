@@ -82,7 +82,8 @@
 
 @media (max-width: 860px) {
   .folders .jobs .job .play,
-  .menu .flows .play {
+  .menu .flows .play,
+  .workspace-flows .play {
     opacity: 1;
   }
 }

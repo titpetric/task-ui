@@ -113,6 +113,12 @@
   }
 }
 
+/* .workspace-flows is the selected workspace's workflows, under its picker. */
+.workspace-flows {
+  margin-top: 0.35rem;
+  border-top: 1px solid var(--line);
+}
+
 /* .workspaces is the dashboard's sidebar: every workspace as a row to open. */
 .workspaces {
   padding-top: 0.4rem;
