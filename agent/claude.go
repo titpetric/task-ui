@@ -99,6 +99,35 @@ func (a *Agent) sessionArgs() []string {
 	return []string{"--session-id", claudesession.UUID(session)}
 }
 
+// goMCPConfig returns an MCP configuration that gives a run gopls when dir holds go.mod and the PATH has gopls; the cleanup removes it.
+func goMCPConfig(dir string) (string, func()) {
+	none := func() {}
+	if _, err := os.Stat(filepath.Join(dir, "go.mod")); err != nil {
+		return "", none
+	}
+	path, err := exec.LookPath("gopls")
+	if err != nil {
+		return "", none
+	}
+	root, err := os.MkdirTemp("", "task-ui-gopls-*")
+	if err != nil {
+		return "", none
+	}
+	cleanup := func() { os.RemoveAll(root) }
+	config := map[string]any{"mcpServers": map[string]any{"gopls": map[string]any{
+		"command": path, "args": []string{"mcp"},
+	}}}
+	data, err := json.Marshal(config)
+	if err == nil {
+		err = os.WriteFile(filepath.Join(root, "mcp.json"), data, 0o600)
+	}
+	if err != nil {
+		cleanup()
+		return "", none
+	}
+	return filepath.Join(root, "mcp.json"), cleanup
+}
+
 // ask runs claude -p on prompt in dir, streams its work to a.Stdout and writes the final answer to out.
 func (a *Agent) ask(ctx context.Context, dir, prompt, system string, out io.Writer) error {
 	if !a.signedIn() {
@@ -112,6 +141,11 @@ func (a *Agent) ask(ctx context.Context, dir, prompt, system string, out io.Writ
 	args = append(args, a.sessionArgs()...)
 	if config := a.getenv("TASK_UI_MCP_CONFIG"); config != "" {
 		args = append(args, "--mcp-config", config)
+	}
+	gopls, closeGopls := goMCPConfig(dir)
+	defer closeGopls()
+	if gopls != "" {
+		args = append(args, "--mcp-config", gopls)
 	}
 	if system != "" {
 		args = append(args, "--append-system-prompt", system)

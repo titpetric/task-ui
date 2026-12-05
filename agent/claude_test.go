@@ -1,12 +1,44 @@
 package agent
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/titpetric/task-ui/internal/assert"
 	"github.com/titpetric/task-ui/internal/claudesession"
 )
+
+// A Go checkout gets a gopls MCP server when the PATH has gopls, and nothing without a go.mod or a gopls.
+func TestGoMCPConfig(t *testing.T) {
+	dir := t.TempDir()
+	none := t.TempDir()
+	t.Setenv("PATH", none)
+	path, closeConfig := goMCPConfig(dir)
+	assert.Equal(t, "", path, "no go.mod, no server")
+	closeConfig()
+
+	err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module example.com/a\n"), 0o644)
+	assert.NoError(t, err)
+	path, closeConfig = goMCPConfig(dir)
+	assert.Equal(t, "", path, "no gopls in the PATH, no server")
+	closeConfig()
+
+	bin := t.TempDir()
+	err = os.WriteFile(filepath.Join(bin, "gopls"), []byte("#!/bin/sh\n"), 0o755)
+	assert.NoError(t, err)
+	t.Setenv("PATH", bin)
+	path, closeConfig = goMCPConfig(dir)
+	assert.NotEmpty(t, path)
+	data, err := os.ReadFile(path)
+	assert.NoError(t, err)
+	assert.Contains(t, string(data), `"gopls"`)
+	assert.Contains(t, string(data), `"mcp"`)
+	closeConfig()
+	_, err = os.Stat(path)
+	assert.True(t, os.IsNotExist(err), "the cleanup removes the configuration")
+}
 
 // A run names its session on the first start and resumes it after a restart; no session takes no flags.
 func TestAgent_sessionArgs(t *testing.T) {
