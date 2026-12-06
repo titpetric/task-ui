@@ -85,7 +85,7 @@ class mod_ask implements Module {
 		$head = new Task\Head("Ask", self::LEAD);
 		$view->page([
 			"head" => $head->data(),
-			"question" => self::block("Question"),
+			"question" => self::block("Ask the index"),
 			"answers" => self::block("Answers"),
 			"action" => Task\Route::href("/w/" . $folder . "/ask"),
 			"build" => Task\Route::href("/w/" . $folder . "/ask/index"),
