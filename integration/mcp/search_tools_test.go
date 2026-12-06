@@ -1,11 +1,23 @@
 package mcp_test
 
 import (
+	"bytes"
+	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"testing"
 
+	"github.com/titpetric/task-ui/integration/mcp"
 	"github.com/titpetric/task-ui/internal/assert"
 )
+
+// callTool posts a tools/call and returns the body.
+func callTool(api http.Handler, name string, args map[string]any) string {
+	data, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": map[string]any{"name": name, "arguments": args}})
+	rec := httptest.NewRecorder()
+	mcp.New(api, "").ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/", bytes.NewReader(data)))
+	return rec.Body.String()
+}
 
 // The search tools call the API's routes and print the hit, the outline and a
 // job target with the words the agent needs to read it next.

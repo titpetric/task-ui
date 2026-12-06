@@ -16,7 +16,6 @@ import (
 	"github.com/titpetric/task-ui/integration/beszel"
 	"github.com/titpetric/task-ui/integration/claude"
 	"github.com/titpetric/task-ui/integration/git"
-	"github.com/titpetric/task-ui/integration/spotify"
 	"github.com/titpetric/task-ui/integration/ssh/keystore"
 	"github.com/titpetric/task-ui/internal/envfile"
 	"github.com/titpetric/task-ui/internal/folder"
@@ -80,9 +79,6 @@ type Options struct {
 	Integrations *integration.Store
 	Hosts        *beszel.Inventory
 	HostRows     *storage.HostStorage
-	// Spotify links users' accounts and acts on them; nil turns the
-	// Spotify routes off.
-	Spotify *spotify.Service
 	// STT transcribes a dictated clip on this machine; nil answers the
 	// transcribe route with 503 and the button keeps the clip instead.
 	STT *stt.Service

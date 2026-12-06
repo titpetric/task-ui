@@ -15,7 +15,6 @@ import (
 	"github.com/titpetric/task-ui/integration"
 	"github.com/titpetric/task-ui/integration/beszel"
 	"github.com/titpetric/task-ui/integration/git"
-	"github.com/titpetric/task-ui/integration/spotify"
 	"github.com/titpetric/task-ui/integration/ssh/diskusage"
 	"github.com/titpetric/task-ui/integration/ssh/keystore"
 	"github.com/titpetric/task-ui/integration/ssh/sshprobe"
@@ -44,7 +43,6 @@ type AppServices struct {
 	Events       *event.Bus
 	Telemetry    *Telemetry
 	Cleaner      *retention.Cleaner
-	Spotify      *spotify.Service
 	STT          *stt.Service
 	Instance     *phpfront.Instance
 
@@ -107,16 +105,6 @@ func NewAppServices(cfg *Config, s *AppStorage) (*AppServices, error) {
 		Events:    event.NewBus(),
 		Telemetry: telemetry,
 		Cleaner:   newCleaner(s, cfg, artifacts, home),
-		Spotify: &spotify.Service{
-			Settings: func(ctx context.Context) (map[string]string, error) {
-				return integrations.Values(ctx, integration.Spotify)
-			},
-			Tokens:  spotify.SecretTokens{Secrets: secrets},
-			Client:  &spotify.Client{},
-			OAuth:   &spotify.OAuth{},
-			States:  &spotify.States{},
-			BaseURL: cfg.URL,
-		},
 		STT: stt.New(func(ctx context.Context) (map[string]string, error) {
 			return integrations.Values(ctx, integration.STT)
 		}),

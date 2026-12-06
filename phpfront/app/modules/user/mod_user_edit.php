@@ -76,7 +76,6 @@ class mod_user_edit implements Module {
 			"permissions" => $this->permissions($chrome, $users, $user, $own),
 			"keys" => $this->keys($chrome, $name, $own),
 			"mcp" => $this->mcp($chrome, $user, $own),
-			"spotify" => $this->spotify($chrome, $name, $own),
 		], "user_edit.tpl");
 	}
 
@@ -247,22 +246,6 @@ class mod_user_edit implements Module {
 			"add" => Task\User\Connect::add(Task\Route::site()),
 			"settings" => Task\User\Connect::settings(Task\Route::site()),
 		];
-	}
-
-	/**
-	 * spotify is the Spotify block: the Connect that links the reader's own
-	 * account, on their own page and with spotify_link, and null elsewhere.
-	 *
-	 * A link is made in the session that starts it, so a reader links their own
-	 * account and nobody else's. The block draws hidden and the page's script
-	 * shows it once the API says the integration is open to the reader.
-	 */
-	function spotify($chrome, $name, $own) {
-		if (!$own || !$chrome->allowed("spotify_link")) {
-			return null;
-		}
-
-		return ["next" => Task\Route::href("/users/" . $name . "/edit")];
 	}
 
 	/** rows is one table row per token, each with the DELETE of its own. */

@@ -23,9 +23,9 @@ import (
 const ScopePrefix = "integration:"
 
 // UserScopePrefix starts the scope of a user's own secrets, user:<name>,
-// such as the tokens of a linked Spotify account. It is a service scope
-// like an integration's: encrypted with the instance key, listed on no
-// Secrets page and read by no run.
+// such as the tokens of a linked account. It is a service scope like an
+// integration's: encrypted with the instance key, listed on no Secrets
+// page and read by no run.
 const UserScopePrefix = "user:"
 
 // ErrUnknown reports an integration or a setting task-ui does not know.

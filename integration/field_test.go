@@ -30,11 +30,11 @@ func TestField(t *testing.T) {
 // The instance owns a field a path names, and no other field.
 func TestField_Fixed(t *testing.T) {
 	t.Parallel()
-	assert.True(t, integration.Field{Name: "redirect_uri", Path: "/api/integrations/spotify/callback"}.Fixed())
+	assert.True(t, integration.Field{Name: "redirect_uri", Path: "/callback"}.Fixed())
 	assert.False(t, integration.Field{Name: "client_id"}.Fixed())
 	assert.False(t, integration.Field{Name: "model", Default: "m"}.Fixed())
 
-	// Spotify's redirect URI is the one the instance owns.
+	// No integration takes a value the instance owns.
 	fixed := []string{}
 	for _, kind := range integration.Kinds() {
 		for _, field := range kind.Fields {
@@ -43,18 +43,18 @@ func TestField_Fixed(t *testing.T) {
 			}
 		}
 	}
-	assert.Equal(t, []string{"spotify.redirect_uri"}, fixed)
+	assert.Len(t, fixed, 0)
 }
 
 // A field a path names refuses a value that is no address: a hex
 // secret pasted into a redirect URI is the mistake it catches.
 func TestField_Check(t *testing.T) {
 	t.Parallel()
-	redirect := integration.Field{Name: "redirect_uri", Path: "/api/integrations/spotify/callback"}
+	redirect := integration.Field{Name: "redirect_uri", Path: "/callback"}
 	assert.NoError(t, redirect.Check(""))
-	assert.NoError(t, redirect.Check("https://task.cdn.si/api/integrations/spotify/callback"))
-	assert.NoError(t, redirect.Check("http://127.0.0.1:3000/api/integrations/spotify/callback"))
-	for _, value := range []string{"043c12b09d494b93947f4e87d8c1edc9", "task.cdn.si/callback", "ftp://task.cdn.si/cb", "/api/integrations/spotify/callback"} {
+	assert.NoError(t, redirect.Check("https://task.cdn.si/callback"))
+	assert.NoError(t, redirect.Check("http://127.0.0.1:3000/callback"))
+	for _, value := range []string{"043c12b09d494b93947f4e87d8c1edc9", "task.cdn.si/callback", "ftp://task.cdn.si/cb", "/callback"} {
 		err := redirect.Check(value)
 		assert.Error(t, err)
 		assert.Contains(t, err.Error(), "redirect_uri")
@@ -72,9 +72,9 @@ func TestField_Check(t *testing.T) {
 // value wins over it, and one trailing slash is not two.
 func TestField_Value(t *testing.T) {
 	t.Parallel()
-	redirect := integration.Field{Name: "redirect_uri", Path: "/api/integrations/spotify/callback"}
-	assert.Equal(t, "https://task.example.com/api/integrations/spotify/callback", redirect.Value("", "https://task.example.com"))
-	assert.Equal(t, "https://task.example.com/api/integrations/spotify/callback", redirect.Value("", "https://task.example.com/"))
+	redirect := integration.Field{Name: "redirect_uri", Path: "/callback"}
+	assert.Equal(t, "https://task.example.com/callback", redirect.Value("", "https://task.example.com"))
+	assert.Equal(t, "https://task.example.com/callback", redirect.Value("", "https://task.example.com/"))
 	assert.Equal(t, "https://other.example.com/cb", redirect.Value("https://other.example.com/cb", "https://task.example.com"))
 	assert.Equal(t, "", redirect.Value("", ""))
 

@@ -50,12 +50,3 @@
 {/if}</section>
 {if $data.keys}{eval $data_user_keys = $data.keys}{include components/user-keys.tpl}{/if}
 {eval $data_mcp = $data.mcp}{include components/mcp-access.tpl}
-{if $data.spotify}
-<section class="block" id="spotify" data-spotify-block hidden>
-	<h3>Spotify <small>{data.name}'s own account</small></h3>
-	<p>Control your Spotify via the agents.</p>
-	<div class="form-foot">
-		<button type="button" class="btn" data-spotify-link data-what="Spotify" data-next="{data.spotify.next}">Connect Spotify</button>
-	</div>
-</section>
-{/if}

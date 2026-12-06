@@ -497,15 +497,3 @@ expired <?php }?><?php echo htmlspecialchars($_v['token']['expiresAt'], ENT_QUOT
 	</div>
 </section>
 
-<?php if($_v['data']['spotify']){?>
-
-<section class="block" id="spotify" data-spotify-block hidden>
-	<h3>Spotify <small><?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
-'s own account</small></h3>
-	<p>Control your Spotify via the agents.</p>
-	<div class="form-foot">
-		<button type="button" class="btn" data-spotify-link data-what="Spotify" data-next="<?php echo htmlspecialchars($_v['data']['spotify']['next'], ENT_QUOTES);?>
-">Connect Spotify</button>
-	</div>
-</section>
-<?php }?>

@@ -19,7 +19,7 @@ class Secret {
 	const OWNED = "integration:%";
 
 	/**
-	 * PERSONAL starts the scope of a user's own variables, such as the Spotify
+	 * PERSONAL starts the scope of a user's own variables, such as an account
 	 * link, as integration/store.go spells it. They are the user's and not a
 	 * workspace's, and the settings leave them out as they do OWNED.
 	 */

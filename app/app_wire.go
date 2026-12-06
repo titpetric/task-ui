@@ -20,7 +20,6 @@ import (
 	"github.com/titpetric/task-ui/integration"
 	"github.com/titpetric/task-ui/integration/claude"
 	"github.com/titpetric/task-ui/integration/mcp"
-	"github.com/titpetric/task-ui/integration/spotify"
 	"github.com/titpetric/task-ui/internal/access"
 	"github.com/titpetric/task-ui/internal/assets"
 	"github.com/titpetric/task-ui/internal/detector"
@@ -208,9 +207,8 @@ func (a *App) wire(version string) error {
 		}
 	}
 	apiHandlers := api.New(api.Options{
-		Spotify: svc.Spotify,
-		STT:     svc.STT,
-		Users:   store.Users, Projects: store.Projects, Workspaces: store.Workspaces, Runs: store.Runs, Artifacts: store.Artifacts, ArtifactStore: svc.Artifacts, Schedules: store.Schedules, Secrets: svc.Secrets, SecretReads: store.SecretReads,
+		STT:   svc.STT,
+		Users: store.Users, Projects: store.Projects, Workspaces: store.Workspaces, Runs: store.Runs, Artifacts: store.Artifacts, ArtifactStore: svc.Artifacts, Schedules: store.Schedules, Secrets: svc.Secrets, SecretReads: store.SecretReads,
 		FolderRefs: store.FolderRefs,
 		Workflows:  store.Workflows, WorkflowRuns: store.WorkflowRuns, Flows: a.Workflows, Events: svc.Events,
 		Runner: a.Runner, Catalogue: a.Catalogue, Steps: a.Catalogue.Steps(), Git: svc.Git, Keys: svc.Keystore, Env: svc.Env, Recordings: svc.Recordings, Root: cfg.Root, Data: cfg.DataDir, Board: a.Board,
@@ -256,10 +254,6 @@ func (a *App) wire(version string) error {
 		if err != nil {
 			return err
 		}
-		// Spotify sends the browser back with the session cookie withheld
-		// (SameSite=Strict); the front's page hands it on to the route behind the Guard.
-		callback := phpfront.Policy(front)
-		r.Get(spotify.CallbackPath, callback.ServeHTTP)
 		r.Mount(assets.Prefix, phpfront.Policy(a.Front.Assets()))
 		guarded := a.Front.Guarded(a.Guard, access.SameOrigin(front))
 		ported = phpfront.Policy(a.setupRedirect(guarded))

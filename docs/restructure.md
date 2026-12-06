@@ -32,7 +32,7 @@ Every setting is user, workspace or service. The table below is the assignment.
 | workspace | title, description, home repository and branch, hours, shallow, sidebar limit, project allow lists and commands, workspace secrets and keys | `workspace` and `project` rows keyed by ID, secrets `scope=workspace:<id>`, keys `key_info.scope=workspace:<id>` | `workspace/edit`, `project/edit`, `secret/edit`, `key/edit` |
 | service | instance ID, backlog length, parent environment, retention rules, telemetry, integrations and their tokens, instance keys, user accounts and permissions | `setting`, environment, `secret scope=all`, `integration:<id>` secrets, key folder | admin, or `integration/edit` and `key/edit` |
 
-Retention, telemetry and the parent environment stay instance-wide. Integrations stay service tokens; a user's Spotify link is already user-scoped.
+Retention, telemetry and the parent environment stay instance-wide. Integrations stay service tokens; a user's own account link is user-scoped.
 
 Migration order: add `user_setting` and `user_sidebar` first, read them with a fallback, then add `project.workspace_id` and backfill it from the folder prefix. Never edit an applied migration; every change is a new file under the owning module's `schema/`.
 
