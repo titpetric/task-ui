@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/titpetric/task-ui/app"
+	"github.com/titpetric/task-ui/integration/spotify"
 	"github.com/titpetric/task-ui/internal/access"
 	"github.com/titpetric/task-ui/internal/assert"
 )
@@ -66,6 +67,17 @@ func TestNew(t *testing.T) {
 		assert.Equal(t, test.want, answer.StatusCode, test.path)
 		answer.Body.Close()
 	}
+
+	// The Spotify callback answers before a sign in, from the front end's page.
+	answer, err := client.Get(server.URL + spotify.CallbackPath + "?code=c1&state=s1")
+	assert.NoError(t, err)
+	assert.Equal(t, http.StatusOK, answer.StatusCode, "the callback answers before a sign in")
+	body, err := io.ReadAll(answer.Body)
+	answer.Body.Close()
+	assert.NoError(t, err)
+	assert.Contains(t, string(body), `http-equiv="refresh"`)
+	assert.Contains(t, string(body), "code=c1")
+	assert.Contains(t, string(body), "state=s1")
 }
 
 // A new instance signs in as admin/admin, the setup form replaces it, and the default user signs in no more.

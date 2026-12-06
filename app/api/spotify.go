@@ -4,9 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
-	"html"
 	"net/http"
-	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
@@ -103,34 +101,6 @@ func (h *Handlers) spotifyAuthorize(w http.ResponseWriter, r *http.Request) {
 }
 
 var spotifyErrorCode = regexp.MustCompile(`^[a-z_]{1,40}$`)
-
-// SpotifyCallback answers where Spotify sends the browser back.
-func SpotifyCallback(w http.ResponseWriter, r *http.Request) {
-	_ = spotifyCallback(w, r)
-}
-
-// spotifyCallback writes the page that hands the browser on to the finish
-// route, a navigation of our own that carries the SameSite=Strict session
-// cookie a redirect from Spotify does not. It holds nothing and trusts
-// nothing, and returns the error of the write.
-func spotifyCallback(w http.ResponseWriter, r *http.Request) error {
-	q := url.Values{}
-	for _, name := range []string{"code", "state", "error"} {
-		if v := r.URL.Query().Get(name); v != "" && len(v) <= 2048 {
-			q.Set(name, v)
-		}
-	}
-	next := spotify.FinishPath + "?" + q.Encode()
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Referrer-Policy", "no-referrer")
-	w.Header().Set("X-Content-Type-Options", "nosniff")
-	escaped := html.EscapeString(next)
-	_, err := w.Write([]byte(`<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">` +
-		`<meta http-equiv="refresh" content="0;url=` + escaped + `"><title>Linking Spotify</title></head>` +
-		`<body><p>Linking Spotify… <a href="` + escaped + `">Continue</a></p></body></html>`))
-	return err
-}
 
 // spotifyFinish completes a link inside the user's session: the state has
 // to be the one this user's session started, once. Takes spotify_link.

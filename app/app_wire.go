@@ -247,11 +247,6 @@ func (a *App) wire(version string) error {
 		Root:       cfg.Root,
 		Pull:       a.Runner.PullCheckout,
 	}).ServeHTTP)
-	// Spotify sends the browser back with the session cookie withheld
-	// (SameSite=Strict); the page hands it on to the route behind the Guard.
-	r.Get(spotify.CallbackPath, api.SpotifyCallback)
-	r.Mount("/api/mcp", a.Guard.Require(access.RequireMCP(access.SameOrigin(server))))
-	r.Mount("/api", a.Guard.Require(access.SameOrigin(routes)))
 	// The front end, which answers at the root. Its static files sit beside the
 	// pages and not under them, so an asset URL is the same name whatever holds
 	// the root.
@@ -261,10 +256,16 @@ func (a *App) wire(version string) error {
 		if err != nil {
 			return err
 		}
+		// Spotify sends the browser back with the session cookie withheld
+		// (SameSite=Strict); the front's page hands it on to the route behind the Guard.
+		callback := phpfront.Policy(front)
+		r.Get(spotify.CallbackPath, callback.ServeHTTP)
 		r.Mount(assets.Prefix, phpfront.Policy(a.Front.Assets()))
 		guarded := a.Front.Guarded(a.Guard, access.SameOrigin(front))
 		ported = phpfront.Policy(a.setupRedirect(guarded))
 	}
+	r.Mount("/api/mcp", a.Guard.Require(access.RequireMCP(access.SameOrigin(server))))
+	r.Mount("/api", a.Guard.Require(access.SameOrigin(routes)))
 	// The telemetry dashboard. The tracer sits behind the Guard so a
 	// trace is read by a signed in user, and behind its own Authorize,
 	// which answers anyone but an admin with a 404.
