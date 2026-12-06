@@ -21,7 +21,7 @@ class Route {
 	const LEGACY = "_";
 
 	/** NAV is the main pages a workspace groups under /w/<folder>. */
-	const NAV = ["/", "/inventory", "/workflows", "/threads", "/artifacts", "/schedules"];
+	const NAV = ["/", "/inventory", "/workflows", "/threads", "/artifacts", "/schedules", "/ask"];
 
 	/** workspace is the folder a nav link is prefixed with, "" for none. */
 

@@ -161,12 +161,13 @@ $observability = new Task\Sidebar(null, [mod("taskui/inventory", "Inventory", "s
 echo count($observability->items($keeper, "/w/fx-sb-ws/workflows")), " ", count($observability->items($keeper, "/")), "\n";
 
 // The index carries no workspace's own list, and a workspace page carries all
-// four: Workflows, Threads, Artifacts and Scheduled.
+// five: Workflows, Threads, Artifacts, Scheduled and Ask.
 $scoped = new Task\Sidebar(null, [
 	mod("taskui/workflows", "Workflows", "workflow", "/workflows", true, ""),
 	mod("taskui/threads", "Threads", "note", "/threads", true, ""),
 	mod("taskui/artifacts", "Artifacts", "box", "/artifacts", true, ""),
 	mod("taskui/schedules", "Scheduled", "clock", "/schedules", true, ""),
+	mod("taskui/ask", "Ask", "magnifier", "/ask", true, ""),
 ], "", "fx-sb-ws");
 
 echo count($scoped->items($keeper, "/")), " ", count($scoped->items($keeper, "/w/fx-sb-ws")), "\n";
@@ -180,7 +181,7 @@ foreach ($scoped->items($keeper, "/w/fx-sb-ws/workflows") as $item) {
 	$links[$item["title"]] = $item["href"];
 }
 
-echo $links["Workflows"], " ", $links["Threads"], " ", $links["Artifacts"], " ", $links["Scheduled"], "\n";
+echo $links["Workflows"], " ", $links["Threads"], " ", $links["Artifacts"], " ", $links["Scheduled"], " ", $links["Ask"], "\n";
 ---
 Open=/development/fx-sb/open,Runs=/development/fx-sb/runs,A module=/m/titpetric/fx-sb,New=/development/fx-sb/new
 Open=/development/fx-sb/open,Runs=/development/fx-sb/runs,Settings=/development/fx-sb/settings,A module=/m/titpetric/fx-sb,New=/development/fx-sb/new
@@ -197,9 +198,9 @@ true true
 false false true
 play note-o script box
 module A module NULL
-13 8 /artifacts
+13 9 /artifacts
 /development/w/fx-sb-ws/settings
 /development/settings
 1 1
-0 4
-/development/w/fx-sb-ws/workflows /development/w/fx-sb-ws/threads /development/w/fx-sb-ws/artifacts /development/w/fx-sb-ws/schedules
+0 5
+/development/w/fx-sb-ws/workflows /development/w/fx-sb-ws/threads /development/w/fx-sb-ws/artifacts /development/w/fx-sb-ws/schedules /development/w/fx-sb-ws/ask

@@ -21,7 +21,7 @@ class Sidebar {
 	const MODULE_RULE = "module";
 
 	/** SCOPED are the rows a workspace owns, which the index lists none of. */
-	const SCOPED = ["/workflows", "/threads", "/artifacts", "/schedules"];
+	const SCOPED = ["/workflows", "/threads", "/artifacts", "/schedules", "/ask"];
 
 	/** store is the settings module, which owns the table. */
 	var $store;

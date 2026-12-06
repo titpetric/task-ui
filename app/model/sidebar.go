@@ -33,6 +33,7 @@ func SidebarDefaults() []Sidebar {
 		{Kind: SidebarView, Title: "Threads", Href: "/threads", Icon: "note"},
 		{Kind: SidebarView, Title: "Artifacts", Href: "/artifacts", Icon: "box"},
 		{Kind: SidebarView, Title: "Scheduled", Href: "/schedules", Icon: "clock"},
+		{Kind: SidebarView, Title: "Ask", Href: "/ask", Icon: "magnifier", Rule: "workspace/view"},
 		{Kind: SidebarView, Title: "Settings", Href: "/settings", Icon: "settings", Rule: RuleSettings},
 	}
 }
