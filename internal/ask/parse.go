@@ -19,7 +19,7 @@ var (
 	phpType = regexp.MustCompile(`^\s*(?:abstract\s+|final\s+)?(?:class|interface|trait|enum)\s+([A-Za-z_]\w*)`)
 )
 
-// parse returns the chunks and symbols of a file at rel, its refs filtered to the declared names.
+// parse returns a file's chunks and symbols, its refs filtered to the declared names.
 func parse(rel string, src []byte, declared map[string]bool) ([]storage.AskChunk, []storage.AskSymbol) {
 	switch ext(rel) {
 	case ".md", ".markdown":
@@ -32,7 +32,7 @@ func parse(rel string, src []byte, declared map[string]bool) ([]storage.AskChunk
 	return nil, nil
 }
 
-// ext returns the extension of a path, lowercased.
+// ext returns a path's extension, lowercased.
 func ext(path string) string {
 	if i := strings.LastIndexByte(path, '.'); i >= 0 {
 		return strings.ToLower(path[i:])
@@ -90,7 +90,7 @@ func appendSection(chunks []storage.AskChunk, lines []string, from, to int) []st
 	return chunks
 }
 
-// goParse returns the chunks and symbols of a Go file, a ref to a declared name of the checkout.
+// goParse returns a Go file's chunks and symbols, a ref to a declared name of the checkout.
 func goParse(rel string, src []byte, declared map[string]bool) ([]storage.AskChunk, []storage.AskSymbol) {
 	fset := token.NewFileSet()
 	file, err := parser.ParseFile(fset, rel, src, parser.ParseComments)

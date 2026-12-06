@@ -28,3 +28,16 @@ func TestRank(t *testing.T) {
 	hits = ask.Rank("kubernetes", rows, 5)
 	assert.Len(t, hits, 0, "no shared word, no support")
 }
+
+// Rank folds endings both ways and puts the chunk that shares both terms first.
+func TestRankTerms(t *testing.T) {
+	t.Parallel()
+	rows := []storage.AskChunkRow{
+		{Path: "deploy.md", Text: "deploy the site, then deploy again", Start: 1},
+		{Path: "tree.md", Text: "the workspace tree holds every checkout", Start: 2},
+		{Path: "both.md", Text: "deploying a workspace moves it under tree", Start: 3},
+	}
+	hits := ask.Rank("deploying workspaces", rows, 2)
+	assert.Len(t, hits, 2)
+	assert.Equal(t, "both.md", hits[0].Path)
+}

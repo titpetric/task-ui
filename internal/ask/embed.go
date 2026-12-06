@@ -8,7 +8,7 @@ import (
 	"unicode"
 )
 
-// Dims is the length of a hashed term vector.
+// Dims is the number of buckets in a hashed term vector.
 const Dims = 256
 
 // stop are the words a question and a document share without meaning, dropped from a vector.
@@ -45,7 +45,7 @@ func Embed(text string) []byte {
 	return out
 }
 
-// Cosine returns the similarity of two vectors of Embed, 0 for a vector of another length.
+// Cosine returns the similarity of two vectors of Embed, 0 where their lengths differ.
 func Cosine(a, b []byte) float64 {
 	if len(a) == 0 || len(a) != len(b) || len(a)%4 != 0 {
 		return 0
@@ -56,6 +56,36 @@ func Cosine(a, b []byte) float64 {
 			float64(math.Float32frombits(binary.LittleEndian.Uint32(b[i:])))
 	}
 	return sum
+}
+
+// Terms returns the words of text as retrieval keys: stemmed and without the stop words.
+func Terms(text string) []string {
+	words := Words(text)
+	out := make([]string, 0, len(words))
+	for _, word := range words {
+		if stop[word] || len(word) < 2 {
+			continue
+		}
+		out = append(out, Stem(word))
+	}
+	return out
+}
+
+// Stem returns the word with its plural, past and progressive endings dropped.
+func Stem(word string) string {
+	switch {
+	case strings.HasSuffix(word, "ies") && len(word) > 4:
+		return word[:len(word)-3] + "y"
+	case strings.HasSuffix(word, "sses") && len(word) > 4:
+		return word[:len(word)-2]
+	case strings.HasSuffix(word, "s") && !strings.HasSuffix(word, "ss") && len(word) > 3:
+		return word[:len(word)-1]
+	case strings.HasSuffix(word, "ing") && len(word) > 5:
+		return word[:len(word)-3]
+	case strings.HasSuffix(word, "ed") && len(word) > 4:
+		return word[:len(word)-2]
+	}
+	return word
 }
 
 // Words returns the lowercase words of text, a letter or digit starting each.

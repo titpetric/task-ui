@@ -1,6 +1,6 @@
 package ask
 
-// Hit is a chunk a question matched, with where it came from and its similarity.
+// Hit is a chunk a question matched, with where it came from and its score.
 type Hit struct {
 	Path       string
 	Line       int

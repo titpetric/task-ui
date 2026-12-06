@@ -26,7 +26,7 @@ type AskSymbol struct {
 	Refs      []string
 }
 
-// AskChunkRow is a chunk read back for ranking: the chunk, the path of the document it came from, and the vector.
+// AskChunkRow is a chunk read back for ranking: the chunk and the path and time of the document it came from.
 type AskChunkRow struct {
 	ID         int64
 	Path       string
@@ -241,8 +241,8 @@ func (s *AskStorage) Remove(ctx context.Context, path string) error {
 
 // Chunks returns every chunk, the path of the document it came from and the ingest time, for ranking.
 func (s *AskStorage) Chunks(ctx context.Context) ([]AskChunkRow, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT c.id, d.path, c.text, c.start, d.ingested_at, v.vec
-		FROM chunk c JOIN doc d ON d.id = c.doc_id JOIN chunk_vec v ON v.chunk_id = c.id`)
+	rows, err := s.db.QueryContext(ctx, `SELECT c.id, d.path, c.text, c.start, d.ingested_at
+		FROM chunk c JOIN doc d ON d.id = c.doc_id`)
 	if err != nil {
 		return nil, err
 	}
@@ -250,7 +250,7 @@ func (s *AskStorage) Chunks(ctx context.Context) ([]AskChunkRow, error) {
 	var out []AskChunkRow
 	for rows.Next() {
 		var row AskChunkRow
-		if err := rows.Scan(&row.ID, &row.Path, &row.Text, &row.Start, &row.IngestedAt, &row.Vec); err != nil {
+		if err := rows.Scan(&row.ID, &row.Path, &row.Text, &row.Start, &row.IngestedAt); err != nil {
 			return nil, err
 		}
 		out = append(out, row)
