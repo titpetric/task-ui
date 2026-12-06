@@ -190,6 +190,22 @@ func Bind(rt *runner.Runtime, opts Options, static *assets.Tree) {
 		return askHits(opts.Host.Ask(ctx, workspace, query, limit)), nil
 	})
 
+	// Whether a workspace has an ask index, and the build that makes one over its agent-data.
+	rt.RegisterFunc(HostClass+"::askIndexed", func(ctx context.Context, workspace string) (bool, error) {
+		if opts.Host == nil {
+			return false, nil
+		}
+		return opts.Host.AskIndexed(ctx, workspace), nil
+	})
+
+	rt.RegisterFunc(HostClass+"::indexAsk", func(ctx context.Context, workspace string) (*model.Array, error) {
+		if opts.Host == nil {
+			return askStats(AskStats{}, nil), nil
+		}
+		stats, err := opts.Host.BuildAskIndex(ctx, workspace)
+		return askStats(stats, err), nil
+	})
+
 	// The runner's memory, where a run lives until it ends.
 	rt.RegisterFunc(HostClass+"::running", func(ctx context.Context) (*model.Array, error) {
 		if opts.Host == nil {

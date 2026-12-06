@@ -1,6 +1,7 @@
 package phpfront
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/titpetric/task-ui/internal/assert"
@@ -25,4 +26,20 @@ func TestAskHits(t *testing.T) {
 	assert.Equal(t, "2026-12-05T10:00:00Z", ingested)
 	assert.Equal(t, 0.7, score)
 	assert.Equal(t, 0, askHits(nil).Len())
+}
+
+// A build crosses as its counts and the error a page prints, empty when it worked.
+func TestAskStats(t *testing.T) {
+	t.Parallel()
+	out := askStats(AskStats{Files: 3, Changed: 1, Removed: 2, Chunks: 9, Symbols: 4}, nil)
+	files, _ := out.Get("files")
+	chunks, _ := out.Get("chunks")
+	said, _ := out.Get("error")
+	assert.Equal(t, int64(3), files)
+	assert.Equal(t, int64(9), chunks)
+	assert.Equal(t, "", said)
+
+	out = askStats(AskStats{}, errors.New("a refused path"))
+	said, _ = out.Get("error")
+	assert.Equal(t, "a refused path", said)
 }

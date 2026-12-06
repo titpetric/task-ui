@@ -57,6 +57,12 @@ type Host interface {
 	// Ask returns the chunks of a workspace's ask index that support a question, best first.
 	Ask(ctx context.Context, workspace, query string, limit int) []AskHit
 
+	// AskIndexed reports whether a workspace has an ask index to answer from.
+	AskIndexed(ctx context.Context, workspace string) bool
+
+	// BuildAskIndex indexes a workspace's agent-data and returns what the build read and wrote.
+	BuildAskIndex(ctx context.Context, workspace string) (AskStats, error)
+
 	// Commit is the time of the last commit in a directory, in the shape a
 	// timestamp column holds, in UTC, and empty for a directory in no
 	// checkout or one whose checkout has no commit. The shape is the one

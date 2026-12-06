@@ -13,6 +13,33 @@ type AskHit struct {
 	Score      float64
 }
 
+// AskStats counts the files and chunks an ask index build read and wrote.
+type AskStats struct {
+	Files   int
+	Changed int
+	Removed int
+	Chunks  int
+	Symbols int
+}
+
+// askStats is an index build as a PHP array, the error as the line a page prints.
+func askStats(stats AskStats, err error) *model.Array {
+	said := ""
+
+	if err != nil {
+		said = err.Error()
+	}
+
+	return phpMap(
+		"files", int64(stats.Files),
+		"changed", int64(stats.Changed),
+		"removed", int64(stats.Removed),
+		"chunks", int64(stats.Chunks),
+		"symbols", int64(stats.Symbols),
+		"error", said,
+	)
+}
+
 // askHits is the chunks of an ask answer as a PHP array, best first.
 func askHits(hits []AskHit) *model.Array {
 	out := model.NewArraySize(len(hits))

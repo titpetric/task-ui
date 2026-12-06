@@ -31,10 +31,11 @@ echo strpos($html, "<script>") === false && strpos($html, "&lt;script&gt;") !== 
 
 // An empty question says nothing, and a question with no hit says that.
 $empty = mod_ask::fragment("fx-wp-alpha", "", [], "");
-echo trim($view->partial("ask_results.tpl", ["data" => $empty])) === "" ? "empty" : "bad", " ";
+$out = $view->partial("ask_results.tpl", ["data" => $empty]);
+echo "empty=", trim($out) != "" ? "bad" : "ok", " ";
 
 $none = mod_ask::fragment("fx-wp-alpha", "zzz", [], mod_ask::NONE);
-echo strpos($view->partial("ask_results.tpl", ["data" => $none]), "task-ui ask index") !== false ? "none" : "bad", "\n";
+echo strpos($view->partial("ask_results.tpl", ["data" => $none]), "supports that question") !== false ? "none" : "bad", "\n";
 
 // The header draws the input on a workspace page and nothing on the index.
 $here = ["base" => "", "workspace" => "fx-wp-alpha", "can" => ["workspace/view" => true]];
@@ -48,5 +49,5 @@ echo trim($view->partial("components/askbar.tpl", ["data" => $here])) === "" ? "
 path snippet one-line
 all query
 escaped
-empty none
+empty=ok none
 header index

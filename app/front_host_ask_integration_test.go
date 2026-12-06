@@ -38,3 +38,39 @@ func TestFrontHost_Ask(t *testing.T) {
 	assert.Len(t, host.Ask(ctx, "malta", "", 5), 0, "no question, no answer")
 	assert.Len(t, host.Ask(ctx, "nowhere", "deploy", 5), 0, "no index, no answer")
 }
+
+// A workspace without an index has none, and the build makes one that answers.
+func TestFrontHost_BuildAskIndex(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	root := t.TempDir()
+	host := &FrontHost{Root: root}
+	assert.False(t, host.AskIndexed(ctx, "titpetric"))
+	assert.False(t, host.AskIndexed(ctx, ""))
+
+	docs := filepath.Join(folder.AgentDataDir(root, "titpetric"), "docs")
+	assert.NoError(t, os.MkdirAll(docs, 0o755))
+	assert.NoError(t, os.WriteFile(filepath.Join(docs, "deploy.md"),
+		[]byte("# Deploy\n\nRun atkins deploy to ship the site.\n"), 0o644))
+	assert.False(t, host.AskIndexed(ctx, "titpetric"), "agent-data alone is no index")
+
+	stats, err := host.BuildAskIndex(ctx, "titpetric")
+	assert.NoError(t, err)
+	assert.Equal(t, 1, stats.Files)
+	assert.True(t, host.AskIndexed(ctx, "titpetric"))
+
+	hits := host.Ask(ctx, "titpetric", "deploy the site", 5)
+	assert.Greater(t, len(hits), 0)
+	assert.Equal(t, "docs/deploy.md", hits[0].Path)
+}
+
+// A build of a workspace with no agent-data fails, and leaves no index behind.
+func TestFrontHost_AskIndexed(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	host := &FrontHost{Root: t.TempDir()}
+
+	_, err := host.BuildAskIndex(ctx, "nowhere")
+	assert.Error(t, err)
+	assert.False(t, host.AskIndexed(ctx, "nowhere"))
+}

@@ -138,31 +138,124 @@
 <?php }?></div>
 
 <section class="block">
-	<h3>Question</h3>
-	<form class="form" method="get" action="<?php echo htmlspecialchars($_v['data']['action'], ENT_QUOTES);?>
+<?php $_v['data_block'] = $_v['data']['question'];?>
+
+<div class="block-head<?php if($_v['data_block']['empty']){?>
+ is-empty<?php }?>">
+	<h3><?php echo htmlspecialchars($_v['data_block']['title'], ENT_QUOTES); if($_v['data_block']['note']){?>
+ <small><?php echo htmlspecialchars($_v['data_block']['note'], ENT_QUOTES);?>
+</small><?php }?></h3>
+<?php if($_v['data_block']['empty']){?>
+	<p class="empty-line"><?php echo htmlspecialchars($_v['data_block']['empty'], ENT_QUOTES);?>
+</p>
+<?php }?><?php if($_v['data_block']['buttons']['items']){?>
+	<div class="actions"><?php $_v['data_buttons'] = $_v['data_block']['buttons']; if(!empty($_v['data_buttons']['items']))foreach($_v['data_buttons']['items'] as $_v['button']){?><?php if($_v['button']['bare']){?>
+	<button type="button" class="btn-icon"<?php if($_v['button']['attrs']){?>
+ <?php echo $_v['button']['attrs']; }?>><i class="ic ic-<?php echo htmlspecialchars($_v['button']['icon'], ENT_QUOTES);?>
+" aria-hidden="true"></i></button>
+<?php }elseif($_v['button']['faint']){?>
+	<span class="faint run-denied"><?php echo htmlspecialchars($_v['button']['faint'], ENT_QUOTES);?>
+</span>
+<?php }elseif($_v['button']['href']){?>
+	<a class="<?php echo htmlspecialchars($_v['button']['className'], ENT_QUOTES);?>
+" href="<?php echo htmlspecialchars($_v['button']['href'], ENT_QUOTES);?>
+"<?php if($_v['button']['download']){?>
+ download<?php }?><?php if($_v['button']['attrs']){?>
+ <?php echo $_v['button']['attrs']; }?>><?php if($_v['button']['icon']){?>
+<i class="ic ic-<?php echo htmlspecialchars($_v['button']['icon'], ENT_QUOTES);?>
+" aria-hidden="true"></i><?php }?><?php echo htmlspecialchars($_v['button']['label'], ENT_QUOTES);?>
+</a>
+<?php }else{?>
+	<button type="button" class="<?php echo htmlspecialchars($_v['button']['className'], ENT_QUOTES);?>
+"<?php if($_v['button']['disabled']){?>
+ disabled<?php if($_v['button']['note']){?>
+ title="<?php echo htmlspecialchars($_v['button']['note'], ENT_QUOTES);?>
+"<?php }?><?php }?><?php if($_v['button']['attrs']){?>
+ <?php echo $_v['button']['attrs']; }?>><?php if($_v['button']['icon']){?>
+<i class="ic ic-<?php echo htmlspecialchars($_v['button']['icon'], ENT_QUOTES);?>
+" aria-hidden="true"></i><?php }?><?php echo htmlspecialchars($_v['button']['label'], ENT_QUOTES);?>
+</button>
+<?php }?><?php }?>
+	</div>
+<?php }?></div>
+
+	<form class="form ask-form" method="get" action="<?php echo htmlspecialchars($_v['data']['action'], ENT_QUOTES);?>
 ">
 		<div class="field">
 			<label for="ask-q">Question</label>
-			<input id="ask-q" name="q" value="<?php echo htmlspecialchars($_v['data']['q'], ENT_QUOTES);?>
-" placeholder="where are artifacts stored" autofocus>
+			<input type="text" id="ask-q" name="q" value="<?php echo htmlspecialchars($_v['data']['q'], ENT_QUOTES);?>
+" placeholder="How is a workspace deployed?" autofocus spellcheck="false">
+			<small class="faint"><?php echo htmlspecialchars($_v['data']['note'], ENT_QUOTES);?>
+</small>
 		</div>
-		<div class="form-foot">
-			<button class="btn btn-primary" type="submit">Ask</button>
-		</div>
+		<div class="form-foot"><span></span><span class="actions"><button class="btn btn-primary" type="submit"><i class="ic ic-magnifier" aria-hidden="true"></i>Ask</button></span></div>
 	</form>
 </section>
 <section class="block" id="ask-answers">
-	<h3>Answers</h3>
-<?php if($_v['data']['has']){ if(!empty($_v['data']['hits']))foreach($_v['data']['hits'] as $_v['hit']){?>
+<?php $_v['data_block'] = $_v['data']['answers'];?>
+
+<div class="block-head<?php if($_v['data_block']['empty']){?>
+ is-empty<?php }?>">
+	<h3><?php echo htmlspecialchars($_v['data_block']['title'], ENT_QUOTES); if($_v['data_block']['note']){?>
+ <small><?php echo htmlspecialchars($_v['data_block']['note'], ENT_QUOTES);?>
+</small><?php }?></h3>
+<?php if($_v['data_block']['empty']){?>
+	<p class="empty-line"><?php echo htmlspecialchars($_v['data_block']['empty'], ENT_QUOTES);?>
+</p>
+<?php }?><?php if($_v['data_block']['buttons']['items']){?>
+	<div class="actions"><?php $_v['data_buttons'] = $_v['data_block']['buttons']; if(!empty($_v['data_buttons']['items']))foreach($_v['data_buttons']['items'] as $_v['button']){?><?php if($_v['button']['bare']){?>
+	<button type="button" class="btn-icon"<?php if($_v['button']['attrs']){?>
+ <?php echo $_v['button']['attrs']; }?>><i class="ic ic-<?php echo htmlspecialchars($_v['button']['icon'], ENT_QUOTES);?>
+" aria-hidden="true"></i></button>
+<?php }elseif($_v['button']['faint']){?>
+	<span class="faint run-denied"><?php echo htmlspecialchars($_v['button']['faint'], ENT_QUOTES);?>
+</span>
+<?php }elseif($_v['button']['href']){?>
+	<a class="<?php echo htmlspecialchars($_v['button']['className'], ENT_QUOTES);?>
+" href="<?php echo htmlspecialchars($_v['button']['href'], ENT_QUOTES);?>
+"<?php if($_v['button']['download']){?>
+ download<?php }?><?php if($_v['button']['attrs']){?>
+ <?php echo $_v['button']['attrs']; }?>><?php if($_v['button']['icon']){?>
+<i class="ic ic-<?php echo htmlspecialchars($_v['button']['icon'], ENT_QUOTES);?>
+" aria-hidden="true"></i><?php }?><?php echo htmlspecialchars($_v['button']['label'], ENT_QUOTES);?>
+</a>
+<?php }else{?>
+	<button type="button" class="<?php echo htmlspecialchars($_v['button']['className'], ENT_QUOTES);?>
+"<?php if($_v['button']['disabled']){?>
+ disabled<?php if($_v['button']['note']){?>
+ title="<?php echo htmlspecialchars($_v['button']['note'], ENT_QUOTES);?>
+"<?php }?><?php }?><?php if($_v['button']['attrs']){?>
+ <?php echo $_v['button']['attrs']; }?>><?php if($_v['button']['icon']){?>
+<i class="ic ic-<?php echo htmlspecialchars($_v['button']['icon'], ENT_QUOTES);?>
+" aria-hidden="true"></i><?php }?><?php echo htmlspecialchars($_v['button']['label'], ENT_QUOTES);?>
+</button>
+<?php }?><?php }?>
+	</div>
+<?php }?></div>
+
+<?php if($_v['data']['has']){?>
+
+<div class="ask-results">
+<?php if(!empty($_v['data']['hits']))foreach($_v['data']['hits'] as $_v['hit']){?>
 	<article class="ask-hit">
-		<p class="mono"><?php echo htmlspecialchars($_v['hit']['path'], ENT_QUOTES);?>
+		<p class="ask-meta"><span class="mono ask-path"><?php echo htmlspecialchars($_v['hit']['path'], ENT_QUOTES);?>
 :<?php echo htmlspecialchars($_v['hit']['line'], ENT_QUOTES);?>
- <span class="faint">ingested <?php echo htmlspecialchars($_v['hit']['ingested_at'], ENT_QUOTES);?>
+</span><span class="faint">ingested <?php echo htmlspecialchars($_v['hit']['ingested_at'], ENT_QUOTES);?>
 </span></p>
 		<pre class="ask-text"><?php echo htmlspecialchars($_v['hit']['text'], ENT_QUOTES);?>
 </pre>
 	</article>
-<?php }?><?php }else{?>
+<?php }?>
+</div>
+<?php }else{?>
 <p class="dim"><?php echo htmlspecialchars($_v['data']['none'], ENT_QUOTES);?>
-</p><?php }?>
+</p>
+<?php } if(!$_v['data']['has'] && $_v['data']['indexed'] && $_v['data']['q'] !== ""){?>
+<form class="ask-build" method="post" action="<?php echo htmlspecialchars($_v['data']['build'], ENT_QUOTES);?>
+"><button class="btn" type="submit"><i class="ic ic-rotate" aria-hidden="true"></i>Rebuild the index</button></form>
+<?php } if(!$_v['data']['indexed']){?>
+<form class="ask-build" method="post" action="<?php echo htmlspecialchars($_v['data']['build'], ENT_QUOTES);?>
+"><button class="btn btn-primary" type="submit"><i class="ic ic-rotate" aria-hidden="true"></i><?php echo htmlspecialchars($_v['data']['buildLabel'], ENT_QUOTES);?>
+</button></form>
+<?php }?>
 </section>

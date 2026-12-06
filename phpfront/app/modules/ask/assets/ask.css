@@ -1,0 +1,57 @@
+/* .ask-form bounds the question at a width a sentence reads at. */
+.ask-form {
+  max-width: 46rem;
+}
+
+/* .ask-results is the chunks an answer came from, one card each. */
+.ask-results {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.ask-hit {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ink-1);
+  overflow: hidden;
+}
+
+.ask-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  padding: 0.45rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--ink-2);
+  font-size: var(--fs-xs);
+}
+
+.ask-path {
+  color: var(--signal);
+}
+
+.ask-text {
+  max-height: 18rem;
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.ask-build {
+  margin: 1rem 0 0;
+}
+
+@media (max-width: 40rem) {
+  .ask-meta {
+    flex-direction: column;
+  }
+}

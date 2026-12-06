@@ -12,6 +12,16 @@ import (
 	"github.com/titpetric/task-ui/storage"
 )
 
+// AskIndexed reports whether a workspace has an ask index to answer from.
+func (h *FrontHost) AskIndexed(_ context.Context, workspace string) bool {
+	return askIndexed(h.Root, workspace)
+}
+
+// BuildAskIndex indexes a workspace's agent-data and returns the file and chunk counts.
+func (h *FrontHost) BuildAskIndex(ctx context.Context, workspace string) (phpfront.AskStats, error) {
+	return buildAsk(ctx, h.Root, workspace)
+}
+
 // Ask returns the chunks of a workspace's ask index that match a question, best first.
 func (h *FrontHost) Ask(ctx context.Context, workspace, query string, limit int) []phpfront.AskHit {
 	if h.Root == "" || workspace == "" || strings.TrimSpace(query) == "" {

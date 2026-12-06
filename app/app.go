@@ -212,6 +212,11 @@ func (a *App) Serve(ctx context.Context, ln net.Listener) error {
 	if err := a.Search.Trigger(ctx); err != nil {
 		slog.Error("the search index did not start", "err", err)
 	}
+	if folders, err := a.Storage.Workspaces.Folders(ctx); err != nil {
+		slog.Error("the ask index could not list workspaces", "err", err)
+	} else {
+		go triggerAskIndexes(context.WithoutCancel(ctx), a.Config.Root, folders)
+	}
 	if a.UsersFile != nil {
 		go a.UsersFile.Watch(ctx, a.Storage.Users, a.Storage.Passwords, func(err error) { slog.Error("re-reading the password file", "err", err) })
 	}
