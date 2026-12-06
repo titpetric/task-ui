@@ -59,6 +59,14 @@ class mod_ask implements Module {
 		$folder = $chrome->workspace();
 		$query = trim(Task\Route::input("q"));
 		list($hits, $none) = self::answers($folder, $query);
+
+		if (Task\Route::htmx()) {
+			header("Content-Type: text/html; charset=utf-8");
+			echo $view->partial("ask_results.tpl", ["data" => self::fragment($folder, $query, $hits, $none)]);
+
+			return;
+		}
+
 		$chrome->heading("Ask", [
 			["text" => Task\Route::crumbName($folder), "href" => Task\Route::scoped("/")],
 			["text" => "Ask", "href" => ""],
@@ -83,6 +91,39 @@ class mod_ask implements Module {
 		$hits = Task\Host::ask($folder, $query, self::LIMIT);
 
 		return [$hits, count($hits) === 0 ? self::NONE : ""];
+	}
+
+	/** fragment is what the header's input swaps in as a reader types: the best hits, the way to all of them and the line for none. */
+	static function fragment($folder, $query, $hits, $none) {
+		$out = [];
+
+		foreach ($hits as $hit) {
+			$out[] = [
+				"path" => $hit["path"],
+				"line" => $hit["line"],
+				"snippet" => self::snippet($hit["text"]),
+			];
+		}
+
+		return [
+			"action" => Task\Route::href("/w/" . $folder . "/ask"),
+			"query" => urlencode($query),
+			"show" => $query !== "",
+			"has" => count($out) > 0,
+			"hits" => $out,
+			"none" => $none,
+		];
+	}
+
+	/** snippet is a chunk's first line, clipped to what a menu row shows. */
+	static function snippet($text) {
+		$line = trim(explode("\n", $text, 2)[0]);
+
+		if (strlen($line) > 110) {
+			$line = substr($line, 0, 107) . "...";
+		}
+
+		return $line;
 	}
 }
 

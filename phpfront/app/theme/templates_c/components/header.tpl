@@ -17,7 +17,19 @@
 /"><span>TaskUI</span><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="3"/><path class="prompt" d="M8 10l6 6-6 6"/><path class="cursor" d="M16 23h8"/></svg>
 </a></h1>
 		<span class="spacer"></span>
-<?php }?>		<?php if($_v['chrome']['can']['note/view']){?>
+<?php }?>		<?php if($_v['data']['workspace'] && $_v['data']['can']['workspace/view']){?>
+
+		<form class="askbar" method="get" action="<?php echo htmlspecialchars($_v['data']['base'], ENT_QUOTES);?>
+/w/<?php echo htmlspecialchars($_v['data']['workspace'], ENT_QUOTES);?>
+/ask" role="search">
+			<input id="askbar-q" class="askbar-input" type="search" name="q" placeholder="Ask this workspace" aria-label="Ask this workspace" aria-controls="askbar-results" autocomplete="off" hx-get="<?php echo htmlspecialchars($_v['data']['base'], ENT_QUOTES);?>
+/w/<?php echo htmlspecialchars($_v['data']['workspace'], ENT_QUOTES);?>
+/ask" hx-trigger="input changed delay:250ms, search" hx-target="#askbar-results" hx-swap="innerHTML" hx-sync="this:replace">
+			<div id="askbar-results" class="askbar-results" aria-live="polite"></div>
+		</form>
+<?php }?>
+
+		<?php if($_v['chrome']['can']['note/view']){?>
 <details class="notes-bell" id="notes-bell" data-notes-bell>
 	<summary class="btn-icon bell-icon" aria-label="Chats" aria-haspopup="menu" title="Chats"><i class="ic ic-bell" aria-hidden="true"></i><span class="bell-count" id="notes-bell-count" hidden></span></summary>
 	<div class="notes-bell-menu" role="menu">
