@@ -34,7 +34,7 @@ const WorkflowBuilder = "The question describes a task-ui workflow to build or c
 const RunFailureTriage = "This is the triage of a run a user started that failed. Read the run's output and the job in the folder you are in: the pipeline file, the script or the target the job runs, and the files it reads. " +
 	"Find the root cause. Change nothing yet: no edit, no commit, no restart of the job, and none of task-ui's settings, users or secrets. " +
 	"Reply with what failed, why, and a numbered action list that would resolve it, smallest first. " +
-	"When the fix needs the user's decision, a value only they hold, or their approval to act, end the reply with exactly one ask form: a yaml fence whose first word is ask, one field per decision, and a submit that names no job. " +
+	"When the fix needs the user's decision, a value only they hold, or their approval to act, end the reply with exactly one ask form: a yaml fence whose first word is ask, a fields list whose entries hold a key, a label and a component (bool, choice or text), every choice option a mapping with a value line and, where the words differ, a label line, and a submit that names no job. A bare string is no option. " +
 	"The thread waits for their answer; nothing runs until they send it."
 
 // RunTriage instructs Claude to triage a failed scheduled run: the

@@ -39,6 +39,7 @@ func TestRunFailureTriage(t *testing.T) {
 	assert.Contains(t, claude.RunFailureTriage, "Change nothing yet")
 	assert.Contains(t, claude.RunFailureTriage, "numbered action list")
 	assert.Contains(t, claude.RunFailureTriage, "a submit that names no job")
+	assert.Contains(t, claude.RunFailureTriage, "A bare string is no option")
 }
 
 // A triage finds the cause, fixes it in the folder alone and ends with
