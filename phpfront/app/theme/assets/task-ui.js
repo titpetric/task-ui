@@ -314,6 +314,7 @@
     mount: function (root) {
       mountEditors(root);
       mentionFields(root);
+      composeForms(root);
     },
     unmount: function (root) {
       destroyEditors(root);
@@ -4651,12 +4652,101 @@
 
   document.addEventListener("change", function (event) {
     var form = event.target.closest("form[data-run-form]");
-    if (form) runFormShow(form);
+    if (!form) return;
+    runFormShow(form);
+    if (form.hasAttribute("data-compose")) runFormFill(form);
   });
   document.addEventListener("input", function (event) {
     var form = event.target.closest("form[data-run-form]");
-    if (form) runFormShow(form);
+    if (!form) return;
+    runFormShow(form);
+    if (form.hasAttribute("data-compose")) runFormFill(form);
   });
+
+  // ------------------------------------------------- ask forms fill replies
+
+  // runFormReply is the reply box of the pane an ask-only form stands in.
+  function runFormReply(form) {
+    var pane = form.closest("[data-thread-pane]");
+    return pane ? pane.querySelector("form[data-send] textarea[name=body]") : null;
+  }
+
+  // composeForms marks a pane's ask-only forms so their answers fill its reply.
+  function composeForms(root) {
+    var scope = root && root.querySelectorAll ? root : document;
+    scope.querySelectorAll("form[data-run-form]:not([data-job])").forEach(function (form) {
+      if (form.hasAttribute("data-compose") || !runFormReply(form)) return;
+      form.setAttribute("data-compose", "");
+      var note = form.querySelector(".form-note");
+      if (note) note.hidden = true;
+      var button = form.querySelector(".form-foot button[type=submit]");
+      if (button) button.textContent = "Use answers";
+      runFormSays(form, "Your answers fill the reply below.");
+    });
+  }
+
+  // runFormOption is the label a reader ticked, without its badge or rationale.
+  function runFormOption(box) {
+    var span = box.parentElement.querySelector("span");
+    return span ? span.textContent.trim() : box.value;
+  }
+
+  // runFormAnswerText is one field's answer as the reply writes it.
+  function runFormAnswerText(field) {
+    var text = "", boxes, control;
+    if (field.dataset.component === "bool") {
+      boxes = field.querySelectorAll("input[type=checkbox]");
+      text = boxes.length && boxes[0].checked ? "yes" : "no";
+    } else if (field.dataset.component === "multi" || field.dataset.component === "checklist") {
+      text = Array.prototype.slice.call(field.querySelectorAll("input[type=checkbox]"))
+        .filter(function (box) { return box.checked; }).map(runFormOption).join(", ");
+    } else if (field.querySelector("input[type=radio]")) {
+      var on = Array.prototype.slice.call(field.querySelectorAll("input[type=radio]"))
+        .filter(function (radio) { return radio.checked; })[0];
+      text = on ? runFormOption(on) : "";
+    } else {
+      control = field.querySelector("select, input, textarea");
+      if (control && control.tagName === "SELECT" && control.selectedOptions[0]) text = control.selectedOptions[0].textContent;
+      else if (control) text = control.value;
+    }
+    text = text.trim();
+    var free = field.querySelector("[data-free-text]");
+    if (free && free.value.trim()) text = text ? text + " (" + free.value.trim() + ")" : free.value.trim();
+    return text;
+  }
+
+  // runFormLabel is the name a field's answer is written under.
+  function runFormLabel(field) {
+    var label = field.querySelector(".label");
+    if (label) return label.textContent.trim();
+    var check = field.querySelector("label.check");
+    return check ? check.textContent.trim() : field.dataset.key || "";
+  }
+
+  // runFormCompose writes the answers of the fields the form shows as markdown.
+  function runFormCompose(form) {
+    var lines = [];
+    runFormFields(form).forEach(function (field) {
+      if (field.hidden || field.dataset.component === "hidden") return;
+      var answer = runFormAnswerText(field), label = runFormLabel(field);
+      if (!answer || !label) return;
+      lines.push("- " + label + ": " + answer);
+    });
+    if (!lines.length) return "";
+    var title = form.querySelector(".form-title");
+    return "**" + (title ? title.textContent.trim() : "Answers") + "**\n\n" + lines.join("\n") + "\n";
+  }
+
+  // runFormFill writes the form's answers into the reply its pane posts.
+  function runFormFill(form) {
+    var area = runFormReply(form);
+    if (!area) return null;
+    var text = runFormCompose(form);
+    area.value = text;
+    if (area.mdeditor) area.mdeditor.value = text;
+    area.dispatchEvent(new Event("input", { bubbles: true }));
+    return area;
+  }
   // runFormAnswer submits an ask to its sink, which writes the record and
   // resumes the agent, and leaves the link to what it started.
   function runFormAnswer(form, button, values) {
@@ -4686,6 +4776,11 @@
     var form = event.target.closest("form[data-run-form]");
     if (!form) return;
     event.preventDefault();
+    if (form.hasAttribute("data-compose")) {
+      var area = runFormFill(form);
+      if (area) editorField(area).focus();
+      return;
+    }
     var missing = runFormMissing(form);
     if (missing) {
       runFormSays(form, missing);
@@ -4888,6 +4983,7 @@
   }
 
   mentionFields(document);
+  composeForms(document);
   // The events arrive on the field, or on the surface drawn over it, so
   // every one of these reads the field they belong to.
   document.addEventListener("input", function (event) {

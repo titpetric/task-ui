@@ -9,6 +9,7 @@
 			{if $data_row.context}<span class="faint thread-context" title="Context read across this thread">{data_row.context}</span>{/if}
 			{if $data_row.heard}<i class="ic ic-play" role="img" aria-label="Recorded"></i>{/if}
 			{if $data_row.unread}<span class="badge unread">{data_row.unread}</span>{/if}
+			{if $data_row.awaiting}<span class="badge signal" title="Claude waits for your answer">reply</span>{/if}
 			{if $data_row.state}<span class="badge note-state {data_row.state}">{data_row.state}</span>{/if}
 		</span>
 	</a>

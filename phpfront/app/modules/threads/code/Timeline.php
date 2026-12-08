@@ -16,6 +16,9 @@ class Timeline {
 
 	const VOICE = "voice";
 
+	/** FAILURE is the origin of a thread opened for a failed run. */
+	const FAILURE = "failure";
+
 	/** row is one thread as components/thread-row.tpl reads it. */
 	static function row($note, $replies, $chrome, $seen = null, $selectedID = "", $usage = null) {
 		$id = $note->getId();
@@ -65,9 +68,21 @@ class Timeline {
 			"cost" => is_array($usage) && (float)($usage["cost"] ?? 0) > 0 ? "$" . number_format((float)$usage["cost"], 2) : "",
 			"context" => self::context($usage),
 			"heard" => self::heard($note, $replies),
+			"awaiting" => self::awaiting($note, $replies),
 			"unread" => $unread,
 			"selected" => $selected,
 		];
+	}
+
+	/** awaiting reports whether a failed-run triage waits for its starter's reply. */
+	static function awaiting($note, $replies) {
+		if ($note->getOrigin() !== self::FAILURE || $note->getState() === \Task\Note::WORKING || !count($replies)) {
+			return false;
+		}
+
+		$last = $replies[count($replies) - 1];
+
+		return $last->getAgent() !== "";
 	}
 
 	/** visible reports whether the reader may read a root note of the feed. */

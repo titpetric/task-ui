@@ -79,6 +79,8 @@ note<?php }?> thread-kind" role="img" aria-label="<?php echo htmlspecialchars($_
 			<?php if($_v['data_row']['unread']){?>
 <span class="badge unread"><?php echo htmlspecialchars($_v['data_row']['unread'], ENT_QUOTES);?>
 </span><?php }?>
+			<?php if($_v['data_row']['awaiting']){?>
+<span class="badge signal" title="Claude waits for your answer">reply</span><?php }?>
 			<?php if($_v['data_row']['state']){?>
 <span class="badge note-state <?php echo htmlspecialchars($_v['data_row']['state'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['data_row']['state'], ENT_QUOTES);?>
@@ -144,6 +146,8 @@ note<?php }?> thread-kind" role="img" aria-label="<?php echo htmlspecialchars($_
 			<?php if($_v['data_row']['unread']){?>
 <span class="badge unread"><?php echo htmlspecialchars($_v['data_row']['unread'], ENT_QUOTES);?>
 </span><?php }?>
+			<?php if($_v['data_row']['awaiting']){?>
+<span class="badge signal" title="Claude waits for your answer">reply</span><?php }?>
 			<?php if($_v['data_row']['state']){?>
 <span class="badge note-state <?php echo htmlspecialchars($_v['data_row']['state'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['data_row']['state'], ENT_QUOTES);?>
