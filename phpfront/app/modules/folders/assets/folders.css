@@ -204,7 +204,8 @@
 .dag-hull {
   fill: var(--ink-3);
   fill-opacity: 0.45;
-  stroke: var(--line-2);
+  stroke: var(--text-faint);
+  stroke-opacity: 0.55;
   stroke-width: 1;
   stroke-dasharray: 4 4;
   pointer-events: none;
