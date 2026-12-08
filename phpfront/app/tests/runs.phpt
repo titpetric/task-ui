@@ -205,6 +205,24 @@ echo count($charts["durations"]), "\n";
 $day = $charts["charts"][0];
 
 echo count($day["bars"]), " ", $day["n"], " ", $day["bars"][29]["class"], " [", $day["bars"][29]["other"], "] [", $day["bars"][29]["ok"], "] [", $day["stats"]["text"], "]\n";
+
+// A workspace filter keeps its own folder and every project under it.
+echo count($runs->find(["workspace" => "fx-runs-now", "limit" => 10])), " ", count($runs->find(["workspace" => "fx-runs", "limit" => 10])), "\n";
+
+// A selected window marks the bar it covers and links it back to the page
+// without a window; a bar outside the window links to its own.
+$now = Task\Clock::now();
+$midnight = DateTime::parse_in_location(Task\Clock::DAY, $now->format(Task\Clock::DAY), $now->location());
+$picked = $mod->activity($seen, $runs, [
+	"folder" => "fx-runs-now",
+	"from" => $midnight->in(Time\Location::utc())->format(Task\Clock::READ),
+	"to" => $midnight->addDate(0, 0, 1)->in(Time\Location::utc())->format(Task\Clock::READ),
+]);
+$today = $picked["charts"][0]["bars"][29];
+$before = $picked["charts"][0]["bars"][28];
+
+echo $today["current"], " ", $today["class"], " ", preg_match('/[?&]from=/', $today["href"]), "\n";
+echo var_export($before["current"], true), " ", preg_match('/[?&]from=/', $before["href"]), "\n";
 ---
 runs Runs list
 true
@@ -218,7 +236,10 @@ running [build the image] 2 Attach
 Open the run's page,Stop,Kill
 failed true 2 4.5s View 1
 Open the run's page,Summary
-sum,failed,median,charts,durations
+sum,failed,median,charts,durations,swap
 2 runs in 30 days [] [] 3
 0
 30 30 tip tip-end [height:100.00%] [height:0.00%] []
+2 4
+true tip tip-end selected 0
+'' 1

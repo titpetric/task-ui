@@ -34,11 +34,12 @@ class mod_runs implements Module {
 	function serve() {
 		$chrome = new Task\Chrome;
 		$chrome->heading("Runs", [["text" => "Runs", "href" => ""]]);
-
+		$view = new Task\View($this, $chrome);
+		$named = $chrome->workspaces();
 		$runs = new Task\Runs\Runs;
 		$size = Task\Pager::size();
 		$form = [
-			"folder" => Task\Route::input("folder"),
+			"workspace" => self::workspace(Task\Route::input("workspace"), $named),
 			"job" => Task\Route::input("job"),
 			"state" => Task\Route::input("state"),
 			"user" => Task\Route::input("user"),
@@ -58,7 +59,7 @@ class mod_runs implements Module {
 		// moves a comment out of an array literal and leaves it after the
 		// statement. See docs/todo-correction.md.
 		$filter = [
-			"folder" => $form["folder"],
+			"workspace" => $form["workspace"],
 			"folders" => Task\User::folders($chrome->user),
 			"job" => $form["job"],
 			"dir" => Task\Route::input("dir"),
@@ -83,23 +84,31 @@ class mod_runs implements Module {
 			$rows[] = $this->row($run, $chrome, $workspaces, $summarize);
 		}
 
-		$view = new Task\View($this, $chrome);
 		$head = new Task\Head("Runs", self::LEAD);
-		$view->page([
+		$data = [
 			"head" => $head->data(),
 			"form" => $form,
-			"folders" => $this->folders($chrome),
+			"folders" => $named,
 			"states" => Task\Run::states(),
 			"users" => $this->users($chrome),
 			"sizes" => Task\Pager::SIZES,
 			"fold" => ["id" => "runs-activity", "label" => "Activity"],
 			"activity" => $this->activity($seen, $runs, $filter),
 			"toolFold" => ["id" => "runs-tooling", "label" => "Tooling"],
-			"tooling" => $this->tooling(),
+			"tooling" => $this->tooling($form["from"], $form["to"]),
 			"summarize" => $summarize,
 			"rows" => $rows,
 			"pager" => Task\Pager::of("/runs", $page["prev"], $page["next"]),
-		]);
+		];
+
+		if (Task\Route::htmx()) {
+			header("Content-Type: text/html; charset=utf-8");
+			echo $view->partial("view.tpl", ["data" => $data]);
+
+			return;
+		}
+
+		$view->page($data);
 	}
 
 	/**
@@ -122,12 +131,13 @@ class mod_runs implements Module {
 	 */
 	function activity($seen, $runs, $filter) {
 		$query = [
-			"folder" => $filter["folder"],
-			"job" => $filter["job"],
-			"state" => $filter["state"],
-			"user" => $filter["user"],
-			"batch" => $filter["batch"],
+			"workspace" => $filter["workspace"] ?? "",
+			"job" => $filter["job"] ?? "",
+			"state" => $filter["state"] ?? "",
+			"user" => $filter["user"] ?? "",
+			"batch" => $filter["batch"] ?? "",
 		];
+		$window = self::window($filter["from"] ?? "", $filter["to"] ?? "");
 		$filter["before"] = "";
 		$filter["after"] = "";
 		$filter["from"] = "";
@@ -138,23 +148,39 @@ class mod_runs implements Module {
 		$found = $seen->rows($matched);
 		$days = Task\Activity::rows($found);
 		$now = Task\Clock::now();
-		$charts = new Task\Activity($days, $now, Task\Activity::DAYS, false, "/runs", $query);
+		$charts = new Task\Activity($days, $now, Task\Activity::DAYS, false, "/runs", $query, $window, "#runs-view");
 
 		return $charts->data();
 	}
 
+	/** window is the two edges of a selected chart bar, [] for an incomplete or empty one. */
+	static function window($from, $to) {
+		$start = Task\Clock::parse($from);
+		$end = Task\Clock::parse($to);
+
+		if ($start === null || $end === null || $start->unix() >= $end->unix()) {
+			return [];
+		}
+
+		if ($end->unix() - $start->unix() > 7 * 86400) {
+			return [];
+		}
+
+		return ["from" => $start, "to" => $end];
+	}
+
 	/**
-	 * tooling is the panel under the charts: what the commands inside the
-	 * runs spent their time on, which atkins recorded and not task-ui.
+	 * tooling is the panel under the charts: what the tools inside the runs
+	 * spent their time on, which atkins recorded and not task-ui.
 	 *
-	 * It takes no filter. The rows are commands and the filters here are
-	 * over runs, so a folder or a user narrows nothing atkins knows about,
-	 * and the panel says the same thing on every page of the list.
+	 * It takes the selected window and no other filter. The rows are tools
+	 * and the filters here are over runs, so a workspace or a user narrows
+	 * nothing atkins knows about.
 	 */
-	function tooling() {
+	function tooling($from = "", $to = "") {
 		$report = Task\Host::tooling();
 		$now = Task\Clock::now();
-		$panel = new Task\Tooling($report, $now);
+		$panel = new Task\Tooling($report, $now, self::window($from, $to));
 
 		return $panel->data();
 	}
@@ -197,13 +223,15 @@ class mod_runs implements Module {
 		]);
 		$menu->when($live && !$ended, "stop", "Stop", ["data-stop" => $id]);
 		$menu->whenDanger($live && !$ended, "trash", "Kill", ["data-kill" => $id]);
+		$space = Task\Workspace::split($workspaces, $run->getFolder())[0];
+		$root = $space === Task\Route::INTERNAL;
 
 		return [
 			"id" => $id,
 			"ago" => Task\Clock::ago($run->getStartedAt()),
 			"stamp" => Task\Clock::read($run->getStartedAt()),
-			"place" => Task\Run::place($run),
-			"folderHref" => Task\Run::runFolderHref($run, $workspaces),
+			"place" => $root ? Task\Run::place($run) : $space,
+			"folderHref" => $root ? "" : "/w/" . rawurlencode($space),
 			"job" => $run->getJob(),
 			"jobHref" => Task\Run::runJobHref($run, $workspaces),
 			"who" => $chrome->who()->ofRun($run),
@@ -218,15 +246,9 @@ class mod_runs implements Module {
 		];
 	}
 
-	/** folders is the folders of the catalogue the reader sees, for the filter. */
-	function folders($chrome) {
-		$out = [];
-
-		foreach ($chrome->folders() as $folder) {
-			$out[] = Task\Row::text($folder, "id");
-		}
-
-		return $out;
+	/** workspace keeps a workspace the reader may see, "" for one they may not. */
+	static function workspace($asked, $named) {
+		return in_array($asked, $named, true) ? $asked : "";
 	}
 
 	/** users is the names of the users, sorted, for the filter. */

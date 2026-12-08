@@ -23,23 +23,9 @@
 		</div>
 {/if}{if $scope.commands}		<details class="tooling-details">
 			<summary><i class="ic ic-chev chev" aria-hidden="true"></i>{scope.toggle}</summary>
-			<div class="table-wrap">
-			<table class="table cards">
-				<thead><tr><th>Command</th><th>Tool</th><th>Runs</th><th>Total</th><th>Average</th><th>Slowest</th><th>Failed</th><th>Last</th></tr></thead>
-				<tbody>
-{foreach $scope.commands as $row}					<tr>
-						<td class="key">{row.command}</td>
-						<td data-label="Tool">{row.tool}</td>
-						<td data-label="Runs">{row.runs}</td>
-						<td class="nowrap" data-label="Total">{row.total}</td>
-						<td class="nowrap" data-label="Average">{row.average}</td>
-						<td class="nowrap" data-label="Slowest">{row.max}</td>
-						<td data-label="Failed">{if $row.failures}<span class="bad">{row.failures}</span>{else}0{/if}</td>
-						<td class="nowrap" data-label="Last">{row.last}</td>
-					</tr>
-{/foreach}				</tbody>
-			</table>
-			</div>
+			<ul class="tooling-rank">
+{foreach $scope.commands as $row}				<li title="{row.title}"><span class="tooling-rank-name key">{row.command}</span><span class="tooling-rank-bar"><i style="{row.style}"></i></span><span class="nowrap">{row.total}</span><small class="faint nowrap">{row.runsLabel}</small></li>
+{/foreach}			</ul>
 		</details>
 {/if}	</section>
 {/foreach}</div>{/if}

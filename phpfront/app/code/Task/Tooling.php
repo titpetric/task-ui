@@ -4,7 +4,7 @@ namespace Task;
 
 // Tooling is what atkins has recorded the tree running, as the panel on the
 // runs page shows it: a section per database atkins records to, each with a
-// chart per window, the newest commands, and the commands by their time.
+// chart per window, the newest commands and each command's share of the time.
 //
 // It reports commands and not runs. A run of a job is one row of the run
 // table and the twenty commands inside it are twenty rows here, so the time a
@@ -29,7 +29,7 @@ class Tooling {
 	const LATEST = 20;
 
 	/**
-	 * TOP is how many commands a window draws a bar each for, the rest drawn
+	 * TOP is how many tools a window draws a bar each for, the rest drawn
 	 * together as other. Beyond a handful of colours a slot's group stops
 	 * reading as one.
 	 */
@@ -46,10 +46,15 @@ class Tooling {
 
 	var $zone = null;
 
+	/** from and to are the selected window, null for the panel's own spans. */
+	var $from = null;
+
+	var $to = null;
+
 	/**
-	 * palette is the colour of each command, which it keeps across the windows
-	 * and the scopes of the panel: a reader following one command down the
-	 * page follows one colour.
+	 * palette is the colour of each tool, which it keeps across the windows
+	 * and the scopes of the panel: a reader following one tool down the page
+	 * follows one colour.
 	 */
 	var $palette = [];
 
@@ -61,9 +66,11 @@ class Tooling {
 	 * empty for a tree nobody has run a job in through atkins, which is the
 	 * usual answer and draws no panel at all.
 	 */
-	function __construct($report, $now) {
+	function __construct($report, $now, $window = []) {
 		$this->now = $now;
 		$this->zone = $now->location();
+		$this->from = isset($window["from"]) ? $window["from"] : null;
+		$this->to = isset($window["to"]) ? $window["to"] : null;
 
 		foreach ($report as $scope) {
 			$this->scopes[] = $this->scope($scope);
@@ -105,7 +112,7 @@ class Tooling {
 
 	/**
 	 * scope is one database as the panel draws it: its charts, the newest
-	 * commands and the table behind the toggle.
+	 * commands and the ranked bars behind the toggle.
 	 *
 	 * The samples are the finer series, and an atkins that lists none leaves
 	 * the charts to the daily rollups, which are days wide. The newest
@@ -120,7 +127,18 @@ class Tooling {
 		$charts = [];
 		$latest = [];
 
-		if (count($scope["samples"]) > 0) {
+		if ($this->from !== null && $this->to !== null) {
+			if (count($scope["samples"]) > 0) {
+				$charts[] = $this->windowed($scope, self::stamps($scope["samples"]));
+				$latest = $this->latest($scope["samples"]);
+			} else {
+				$chart = $this->windowedDaily($scope);
+
+				if ($chart !== null) {
+					$charts[] = $chart;
+				}
+			}
+		} elseif (count($scope["samples"]) > 0) {
 			$stamps = self::stamps($scope["samples"]);
 
 			foreach (self::spans() as $span) {
@@ -142,13 +160,18 @@ class Tooling {
 			}
 		}
 
-		$commands = self::commands($scope["commands"]);
+		$commands = $this->from !== null && count($scope["samples"]) > 0 ? $this->windowCommands($scope["samples"]) : self::commands($scope["commands"]);
+		$sum = Activity::plural($scope["runs"], "command") . " in " . $scope["days"] . " days · " . Run::duration($scope["total_ms"]) . " of tooling";
+
+		if ($this->from !== null) {
+			$sum = count($charts) === 0 ? "Nothing ran in the selected window." : $charts[0]["stats"];
+		}
 
 		return [
 			"database" => $scope["database"],
 			"name" => $scope["name"],
 			"repository" => $scope["repository"],
-			"sum" => Activity::plural($scope["runs"], "command") . " in " . $scope["days"] . " days · " . Run::duration($scope["total_ms"]) . " of tooling",
+			"sum" => $sum,
 			"charts" => $charts,
 			"latest" => $latest,
 			"toggle" => Activity::plural(count($commands), "command") . " by the time they have taken",
@@ -219,7 +242,7 @@ class Tooling {
 
 			$rows[] = [
 				"slot" => $slot,
-				"name" => $sample["command"],
+				"name" => self::tool($sample),
 				"runs" => 1,
 				"ms" => $sample["duration_ms"],
 			];
@@ -235,11 +258,199 @@ class Tooling {
 		$chart["class"] = $span["class"] === "" ? "tooling-chart" : "tooling-chart " . $span["class"];
 		$chart["title"] = $span["title"];
 		$chart["unit"] = $span["unit"];
-		$chart["by"] = "command";
+		$chart["by"] = "tool";
 		$chart["density"] = $span["slots"] > 30 ? "fine" : "";
 		$chart["ticks"] = Activity::ticks($span, $edges);
 
 		return $this->drawn($chart);
+	}
+
+	/**
+	 * windowed is the one chart of the selected window: an hour a slot from
+	 * its start to its end, the samples inside it counted by tool.
+	 */
+	function windowed($scope, $stamps) {
+		$span = $this->windowSpan();
+		$edges = $this->windowEdges($span["slots"]);
+		$marks = Activity::marks($edges);
+		$slots = [];
+
+		for ($i = 0; $i < $span["slots"]; $i++) {
+			$slots[] = [
+				"label" => Activity::label($span, $edges, $i),
+				"title" => "",
+				"runs" => 0,
+				"ms" => 0,
+			];
+		}
+
+		$rows = [];
+
+		foreach ($scope["samples"] as $i => $sample) {
+			$at = $stamps[$i];
+
+			if ($at === 0) {
+				continue;
+			}
+
+			$slot = Activity::slot($marks, $at);
+
+			if ($slot < 0) {
+				continue;
+			}
+
+			$rows[] = [
+				"slot" => $slot,
+				"name" => self::tool($sample),
+				"runs" => 1,
+				"ms" => $sample["duration_ms"],
+			];
+			$slots[$slot]["runs"]++;
+			$slots[$slot]["ms"] += $sample["duration_ms"];
+		}
+
+		foreach ($slots as $i => $slot) {
+			$slots[$i]["title"] = self::slotTitle($slot["label"], $slot["runs"], $slot["ms"]);
+		}
+
+		$chart = $this->chart($slots, $rows);
+		$chart["class"] = "tooling-chart wide";
+		$chart["title"] = $span["title"];
+		$chart["unit"] = "hour";
+		$chart["by"] = "tool";
+		$chart["density"] = $span["slots"] > 30 ? "fine" : "";
+		$chart["ticks"] = Activity::ticks($span, $edges);
+
+		return $this->drawn($chart);
+	}
+
+	/** windowSpan is the selected window as one chart: its label and an hour a slot. */
+	function windowSpan() {
+		$slots = max(1, (int)round(($this->to->unix() - $this->from->unix()) / 3600));
+		$from = $this->from->in($this->zone);
+		$title = $from->format("Mon 2 Jan 15:04") . " - " . $this->to->in($this->zone)->format("15:04");
+
+		if ($slots === 24 && $from->format("1504") === "0000") {
+			$title = $from->format("Mon 2 Jan") . ", 24 hours";
+		}
+
+		return Activity::span($title, "hour", $slots, 1, "", false);
+	}
+
+	/** windowEdges is the selected window's hourly edges, one more than its slots. */
+	function windowEdges($slots) {
+		$from = $this->from->in($this->zone);
+		$hour = (int)$from->format("15");
+		$out = [];
+
+		for ($i = 0; $i <= $slots; $i++) {
+			$at = $hour + $i;
+			$day = $from->addDate(0, 0, intdiv($at, 24));
+			$stamp = $day->format(Clock::DAY) . " " . Activity::two($at % 24);
+			$out[] = \DateTime::parse_in_location(Activity::HOUR, $stamp, $this->zone);
+		}
+
+		return $out;
+	}
+
+	/**
+	 * windowedDaily is the selected window from the daily rollups, for an
+	 * atkins that lists no samples. Null for a window no reported day covers.
+	 */
+	function windowedDaily($scope) {
+		$first = \DateTime::parse_in_location(Clock::DAY, $this->from->in($this->zone)->format(Clock::DAY), $this->zone);
+		$end = $this->to->unix();
+		$dates = [];
+
+		for ($day = $first; $day->unix() < $end; $day = $day->addDate(0, 0, 1)) {
+			$dates[] = $day->format(Clock::DAY);
+		}
+
+		if (count($dates) === 0) {
+			return null;
+		}
+
+		$known = array_fill_keys($dates, true);
+		$totals = [];
+
+		foreach ($scope["usage"] as $row) {
+			if (!isset($known[$row["date"]])) {
+				continue;
+			}
+
+			$totals[$row["date"]]["runs"] = ($totals[$row["date"]]["runs"] ?? 0) + $row["runs"];
+			$totals[$row["date"]]["ms"] = ($totals[$row["date"]]["ms"] ?? 0) + $row["total_ms"];
+		}
+
+		$slots = [];
+		$slotsAt = [];
+
+		foreach ($dates as $i => $date) {
+			$held = $totals[$date] ?? ["runs" => 0, "ms" => 0];
+			$slots[] = [
+				"label" => $date,
+				"title" => self::slotTitle($date, $held["runs"], $held["ms"]),
+				"runs" => $held["runs"],
+				"ms" => $held["ms"],
+			];
+			$slotsAt[$date] = $i;
+		}
+
+		$source = count($scope["command_usage"]) > 0 ? $scope["command_usage"] : $scope["usage"];
+		$cells = [];
+
+		foreach ($source as $row) {
+			if (!isset($known[$row["date"]])) {
+				continue;
+			}
+
+			$name = self::tool($row);
+			$key = $row["date"] . "\n" . $name;
+
+			if (!isset($cells[$key])) {
+				$cells[$key] = [
+					"slot" => 0,
+					"date" => $row["date"],
+					"name" => $name,
+					"runs" => 0,
+					"ms" => 0,
+				];
+			}
+
+			$cells[$key]["runs"] += $row["runs"];
+			$cells[$key]["ms"] += $row["total_ms"];
+		}
+
+		$rows = [];
+
+		foreach ($cells as $row) {
+			$row["slot"] = $slotsAt[$row["date"]];
+			$rows[] = $row;
+		}
+
+		$chart = $this->chart($slots, $rows);
+		$chart["class"] = "tooling-chart wide";
+		$chart["title"] = $this->windowSpan()["title"];
+		$chart["unit"] = "day";
+		$chart["by"] = "tool";
+		$chart["density"] = count($slots) <= 7 ? "sparse" : "";
+		$chart["ticks"] = self::dayTicks($slots);
+
+		return $this->drawn($chart);
+	}
+
+	/** tool is the tool a report row names, or its command's first word where it names none. */
+	static function tool($row) {
+		$tool = Row::text($row, "tool");
+
+		if ($tool !== "") {
+			return $tool;
+		}
+
+		$command = Row::text($row, "command");
+		$at = strpos($command, " ");
+
+		return $at === false ? $command : substr($command, 0, $at);
 	}
 
 	/**
@@ -574,19 +785,24 @@ class Tooling {
 	}
 
 	/**
-	 * latest is the newest commands, newest first, each in the colour its
-	 * command holds on the charts, at its clock time today and with its
-	 * weekday before.
+	 * latest is the newest commands of the window, newest first, each in the
+	 * colour its tool holds on the charts, at its clock time today and with
+	 * its weekday before.
 	 */
 	function latest($samples) {
 		$today = $this->now->format(Clock::DAY);
 		$n = count($samples);
-		$take = $n > self::LATEST ? self::LATEST : $n;
 		$out = [];
 
-		for ($i = $n - 1; $i >= $n - $take; $i--) {
+		for ($i = $n - 1; $i >= 0 && count($out) < self::LATEST; $i--) {
 			$sample = $samples[$i];
 			$at = Clock::parse($sample["at"]);
+
+			if ($this->from !== null && ($at === null || $at->unix() < $this->from->unix() || $at->unix() >= $this->to->unix())) {
+				continue;
+			}
+
+			$tool = self::tool($sample);
 			$when = "";
 
 			if ($at !== null) {
@@ -597,7 +813,7 @@ class Tooling {
 			$out[] = [
 				"stamp" => Clock::read($sample["at"]),
 				"when" => $when,
-				"color" => isset($this->palette[$sample["command"]]) ? $this->palette[$sample["command"]] : self::OTHER,
+				"color" => isset($this->palette[$tool]) ? $this->palette[$tool] : self::OTHER,
 				"title" => $sample["job"] === "" ? $sample["command"] : $sample["command"] . ", job " . $sample["job"],
 				"command" => $sample["command"],
 				"job" => $sample["job"],
@@ -610,20 +826,85 @@ class Tooling {
 		return $out;
 	}
 
-	/** commands is the command keys by their total time, the table behind the toggle. */
+	/** windowCommands is the commands of the selected window, by their total, for the ranked bars. */
+	function windowCommands($samples) {
+		$from = $this->from->unix();
+		$to = $this->to->unix();
+		$by = [];
+
+		foreach ($samples as $sample) {
+			$at = (int)Row::number($sample, "at_unix");
+
+			if ($at === 0 || $at < $from || $at >= $to) {
+				continue;
+			}
+
+			$command = $sample["command"];
+			$ms = (int)$sample["duration_ms"];
+
+			if (!isset($by[$command])) {
+				$by[$command] = [
+					"command" => $command,
+					"tool" => self::tool($sample),
+					"runs" => 0,
+					"total_ms" => 0,
+					"average_ms" => 0,
+					"max_ms" => 0,
+					"failures" => 0,
+					"last_run_at" => "",
+				];
+			}
+
+			$by[$command]["runs"]++;
+			$by[$command]["total_ms"] += $ms;
+			$by[$command]["max_ms"] = max($by[$command]["max_ms"], $ms);
+
+			if ($sample["failed"] || $sample["exit_code"] !== 0) {
+				$by[$command]["failures"]++;
+			}
+		}
+
+		foreach ($by as $command => $row) {
+			$by[$command]["average_ms"] = intdiv($row["total_ms"], $row["runs"]);
+		}
+
+		$out = array_values($by);
+		usort($out, function($one, $other) {
+			if ($one["total_ms"] !== $other["total_ms"]) {
+				return $other["total_ms"] <=> $one["total_ms"];
+			}
+
+			return strcmp($one["command"], $other["command"]);
+		});
+
+		return self::commands($out);
+	}
+
+	/** commands is the command keys by their total time, as ranked bars behind the toggle. */
 	static function commands($found) {
+		$sum = 0;
+
+		foreach ($found as $command) {
+			$sum += $command["total_ms"];
+		}
+
 		$out = [];
 
 		foreach ($found as $command) {
+			$share = $sum <= 0 ? 0 : round(100 * $command["total_ms"] / $sum, 1);
 			$out[] = [
 				"command" => $command["command"],
 				"tool" => $command["tool"],
 				"runs" => $command["runs"],
+				"runsLabel" => Activity::plural($command["runs"], "run"),
 				"total" => Run::duration($command["total_ms"]),
 				"average" => Run::duration($command["average_ms"]),
 				"max" => Run::duration($command["max_ms"]),
 				"failures" => $command["failures"],
 				"last" => Clock::ago($command["last_run_at"]),
+				"share" => $share,
+				"style" => "width: " . sprintf("%.1f", $share) . "%",
+				"title" => $command["command"] . ": " . Run::duration($command["total_ms"]) . " over " . Activity::plural($command["runs"], "run") . ", " . $command["failures"] . " failed",
 			];
 		}
 
@@ -688,47 +969,41 @@ class Tooling {
 	}
 
 	/**
-	 * series is the rows of a window's days, by command where atkins reports
-	 * the command series and by tool where it does not, which is what a chart
-	 * of days says its bars are of.
+	 * series is the rows of a window's days, summed by tool: the command
+	 * rollups and the tool rollups both fold into the tool that ran them.
 	 */
 	static function series($scope, $daily) {
 		if (count($daily) === 0) {
-			return ["rows" => [], "by" => "command"];
+			return ["rows" => [], "by" => "tool"];
 		}
 
 		$first = $daily[0]["date"];
-		$rows = [];
+		$source = count($scope["command_usage"]) > 0 ? $scope["command_usage"] : $scope["usage"];
+		$cells = [];
 
-		if (count($scope["command_usage"]) > 0) {
-			foreach ($scope["command_usage"] as $row) {
-				if ($row["date"] >= $first) {
-					$rows[] = [
-						"slot" => 0,
-						"date" => $row["date"],
-						"name" => $row["command"],
-						"runs" => $row["runs"],
-						"ms" => $row["total_ms"],
-					];
-				}
+		foreach ($source as $row) {
+			if ($row["date"] < $first) {
+				continue;
 			}
 
-			return ["rows" => $rows, "by" => "command"];
-		}
+			$name = self::tool($row);
+			$key = $row["date"] . "\n" . $name;
 
-		foreach ($scope["usage"] as $row) {
-			if ($row["date"] >= $first) {
-				$rows[] = [
+			if (!isset($cells[$key])) {
+				$cells[$key] = [
 					"slot" => 0,
 					"date" => $row["date"],
-					"name" => $row["tool"],
-					"runs" => $row["runs"],
-					"ms" => $row["total_ms"],
+					"name" => $name,
+					"runs" => 0,
+					"ms" => 0,
 				];
 			}
+
+			$cells[$key]["runs"] += $row["runs"];
+			$cells[$key]["ms"] += $row["total_ms"];
 		}
 
-		return ["rows" => $rows, "by" => "tool"];
+		return ["rows" => array_values($cells), "by" => "tool"];
 	}
 
 	/**

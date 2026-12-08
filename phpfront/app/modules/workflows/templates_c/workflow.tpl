@@ -344,7 +344,12 @@
 <?php if(!empty($_v['chart']['bars']))foreach($_v['chart']['bars'] as $_v['bar']){?><?php if($_v['bar']['href']){?>
 				<a class="<?php echo htmlspecialchars($_v['bar']['class'], ENT_QUOTES);?>
 " href="<?php echo htmlspecialchars($_v['bar']['href'], ENT_QUOTES);?>
-" data-tip="<?php echo htmlspecialchars($_v['bar']['tip'], ENT_QUOTES);?>
+"<?php if($_v['data_chart']['swap']){?>
+ hx-get="<?php echo htmlspecialchars($_v['bar']['href'], ENT_QUOTES);?>
+" hx-target="<?php echo htmlspecialchars($_v['data_chart']['swap'], ENT_QUOTES);?>
+" hx-select="<?php echo htmlspecialchars($_v['data_chart']['swap'], ENT_QUOTES);?>
+" hx-swap="outerHTML" hx-push-url="true"<?php }?><?php if($_v['bar']['current']){?>
+ aria-current="true"<?php }?> data-tip="<?php echo htmlspecialchars($_v['bar']['tip'], ENT_QUOTES);?>
 " aria-label="<?php echo htmlspecialchars($_v['bar']['tip'], ENT_QUOTES);?>
 "><?php }else{?>
 				<span class="<?php echo htmlspecialchars($_v['bar']['class'], ENT_QUOTES);?>

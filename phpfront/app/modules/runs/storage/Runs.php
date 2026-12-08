@@ -271,6 +271,16 @@ class Runs {
 
 		self::narrow($where, $args, "folder", \Task\Run::pick($filter, "folder"));
 
+		// A workspace filter keeps its first path segment: the home itself and
+		// every project under it.
+		$workspace = \Task\Run::pick($filter, "workspace");
+
+		if ($workspace !== "") {
+			$where[] = "(folder = ? OR folder LIKE ?)";
+			$args[] = $workspace;
+			$args[] = $workspace . "/%";
+		}
+
 		// @host:* is every host job and not a job by that name.
 		if ($job === \Task\Run::HOST_ALL) {
 			$where[] = "job LIKE ?";

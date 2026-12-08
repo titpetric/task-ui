@@ -107,19 +107,31 @@ class Activity {
 
 	var $query = [];
 
+	/** windowFrom and windowTo are the selected window as unix seconds, 0 for none. */
+	var $windowFrom = 0;
+
+	var $windowTo = 0;
+
+	/** swap is the element a bar swaps in place, "" for a page that swaps none. */
+	var $swap = "";
+
 	/**
 	 * The charts of the runs that started in a window of days up to now,
 	 * counted in the zone of now. data() is empty where none did.
 	 *
 	 * durations draws the duration line, which is one job's alone: on a page
-	 * of many jobs it would mix them.
+	 * of many jobs it would mix them. window marks the bar whose slot is the
+	 * selected window and links it back to the unwindowed page.
 	 */
-	function __construct($runs, $now, $days = 0, $durations = true, $path = "", $query = []) {
+	function __construct($runs, $now, $days = 0, $durations = true, $path = "", $query = [], $window = [], $swap = "") {
 		$this->now = $now;
 		$this->zone = $now->location();
 		$this->days = $days < 1 ? self::DAYS : $days;
 		$this->path = $path;
 		$this->query = $query;
+		$this->windowFrom = isset($window["from"]) ? $window["from"]->unix() : 0;
+		$this->windowTo = isset($window["to"]) ? $window["to"]->unix() : 0;
+		$this->swap = $swap;
 		$this->spans = [
 			self::span("Last " . $this->days . " days", "day", $this->days, 0, "", true),
 			self::span("Last 24 hours", "hour", 24, 1, "hours", false),
@@ -164,6 +176,7 @@ class Activity {
 			"median" => $this->median > 0 ? "median " . Run::duration($this->median) : "",
 			"charts" => $this->charts(),
 			"durations" => $this->durations,
+			"swap" => $this->swap,
 		];
 	}
 
@@ -313,10 +326,12 @@ class Activity {
 
 			foreach ($bars as $i => $bar) {
 				$when = self::label($span, $this->edges[$c], $i);
+				$current = $this->selected($this->edges[$c][$i], $this->edges[$c][$i + 1]);
 				$bars[$i]["edge"] = self::edge($i, $n, $near);
 				$bars[$i]["title"] = self::counts($bar, $when);
 				$bars[$i]["hitTitle"] = self::averageText($bar, $when);
-				$bars[$i]["href"] = self::href($this->path, $this->query, $this->edges[$c][$i], $this->edges[$c][$i + 1]);
+				$bars[$i]["href"] = self::href($this->path, $this->query, $this->edges[$c][$i], $this->edges[$c][$i + 1], $current);
+				$bars[$i]["current"] = $current;
 			}
 
 			$this->bars[$c] = $bars;
@@ -898,17 +913,25 @@ class Activity {
 		return $out;
 	}
 
-	/** view is a bar as the component draws it: its hovers, and each part's height. */
+	/** view is a bar as the component draws it: its hovers, each part's height and whether it is the selected window. */
 	static function view($bar) {
+		$current = isset($bar["current"]) && $bar["current"];
+
 		return [
-			"class" => "tip " . $bar["edge"],
+			"class" => "tip " . $bar["edge"] . ($current ? " selected" : ""),
 			"href" => isset($bar["href"]) ? $bar["href"] : "",
+			"current" => $current ? "true" : "",
 			"tip" => $bar["title"],
 			"hit" => $bar["hitTitle"],
 			"ok" => $bar["okStyle"],
 			"failed" => $bar["failedStyle"],
 			"other" => $bar["otherStyle"],
 		];
+	}
+
+	/** selected reports whether a bar's slot is the window the page reads. */
+	function selected($from, $to) {
+		return $this->windowFrom > 0 && $this->windowTo > $this->windowFrom && $from->unix() === $this->windowFrom && $to->unix() === $this->windowTo;
 	}
 
 	/**
@@ -973,16 +996,21 @@ class Activity {
 
 	/**
 	 * href is a bar's window of a page, from an edge to the next, in UTC as
-	 * the column holds it; empty where the page draws bars to no page.
+	 * the column holds it; empty where the page draws bars to no page. The
+	 * selected bar links the unwindowed page instead, which clears the window.
 	 */
-	static function href($path, $query, $from, $to) {
+	static function href($path, $query, $from, $to, $selected = false) {
 		if ($path === "") {
 			return "";
 		}
 
 		unset($query["before"], $query["after"], $query["from"], $query["to"], $query["day"]);
-		$query["from"] = $from->in(\Time\Location::utc())->format(Clock::READ);
-		$query["to"] = $to->in(\Time\Location::utc())->format(Clock::READ);
+
+		if (!$selected) {
+			$query["from"] = $from->in(\Time\Location::utc())->format(Clock::READ);
+			$query["to"] = $to->in(\Time\Location::utc())->format(Clock::READ);
+		}
+
 		ksort($query);
 
 		$kept = [];

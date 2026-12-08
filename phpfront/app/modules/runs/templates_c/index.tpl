@@ -137,15 +137,16 @@
 </details><?php }}?>	</div>
 <?php }?></div>
 
-
+<div id="runs-view">
 <form method="get" action="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
-/runs" class="filters">
-	<label for="runs-folder">Folder
-		<select id="runs-folder" name="folder">
-			<option value="">all folders</option>
-<?php if(!empty($_v['data']['folders']))foreach($_v['data']['folders'] as $_v['folder']){?><option value="<?php echo htmlspecialchars($_v['folder'], ENT_QUOTES);?>
-"<?php if($_v['data']['form']['folder'] === $_v['folder']){?>
- selected<?php }?>><?php echo htmlspecialchars($_v['folder'], ENT_QUOTES);?>
+/runs" class="filters" hx-get="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
+/runs" hx-target="#runs-view" hx-select="#runs-view" hx-swap="outerHTML" hx-push-url="true">
+	<label for="runs-workspace">Workspace
+		<select id="runs-workspace" name="workspace">
+			<option value="">all workspaces</option>
+<?php if(!empty($_v['data']['folders']))foreach($_v['data']['folders'] as $_v['workspace']){?><option value="<?php echo htmlspecialchars($_v['workspace'], ENT_QUOTES);?>
+"<?php if($_v['data']['form']['workspace'] === $_v['workspace']){?>
+ selected<?php }?>><?php echo htmlspecialchars($_v['workspace'], ENT_QUOTES);?>
 </option>
 <?php }?>		</select>
 	</label>
@@ -188,8 +189,8 @@
 <p class="filters-window">Runs from <?php echo htmlspecialchars($_v['data']['form']['from'], ENT_QUOTES);?>
  to <?php echo htmlspecialchars($_v['data']['form']['to'], ENT_QUOTES);?>
 , as the server's clock says. <a href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
-/runs<?php if($_v['data']['form']['folder']){?>
-?folder=<?php echo htmlspecialchars($_v['data']['form']['folder'], ENT_QUOTES); }?>">Clear the window</a></p><?php }if($_v['data']['activity']){?>
+/runs<?php if($_v['data']['form']['workspace']){?>
+?workspace=<?php echo htmlspecialchars($_v['data']['form']['workspace'], ENT_QUOTES); }?>">Clear the window</a></p><?php }if($_v['data']['activity']){?>
 <section class="block" data-fold="runs-activity">
 	<h3><?php $_v['data_fold'] = $_v['data']['fold'];?>
 <button type="button" class="fold-toggle" aria-expanded="true" aria-controls="<?php echo htmlspecialchars($_v['data_fold']['id'], ENT_QUOTES);?>
@@ -217,7 +218,12 @@
 <?php if(!empty($_v['chart']['bars']))foreach($_v['chart']['bars'] as $_v['bar']){?><?php if($_v['bar']['href']){?>
 				<a class="<?php echo htmlspecialchars($_v['bar']['class'], ENT_QUOTES);?>
 " href="<?php echo htmlspecialchars($_v['bar']['href'], ENT_QUOTES);?>
-" data-tip="<?php echo htmlspecialchars($_v['bar']['tip'], ENT_QUOTES);?>
+"<?php if($_v['data_chart']['swap']){?>
+ hx-get="<?php echo htmlspecialchars($_v['bar']['href'], ENT_QUOTES);?>
+" hx-target="<?php echo htmlspecialchars($_v['data_chart']['swap'], ENT_QUOTES);?>
+" hx-select="<?php echo htmlspecialchars($_v['data_chart']['swap'], ENT_QUOTES);?>
+" hx-swap="outerHTML" hx-push-url="true"<?php }?><?php if($_v['bar']['current']){?>
+ aria-current="true"<?php }?> data-tip="<?php echo htmlspecialchars($_v['bar']['tip'], ENT_QUOTES);?>
 " aria-label="<?php echo htmlspecialchars($_v['bar']['tip'], ENT_QUOTES);?>
 "><?php }else{?>
 				<span class="<?php echo htmlspecialchars($_v['bar']['class'], ENT_QUOTES);?>
@@ -291,7 +297,7 @@
 <button type="button" class="fold-toggle" aria-expanded="true" aria-controls="<?php echo htmlspecialchars($_v['data_fold']['id'], ENT_QUOTES);?>
 "><i class="ic ic-chev chev" aria-hidden="true"></i><?php echo htmlspecialchars($_v['data_fold']['label'], ENT_QUOTES);?>
 </button>
- <small>what the commands inside the runs spent their time on</small></h3>
+ <small>what the tools inside the runs spent their time on</small></h3>
 	<div class="fold-body" id="runs-tooling">
 <?php $_v['data_tooling'] = $_v['data']['tooling'];if($_v['data_tooling']['scopes']){?>
 <div class="tooling">
@@ -364,33 +370,14 @@
 		<details class="tooling-details">
 			<summary><i class="ic ic-chev chev" aria-hidden="true"></i><?php echo htmlspecialchars($_v['scope']['toggle'], ENT_QUOTES);?>
 </summary>
-			<div class="table-wrap">
-			<table class="table cards">
-				<thead><tr><th>Command</th><th>Tool</th><th>Runs</th><th>Total</th><th>Average</th><th>Slowest</th><th>Failed</th><th>Last</th></tr></thead>
-				<tbody>
-<?php if(!empty($_v['scope']['commands']))foreach($_v['scope']['commands'] as $_v['row']){?>					<tr>
-						<td class="key"><?php echo htmlspecialchars($_v['row']['command'], ENT_QUOTES);?>
-</td>
-						<td data-label="Tool"><?php echo htmlspecialchars($_v['row']['tool'], ENT_QUOTES);?>
-</td>
-						<td data-label="Runs"><?php echo htmlspecialchars($_v['row']['runs'], ENT_QUOTES);?>
-</td>
-						<td class="nowrap" data-label="Total"><?php echo htmlspecialchars($_v['row']['total'], ENT_QUOTES);?>
-</td>
-						<td class="nowrap" data-label="Average"><?php echo htmlspecialchars($_v['row']['average'], ENT_QUOTES);?>
-</td>
-						<td class="nowrap" data-label="Slowest"><?php echo htmlspecialchars($_v['row']['max'], ENT_QUOTES);?>
-</td>
-						<td data-label="Failed"><?php if($_v['row']['failures']){?>
-<span class="bad"><?php echo htmlspecialchars($_v['row']['failures'], ENT_QUOTES);?>
-</span><?php }else{?>
-0<?php }?></td>
-						<td class="nowrap" data-label="Last"><?php echo htmlspecialchars($_v['row']['last'], ENT_QUOTES);?>
-</td>
-					</tr>
-<?php }?>				</tbody>
-			</table>
-			</div>
+			<ul class="tooling-rank">
+<?php if(!empty($_v['scope']['commands']))foreach($_v['scope']['commands'] as $_v['row']){?>				<li title="<?php echo htmlspecialchars($_v['row']['title'], ENT_QUOTES);?>
+"><span class="tooling-rank-name key"><?php echo htmlspecialchars($_v['row']['command'], ENT_QUOTES);?>
+</span><span class="tooling-rank-bar"><i style="<?php echo htmlspecialchars($_v['row']['style'], ENT_QUOTES);?>
+"></i></span><span class="nowrap"><?php echo htmlspecialchars($_v['row']['total'], ENT_QUOTES);?>
+</span><small class="faint nowrap"><?php echo htmlspecialchars($_v['row']['runsLabel'], ENT_QUOTES);?>
+</small></li>
+<?php }?>			</ul>
 		</details>
 <?php }?>	</section>
 <?php }?></div><?php }?>
@@ -402,7 +389,7 @@
 	<h3>Runs <small>newest first</small></h3>
 	<div class="table-wrap">
 	<table class="table cards">
-		<thead><tr><th>Started</th><th>Folder</th><th>Job</th><th>By</th><th>Duration</th><th>Result</th><th></th></tr></thead>
+		<thead><tr><th>Started</th><th>Workspace</th><th>Job</th><th>By</th><th>Duration</th><th>Result</th><th></th></tr></thead>
 		<tbody data-runs-table<?php if($_v['data']['summarize']){?>
  data-summarize<?php }?>>
 <?php if(!empty($_v['data']['rows']))foreach($_v['data']['rows'] as $_v['row']){?>			<tr data-run-id="<?php echo htmlspecialchars($_v['row']['id'], ENT_QUOTES);?>
@@ -410,7 +397,7 @@
 				<td class="nowrap" data-label="Started" title="<?php echo htmlspecialchars($_v['row']['stamp'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['row']['ago'], ENT_QUOTES);?>
 </td>
-				<td data-label="Folder"><?php if($_v['row']['folderHref']){?>
+				<td data-label="Workspace"><?php if($_v['row']['folderHref']){?>
 <a href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES); echo htmlspecialchars($_v['row']['folderHref'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['row']['place'], ENT_QUOTES);?>
 </a><?php }else{ echo htmlspecialchars($_v['row']['place'], ENT_QUOTES); }?></td>
@@ -523,3 +510,5 @@
 <?php }?>
 
 </section>
+</div>
+

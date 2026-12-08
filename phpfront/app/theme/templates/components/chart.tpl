@@ -4,7 +4,7 @@
 {foreach $data_chart.charts as $chart}		<figure class="{chart.class}">
 			<figcaption class="activity-title"><span>{chart.title}</span>{if $chart.stats.text}<span class="faint" title="{chart.stats.title}">{chart.stats.text}</span>{/if}</figcaption>
 			<div class="activity-bars" style="--n: {chart.n}" role="img" aria-label="{chart.label}">
-{foreach $chart.bars as $bar}{if $bar.href}				<a class="{bar.class}" href="{bar.href}" data-tip="{bar.tip}" aria-label="{bar.tip}">{else}				<span class="{bar.class}" data-tip="{bar.tip}" aria-label="{bar.tip}">{/if}{if $bar.other}<i class="other" style="{bar.other}"></i>{/if}{if $bar.failed}<i class="bad" style="{bar.failed}"></i>{/if}{if $bar.ok}<i class="ok" style="{bar.ok}"></i>{/if}{if $bar.href}</a>{else}</span>{/if}
+{foreach $chart.bars as $bar}{if $bar.href}				<a class="{bar.class}" href="{bar.href}"{if $data_chart.swap} hx-get="{bar.href}" hx-target="{data_chart.swap}" hx-select="{data_chart.swap}" hx-swap="outerHTML" hx-push-url="true"{/if}{if $bar.current} aria-current="true"{/if} data-tip="{bar.tip}" aria-label="{bar.tip}">{else}				<span class="{bar.class}" data-tip="{bar.tip}" aria-label="{bar.tip}">{/if}{if $bar.other}<i class="other" style="{bar.other}"></i>{/if}{if $bar.failed}<i class="bad" style="{bar.failed}"></i>{/if}{if $bar.ok}<i class="ok" style="{bar.ok}"></i>{/if}{if $bar.href}</a>{else}</span>{/if}
 {/foreach}			</div>
 {if $chart.lines}			<div class="activity-line durations" style="--n: {chart.n}">
 				<svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="{chart.lines.label}">

@@ -224,35 +224,56 @@ echo count($panel->data()), " ", count($empty->data()), "\n";
 // sample holds: nothing parses a stamp, so a chart of five thousand samples
 // crosses into the host for none of them.
 echo implode(",", Task\Tooling::stamps($samples)), "\n";
+
+// A selected window draws one chart of its hours and nothing outside it, and
+// its summary is the window's, not the report's.
+$picked = new Task\Tooling($report, $now, [
+	"from" => moment($zone, 19, 0, 0),
+	"to" => moment($zone, 20, 0, 0),
+]);
+$window = $picked->data()["scopes"][0];
+$chart = $window["charts"][0];
+
+echo count($window["charts"]), " | ", $chart["class"], " | ", $chart["title"], " | ", $chart["stats"], "\n";
+echo $chart["bars"]["style"], " | ", counted($chart), "\n";
+echo $window["sum"], "\n";
+
+// The daily rollups answer a window too: the day the window names alone.
+$rolledWindow = $picked->data()["scopes"][1]["charts"][0];
+
+echo $rolledWindow["title"], " | ", $rolledWindow["stats"], " | ", named($rolledWindow), "\n";
 ---
 2 | .atkins/atkins.db | task-ui | titpetric/task-ui
 5 commands in 30 days · 9.0s of tooling | 2 commands by the time they have taken
 3
-tooling-chart | Last 30 days | 4 commands · 8.0s · busiest day 4.0s | --n: 30; --k: 3
-tooling-chart | Last 24 hours | 3 commands · 4.0s · busiest hour 3.0s | --n: 24; --k: 2
-tooling-chart wide | Last 7 days | 4 commands · 8.0s · busiest 3 hours 4.0s | --n: 56; --k: 3
+tooling-chart | Last 30 days | 4 commands · 8.0s · busiest day 4.0s | --n: 30; --k: 2
+tooling-chart | Last 24 hours | 3 commands · 4.0s · busiest hour 3.0s | --n: 24; --k: 1
+tooling-chart wide | Last 7 days | 4 commands · 8.0s · busiest 3 hours 4.0s | --n: 56; --k: 2
 27=Sat 2026-10-17: 1 command in 4.0s · 29=Mon 2026-10-19: 3 commands in 4.0s
 Sun 2026-10-18: nothing ran | 0
 8=Mon 07:00–08:00: 2 commands in 3.0s · 22=Mon 21:00–22:00: 1 command in 1.0s
 36=Sat 12:00–15:00: 1 command in 4.0s · 50=Mon 06:00–09:00: 2 commands in 3.0s · 55=Mon 21:00–00:00: 1 command in 1.0s
 tip tip-end
+[tip tip-end s0] [height: 100.0%] [Mon 2026-10-19 · go: 4.0s, 3 runs]
 [] [] []
-[tip tip-end s1] [height: 87.5%] [Mon 2026-10-19 · go test ./...: 3.5s, 2 runs]
-[tip tip-end s2] [height: 12.5%] [Mon 2026-10-19 · go build ./...: 0.5s, 1 run]
-npm ci=s0/4.0s/1 run go test ./...=s1/3.5s/2 runs go build ./...=s2/0.5s/1 run
-go test ./...=s1/3.5s/2 runs go build ./...=s2/0.5s/1 run
-npm ci=s0/4.0s/1 run go test ./...=s1/3.5s/2 runs go build ./...=s2/0.5s/1 run
+go=s0/4.0s/3 runs npm=s1/4.0s/1 run
+go=s0/4.0s/3 runs
+go=s0/4.0s/3 runs npm=s1/4.0s/1 run
 1 |  | s-other | docker build | 1.0s | false
-1 |  | s1 | go test ./..., job test | 1.0s | false
-19 | 07:30 | s2 | go build ./..., job build | 0.5s | true
-19 | 07:00 | s1 | go test ./..., job test | 2.5s | false
-19 | Sat 12:00 | s0 | npm ci | 4.0s | false
+1 |  | s0 | go test ./..., job test | 1.0s | false
+19 | 07:30 | s0 | go build ./..., job build | 0.5s | true
+19 | 07:00 | s0 | go test ./..., job test | 2.5s | false
+19 | Sat 12:00 | s1 | npm ci | 4.0s | false
 npm ci | npm | 1 | 4.0s | 4.0s | 4.0s | 0 | -
 go test ./... | go | 2 | 3.5s | 1.8s | 2.5s | 1 | -
 1 0 | tooling-chart | Last 7 days | 4 commands · 6.0s · busiest day 4.0s
 tooling-bars sparse | Time spent per day by tool, last 7 days | --n: 7; --k: 2
 2=2026-10-15: 1 command in 2.0s · 6=2026-10-19: 3 commands in 4.0s
-go=s3/5.0s/3 runs npm=s4/1.0s/1 run
+go=s0/5.0s/3 runs npm=s1/1.0s/1 run
 7 Tue 7.14 Mon 92.86
 1 0
 1792231200,1792386000,1792387800,1792436400,0
+1 | tooling-chart wide | Mon 19 Oct, 24 hours | 3 commands · 4.0s · busiest hour 3.0s
+--n: 24; --k: 1 | 7=Mon 07:00–08:00: 2 commands in 3.0s · 21=Mon 21:00–22:00: 1 command in 1.0s
+3 commands · 4.0s · busiest hour 3.0s
+Mon 19 Oct, 24 hours | 3 commands · 4.0s · busiest day 4.0s | go=s0/3.0s/2 runs npm=s1/1.0s/1 run

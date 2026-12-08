@@ -69,33 +69,14 @@
 		<details class="tooling-details">
 			<summary><i class="ic ic-chev chev" aria-hidden="true"></i><?php echo htmlspecialchars($_v['scope']['toggle'], ENT_QUOTES);?>
 </summary>
-			<div class="table-wrap">
-			<table class="table cards">
-				<thead><tr><th>Command</th><th>Tool</th><th>Runs</th><th>Total</th><th>Average</th><th>Slowest</th><th>Failed</th><th>Last</th></tr></thead>
-				<tbody>
-<?php if(!empty($_v['scope']['commands']))foreach($_v['scope']['commands'] as $_v['row']){?>					<tr>
-						<td class="key"><?php echo htmlspecialchars($_v['row']['command'], ENT_QUOTES);?>
-</td>
-						<td data-label="Tool"><?php echo htmlspecialchars($_v['row']['tool'], ENT_QUOTES);?>
-</td>
-						<td data-label="Runs"><?php echo htmlspecialchars($_v['row']['runs'], ENT_QUOTES);?>
-</td>
-						<td class="nowrap" data-label="Total"><?php echo htmlspecialchars($_v['row']['total'], ENT_QUOTES);?>
-</td>
-						<td class="nowrap" data-label="Average"><?php echo htmlspecialchars($_v['row']['average'], ENT_QUOTES);?>
-</td>
-						<td class="nowrap" data-label="Slowest"><?php echo htmlspecialchars($_v['row']['max'], ENT_QUOTES);?>
-</td>
-						<td data-label="Failed"><?php if($_v['row']['failures']){?>
-<span class="bad"><?php echo htmlspecialchars($_v['row']['failures'], ENT_QUOTES);?>
-</span><?php }else{?>
-0<?php }?></td>
-						<td class="nowrap" data-label="Last"><?php echo htmlspecialchars($_v['row']['last'], ENT_QUOTES);?>
-</td>
-					</tr>
-<?php }?>				</tbody>
-			</table>
-			</div>
+			<ul class="tooling-rank">
+<?php if(!empty($_v['scope']['commands']))foreach($_v['scope']['commands'] as $_v['row']){?>				<li title="<?php echo htmlspecialchars($_v['row']['title'], ENT_QUOTES);?>
+"><span class="tooling-rank-name key"><?php echo htmlspecialchars($_v['row']['command'], ENT_QUOTES);?>
+</span><span class="tooling-rank-bar"><i style="<?php echo htmlspecialchars($_v['row']['style'], ENT_QUOTES);?>
+"></i></span><span class="nowrap"><?php echo htmlspecialchars($_v['row']['total'], ENT_QUOTES);?>
+</span><small class="faint nowrap"><?php echo htmlspecialchars($_v['row']['runsLabel'], ENT_QUOTES);?>
+</small></li>
+<?php }?>			</ul>
 		</details>
 <?php }?>	</section>
 <?php }?></div><?php }?>

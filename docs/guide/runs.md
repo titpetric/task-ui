@@ -20,11 +20,15 @@ Each chart's head reads `min/avg/max/total:`, the fastest, the mean and the slow
 
 A bar is as tall as its runs against the busiest bar, split into the runs that ended ok (amber), failed or got killed (red), and the rest, running or stopped (faint). Hover a bar for its counts. Under each, the same days or hours as a **line graph of their durations**: the average in the text colour, the slowest dimmer and the fastest faint, against the slowest run of the chart, through the middle of each column: a smooth curve on the month, a straight line from slot to slot on the hours and the week, since a curve through a ragged hour reads as a trend that isn't there. A slot without a finished run sits on the baseline. Hover a column for the average, the fastest, the slowest and how many runs they cover. A line above shows the run count, how many failed and the median duration.
 
+A bar is a link to its window. Clicking it narrows the run list to that day, hour or three hours, draws the tooling below for the same window, and marks the bar with `aria-current`. The filter, the charts, the tooling and the list swap in place, without a reload. Clicking the selected bar again drops the window and returns the page to the whole 30-day timeframe.
+
 ## Tooling
 
 The Activity and Tooling headings each carry a toggle that shows and hides the block: the chevron the sidebar's workspaces, projects and folders fold on, pointing right while the block hides and down while it shows. Every block starts open, and the browser remembers a hidden one for the user who hid it.
 
-Under the activity, what the commands inside the runs spent their time on, as atkins recorded it. A run of a job is one row in the list above; the twenty commands inside it are twenty rows here. This answers a question the run history cannot: how much of a month goes to `go test`, and whether that has been true all month or only since Tuesday.
+Under the activity, what the tools invoked by the runs spent their time on, as atkins recorded it. A run of a job is one row in the list above; the twenty commands inside it are counted under the tools that ran them. This answers a question the run history cannot: how much of a month goes to `go` or `git`, and whether that has been true all month or only since Tuesday.
+
+When a bar above is selected, the tooling draws that window alone: 24 hourly slots for a day, the three hours of a week bar, the single hour of a day bar. Without a window it draws the three spans below.
 
 A section per database atkins records to, the project first. The **project** is the checkout the root belongs to, named by its repository, and says what standing in it costs. The **workspace** is `$HOME/.atkins`, which every run on the machine records to, and says where a week went across every project. A root that belongs to no checkout has the workspace alone.
 
@@ -36,13 +40,13 @@ Each section holds the activity's three charts, in the same places and with the 
 
 atkins lists every command it recorded with `atkins --stats --json --all`, each with its start time, and the charts count them into their slots. An atkins without `--all` reports days alone: the section then draws the month and the week a column a day, and no day chart.
 
-In each slot's column stands a bar per command of the five that took the most time in the window, side by side in the legend's order, and one for the rest together as **other**. A command that did not run in that slot leaves its place empty. Every bar measures against the tallest bar of the window. A command keeps its colour in both windows and both sections, and no two commands of one legend share one. The legend under the chart names them, with their time and how often they ran in the window. Hover a bar for its slot, its command, its time and its runs. An atkins too old to report its commands per day draws a bar per tool instead.
+In each slot's column stands a bar per tool of the five that took the most time in the window, side by side in the legend's order, and one for the rest together as **other**. A tool that did not run in that slot leaves its place empty. Every bar measures against the tallest bar of the window. A tool keeps its colour in both windows and both sections, and no two tools of one legend share one. The legend under the chart names them, with their time and how often they ran in the window. Hover a bar for its slot, its tool, its time and its runs.
 
 A command is its key, as atkins names it: the words up to the first argument that starts with `-`, at most three, and none that is a path or a value. `go test ./...` and `go test -v ./pkg` are `go test`, `docker build -q -t app .` is `docker build`, `docker compose up -d` is `docker compose up`, and `git clone --depth 1 <url>` is `git clone`. Shell builtins such as `set -eu` and `cd` count as nothing.
 
 Under the charts, **Latest commands** lists the twenty newest, newest first: the time, with the weekday before an earlier day's, the command in its chart colour and its job, how long it took, and **ok** or **failed** (hover for the exit code).
 
-The toggle under the list opens the commands themselves, by total time: the key, its tool, how often it ran, its total, its average, its slowest run, how many failed and when it last ran.
+The toggle under the list opens the commands themselves as ranked bars, by total time: the command key, a bar for its share of the window, its total and how often it ran. The list is a chart; it is never a table of numbers.
 
 The two blocks follow the runs: when a run ends, the page fetches itself again, at most four times a minute, and redraws Activity and Tooling in place, without a reload. task-ui keeps what atkins answered for a minute, and asks again as soon as a database it read from changes. The commands of the run that ended are in the redraw.
 
@@ -50,7 +54,7 @@ A section is there when its database has something recorded, and absent when it 
 
 ## The list
 
-Each row is a run: when it started, the folder and job, who started it, how long it took and how it ended. **Filter** narrows it by folder, job, state and who started it, **By**; `?batch=` in the address keeps the runs of one batch. The **⋯** next to a name opens that user's menu: their profile, their runs, and their permissions for those who may change them. A run in progress has **Attach**, a finished one **View**.
+Each row is a run: when it started, its workspace and job, who started it, how long it took and how it ended. The workspace cell links straight to `/w/{workspace}`. **Filter** narrows it by workspace, job, state and who started it, **By**; `?batch=` in the address keeps the runs of one batch. A workspace is its first path segment; a project folder is not a filter here, because `/runs` is the instance. The **⋯** next to a name opens that user's menu: their profile, their runs, and their permissions for those who may change them. A run in progress has **Attach**, a finished one **View**.
 
 A run waits, **queued**, its dot a ring, behind the run of its job before it: a command on a host that still runs one (see [Inventory](inventory.md#queued-commands)); or for a free slot, while as many runs go as the machine has CPUs (see [Runs at once](#runs-at-once)). It starts once that run ended or a slot frees, and its page says so; **Stop** takes it out of the queue, stopped. A queued run the instance restarted before it ran ends failed, its page saying "the instance restarted before it ran".
 
