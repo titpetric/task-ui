@@ -147,7 +147,7 @@ class mod_dashboard implements Module {
 			return;
 		}
 
-		$head = new Task\Head("Dashboard", "One row per agent, the acts of a day, and the last fourteen days.");
+		$head = new Task\Head("Dashboard", "The project's jobs and processes, and the acts of the last fourteen days.");
 		$view->page([
 			"head" => $head->data(),
 			"processes" => $processes,
@@ -364,7 +364,7 @@ class mod_dashboard implements Module {
 				$thread = $threaded ? $threads->byRun($run->getId()) : null;
 				$groups[$key] = [
 					"lead" => Task\Run::lead($run),
-					"trail" => Task\Run::trail($run),
+					"trail" => self::place($run, $folder),
 					"href" => $this->href($run, $thread, $threadsOK, $named),
 					"state" => $run->getState(),
 					"tone" => self::tone($run->getState()),
