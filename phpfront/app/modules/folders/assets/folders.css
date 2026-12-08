@@ -40,12 +40,6 @@
   pointer-events: all;
 }
 
-.dag-node.dag-file circle {
-  fill: var(--signal-wash);
-  stroke: var(--signal);
-  stroke-width: 2;
-}
-
 .dag-node.dag-standalone circle {
   fill: var(--ok-wash);
   stroke: var(--ok);
@@ -147,15 +141,6 @@
   fill: var(--text);
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 10px;
-}
-
-/* A file owns its jobs: the structural link is dashed, the call and the
-   step it runs solid, so the two readings of the graph never look the same. */
-.dag-link.root {
-  stroke: var(--signal);
-  stroke-width: 1;
-  stroke-dasharray: 2 5;
-  opacity: 0.5;
 }
 
 .dag-link.invoke {

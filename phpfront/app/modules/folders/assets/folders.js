@@ -3,7 +3,6 @@
 	"use strict";
 
 	var PAD = 16;
-	var FILE_R = 24;
 	var JOB_R = 12;
 	var CARD_GAP_X = 20;
 	var CARD_GAP_Y = 24;
@@ -12,7 +11,6 @@
 	var seq = 0;
 
 	function radius(node) {
-		if (node.kind === "file") return FILE_R;
 		if (node.kind === "external") return 8;
 		return JOB_R;
 	}
@@ -305,16 +303,14 @@
 		function tick() {
 			nodes.forEach(function (node) {
 				node.x = Math.max(30, Math.min(width - 30, node.x || 0));
-				if (node.kind === "file") {
-					node.y = Math.max(40, Math.min(base * 0.24, node.y || 0));
-				} else if (node.kind === "external") {
-					node.y = Math.max(base * 0.66, Math.min(base - 24, node.y || 0));
+				if (node.kind === "external") {
+					node.y = Math.max(base * 0.6, Math.min(base - 24, node.y || 0));
 				} else {
-					node.y = Math.max(base * 0.3, Math.min(base - 64, node.y || 0));
+					node.y = Math.max(base * 0.12, Math.min(base - 64, node.y || 0));
 				}
 			});
 
-			link.attr("d", function (edge) { return curve(edge, edge.kind === "root" ? 0 : 7); });
+			link.attr("d", function (edge) { return curve(edge, 7); });
 			node.attr("transform", function (item) { return "translate(" + item.x + "," + item.y + ")"; });
 			cardLinkLayer.selectAll("path").attr("d", function (item) { return cardCurve(item.job, item); });
 		}
@@ -338,15 +334,7 @@
 			byID = {};
 			nodes.forEach(function (item) { byID[item.id] = item; });
 
-			var files = nodes.filter(function (item) { return item.kind === "file"; });
-
-			var slotW = (width - PAD * 2) / Math.max(1, files.length);
 			var externals = nodes.filter(function (item) { return item.kind === "external"; });
-
-			files.forEach(function (file, index) {
-				file.slotX = PAD + slotW * (index + 0.5);
-				file.maxLabel = Math.max(60, slotW - 10);
-			});
 
 			externals.forEach(function (item, index) {
 				item.spreadX = PAD + (width - PAD * 2) * (index + 1) / (externals.length + 1);
@@ -354,8 +342,8 @@
 
 			nodes.forEach(function (item) {
 				var prior = placed[item.id];
-				item.x = prior ? prior.x : item.kind === "file" ? item.slotX : item.kind === "external" ? item.spreadX : (byID[item.file] ? byID[item.file].slotX : width / 2) + (Math.random() - 0.5) * 60;
-				item.y = prior ? prior.y : item.kind === "file" ? base * 0.12 : item.kind === "external" ? base * 0.8 : base * 0.52;
+				item.x = prior ? prior.x : item.kind === "external" ? item.spreadX : width / 2 + (Math.random() - 0.5) * 120;
+				item.y = prior ? prior.y : item.kind === "external" ? base * 0.78 : base * 0.38;
 				item.maxLabel = item.maxLabel || Math.max(70, Math.min(180, width / 4));
 			});
 
@@ -424,27 +412,23 @@
 			buildCards();
 
 			function columnX(item) {
-				if (item.kind === "file") return item.slotX;
 				if (item.kind === "external") return item.spreadX;
-				if (item.file && byID[item.file]) return byID[item.file].x;
 				return width / 2;
 			}
 
 			function layerY(item) {
-				if (item.kind === "file") return base * 0.12;
-				if (item.kind === "external") return base * 0.8;
-				return base * 0.52;
+				if (item.kind === "external") return base * 0.78;
+				return base * 0.38;
 			}
 
 			simulation = d3.forceSimulation(nodes)
 				.force("link", d3.forceLink(simEdges).id(function (item) { return item.id; })
-					.distance(function (edge) { return edge.kind === "root" ? Math.max(150, base * 0.32) : 96; })
-					.strength(function (edge) { return edge.kind === "root" ? 0.22 : 0.42; }))
-				.force("charge", d3.forceManyBody().strength(function (item) { return item.kind === "file" ? -460 : item.kind === "external" ? -140 : -320; }))
-				.force("x", d3.forceX(columnX).strength(function (item) { return item.kind === "file" ? 0.45 : 0.14; }))
-				.force("y", d3.forceY(layerY).strength(function (item) { return item.kind === "file" ? 0.55 : 0.3; }))
+					.distance(110).strength(0.35))
+				.force("charge", d3.forceManyBody().strength(function (item) { return item.kind === "external" ? -220 : -700; }))
+				.force("x", d3.forceX(columnX).strength(0.07))
+				.force("y", d3.forceY(layerY).strength(0.28))
 				.force("collide", d3.forceCollide().radius(collide))
-				.force("center", d3.forceCenter(width / 2, base * 0.46).strength(0.08))
+				.force("center", d3.forceCenter(width / 2, base * 0.46).strength(0.06))
 				.on("tick", tick)
 				.on("end", function () {
 					buildCards();

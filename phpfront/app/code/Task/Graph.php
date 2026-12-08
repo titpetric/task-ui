@@ -53,11 +53,7 @@ class Graph {
 		return $data + ["json" => $json];
 	}
 
-	/**
-	 * merge reads every eligible group into one graph: a file node per source,
-	 * a job node per target, a root link from the file to each job, and an
-	 * invoke link from a job to each target it depends on or calls.
-	 */
+	/** merge reads every eligible group into one graph: a job node per target and its invokes. */
 	static function merge($groups, $workspaces) {
 		$nodes = [];
 		$links = [];
@@ -143,7 +139,7 @@ class Graph {
 		];
 	}
 
-	/** part is one source's file node and jobs, placed in the merged graph. */
+	/** part is one source's jobs, placed in the merged graph. */
 	static function part($group, $file, $workspaces, &$nodes, &$links, &$files) {
 		$folder = Row::items($group, "folder");
 		$folder_id = Row::text($folder, "id");
@@ -160,8 +156,6 @@ class Graph {
 			"external" => [],
 		];
 		$list = [];
-
-		$nodes[] = self::node($file, $title, $source, "file", $page);
 
 		foreach (Row::items($group, "jobs") as $index => $job) {
 			$node = "j" . count($nodes);
@@ -181,11 +175,6 @@ class Graph {
 			$target["default"] = $default;
 			$target["file"] = $file;
 			$nodes[] = $target;
-			$links[] = [
-				"source" => $file,
-				"target" => $node,
-				"kind" => "root",
-			];
 
 			foreach (self::keys($job) as $key) {
 				if (!isset($part["at"][$key])) {
