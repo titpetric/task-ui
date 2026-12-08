@@ -3,7 +3,6 @@ package ask
 import (
 	"math"
 	"sort"
-	"strings"
 
 	"github.com/titpetric/task-ui/storage"
 )
@@ -38,7 +37,6 @@ func Rank(query string, rows []storage.AskChunkRow, limit int) []Hit {
 		}
 		weigh(Terms(row.Text), 1)
 		weigh(Terms(row.Path), 2)
-		weigh(Terms(heading(row.Text)), 1)
 		counts[i] = freq
 		length[i] = total - before
 		for _, term := range terms {
@@ -71,14 +69,6 @@ func Rank(query string, rows []storage.AskChunkRow, limit int) []Hit {
 		hits = hits[:limit]
 	}
 	return hits
-}
-
-// heading returns the first line of text, the line a chunk is titled by.
-func heading(text string) string {
-	if cut := strings.IndexByte(text, '\n'); cut >= 0 {
-		return text[:cut]
-	}
-	return text
 }
 
 // unique returns words without a repeat, in order.

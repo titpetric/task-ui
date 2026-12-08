@@ -6,15 +6,38 @@ import (
 	"github.com/titpetric/task-ui/internal/assert"
 )
 
-// A markdown document is cut at its headings, each chunk starting at the heading's line.
+// A markdown document is cut into the sentences of its prose, each sentence
+// keeping the line it starts on, and a heading or a list item is one chunk.
 func TestMarkdownChunks(t *testing.T) {
 	t.Parallel()
-	chunks := markdownChunks("# Deploy\nrun it\n\n## Roll back\nundo it\n")
-	assert.Len(t, chunks, 2)
-	assert.Contains(t, chunks[0].Text, "# Deploy")
+	chunks := markdownChunks("# Deploy\n\nRun the build. It deploys\nthe image.\n\n- one item\n- another\n")
+	assert.Len(t, chunks, 5)
+	assert.Equal(t, "# Deploy", chunks[0].Text)
 	assert.Equal(t, 1, chunks[0].Start)
-	assert.Contains(t, chunks[1].Text, "## Roll back")
-	assert.Equal(t, 4, chunks[1].Start)
+	assert.Equal(t, "Run the build.", chunks[1].Text)
+	assert.Equal(t, 3, chunks[1].Start)
+	assert.Equal(t, "It deploys the image.", chunks[2].Text)
+	assert.Equal(t, 3, chunks[2].Start)
+	assert.Equal(t, 4, chunks[2].End)
+	assert.Equal(t, "- one item", chunks[3].Text)
+	assert.Equal(t, 6, chunks[3].Start)
+	assert.Equal(t, "- another", chunks[4].Text)
+	assert.Equal(t, 7, chunks[4].Start)
+}
+
+// A full stop inside an abbreviation or a number continues the sentence, and
+// a fenced block and a table are chunks of their own.
+func TestMarkdownChunks_Stops(t *testing.T) {
+	t.Parallel()
+	chunks := markdownChunks("Use e.g. curl 1.5 times. Then stop.\n\n```\nrun. this.\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |\n")
+	assert.Len(t, chunks, 4)
+	assert.Equal(t, "Use e.g. curl 1.5 times.", chunks[0].Text)
+	assert.Equal(t, "Then stop.", chunks[1].Text)
+	assert.Equal(t, 1, chunks[1].Start)
+	assert.Equal(t, "```\nrun. this.\n```", chunks[2].Text)
+	assert.Equal(t, 3, chunks[2].Start)
+	assert.Contains(t, chunks[3].Text, "| a | b |")
+	assert.Equal(t, 7, chunks[3].Start)
 }
 
 // A Go file's declarations are chunks and symbols, and a call in a body is a ref to the declared name.

@@ -10,9 +10,6 @@ import (
 	"github.com/titpetric/task-ui/storage"
 )
 
-// chunkSize bounds the characters of one chunk; a longer section is split at a line.
-const chunkSize = 2000
-
 // phpFunc and phpType name a PHP declaration's line.
 var (
 	phpFunc = regexp.MustCompile(`^\s*(?:(?:public|protected|private|static|final|abstract)\s+)*function\s+([A-Za-z_]\w*)`)
@@ -40,18 +37,93 @@ func ext(path string) string {
 	return ""
 }
 
-// markdownChunks cuts a markdown document at its headings.
+// markdownChunks cuts a markdown document into the sentences of its prose,
+// each chunk naming the line it starts and ends at. A heading, a list item, a
+// table and a fenced block are chunks of their own: a table row split from its
+// header renders as no table at all, and half a code block is no code.
 func markdownChunks(text string) []storage.AskChunk {
 	lines := strings.Split(text, "\n")
 	var chunks []storage.AskChunk
-	start := 0
-	for i, line := range lines {
-		if i > start && isHeading(line) {
-			chunks = appendSection(chunks, lines, start, i)
-			start = i
+	i := 0
+	if len(lines) > 0 && strings.TrimSpace(lines[0]) == "---" {
+		for i = 1; i < len(lines); i++ {
+			if strings.TrimSpace(lines[i]) == "---" {
+				i++
+				break
+			}
 		}
 	}
-	return appendSection(chunks, lines, start, len(lines))
+	for i < len(lines) {
+		trimmed := strings.TrimSpace(lines[i])
+		if trimmed == "" {
+			i++
+			continue
+		}
+		if fence, ok := fenceOf(trimmed); ok {
+			start := i
+			i++
+			for i < len(lines) && !strings.HasPrefix(strings.TrimSpace(lines[i]), fence) {
+				i++
+			}
+			if i < len(lines) {
+				i++
+			}
+			chunks = append(chunks, lineChunk(lines, start, i))
+			continue
+		}
+		if isHeading(lines[i]) {
+			chunks = append(chunks, lineChunk(lines, i, i+1))
+			i++
+			continue
+		}
+		if strings.HasPrefix(trimmed, "|") {
+			start := i
+			for i < len(lines) && strings.HasPrefix(strings.TrimSpace(lines[i]), "|") {
+				i++
+			}
+			chunks = append(chunks, lineChunk(lines, start, i))
+			continue
+		}
+		if isListItem(trimmed) {
+			start := i
+			i++
+			for i < len(lines) && continues(lines[i]) {
+				i++
+			}
+			chunks = append(chunks, lineChunk(lines, start, i))
+			continue
+		}
+		start := i
+		for i < len(lines) && continues(lines[i]) {
+			i++
+		}
+		chunks = append(chunks, sentenceChunks(lines, start, i)...)
+	}
+	for i := range chunks {
+		chunks[i].Ordinal = i
+	}
+	return chunks
+}
+
+// continues reports a line that stays in the block before it: not blank and
+// opening no heading, table, list item or fenced block.
+func continues(line string) bool {
+	trimmed := strings.TrimSpace(line)
+	if trimmed == "" || isHeading(line) || strings.HasPrefix(trimmed, "|") || isListItem(trimmed) {
+		return false
+	}
+	_, fenced := fenceOf(trimmed)
+	return !fenced
+}
+
+// fenceOf returns the fence a line opens, "" for a line that opens none.
+func fenceOf(trimmed string) (string, bool) {
+	for _, fence := range []string{"```", "~~~"} {
+		if strings.HasPrefix(trimmed, fence) {
+			return fence, true
+		}
+	}
+	return "", false
 }
 
 // isHeading reports whether a line opens an ATX heading.
@@ -64,30 +136,133 @@ func isHeading(line string) bool {
 	return hashes > 0 && hashes <= 6 && (hashes == len(trimmed) || trimmed[hashes] == ' ')
 }
 
-// appendSection adds the lines from to to as one chunk, split when it runs past chunkSize.
-func appendSection(chunks []storage.AskChunk, lines []string, from, to int) []storage.AskChunk {
+// isListItem reports whether a line opens a bullet or a numbered item.
+func isListItem(trimmed string) bool {
+	if len(trimmed) >= 2 && strings.ContainsRune("-*+", rune(trimmed[0])) && trimmed[1] == ' ' {
+		return true
+	}
+	digits := 0
+	for digits < len(trimmed) && trimmed[digits] >= '0' && trimmed[digits] <= '9' {
+		digits++
+	}
+	return digits > 0 && digits+1 < len(trimmed) && (trimmed[digits] == '.' || trimmed[digits] == ')') && trimmed[digits+1] == ' '
+}
+
+// lineChunk is a run of lines with its blank edges dropped, as one chunk.
+func lineChunk(lines []string, from, to int) storage.AskChunk {
 	for from < to && strings.TrimSpace(lines[from]) == "" {
 		from++
 	}
 	for to > from && strings.TrimSpace(lines[to-1]) == "" {
 		to--
 	}
-	text := strings.Join(lines[from:to], "\n")
-	start := from + 1
-	for len(text) > chunkSize {
-		cut := strings.LastIndex(text[:chunkSize], "\n")
-		if cut <= 0 {
-			cut = chunkSize
+	return storage.AskChunk{Text: strings.Join(lines[from:to], "\n"), Start: from + 1, End: to}
+}
+
+// abbreviations are a word's ending through which a full stop continues the sentence.
+var abbreviations = map[string]bool{
+	"e.g": true, "i.e": true, "etc": true, "vs": true, "cf": true, "approx": true,
+	"mr": true, "mrs": true, "ms": true, "dr": true, "prof": true, "fig": true,
+	"no": true, "incl": true, "resp": true, "al": true,
+}
+
+// sentenceChunks cuts a paragraph at its sentence ends, each sentence keeping
+// the line it started on and the line it ended on. A paragraph that reads as
+// one sentence is one chunk.
+func sentenceChunks(lines []string, from, to int) []storage.AskChunk {
+	var text strings.Builder
+	var lineAt []int
+	for i := from; i < to; i++ {
+		if i > from {
+			text.WriteByte(' ')
+			lineAt = append(lineAt, i+1)
 		}
-		piece := text[:cut]
-		chunks = append(chunks, storage.AskChunk{Ordinal: len(chunks), Text: piece, Start: start, End: start + strings.Count(piece, "\n")})
-		start += strings.Count(piece, "\n") + 1
-		text = strings.TrimLeft(text[cut:], "\n")
+		for j := 0; j < len(lines[i]); j++ {
+			lineAt = append(lineAt, i+1)
+		}
+		text.WriteString(lines[i])
 	}
-	if strings.TrimSpace(text) != "" {
-		chunks = append(chunks, storage.AskChunk{Ordinal: len(chunks), Text: text, Start: start, End: start + strings.Count(text, "\n")})
+	src := text.String()
+	var chunks []storage.AskChunk
+	start, inCode := 0, false
+	for i := 0; i < len(src); i++ {
+		if src[i] == '`' {
+			inCode = !inCode
+			continue
+		}
+		if inCode || (src[i] != '.' && src[i] != '!' && src[i] != '?') || !sentenceEnd(src, i) {
+			continue
+		}
+		chunks = addSentence(sentence(src, lineAt, start, i+1), chunks)
+		start = i + 1
 	}
-	return chunks
+	return addSentence(sentence(src, lineAt, start, len(src)), chunks)
+}
+
+// addSentence appends a sentence that holds text, and nothing for a blank span.
+func addSentence(one storage.AskChunk, chunks []storage.AskChunk) []storage.AskChunk {
+	if one.Text == "" {
+		return chunks
+	}
+	return append(chunks, one)
+}
+
+// sentence is one trimmed span of a paragraph, with the line it starts and ends on.
+func sentence(src string, lineAt []int, from, to int) storage.AskChunk {
+	for from < to && (src[from] == ' ' || src[from] == '\t') {
+		from++
+	}
+	for to > from && (src[to-1] == ' ' || src[to-1] == '\t') {
+		to--
+	}
+	if from >= to {
+		return storage.AskChunk{}
+	}
+	return storage.AskChunk{Text: src[from:to], Start: lineAt[from], End: lineAt[to-1]}
+}
+
+// sentenceEnd reports whether the punctuation at i ends a sentence: a space
+// follows it, the next word opens with a capital, a digit, a quote or a
+// bracket, and the stop is no abbreviation and no decimal point.
+func sentenceEnd(src string, i int) bool {
+	next := i + 1
+	for next < len(src) && (src[next] == ' ' || src[next] == '\t' || src[next] == '\n') {
+		next++
+	}
+	if next >= len(src) {
+		return true
+	}
+	if next == i+1 {
+		return false
+	}
+	if i > 0 && next < len(src) && isDigit(src[i-1]) && isDigit(src[next]) {
+		return false
+	}
+	word := strings.ToLower(stopWord(src, i))
+	if abbreviations[word] {
+		return false
+	}
+	c := src[next]
+	return c >= 'A' && c <= 'Z' || isDigit(c) || strings.ContainsRune("\"'`([*#>-", rune(c))
+}
+
+// stopWord is the word a full stop at i closes, without the stop itself.
+func stopWord(src string, i int) string {
+	start := i
+	for start > 0 && (isLetter(src[start-1]) || src[start-1] == '.') {
+		start--
+	}
+	return src[start:i]
+}
+
+// isLetter reports whether b is an ASCII letter.
+func isLetter(b byte) bool {
+	return b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z'
+}
+
+// isDigit reports whether b is an ASCII digit.
+func isDigit(b byte) bool {
+	return b >= '0' && b <= '9'
 }
 
 // goParse returns a Go file's chunks and symbols, a ref to a declared name of the checkout.
