@@ -12,8 +12,8 @@
 	var seq = 0;
 
 	function radius(node) {
-		if (node.kind === "external") return 8;
-		return JOB_R;
+		if (node.r) return node.r;
+		return node.kind === "external" ? 8 : JOB_R;
 	}
 
 	function labelWidth(node) {
@@ -60,6 +60,11 @@
 
 		var source = data.nodes.map(function (node) { return Object.assign({}, node); });
 		var edges = data.links.map(function (link) { return Object.assign({}, link); });
+		var calls = {};
+
+		edges.forEach(function (edge) {
+			if (edge.kind === "invoke") calls[edge.source] = (calls[edge.source] || 0) + 1;
+		});
 		var opened = {};
 		var placed = {};
 		var nodes = [];
@@ -384,6 +389,7 @@
 				item.x = prior ? prior.x : item.kind === "external" ? item.spreadX : width / 2 + (Math.random() - 0.5) * 120;
 				item.y = prior ? prior.y : item.kind === "external" ? base * 0.78 : base * 0.38;
 				item.maxLabel = item.maxLabel || Math.max(70, Math.min(180, width / 4));
+				item.r = item.kind === "external" ? 8 : JOB_R * (1 + 0.1 * (calls[item.id] || 0));
 			});
 
 			var simEdges = edges.map(function (edge) {
