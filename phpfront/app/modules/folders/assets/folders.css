@@ -101,6 +101,35 @@
   pointer-events: none;
 }
 
+.dag-node.dag-default .dag-ball {
+  fill: var(--signal-wash);
+  stroke: var(--signal);
+  stroke-width: 2.2;
+}
+
+.dag-node.dag-setup .dag-ball {
+  stroke: var(--ok);
+  stroke-width: 1.8;
+}
+
+.dag-node.dag-daily .dag-ball {
+  stroke: var(--series-0);
+  stroke-width: 1.8;
+  stroke-dasharray: 3 2;
+}
+
+.dag-node.dag-default .dag-label {
+  fill: var(--signal);
+}
+
+.dag-node.dag-setup .dag-label {
+  fill: var(--ok);
+}
+
+.dag-node.dag-daily .dag-label {
+  fill: var(--series-0);
+}
+
 .dag-link {
   fill: none;
   stroke: var(--signal);

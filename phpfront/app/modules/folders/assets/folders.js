@@ -382,6 +382,21 @@
 
 		var link, node;
 
+		var hints = { setup: "the default job runs it first", daily: "runs daily" };
+
+		// role names the job's place: the default entry, its setup, or a daily run.
+		function role(item) {
+			if (item.kind !== "job") return "";
+
+			var id = item.job || item.label || "";
+
+			if (item.default) return "default";
+			if (id === "setup" || /:setup$/.test(id)) return "setup";
+			if (id === "daily" || /:daily$/.test(id)) return "daily";
+
+			return "";
+		}
+
 		// linked reports the jobs an opened card's edges reach.
 		function linked() {
 			var out = {};
@@ -428,6 +443,7 @@
 				item.maxLabel = item.maxLabel || Math.max(70, Math.min(180, width / 4));
 				item.r = item.kind === "external" ? 8 : JOB_R * (1 + 0.1 * (calls[item.id] || 0));
 				item.connected = !!near[item.id];
+				item.role = role(item);
 			});
 
 			var simEdges = edges.map(function (edge) {
@@ -445,19 +461,19 @@
 
 			node = nodeLayer.selectAll("g")
 				.data(nodes).join("g")
-				.attr("class", function (item) { return "dag-node dag-" + item.kind + (item.default ? " dag-default" : "") + (opened[item.id] ? " dag-open" : "") + (item.href || (item.steps && item.steps.length) ? " has-href" : ""); })
+				.attr("class", function (item) { return "dag-node dag-" + item.kind + (item.role ? " dag-" + item.role : "") + (opened[item.id] ? " dag-open" : "") + (item.href || (item.steps && item.steps.length) ? " has-href" : ""); })
 				.attr("tabindex", function (item) { return item.href || (item.steps && item.steps.length) ? 0 : null; })
 				.attr("role", function (item) { return item.href || (item.steps && item.steps.length) ? "link" : null; });
 
 			node.append("circle").attr("class", "dag-hit").attr("r", function (item) { return radius(item) + 10; });
-			node.append("circle").attr("r", radius);
+			node.append("circle").attr("class", "dag-ball").attr("r", radius);
 			node.filter(function (item) { return item.connected; }).append("circle").attr("class", "dag-dot").attr("r", 5);
 			node.append("text").attr("class", "dag-label").attr("dy", function (item) { return radius(item) + 14; })
 				.text(function (item) { return clip(item.label, item.maxLabel || 140); });
 			node.append("text").attr("class", "dag-sub").attr("dy", function (item) { return radius(item) + 25; })
 				.text(function (item) { return clip(item.sub || "", item.maxLabel || 140); });
 			node.append("title").text(function (item) {
-				return item.label + (item.sub ? " - " + item.sub : "") + (item.href ? "\n" + item.href : "") + (item.steps && item.steps.length ? "\nClick for its commands" : "");
+				return item.label + (item.sub ? " - " + item.sub : "") + (hints[item.role] ? "\n" + hints[item.role] : "") + (item.href ? "\n" + item.href : "") + (item.steps && item.steps.length ? "\nClick for its commands" : "");
 			});
 
 			function press(event, item) {
