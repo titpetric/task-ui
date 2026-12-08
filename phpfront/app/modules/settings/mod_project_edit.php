@@ -221,7 +221,7 @@ class mod_project_edit implements Module {
 			$who->tight();
 
 			$out[] = [
-				"name" => Task\Row::text($job, "name"),
+				"name" => $id,
 				"href" => Task\Route::href($at . "/" . $id),
 				"who" => $who->data(),
 			];

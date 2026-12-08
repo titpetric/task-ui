@@ -61,9 +61,8 @@ class Job {
 		$place = Host::place($id, $dir);
 		$jobID = Row::text($job, "id");
 		$jobDir = Row::text($job, "dir");
-		$jobName = Row::text($job, "name");
 		$where = Route::place($id, $jobDir);
-		$this->chrome->heading($where . " / " . $jobName, Route::crumbs($where, $jobName, $this->workspaces));
+		$this->chrome->heading($where . " / " . $jobID, Route::crumbs($where, $jobID, $this->workspaces));
 		$this->chrome->at($id, Row::text($job, "key"));
 		$this->chrome->asks($id, $jobDir);
 
@@ -110,7 +109,7 @@ class Job {
 	 * what the markup of this page says.
 	 */
 	function head($place, $job, $running, $can, $control) {
-		$head = new Head(Row::text($job, "name"));
+		$head = new Head(Row::text($job, "id"));
 		$buttons = new Buttons;
 		$head->said(Row::text($job, "description"));
 		$head->leads();
@@ -435,7 +434,7 @@ class Job {
 				"empty" => count($rows) === 0 ? $said : "",
 				"buttons" => $buttons->data(),
 			],
-			"table" => Schedule::table($this->chrome, $rows, $users, $canSchedule, Row::text($job, "name")),
+			"table" => Schedule::table($this->chrome, $rows, $users, $canSchedule, Row::text($job, "id")),
 		];
 	}
 }

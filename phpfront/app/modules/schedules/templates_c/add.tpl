@@ -235,7 +235,7 @@
 <?php if(!empty($_v['data']['jobs']))foreach($_v['data']['jobs'] as $_v['job']){?>				<option value="<?php echo htmlspecialchars($_v['job']['id'], ENT_QUOTES);?>
 " data-folder="<?php echo htmlspecialchars($_v['job']['folder'], ENT_QUOTES);?>
 "<?php if($_v['job']['selected']){?>
- selected<?php }?>><?php echo htmlspecialchars($_v['job']['name'], ENT_QUOTES);?>
+ selected<?php }?>><?php echo htmlspecialchars($_v['job']['id'], ENT_QUOTES);?>
 </option>
 <?php }?><?php $_v['data_hostjobs'] = $_v['data']['hosts']; if($_v['data_hostjobs']){?>
 			<optgroup label="Hosts">

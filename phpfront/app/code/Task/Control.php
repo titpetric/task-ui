@@ -180,7 +180,6 @@ class Control {
 	/** button is one job of a row: its full ID, what a click starts, and the shape it takes. */
 	function button($folder, $job) {
 		$id = Row::text($job, "id");
-		$name = Row::text($job, "name");
 		$dir = Row::text($job, "dir");
 		$key = Row::text($job, "key");
 		$args = Row::text($job, "args_command");
@@ -194,7 +193,7 @@ class Control {
 			"key" => $key,
 			"folder" => Row::text($folder, "id"),
 			"job" => $id,
-			"name" => $name,
+			"name" => $id,
 			"label" => $id,
 			"last" => $this->colour($key),
 			"can" => $can,
@@ -263,7 +262,7 @@ class Control {
 			$place .= "/" . $dir;
 		}
 
-		return $place . " / " . Row::text($job, "name");
+		return $place . " / " . Row::text($job, "id");
 	}
 
 	/** kindName is what a source's kind is called on a row: taskfile for a Taskfile, makefile for a Makefile. */
@@ -375,7 +374,7 @@ class Control {
 
 		if ($confirm !== "") {
 			$out["data-confirm"] = $confirm;
-			$out["data-confirm-ok"] = "Run " . Row::text($job, "name");
+			$out["data-confirm-ok"] = "Run " . Row::text($job, "id");
 		}
 
 		if (Row::flag($job, "takes_args")) {
@@ -429,7 +428,7 @@ class Control {
 			"folder" => Row::text($folder, "id"),
 			"dir" => $dir,
 			"job" => Row::text($job, "id"),
-			"name" => Row::text($job, "name"),
+			"name" => Row::text($job, "id"),
 			"what" => self::what($folder, $job),
 			"place" => Route::place(Row::text($folder, "id"), $dir),
 			"args" => $args,

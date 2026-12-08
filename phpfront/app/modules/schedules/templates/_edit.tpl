@@ -37,7 +37,7 @@
 		<div class="field">
 			<label for="sch-job">Job</label>
 			<select id="sch-job" name="job" required>
-{foreach $data.jobs as $job}				<option value="{job.id}" data-folder="{job.folder}"{if $job.selected} selected{/if}>{job.name}</option>
+{foreach $data.jobs as $job}				<option value="{job.id}" data-folder="{job.folder}"{if $job.selected} selected{/if}>{job.id}</option>
 {/foreach}{eval $data_hostjobs = $data.hosts}{include components/host-jobs.tpl}			</select>
 		</div>
 		<div class="field">
