@@ -43,52 +43,7 @@ type liveProcess struct {
 	seq       int64
 	last      time.Time
 	resumed   bool
-}
-
-// liveEvent is the part of a stream-json line a live turn reads.
-type liveEvent struct {
-	Type    string `json:"type"`
-	Subtype string `json:"subtype"`
-	Message struct {
-		ID      string `json:"id"`
-		Content []struct {
-			Type      string          `json:"type"`
-			Text      string          `json:"text"`
-			Thinking  string          `json:"thinking"`
-			Name      string          `json:"name"`
-			ID        string          `json:"id"`
-			Input     json.RawMessage `json:"input"`
-			Content   json.RawMessage `json:"content"`
-			ToolUseID string          `json:"tool_use_id"`
-			IsError   bool            `json:"is_error"`
-		} `json:"content"`
-	} `json:"message"`
-	Result       string                    `json:"result"`
-	IsError      bool                      `json:"is_error"`
-	DurationMS   int64                     `json:"duration_ms"`
-	NumTurns     int                       `json:"num_turns"`
-	Model        string                    `json:"model"`
-	SessionID    string                    `json:"session_id"`
-	Usage        liveUsage                 `json:"usage"`
-	ModelUsage   map[string]liveModelUsage `json:"modelUsage"`
-	TotalCostUSD float64                   `json:"total_cost_usd"`
-}
-
-// liveUsage holds one request's token counts.
-type liveUsage struct {
-	InputTokens              int `json:"input_tokens"`
-	OutputTokens             int `json:"output_tokens"`
-	CacheReadInputTokens     int `json:"cache_read_input_tokens"`
-	CacheCreationInputTokens int `json:"cache_creation_input_tokens"`
-}
-
-// liveModelUsage holds one model's totals over a turn.
-type liveModelUsage struct {
-	InputTokens              int     `json:"inputTokens"`
-	OutputTokens             int     `json:"outputTokens"`
-	CacheReadInputTokens     int     `json:"cacheReadInputTokens"`
-	CacheCreationInputTokens int     `json:"cacheCreationInputTokens"`
-	CostUSD                  float64 `json:"costUSD"`
+	retried   bool
 }
 
 // send writes a queued turn to the process, one at a time.
@@ -123,7 +78,7 @@ func (l *LiveSessions) send(proc *liveProcess) {
 		}
 		proc.mu.Lock()
 		proc.current, proc.answer, proc.runID, proc.seq = turn, answer, answer.RunID, 0
-		proc.last = time.Now()
+		proc.last, proc.retried = time.Now(), false
 		proc.mu.Unlock()
 		l.begin(answer, proc)
 		line, _ := json.Marshal(liveInput{Type: "user", Message: liveMessage{Role: "user", Content: l.prompt(question)}, UUID: claudesession.UUID(turn.ID)})
@@ -349,6 +304,18 @@ func (l *LiveSessions) endTurn(proc *liveProcess, turn *model.LiveTurn, body str
 		proc.mu.Unlock()
 		return
 	}
+	if err := replyFormError(body); err != nil && !failed {
+		if !proc.retried {
+			proc.retried = true
+			proc.last = time.Now()
+			proc.mu.Unlock()
+			l.retryAnswer(proc, turn, err)
+			return
+		}
+		body = "The reply's ask form was refused: " + err.Error() + " Continue the turn to ask the answer again."
+		failed = true
+	}
+	proc.retried = false
 	answer := proc.answer
 	runID := proc.runID
 	// The process outlives the turn that started it, so its thread note is

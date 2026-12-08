@@ -303,3 +303,16 @@ func (b *Board) output(run *model.Run) string {
 	}
 	return strings.Join(lines, "\n")
 }
+
+// report is the agent's reply when its run produced no answer.
+func report(run *model.Run, status runner.Status, output string) string {
+	took := run.Elapsed().Round(time.Second)
+	text := fmt.Sprintf("Run %s ended %s (exit %d) in %s.", run.ID, status.State, status.ExitCode, took)
+	if status.Message != "" {
+		text += " " + status.Message
+	}
+	if output != "" {
+		text += "\n\n```\n" + output + "\n```"
+	}
+	return text
+}

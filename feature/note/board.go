@@ -52,7 +52,7 @@ var ErrInvalid = errors.New("invalid note")
 // name, who is neither its author nor an admin.
 var ErrNotAssigned = errors.New("only a user the note names, its author or an admin can set its state")
 
-// answerer names Claude's replies to prompts without an agent.
+// answerer names Claude's replies to prompts with no agent.
 const answerer = "claude"
 
 // tail is how many lines of a run's output the agent's reply quotes.
@@ -133,6 +133,9 @@ type Board struct {
 func (b *Board) Post(ctx context.Context, user *model.User, parentID, body string) (*model.Note, error) {
 	if user == nil || strings.TrimSpace(body) == "" {
 		return nil, fmt.Errorf("%w: a note needs an author and some text", ErrInvalid)
+	}
+	if err := replyFormError(body); err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrInvalid, err)
 	}
 	var parent *model.Note
 	if parentID != "" {
@@ -500,17 +503,4 @@ func (b *Board) publish(note *model.Note) {
 		root = note.ParentID
 	}
 	b.Events.Publish(ThreadTopic(root), "note", *note)
-}
-
-// report is the agent's reply when its run produced no answer.
-func report(run *model.Run, status runner.Status, output string) string {
-	took := run.Elapsed().Round(time.Second)
-	text := fmt.Sprintf("Run %s ended %s (exit %d) in %s.", run.ID, status.State, status.ExitCode, took)
-	if status.Message != "" {
-		text += " " + status.Message
-	}
-	if output != "" {
-		text += "\n\n```\n" + output + "\n```"
-	}
-	return text
 }
