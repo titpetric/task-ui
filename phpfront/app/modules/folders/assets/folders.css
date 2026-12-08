@@ -32,6 +32,14 @@
   stroke-width: 1.2;
 }
 
+/* The bubble answers a click a few pixels outside its rim. */
+.dag-node circle.dag-hit {
+  fill: transparent;
+  fill-opacity: 0;
+  stroke: none;
+  pointer-events: all;
+}
+
 .dag-node.dag-file circle {
   fill: var(--signal-wash);
   stroke: var(--signal);
@@ -65,18 +73,31 @@
   outline: none;
 }
 
+.dag-label,
+.dag-sub {
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: var(--ink-2);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
 .dag-label {
   fill: var(--text);
   font-size: 11px;
   text-anchor: middle;
-  pointer-events: none;
 }
 
 .dag-sub {
   fill: var(--text-faint);
   font-size: 9px;
   text-anchor: middle;
-  pointer-events: none;
+}
+
+.dag-node.dag-open circle:not(.dag-hit) {
+  fill: var(--signal-wash);
+  stroke: var(--signal);
+  stroke-width: 2;
 }
 
 .dag-link {
@@ -85,6 +106,47 @@
   stroke-width: 1.4;
   stroke-linecap: round;
   opacity: 0.75;
+}
+
+/* An opened job's commands are one card: a titled table, numbered in the
+   order the steps run, so the drawing reads like an entity diagram. */
+.dag-card {
+  cursor: pointer;
+  outline: none;
+}
+
+.dag-card rect {
+  fill: var(--ink-1);
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+
+.dag-card:hover rect,
+.dag-card:focus rect {
+  stroke: var(--signal);
+}
+
+.dag-card-title {
+  fill: var(--signal);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.dag-card-rule {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.dag-card-num {
+  fill: var(--text-faint);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dag-card-step {
+  fill: var(--text);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
 }
 
 /* A file owns its jobs: the structural link is dashed, the call and the
