@@ -6452,39 +6452,48 @@
     return name ? ' · <span class="mention">@' + escapeHTML(name) + "</span>" : "";
   }
 
+  // stateClass is the class that colours a run's avatar by how it went.
+  function stateClass(state) {
+    return state ? " state-" + escapeHTML(state) : "";
+  }
+
   // recentHTML draws one entry of the recents: a workflow run, a thread, or a run.
   function recentHTML(e) {
     if (e.thread) {
       var t = e.thread;
-      var dot = threadDot(t.state);
-      return '<a href="' + pageHref("/threads/" + encodeURIComponent(t.id)) + '" class="recent" title="' +
+      return '<a href="' + pageHref("/threads/" + encodeURIComponent(t.id)) + '" class="recent' + stateClass(threadDot(t.state)) + '" title="' +
         escapeHTML("Open the thread: " + threadLabel(t) + ", " + t.user_name + ", " + (t.state || "a message")) + '">' +
-        '<i class="dot ' + escapeHTML(dot) + '"></i>' +
+        avatarHTML(t.user_name) +
         '<span class="what"><b>' + escapeHTML(threadLabel(t)) + '</b><small>' +
         iconHTML(t.workspace_id ? "prompt" : "note") + escapeHTML(t.dir || "board") + userHTML(t.user_name) + '</small></span>' +
+        '<span class="recent-side">' +
         (t.messages ? '<span class="badge" title="' + t.messages + ' replies">' + t.messages + "</span>" : "") +
-        (t.tokens ? '<span class="recent-ctx" title="Context: ' + t.tokens + ' tokens">' + tokenLabel(t.tokens) + "</span>" : "") +
+        (t.tokens ? '<span class="recent-ctx" title="Context: ' + t.tokens + ' tokens">' + tokenLabel(t.tokens) + " ctx</span>" : "") +
+        "</span>" +
         (t.state === "working" ? '<i class="ic ic-pulse act live" title="Claude is working" aria-label="Working"></i>' : (t.state === "open" ? '<i class="ic ic-eye act" aria-hidden="true"></i>' : "")) +
-        avatarHTML(t.user_name) + "</a>";
+        "</a>";
     }
     if (e.flow) {
       var f = e.flow;
-      return '<a href="' + pageHref("/workflows/" + encodeURIComponent(f.workflow_id)) + '" class="recent flow" title="' +
+      return '<a href="' + pageHref("/workflows/" + encodeURIComponent(f.workflow_id)) + '" class="recent flow' + stateClass(f.state) + '" title="' +
         escapeHTML("Workflow " + f.name + ", " + f.user_name + ", " + f.state) + '">' +
-        '<i class="dot ' + escapeHTML(f.state) + '"></i>' +
+        avatarHTML(f.user_name) +
         '<span class="what"><b>' + escapeHTML(f.name) + '</b><small>' + iconHTML("flow") + 'workflow' + userHTML(f.user_name) + '</small></span>' +
+        '<span class="recent-side"></span>' +
         (f.state === "running" ? '<i class="ic ic-eye act" aria-hidden="true"></i>' : "") +
-        avatarHTML(f.user_name) + "</a>";
+        "</a>";
     }
     var r = e.run;
     var running = r.state === "running";
-    return '<a href="' + mount() + "/runs/" + encodeURIComponent(r.id) + '" class="recent" title="' +
+    return '<a href="' + mount() + "/runs/" + encodeURIComponent(r.id) + '" class="recent' + stateClass(r.state) + '" title="' +
       escapeHTML("Open " + runTitle(r) + ", " + r.user_name + ", " + r.state) + '">' +
-      '<i class="dot ' + escapeHTML(r.state) + '"></i>' +
+      avatarHTML(r.user_name) +
       '<span class="what"><b>' + escapeHTML(runLead(r)) + '</b><small>' + iconHTML(runIcon(r)) + escapeHTML(runTrail(r)) + userHTML(r.user_name) + '</small></span>' +
+      '<span class="recent-side">' +
       (e.children ? '<span class="badge" title="Runs it started">' + e.children + "</span>" : "") +
+      "</span>" +
       (running ? '<i class="ic ic-' + (r.can_run ? "play" : "eye") + ' act" aria-hidden="true"></i>' : "") +
-      avatarHTML(r.user_name) + "</a>";
+      "</a>";
   }
 
   // tokenLabel is a token count as the rail scans it: 950, 1.2k, 3.4M.
