@@ -190,20 +190,13 @@ class mod_threads implements Module {
 		]);
 	}
 
-	/**
-	 * field is the box that starts a thread, as components/editor.tpl reads
-	 * it: a note is a document and takes every tool, and an `@` opens the list
-	 * of users, because a note is written to someone.
-	 */
+	/** field is the box that starts a thread, as components/editor.tpl reads it: a note takes every tool and mentions users. */
 	static function field() {
-		return [
-			"name" => "body",
+		return Task\Composer::field([
 			"rows" => 3,
 			"label" => "A new note",
-			"placeholder" => "",
-			"mentions" => true,
 			"toolbar" => "full",
-		];
+		]);
 	}
 
 	/**

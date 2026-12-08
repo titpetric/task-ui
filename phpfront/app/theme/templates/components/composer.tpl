@@ -13,7 +13,7 @@
 				<select name="agent" aria-label="Answers as">{foreach $data_composer.agents as $name}<option value="{name}"{if $name == $data_composer.agent} selected{/if}>{name}</option>{/foreach}</select>
 			</label>
 {/if}{if $data_composer.show_place}			<label class="composer-field" data-composer-place>In
-				<input type="text" name="place" placeholder="folder/dir, empty is the root" spellcheck="false" autocomplete="off"{if $data_composer.places} list="composer-places"{/if}>
+				<input type="text" name="place" value="{data_composer.place}" placeholder="folder/dir, empty is the root" spellcheck="false" autocomplete="off"{if $data_composer.places} list="composer-places"{/if}>
 {if $data_composer.places}				<datalist id="composer-places">{foreach $data_composer.places as $place}<option value="{place}">{/foreach}</datalist>
 {/if}			</label>
 {/if}			<span class="composer-space"></span>

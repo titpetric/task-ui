@@ -280,9 +280,6 @@ class Conversation {
 
 	/** field is the box under the conversation, as components/editor.tpl reads it. */
 	static function field() {
-		$field = \Task\Note::field();
-		$field["placeholder"] = "Reply in this thread...";
-
-		return $field;
+		return \Task\Composer::field(["placeholder" => "Reply in this thread..."]);
 	}
 }

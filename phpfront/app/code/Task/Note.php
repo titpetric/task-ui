@@ -197,20 +197,9 @@ class Note {
 		];
 	}
 
-	/**
-	 * field is the Reply field of a card, as components/editor.tpl reads it:
-	 * two rows and no placeholder, with an `@` opening the list of users,
-	 * because a reply is where an agent is named.
-	 */
+	/** field is the Reply field of a card, as components/editor.tpl reads it. */
 	static function field() {
-		return [
-			"name" => "body",
-			"rows" => 2,
-			"label" => "A reply",
-			"placeholder" => "",
-			"mentions" => true,
-			"toolbar" => "inline",
-		];
+		return Composer::field();
 	}
 
 	static function deletes($note, $chrome) {

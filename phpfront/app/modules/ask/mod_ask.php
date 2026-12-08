@@ -8,29 +8,34 @@ require "ext/autoload.php";
 // an alias and leaves the import behind, so a file writes what the formatter
 // would leave.
 
-// mod_ask is a workspace's ask index as a page: a question, and the chunks of
-// its docs and symbols that answer it, each with the file, line and time.
+// mod_ask is a workspace's ask index as a page: a question, the sources that
+// answer it rendered as markdown, and the draft that sends them to Claude.
 //
-// The index is built by `task-ui ask index` in the checkout; the page reads it
-// through the host, which opens the workspace's index/ask.db.
+// The index reads the workspace's context and its projects' checkouts. A
+// question may name what it is about, the way `workspace:name project:name
+// limit:5` writes it, and the answer names the workspace and project of every
+// source so a reader knows where it came from.
 class mod_ask implements Module {
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "Ask this workspace's index. Every answer names the file, line and ingest time it came from.";
+	const LEAD = "Ask the workspace's index: its context and its projects' sources. Every answer names the workspace, project, file and lines behind it, and opens the source.";
 
 	/** NONE is the line of a question the index does not support. */
-	const NONE = "Nothing in the index supports that question. Write or extend a doc under the workspace's agent-data that answers it, then rebuild the index.";
+	const NONE = "Nothing in the index supports that question. Write or extend a doc under the workspace's context or a project, then rebuild the index.";
 
 	/** EMPTY is the page before a question. */
 	const EMPTY = "Type a question about this workspace.";
 
 	/** NOINDEX is the line of a workspace nobody has indexed yet. */
-	const NOINDEX = "This workspace has no ask index yet. The index answers from the docs and sources under its agent-data; build it once and ask again.";
+	const NOINDEX = "This workspace has no ask index yet. The index reads its agent-data and its projects' sources; build it once and ask again.";
 
 	/** NOTE is the hint under the question field. */
-	const NOTE = "Answers come from the workspace's agent-data index, built from its docs and sources.";
+	const NOTE = "Narrow with workspace:<name>, project:<name> or limit:<n>.";
 
-	/** LIMIT bounds the chunks one answer shows. */
+	/** LIMIT bounds the sources one answer shows. */
 	const LIMIT = 8;
+
+	/** MOST bounds the sources ranked before a project narrows them. */
+	const MOST = 40;
 
 	function name() {
 		return "ask";
@@ -63,9 +68,19 @@ class mod_ask implements Module {
 		}
 
 		$folder = $chrome->workspace();
-		$query = trim(Task\Route::input("q"));
-		$indexed = Task\Host::askIndexed($folder);
-		list($hits, $none) = self::answers($folder, $query, $indexed);
+		$text = trim(Task\Route::input("q"));
+		$workspaces = [];
+
+		foreach ($chrome->workspaces() as $id) {
+			if (Task\User::sees($chrome->user, $id)) {
+				$workspaces[] = $id;
+			}
+		}
+
+		$workspaces[] = $folder;
+		$scope = self::route($text, $folder, $workspaces);
+		$indexed = Task\Host::askIndexed($scope["workspace"]);
+		list($hits, $none) = self::answers($scope, $indexed);
 
 		if (Task\Route::htmx()) {
 			if (!$indexed) {
@@ -73,7 +88,7 @@ class mod_ask implements Module {
 			}
 
 			header("Content-Type: text/html; charset=utf-8");
-			echo $view->partial("ask_results.tpl", ["data" => self::fragment($folder, $query, $hits, $none)]);
+			echo $view->partial("ask_results.tpl", ["data" => self::fragment($folder, $text, $hits, $none)]);
 
 			return;
 		}
@@ -83,16 +98,28 @@ class mod_ask implements Module {
 			["text" => "Ask", "href" => ""],
 		]);
 		$head = new Task\Head("Ask", self::LEAD);
+		$draft = $scope["query"] === "" ? "" : self::draft($scope, $hits);
 		$view->page([
 			"head" => $head->data(),
 			"question" => self::block("Ask the index"),
-			"answers" => self::block("Answers"),
+			"answers" => self::block("Sources"),
+			"prompt" => self::block("Ask Claude"),
 			"action" => Task\Route::href("/w/" . $folder . "/ask"),
 			"build" => Task\Route::href("/w/" . $folder . "/ask/index"),
 			"buildLabel" => $indexed ? "Rebuild the index" : "Build the index",
 			"note" => self::NOTE,
 			"indexed" => $indexed,
-			"q" => $query,
+			"editor" => Task\Composer::field([
+				"name" => "q",
+				"value" => $scope["query"],
+				"rows" => 3,
+				"label" => "A question",
+				"placeholder" => "How is a workspace deployed?",
+				"mentions" => false,
+				"toolbar" => "inline",
+			]),
+			"composer" => self::composer($chrome, $folder, $draft, $indexed && $scope["query"] !== ""),
+			"scope" => self::scoped($scope, $indexed, count($hits)),
 			"hits" => $hits,
 			"none" => $none,
 			"has" => count($hits) > 0,
@@ -111,44 +138,205 @@ class mod_ask implements Module {
 		];
 	}
 
-	/** answers is the chunks a question matches, and the line the page says when none does. */
-	static function answers($folder, $query, $indexed) {
+	/** route answers the workspace, project, limit and text a question's scope directives name. */
+	static function route($text, $workspace, $workspaces) {
+		$scope = [
+			"workspace" => $workspace,
+			"project" => "",
+			"limit" => self::LIMIT,
+			"query" => "",
+		];
+		$words = [];
+
+		foreach (preg_split('/\s+/', trim($text)) as $word) {
+			if ($word === "" || preg_match('/^(workspace|ws|project|limit):(\S*)$/i', $word, $match) !== 1) {
+				$words[] = $word;
+				continue;
+			}
+
+			$key = strtolower($match[1]);
+			$value = trim($match[2], "/");
+
+			if ($key === "ws") {
+				$key = "workspace";
+			}
+
+			if ($key === "limit") {
+				$scope["limit"] = max(1, min(20, (int)$value));
+			} elseif ($value !== "") {
+				$scope[$key] = $value;
+			}
+		}
+
+		if ($scope["workspace"] !== $workspace && !in_array($scope["workspace"], $workspaces, true)) {
+			$scope["workspace"] = $workspace;
+		}
+
+		$scope["query"] = trim(implode(" ", $words));
+
+		return $scope;
+	}
+
+	/** answers is the sources a question matches, best first and cut to its limit, and the line the page says when none does. */
+	static function answers($scope, $indexed) {
 		if (!$indexed) {
 			return [[], self::NOINDEX];
 		}
 
-		if ($query === "") {
+		if ($scope["query"] === "") {
 			return [[], self::EMPTY];
 		}
 
-		$hits = Task\Host::ask($folder, $query, self::LIMIT);
+		$out = [];
 
-		return [$hits, count($hits) === 0 ? self::NONE : ""];
+		foreach (Task\Host::ask($scope["workspace"], $scope["query"], self::MOST) as $hit) {
+			if (!self::projected($hit, $scope["project"])) {
+				continue;
+			}
+
+			$out[] = self::hit($hit);
+
+			if (count($out) >= $scope["limit"]) {
+				break;
+			}
+		}
+
+		return [$out, count($out) === 0 ? self::NONE : ""];
 	}
 
-	/** fragment is what the header's input swaps in as a reader types: the best hits, the way to all of them and the line for none. */
-	static function fragment($folder, $query, $hits, $none) {
+	/** hit is one source as the page reads it: where it is, how to open it and its text as markdown. */
+	static function hit($hit) {
+		$path = $hit["path"];
+		$prefix = $hit["prefix"];
+		$rel = $prefix !== "" && strpos($path, $prefix . "/") === 0 ? substr($path, strlen($prefix) + 1) : $path;
+
+		return [
+			"workspace" => $hit["workspace"],
+			"project" => $hit["project"],
+			"path" => $path,
+			"rel" => $rel,
+			"lines" => self::lines($hit["line"], $hit["end"]),
+			"href" => Task\Files::FILES . Task\Route::escapePath($path),
+			"html" => Task\Host::markdown($hit["text"], Task\Files::FILES, dirname($path)),
+			"text" => $hit["text"],
+			"ingested_at" => $hit["ingested_at"],
+		];
+	}
+
+	/** lines is where a source is: one line, or the range a sentence spans. */
+	static function lines($from, $to) {
+		return $to > $from ? $from . "-" . $to : (string)$from;
+	}
+
+	/** projected reports a source in the project a question names, by its root or the folder it opens under. */
+	static function projected($hit, $project) {
+		if ($project === "") {
+			return true;
+		}
+
+		$want = strtolower(trim($project, "/"));
+		$path = strtolower($hit["path"]);
+
+		return strtolower($hit["project"]) === $want || $path === $want || strpos($path, $want . "/") === 0 || strpos($path, "/" . $want . "/") !== false;
+	}
+
+	/** scoped is the line that names what a question searched and how many sources answered. */
+	static function scoped($scope, $indexed, $count) {
+		if (!$indexed || $scope["query"] === "") {
+			return "";
+		}
+
+		$bits = ["workspace " . $scope["workspace"]];
+
+		if ($scope["project"] !== "") {
+			$bits[] = "project " . $scope["project"];
+		}
+
+		$bits[] = $count === 1 ? "1 source" : $count . " sources";
+
+		return implode(", ", $bits);
+	}
+
+	/** draft is the prompt the page preloads: the question and the sources it matched, ready to send to Claude. */
+	static function draft($scope, $hits) {
+		$out = [
+			$scope["query"],
+			"",
+			"Answer from these sources from the workspace index. Cite the file and the lines.",
+		];
+
+		foreach ($hits as $hit) {
+			$where = $hit["workspace"];
+
+			if ($hit["project"] !== "") {
+				$where .= "/" . $hit["project"];
+			}
+
+			$out[] = "";
+			$out[] = "### " . $where . " " . $hit["rel"] . ":" . $hit["lines"];
+			$out[] = "";
+			$out[] = self::fenced($hit["text"]);
+		}
+
+		return implode("\n", $out);
+	}
+
+	/** fenced is a source's text in a code fence longer than any run of backticks it holds. */
+	static function fenced($text) {
+		if (strlen($text) > 1600) {
+			$text = substr($text, 0, 1597) . "...";
+		}
+
+		$fence = "~~~";
+
+		while (strpos($text, $fence) !== false) {
+			$fence .= "~";
+		}
+
+		return $fence . "\n" . $text . "\n" . $fence;
+	}
+
+	/** composer is the page's send box, the Threads one, prefilled with the question and its sources. */
+	static function composer($chrome, $folder, $draft, $show) {
+		if (!$show || !$chrome->allowed("prompt/edit") || !Task\Host::claude()) {
+			return null;
+		}
+
+		$composer = Task\Composer::blank($chrome, "");
+		$composer["editor"]["value"] = $draft;
+		$composer["editor"]["rows"] = 8;
+		$composer["editor"]["placeholder"] = "Ask Claude with these sources";
+		$composer["editor"]["label"] = "Ask Claude";
+		$composer["place"] = $folder;
+		$composer["origin"] = "ask";
+		$composer["next"] = Task\Route::href("/threads/{id}");
+
+		return $composer;
+	}
+
+	/** fragment is what the header's input swaps in as a reader types: the best sources, the way to all of them and the line for none. */
+	static function fragment($folder, $text, $hits, $none) {
 		$out = [];
 
 		foreach ($hits as $hit) {
 			$out[] = [
-				"path" => $hit["path"],
-				"line" => $hit["line"],
+				"path" => $hit["rel"],
+				"line" => $hit["lines"],
 				"snippet" => self::snippet($hit["text"]),
 			];
 		}
 
 		return [
 			"action" => Task\Route::href("/w/" . $folder . "/ask"),
-			"query" => urlencode($query),
-			"show" => $query !== "",
+			"query" => urlencode($text),
+			"show" => trim($text) !== "",
 			"has" => count($out) > 0,
 			"hits" => $out,
 			"none" => $none,
 		];
 	}
 
-	/** snippet is a chunk's first line, clipped to what a menu row shows. */
+	/** snippet is a source's first line, clipped to what a menu row shows. */
 	static function snippet($text) {
 		$line = trim(explode("\n", $text, 2)[0]);
 

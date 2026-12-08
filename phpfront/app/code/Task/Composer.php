@@ -11,6 +11,19 @@ class Composer {
 
 	const NOTE = "note";
 
+	/** field is the markdown box components/editor.tpl draws, with the caller's own laid over it. */
+	static function field($over = []) {
+		return array_merge([
+			"name" => "body",
+			"value" => "",
+			"rows" => 2,
+			"label" => "A reply",
+			"placeholder" => "",
+			"mentions" => true,
+			"toolbar" => "inline",
+		], $over);
+	}
+
 	/** reply is the box under a conversation, in the mode its thread takes. */
 	static function reply($pane) {
 		$mode = self::NOTE;

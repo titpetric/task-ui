@@ -3,6 +3,11 @@
   max-width: 46rem;
 }
 
+/* .ask-scope names what the question searched. */
+.ask-scope {
+  margin: 0 0 0.6rem;
+}
+
 /* .ask-results is the chunks an answer came from, one card each. */
 .ask-results {
   display: grid;
@@ -30,20 +35,31 @@
   font-size: var(--fs-xs);
 }
 
+.ask-where {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+}
+
 .ask-path {
   color: var(--signal);
 }
 
+/* .ask-text draws a source as the markdown it was written in. */
 .ask-text {
-  max-height: 18rem;
-  margin: 0;
+  max-height: 22rem;
   padding: 0.7rem 0.8rem;
   overflow: auto;
-  white-space: pre-wrap;
-  word-break: break-word;
-  font-family: var(--font-mono);
   font-size: var(--fs-sm);
-  line-height: 1.45;
+}
+
+.ask-text > :first-child {
+  margin-top: 0;
+}
+
+.ask-text > :last-child {
+  margin-bottom: 0;
 }
 
 .ask-build {

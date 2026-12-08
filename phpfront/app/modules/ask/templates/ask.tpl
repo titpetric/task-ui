@@ -5,8 +5,7 @@
 {include components/block-head.tpl}
 	<form class="form ask-form" method="get" action="{data.action}">
 		<div class="field">
-			<label for="ask-q">Question</label>
-			<input type="text" id="ask-q" name="q" value="{data.q}" placeholder="How is a workspace deployed?" autofocus spellcheck="false">
+			{eval $data_markdown = $data.editor}{include components/editor.tpl}
 			<small class="faint">{data.note}</small>
 		</div>
 		<div class="form-foot"><span></span><span class="actions"><button class="btn btn-primary" type="submit"><i class="ic ic-magnifier" aria-hidden="true"></i>Ask</button></span></div>
@@ -15,12 +14,16 @@
 <section class="block" id="ask-answers">
 {eval $data_block = $data.answers}
 {include components/block-head.tpl}
-{if $data.has}
+{if $data.scope}<p class="faint ask-scope">{data.scope}</p>
+{/if}{if $data.has}
 <div class="ask-results">
 {foreach $data.hits as $hit}
 	<article class="ask-hit">
-		<p class="ask-meta"><span class="mono ask-path">{hit.path}:{hit.line}</span><span class="faint">ingested {hit.ingested_at}</span></p>
-		<pre class="ask-text">{hit.text}</pre>
+		<p class="ask-meta">
+			<span class="ask-where"><a class="mono ask-path" href="{hit.href}" data-file="{hit.rel}">{hit.rel}:{hit.lines}</a>{if $hit.project} <span class="badge">{hit.project}</span>{/if} <span class="faint">{hit.workspace}</span></span>
+			<span class="faint">ingested {hit.ingested_at}</span>
+		</p>
+		<div class="ask-text prose">{hit.html|raw}</div>
 	</article>
 {/foreach}
 </div>
@@ -31,3 +34,10 @@
 {if !$data.indexed}<form class="ask-build" method="post" action="{data.build}"><button class="btn btn-primary" type="submit"><i class="ic ic-rotate" aria-hidden="true"></i>{data.buildLabel}</button></form>
 {/if}
 </section>
+{if $data.composer}
+<section class="block" id="ask-prompt">
+{eval $data_block = $data.prompt}
+{include components/block-head.tpl}
+	{eval $data_composer = $data.composer}{include components/composer.tpl}
+</section>
+{/if}

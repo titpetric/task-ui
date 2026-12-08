@@ -241,7 +241,8 @@
  data-mentions<?php }?><?php if($_v['data_markdown']['placeholder']){?>
  placeholder="<?php echo htmlspecialchars($_v['data_markdown']['placeholder'], ENT_QUOTES);?>
 "<?php }?> aria-label="<?php echo htmlspecialchars($_v['data_markdown']['label'], ENT_QUOTES);?>
-"></textarea>
+"><?php echo htmlspecialchars($_v['data_markdown']['value'], ENT_QUOTES);?>
+</textarea>
 		<div class="composer-foot">
 <?php if($_v['data_composer']['agents']){?>
 			<label class="composer-field" data-composer-agent>Agent
@@ -252,7 +253,8 @@
 			</label>
 <?php }?><?php if($_v['data_composer']['show_place']){?>
 			<label class="composer-field" data-composer-place>In
-				<input type="text" name="place" placeholder="folder/dir, empty is the root" spellcheck="false" autocomplete="off"<?php if($_v['data_composer']['places']){?>
+				<input type="text" name="place" value="<?php echo htmlspecialchars($_v['data_composer']['place'], ENT_QUOTES);?>
+" placeholder="folder/dir, empty is the root" spellcheck="false" autocomplete="off"<?php if($_v['data_composer']['places']){?>
  list="composer-places"<?php }?>>
 <?php if($_v['data_composer']['places']){?>
 				<datalist id="composer-places"><?php if(!empty($_v['data_composer']['places']))foreach($_v['data_composer']['places'] as $_v['place']){?><option value="<?php echo htmlspecialchars($_v['place'], ENT_QUOTES);?>

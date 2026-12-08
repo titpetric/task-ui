@@ -1,8 +1,8 @@
 name: ask bar
 description: >
-  The fragment the header's input swaps in carries each hit's path and first
-  line, escapes the chunk, links to the full answer, and stays empty for an
-  empty question; the header draws the input only with a workspace.
+  The fragment the header's input swaps in carries each source's file and
+  first line, escapes the text, links to the full answer, and stays empty for
+  an empty question; the header draws the input only with a workspace.
 ---
 <?php
 
@@ -11,7 +11,7 @@ require "ext/autoload.php";
 require "modules/ask/mod_ask.php";
 
 $hits = [
-	["path" => "docs/deploy.md", "line" => 12, "ingested_at" => "2026-12-05T14:44:00Z", "text" => "Deploy a workspace with task-ui deploy.\nSecond line."],
+	["rel" => "README.md", "lines" => "12", "text" => "Deploy a workspace with task-ui deploy.\nSecond line."],
 ];
 $module = new mod_ask;
 $chrome = new Task\Chrome(Task\DB::reader());
@@ -19,19 +19,19 @@ $view = new Task\View($module, $chrome);
 $data = mod_ask::fragment("fx-wp-alpha", "deploy workspace", $hits, "none");
 $html = $view->partial("ask_results.tpl", ["data" => $data]);
 
-echo strpos($html, "docs/deploy.md:12") !== false ? "path" : "bad", " ";
+echo strpos($html, "README.md:12") !== false ? "path" : "bad", " ";
 echo strpos($html, "Deploy a workspace with task-ui deploy.") !== false ? "snippet" : "bad", " ";
 echo strpos($html, "Second line.") === false ? "one-line" : "leak", "\n";
 echo strpos($html, "All results") !== false ? "all" : "bad", " ";
 echo strpos($html, "q=deploy+workspace") !== false ? "query" : "bad", "\n";
 
-// A chunk is escaped: the fragment is markup the page did not build.
-$bad = mod_ask::fragment("fx-wp-alpha", "x", [["path" => "a", "line" => 1, "text" => "<script>alert(1)</script>"]], "");
+// A source is escaped: the fragment is markup the page did not build.
+$bad = mod_ask::fragment("fx-wp-alpha", "x", [["rel" => "a", "lines" => "1", "text" => "<script>alert(1)</script>"]], "");
 $html = $view->partial("ask_results.tpl", ["data" => $bad]);
 
 echo strpos($html, "<script>") === false && strpos($html, "&lt;script&gt;") !== false ? "escaped" : "bad", "\n";
 
-// An empty question says nothing, and a question with no hit says that.
+// An empty question says nothing, and a question with no source says that.
 $empty = mod_ask::fragment("fx-wp-alpha", "", [], "");
 $out = $view->partial("ask_results.tpl", ["data" => $empty]);
 echo "empty=", trim($out) != "" ? "bad" : "ok", " ";

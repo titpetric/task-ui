@@ -90,18 +90,15 @@ class Prompt {
 		return $place;
 	}
 
-	/**
-	 * field is the box's own markdown field, as components/editor.tpl reads
-	 * it: three rows, and the question the empty one asks.
-	 *
-	 * A prompt names nobody, so there is no list of users on an `@`: the
-	 * mentions are the board's, where a note is written to someone.
-	 */
+	/** field is the box's own markdown field, as components/editor.tpl reads it: no user mentions, because a prompt names nobody. */
 	static function field($placeholder) {
-		$field = Note::field();
-		$field["placeholder"] = $placeholder;
-
-		return $field;
+		return Composer::field([
+			"rows" => 3,
+			"label" => "A question",
+			"placeholder" => $placeholder,
+			"mentions" => false,
+			"toolbar" => "full",
+		]);
 	}
 
 	/** agents is the users a box offers to answer as, by name, the first the default. */

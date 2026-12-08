@@ -6,4 +6,5 @@
  data-mentions<?php }?><?php if($_v['data_markdown']['placeholder']){?>
  placeholder="<?php echo htmlspecialchars($_v['data_markdown']['placeholder'], ENT_QUOTES);?>
 "<?php }?> aria-label="<?php echo htmlspecialchars($_v['data_markdown']['label'], ENT_QUOTES);?>
-"></textarea>
+"><?php echo htmlspecialchars($_v['data_markdown']['value'], ENT_QUOTES);?>
+</textarea>
