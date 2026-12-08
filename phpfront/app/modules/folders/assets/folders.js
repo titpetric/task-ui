@@ -21,11 +21,12 @@
 		return Math.min(node.maxLabel || 140, Math.max(40, chars * 6.3));
 	}
 
-	// collide keeps a ball's label clear of the next ball.
+	// collide keeps a ball's label clear of the next ball; a daily job keeps three radii of room.
 	function collide(node) {
 		var half = Math.min(60, labelWidth(node) / 2);
 		var need = Math.sqrt(half * half + 30 * 30);
 		if (node.kind === "external") return Math.max(34, need);
+		if (node.role === "daily") return Math.max(need, radius(node) * 3 + 20);
 		return Math.max(radius(node) + 26, need + 4);
 	}
 
