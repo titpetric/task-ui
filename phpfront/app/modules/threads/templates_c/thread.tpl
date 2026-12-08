@@ -30,7 +30,6 @@
  selected<?php }?>><?php echo htmlspecialchars($_v['name'], ENT_QUOTES);?>
 </option>
 <?php }?>			</select></span>
-			<button class="btn" type="submit">Save</button>
 		</form>
 <?php }?>		<?php $_v['data_menu'] = $_v['data_head']['menu']; if(!$_v['data_menu']['empty']){?>
 <details class="more-menu">
@@ -125,9 +124,12 @@
 <?php }?><?php }else{ if(!$_v['data_message']['working'] && $_v['data_message']['can_rerun']){?>
 			<button class="btn-icon" type="button" data-rerun="<?php echo htmlspecialchars($_v['data_message']['run'], ENT_QUOTES);?>
 " title="Run this question again" aria-label="Run this question again"><i class="ic ic-rotate" aria-hidden="true"></i></button>
-<?php }?><?php }?><?php }?><?php if($_v['data_message']['can_restart']){ if($_v['data_message']['state'] === "failed"){?>
+<?php }?><?php }?><?php }?><?php if($_v['data_message']['can_continue']){?>
+			<button class="btn btn-xs" type="button" data-restart="<?php echo htmlspecialchars($_v['data_message']['continue_id'], ENT_QUOTES);?>
+" data-confirm="Continue the thread? The failed answer is removed and your reply is asked again." data-confirm-ok="Continue" title="Continue: ask your reply again after the failed turn"><i class="ic ic-rotate" aria-hidden="true"></i> Continue</button>
+<?php }?><?php if($_v['data_message']['can_restart']){ if($_v['data_message']['state'] === "failed"){?>
 			<button class="btn btn-xs" type="button" data-restart="<?php echo htmlspecialchars($_v['data_message']['id'], ENT_QUOTES);?>
-" data-confirm="Restart from this reply? It and every message after it are removed, and the question is asked again." data-confirm-ok="Restart" title="Restart from this reply"><i class="ic ic-rotate" aria-hidden="true"></i> Restart</button>
+" data-confirm="Resume the turn? Its failed answer is removed and the question it answered is asked again." data-confirm-ok="Resume" title="Resume the turn"><i class="ic ic-rotate" aria-hidden="true"></i> Resume</button>
 <?php }else{?>
 			<button class="btn-icon" type="button" data-restart="<?php echo htmlspecialchars($_v['data_message']['id'], ENT_QUOTES);?>
 " data-confirm="Restart from this reply? It and every message after it are removed, and the question is asked again." data-confirm-ok="Restart" title="Restart from this reply" aria-label="Restart from this reply"><i class="ic ic-rotate" aria-hidden="true"></i></button>

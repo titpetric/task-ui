@@ -136,6 +136,34 @@ seed_note($db, [
 $unstamped = Task\Threads\Talk::messages($notes->get("fx-talk-7"), [$notes->get("fx-talk-8")], $chrome, null, [], ["fx-talk-run3" => "fx-talk-8"]);
 echo var_export($unstamped[1]["agent"], true), " ", var_export($unstamped[1]["can_restart"], true), "\n";
 
+// A failed answer keeps Restart though its run is not the reader's to see, and
+// the reply before it offers Continue.
+seed_note($db, [
+	"id" => "fx-talk-9",
+	"channel" => "notes",
+	"parent_id" => "",
+	"user_id" => "fx-talk-u1",
+	"user_name" => "fx-talk-ann",
+	"body" => "restore it and run atkins",
+	"created_at" => "2026-11-16 10:04:00.000 +0000 UTC",
+	"updated_at" => "2026-11-16 10:04:00.000 +0000 UTC",
+]);
+seed_note($db, [
+	"id" => "fx-talk-10",
+	"channel" => "notes",
+	"parent_id" => "fx-talk-9",
+	"user_id" => "fx-talk-u1",
+	"user_name" => "claude",
+	"body" => "task-ui was killed while the turn was going; restart it to continue.",
+	"state" => "failed",
+	"run_id" => "fx-talk-run4",
+	"agent" => "claude",
+	"created_at" => "2026-11-16 10:04:01.000 +0000 UTC",
+]);
+$hidden = new Task\Seen($chrome);
+$cut = Task\Threads\Talk::messages($notes->get("fx-talk-9"), [$notes->get("fx-talk-10")], $chrome, $hidden);
+echo var_export($cut[0]["can_continue"], true), " ", var_export($cut[1]["can_restart"], true), " ", var_export($cut[1]["run"], true), " ", $cut[0]["continue_id"] === "fx-talk-10" ? "continue" : "-", "\n";
+
 // A live text ending in an ask shows the line, not the form's source.
 $asked = Task\Threads\Talk::quote("Shall I?\n\n```ask\nfields:\n  - name: go\n```");
 echo var_export(strpos($asked, Task\Threads\Talk::ASK) !== false, true), " ", var_export(strpos($asked, "name: go") === false, true), "\n";
@@ -150,4 +178,5 @@ true
 ship the release
 true false
 true true
+true true '' continue
 true true

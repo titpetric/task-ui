@@ -10,7 +10,6 @@
 			<span class="agent-select"><select id="thread-agent" name="agent">
 {foreach $data_head.agents as $name}				<option value="{name}"{if $name == $data_head.agent} selected{/if}>{name}</option>
 {/foreach}			</select></span>
-			<button class="btn" type="submit">Save</button>
 		</form>
 {/if}		{eval $data_menu = $data_head.menu}{include components/menu.tpl}
 	</div>

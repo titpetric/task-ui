@@ -402,23 +402,17 @@
     });
   }
 
+  // pick saves the agent the select names as it changes, and on Enter.
   function pick(form) {
     var select = form.querySelector("select");
-    var button = form.querySelector('button[type="submit"]');
     if (!select) {
       return;
     }
-    if (button) {
-      button.disabled = true;
-      select.addEventListener("change", function () {
-        button.disabled = false;
-      });
-    }
+    select.addEventListener("change", function () {
+      form.requestSubmit();
+    });
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      if (button) {
-        button.disabled = true;
-      }
       fetch("/api/threads/" + encodeURIComponent(form.dataset.thread) + "/agent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -433,9 +427,6 @@
       }).catch(function () {
         form.classList.remove("saved");
         form.classList.add("failed");
-        if (button) {
-          button.disabled = false;
-        }
       });
     });
   }

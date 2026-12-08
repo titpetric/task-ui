@@ -23,7 +23,6 @@
  selected<?php }?>><?php echo htmlspecialchars($_v['name'], ENT_QUOTES);?>
 </option>
 <?php }?>			</select></span>
-			<button class="btn" type="submit">Save</button>
 		</form>
 <?php }?>		<?php $_v['data_menu'] = $_v['data_head']['menu']; if(!$_v['data_menu']['empty']){?>
 <details class="more-menu">

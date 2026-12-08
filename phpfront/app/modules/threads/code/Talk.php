@@ -40,7 +40,7 @@ class Talk {
 			$said["agent"] = $said["agent"] || in_array($reply->getId(), $answers, true);
 			$said["className"] = self::className($said["mine"], $said["agent"], $said["working"]);
 			// An answer the row does not stamp with an agent is still the run's.
-			$said["can_restart"] = $said["agent"] && !$said["working"] && $said["can_rerun"];
+			$said["can_restart"] = $said["agent"] && !$said["working"] && $said["has_run"];
 
 			if ($said["audio"] === "" && isset($spoken[$at])) {
 				$said["audio"] = $spoken[$at];
@@ -57,8 +57,26 @@ class Talk {
 
 		self::hand($out, $answers);
 		self::attach($out, $work, $answers, $status);
+		self::continues($out, $chrome->allowed(\Task\Note::isPrompt($note) ? "prompt/edit" : "note/edit"));
 
 		return $out;
+	}
+
+	/** continues marks the reply an agent's failed answer followed, naming the answer a Continue restarts. */
+	static function continues(&$out, $allowed) {
+		if (!$allowed) {
+			return;
+		}
+
+		for ($at = 1; $at < count($out); $at++) {
+			$said = $out[$at];
+			$mine = $out[$at - 1];
+
+			if ($said["agent"] && !$said["working"] && $said["state"] === \Task\Note::FAILED && !$mine["agent"] && $mine["mine"]) {
+				$out[$at - 1]["can_continue"] = true;
+				$out[$at - 1]["continue_id"] = $said["id"];
+			}
+		}
 	}
 
 	/** hand hides a question's run once its answer carries it. */
@@ -233,7 +251,8 @@ class Talk {
 			"run" => $run,
 			"short" => substr($run, 0, 8),
 			"can_rerun" => $run !== "" && $chrome->allowed($rule),
-			"can_restart" => $agent && !$working && $run !== "" && $chrome->allowed($rule),
+			"has_run" => $note->getRunId() !== "",
+			"can_restart" => $agent && !$working && $note->getRunId() !== "" && $chrome->allowed($rule),
 			"work" => [],
 			"working_view" => [],
 			"ago" => \Task\Clock::ago($note->getCreatedAt()),
