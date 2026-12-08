@@ -102,6 +102,20 @@ $namespaced["jobs"] = [job("ci:daily", "daily")];
 $one = Task\Graph::graph($namespaced, []);
 echo $one["nodes"][0]["label"], " ", $one["nodes"][0]["job"], " ", $one["nodes"][0]["what"], "\n";
 
+// A call to a job the drawing does not hold stays its own target: bake calls
+// bake:build, which must not become the job named build.
+$hidden = $group;
+$hidden["jobs"] = [job("bake", "bake"), job("build", "build")];
+$hidden["jobs"][0]["invokes"] = [["text" => "bake:build", "found" => true, "id" => "bake:build", "name" => "build", "dir" => ""]];
+$one = Task\Graph::graph($hidden, []);
+$byID = [];
+
+foreach ($one["nodes"] as $node) {
+	$byID[$node["id"]] = $node;
+}
+
+echo count($one["nodes"]), " ", $byID["x2"]["label"], " ", $one["links"][0]["target"], "\n";
+
 // The row names the convention and the project; the workflow tree groups a target under its prefix.
 echo Task\Control::kindName("task"), " ", Task\Control::kindName("bake"), " ", Task\Control::shortName("bake:build", "build"), " ", Task\Control::shortName("test", "test"), "\n";
 ---
@@ -119,4 +133,5 @@ web default|build|setup|test 0
 atkins | web/tools /f/acme/web/tools/default
 1 used from 1 job
 ci:daily ci:daily acme/web / ci:daily
+3 bake:build x2
 taskfile docker bake build test

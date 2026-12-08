@@ -76,6 +76,13 @@ class Graph {
 
 		$used = [];
 		$seen = [];
+		$drawn = [];
+
+		foreach ($nodes as $node) {
+			if ($node["kind"] === "job" && $node["job"] !== "") {
+				$drawn[$node["job"]] = $node["id"];
+			}
+		}
 
 		foreach ($parts as $part) {
 			foreach (Row::items($part["group"], "jobs") as $index => $job) {
@@ -83,7 +90,7 @@ class Graph {
 
 				foreach (["depends", "invokes"] as $key) {
 					foreach (Row::items($job, $key) as $dep) {
-						$target = self::target($dep, $part["at"]);
+						$target = self::target($dep, $part["at"], $drawn);
 
 						if ($target === null) {
 							$text = Row::text($dep, "text");
@@ -318,8 +325,14 @@ class Graph {
 		return $out;
 	}
 
-	/** target is the node a dependency names, null for one this source does not list. */
-	static function target($dep, $at) {
+	/** target is the node a dependency names, null when this drawing does not hold it. */
+	static function target($dep, $at, $drawn = []) {
+		if (Row::flag($dep, "found")) {
+			$id = Row::text($dep, "id");
+
+			return $id !== "" && isset($drawn[$id]) ? $drawn[$id] : null;
+		}
+
 		foreach (["id", "name", "text"] as $key) {
 			$value = Row::text($dep, $key);
 
