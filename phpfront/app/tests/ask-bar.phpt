@@ -13,7 +13,9 @@ require "modules/ask/mod_ask.php";
 $hits = [
 	["path" => "docs/deploy.md", "line" => 12, "ingested_at" => "2026-12-05T14:44:00Z", "text" => "Deploy a workspace with task-ui deploy.\nSecond line."],
 ];
-$view = new Task\View(new mod_ask, new Task\Chrome(Task\DB::reader()));
+$module = new mod_ask;
+$chrome = new Task\Chrome(Task\DB::reader());
+$view = new Task\View($module, $chrome);
 $data = mod_ask::fragment("fx-wp-alpha", "deploy workspace", $hits, "none");
 $html = $view->partial("ask_results.tpl", ["data" => $data]);
 
