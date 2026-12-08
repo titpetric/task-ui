@@ -16,6 +16,8 @@ func TestMigrations(t *testing.T) {
 		"schema/ask_chunk.up.sql",
 		"schema/ask_chunk_vec.up.sql",
 		"schema/ask_doc.up.sql",
+		"schema/ask_doc_root.up.sql",
+		"schema/ask_root.up.sql",
 		"schema/ask_symbol.up.sql",
 		"schema/ask_symbol_edge.up.sql",
 		"schema/ask_symbol_ref.up.sql",

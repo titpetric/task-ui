@@ -61,7 +61,7 @@ func Rank(query string, rows []storage.AskChunkRow, limit int) []Hit {
 			score += idf[j] * f * (k1 + 1) / (f + k1*(1-b+b*length[i]/avg))
 		}
 		if score > 0 {
-			hits = append(hits, Hit{Path: row.Path, Line: row.Start, Text: row.Text, IngestedAt: row.IngestedAt, Score: score})
+			hits = append(hits, Hit{Path: row.Path, Prefix: row.Prefix, Workspace: row.Workspace, Project: row.Project, Line: row.Start, End: row.End, Text: row.Text, IngestedAt: row.IngestedAt, Score: score})
 		}
 	}
 	sort.SliceStable(hits, func(i, j int) bool { return hits[i].Score > hits[j].Score })

@@ -4,10 +4,14 @@ import (
 	"github.com/titpetric/phpscript/model"
 )
 
-// AskHit is a chunk of an ask index that matches a question, with the file, line and ingest time behind it.
+// AskHit is a chunk of an ask index that matches a question, with the workspace, project, file, lines and ingest time behind it.
 type AskHit struct {
+	Workspace  string
+	Project    string
+	Prefix     string
 	Path       string
 	Line       int
+	End        int
 	Text       string
 	IngestedAt string
 	Score      float64
@@ -45,8 +49,12 @@ func askHits(hits []AskHit) *model.Array {
 	out := model.NewArraySize(len(hits))
 	for _, hit := range hits {
 		out.Append(phpMap(
+			"workspace", hit.Workspace,
+			"project", hit.Project,
+			"prefix", hit.Prefix,
 			"path", hit.Path,
 			"line", int64(hit.Line),
+			"end", int64(hit.End),
 			"text", hit.Text,
 			"ingested_at", hit.IngestedAt,
 			"score", hit.Score,

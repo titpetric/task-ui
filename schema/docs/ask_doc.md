@@ -9,3 +9,4 @@ Ask Doc.
 | hash        | varchar |     | Hash        |
 | chunker     | bigint  |     | Chunker     |
 | ingested_at | varchar |     | Ingested At |
+| root_id     | bigint  | MUL | Root ID     |

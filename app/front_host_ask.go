@@ -43,7 +43,10 @@ func (h *FrontHost) Ask(ctx context.Context, workspace, query string, limit int)
 	hits := ask.Rank(query, rows, limit)
 	out := make([]phpfront.AskHit, 0, len(hits))
 	for _, hit := range hits {
-		out = append(out, phpfront.AskHit{Path: hit.Path, Line: hit.Line, Text: hit.Text, IngestedAt: hit.IngestedAt, Score: hit.Score})
+		out = append(out, phpfront.AskHit{
+			Workspace: hit.Workspace, Project: hit.Project, Prefix: hit.Prefix, Path: hit.Path,
+			Line: hit.Line, End: hit.End, Text: hit.Text, IngestedAt: hit.IngestedAt, Score: hit.Score,
+		})
 	}
 	return out
 }

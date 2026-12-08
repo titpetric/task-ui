@@ -64,6 +64,7 @@ class ComposerStaticInit39923e1d69df8bede3d4f74d4bb35bda
         'Task\\Model\\AskChunk' => __DIR__ . '/../..' . '/code/Task/Model/AskChunk.php',
         'Task\\Model\\AskChunkVec' => __DIR__ . '/../..' . '/code/Task/Model/AskChunkVec.php',
         'Task\\Model\\AskDoc' => __DIR__ . '/../..' . '/code/Task/Model/AskDoc.php',
+        'Task\\Model\\AskRoot' => __DIR__ . '/../..' . '/code/Task/Model/AskRoot.php',
         'Task\\Model\\AskSymbol' => __DIR__ . '/../..' . '/code/Task/Model/AskSymbol.php',
         'Task\\Model\\AskSymbolEdge' => __DIR__ . '/../..' . '/code/Task/Model/AskSymbolEdge.php',
         'Task\\Model\\AskSymbolRef' => __DIR__ . '/../..' . '/code/Task/Model/AskSymbolRef.php',

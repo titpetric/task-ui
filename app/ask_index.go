@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 
 	"github.com/titpetric/task-ui/internal/ask"
@@ -30,19 +31,50 @@ func askIndexed(root, workspace string) bool {
 	return err == nil
 }
 
-// buildAsk indexes a workspace's agent-data into its ask database, one build at a time.
+// buildAsk indexes a workspace's context and its projects' checkouts into its ask database, one build at a time.
 func buildAsk(ctx context.Context, root, workspace string) (phpfront.AskStats, error) {
 	if root == "" || workspace == "" {
 		return phpfront.AskStats{}, errors.New("no workspace")
 	}
-	home := folder.AgentDataDir(root, workspace)
-	if _, err := os.Stat(home); err != nil {
-		return phpfront.AskStats{}, err
+	roots := workspaceRoots(root, workspace)
+	if len(roots) == 0 {
+		return phpfront.AskStats{}, errors.New("no workspace")
 	}
 	askBuild.Lock()
 	defer askBuild.Unlock()
-	stats, err := ask.Index(ctx, home, askDB(root, workspace))
+	stats, err := ask.IndexRoots(ctx, roots, askDB(root, workspace))
 	return phpfront.AskStats{Files: stats.Files, Changed: stats.Changed, Removed: stats.Removed, Chunks: stats.Chunks, Symbols: stats.Symbols}, err
+}
+
+// workspaceRoots returns the trees of a workspace an index reads: its context, then each project's checkout.
+func workspaceRoots(root, workspace string) []ask.Root {
+	var roots []ask.Root
+	if home := folder.AgentDataDir(root, workspace); isDir(home) {
+		roots = append(roots, ask.Root{Workspace: workspace, Prefix: folder.HomeID(workspace), Dir: home})
+	}
+	tree := folder.TreeDir(root, workspace)
+	entries, err := os.ReadDir(tree)
+	if err != nil {
+		return roots
+	}
+	for _, entry := range entries {
+		if !entry.IsDir() || strings.HasPrefix(entry.Name(), ".") {
+			continue
+		}
+		checkout := filepath.Join(tree, entry.Name(), folder.Checkout)
+		context := filepath.Join(tree, entry.Name(), folder.Home)
+		if !isDir(checkout) || !isDir(context) {
+			continue
+		}
+		roots = append(roots, ask.Root{Workspace: workspace, Project: entry.Name(), Prefix: folder.Join(workspace, entry.Name()), Dir: checkout})
+	}
+	return roots
+}
+
+// isDir reports whether path is a directory.
+func isDir(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
 }
 
 // triggerAskIndexes builds the index of every workspace that has an agent-data directory.

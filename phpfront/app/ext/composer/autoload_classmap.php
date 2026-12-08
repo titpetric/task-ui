@@ -41,6 +41,7 @@ return array(
     'Task\\Model\\AskChunk' => $baseDir . '/code/Task/Model/AskChunk.php',
     'Task\\Model\\AskChunkVec' => $baseDir . '/code/Task/Model/AskChunkVec.php',
     'Task\\Model\\AskDoc' => $baseDir . '/code/Task/Model/AskDoc.php',
+    'Task\\Model\\AskRoot' => $baseDir . '/code/Task/Model/AskRoot.php',
     'Task\\Model\\AskSymbol' => $baseDir . '/code/Task/Model/AskSymbol.php',
     'Task\\Model\\AskSymbolEdge' => $baseDir . '/code/Task/Model/AskSymbolEdge.php',
     'Task\\Model\\AskSymbolRef' => $baseDir . '/code/Task/Model/AskSymbolRef.php',

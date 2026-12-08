@@ -10,6 +10,8 @@ func TestAskStorage(t *testing.T) {
 	_ = OpenAsk
 	_ = (*AskStorage).Close
 	_ = (*AskStorage).Docs
+	_ = (*AskStorage).UpsertRoot
+	_ = (*AskStorage).PruneRoots
 	_ = (*AskStorage).Replace
 	_ = (*AskStorage).ResolveRefs
 	_ = (*AskStorage).Remove

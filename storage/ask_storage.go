@@ -3,6 +3,7 @@ package storage
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -28,12 +29,16 @@ type AskSymbol struct {
 	Refs      []string
 }
 
-// AskChunkRow is a chunk read back for ranking: the chunk and the path and time of the document it came from.
+// AskChunkRow is a chunk read back for ranking: the chunk and the root, path and time of the document it came from.
 type AskChunkRow struct {
 	ID         int64
+	Workspace  string
+	Project    string
+	Prefix     string
 	Path       string
 	Text       string
 	Start      int
+	End        int
 	IngestedAt string
 	Vec        []byte
 }
@@ -99,8 +104,32 @@ func (s *AskStorage) Docs(ctx context.Context) (map[string]AskDoc, error) {
 	return out, rows.Err()
 }
 
+// UpsertRoot returns the ID of the tree a document was read from, making the row a database has not seen.
+func (s *AskStorage) UpsertRoot(ctx context.Context, workspace, project, path string) (int64, error) {
+	var id int64
+	err := s.db.QueryRowContext(ctx, "SELECT id FROM ask_root WHERE path = ?", path).Scan(&id)
+	if err == nil {
+		_, err = s.db.ExecContext(ctx, "UPDATE ask_root SET workspace = ?, project = ? WHERE id = ?", workspace, project, id)
+		return id, err
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return 0, err
+	}
+	result, err := s.db.ExecContext(ctx, "INSERT INTO ask_root (workspace, project, path) VALUES (?, ?, ?)", workspace, project, path)
+	if err != nil {
+		return 0, err
+	}
+	return result.LastInsertId()
+}
+
+// PruneRoots drops the trees no document was read from, which a deleted project leaves behind.
+func (s *AskStorage) PruneRoots(ctx context.Context) error {
+	_, err := s.db.ExecContext(ctx, "DELETE FROM ask_root WHERE id NOT IN (SELECT root_id FROM ask_doc)")
+	return err
+}
+
 // Replace writes a document with its chunks and symbols, replacing what the path held.
-func (s *AskStorage) Replace(ctx context.Context, path, hash, ingestedAt string, chunker int, chunks []AskChunk, symbols []AskSymbol) error {
+func (s *AskStorage) Replace(ctx context.Context, path string, rootID int64, hash, ingestedAt string, chunker int, chunks []AskChunk, symbols []AskSymbol) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -111,11 +140,11 @@ func (s *AskStorage) Replace(ctx context.Context, path, hash, ingestedAt string,
 		if err := clearDoc(ctx, tx, docID); err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, "UPDATE ask_doc SET hash = ?, chunker = ?, ingested_at = ? WHERE id = ?", hash, chunker, ingestedAt, docID); err != nil {
+		if _, err := tx.ExecContext(ctx, "UPDATE ask_doc SET root_id = ?, hash = ?, chunker = ?, ingested_at = ? WHERE id = ?", rootID, hash, chunker, ingestedAt, docID); err != nil {
 			return err
 		}
 	} else {
-		result, err := tx.ExecContext(ctx, "INSERT INTO ask_doc (path, hash, chunker, ingested_at) VALUES (?, ?, ?, ?)", path, hash, chunker, ingestedAt)
+		result, err := tx.ExecContext(ctx, "INSERT INTO ask_doc (path, root_id, hash, chunker, ingested_at) VALUES (?, ?, ?, ?, ?)", path, rootID, hash, chunker, ingestedAt)
 		if err != nil {
 			return err
 		}
@@ -205,10 +234,11 @@ func (s *AskStorage) Remove(ctx context.Context, path string) error {
 	return tx.Commit()
 }
 
-// Chunks returns every chunk, the path of the document it came from and the ingest time, for ranking.
+// Chunks returns every chunk, the root and path of the document it came from and the ingest time, for ranking.
 func (s *AskStorage) Chunks(ctx context.Context) ([]AskChunkRow, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT c.id, d.path, c.text, c.start, d.ingested_at
-		FROM ask_chunk c JOIN ask_doc d ON d.id = c.doc_id`)
+	rows, err := s.db.QueryContext(ctx, `SELECT c.id, COALESCE(r.workspace, ''), COALESCE(r.project, ''), COALESCE(r.path, ''), d.path, c.text, c.start, c.end, d.ingested_at
+		FROM ask_chunk c JOIN ask_doc d ON d.id = c.doc_id
+		LEFT JOIN ask_root r ON r.id = d.root_id`)
 	if err != nil {
 		return nil, err
 	}
@@ -216,7 +246,7 @@ func (s *AskStorage) Chunks(ctx context.Context) ([]AskChunkRow, error) {
 	var out []AskChunkRow
 	for rows.Next() {
 		var row AskChunkRow
-		if err := rows.Scan(&row.ID, &row.Path, &row.Text, &row.Start, &row.IngestedAt); err != nil {
+		if err := rows.Scan(&row.ID, &row.Workspace, &row.Project, &row.Prefix, &row.Path, &row.Text, &row.Start, &row.End, &row.IngestedAt); err != nil {
 			return nil, err
 		}
 		out = append(out, row)

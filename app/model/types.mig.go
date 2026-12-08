@@ -362,6 +362,9 @@ type AskDoc struct {
 
 	// Ingested At
 	IngestedAt string `db:"ingested_at" json:"ingested_at"`
+
+	// Root ID
+	RootID int64 `db:"root_id" json:"root_id"`
 }
 
 // GetID will return the value of ID.
@@ -394,14 +397,70 @@ func (a *AskDoc) GetIngestedAt() string { return a.IngestedAt }
 // SetIngestedAt sets IngestedAt to the provided value.
 func (a *AskDoc) SetIngestedAt(val string) { a.IngestedAt = val }
 
+// GetRootID will return the value of RootID.
+func (a *AskDoc) GetRootID() int64 { return a.RootID }
+
+// SetRootID sets RootID to the provided value.
+func (a *AskDoc) SetRootID(val int64) { a.RootID = val }
+
 // AskDocTable is the name of the table in the DB.
 const AskDocTable = "`ask_doc`"
 
 // AskDocFields is a list of all columns in the DB table.
-var AskDocFields = []string{"id", "path", "hash", "chunker", "ingested_at"}
+var AskDocFields = []string{"id", "path", "hash", "chunker", "ingested_at", "root_id"}
 
 // AskDocPrimaryFields are the primary key fields in the DB table.
 var AskDocPrimaryFields = []string{"id"}
+
+// AskRoot generated for db table `ask_root`.
+//
+// Ask Root.
+type AskRoot struct {
+	// ID
+	ID int64 `db:"id" json:"id"`
+
+	// Workspace
+	Workspace string `db:"workspace" json:"workspace"`
+
+	// Project
+	Project string `db:"project" json:"project"`
+
+	// Path
+	Path string `db:"path" json:"path"`
+}
+
+// GetID will return the value of ID.
+func (a *AskRoot) GetID() int64 { return a.ID }
+
+// SetID sets ID to the provided value.
+func (a *AskRoot) SetID(val int64) { a.ID = val }
+
+// GetWorkspace will return the value of Workspace.
+func (a *AskRoot) GetWorkspace() string { return a.Workspace }
+
+// SetWorkspace sets Workspace to the provided value.
+func (a *AskRoot) SetWorkspace(val string) { a.Workspace = val }
+
+// GetProject will return the value of Project.
+func (a *AskRoot) GetProject() string { return a.Project }
+
+// SetProject sets Project to the provided value.
+func (a *AskRoot) SetProject(val string) { a.Project = val }
+
+// GetPath will return the value of Path.
+func (a *AskRoot) GetPath() string { return a.Path }
+
+// SetPath sets Path to the provided value.
+func (a *AskRoot) SetPath(val string) { a.Path = val }
+
+// AskRootTable is the name of the table in the DB.
+const AskRootTable = "`ask_root`"
+
+// AskRootFields is a list of all columns in the DB table.
+var AskRootFields = []string{"id", "workspace", "project", "path"}
+
+// AskRootPrimaryFields are the primary key fields in the DB table.
+var AskRootPrimaryFields = []string{"id"}
 
 // AskSymbol generated for db table `ask_symbol`.
 //
@@ -4917,6 +4976,67 @@ func (a *AskDoc) Update(opts ...QueryOption) string {
 // Delete starts building a DELETE query.
 func (a *AskDoc) Delete(opts ...QueryOption) string {
 	cfg := (&QueryConfig{Table: AskDocTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Insert starts building an INSERT INTO query.
+func (a *AskRoot) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskRootTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := AskRootFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (a *AskRoot) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskRootTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (a *AskRoot) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskRootTable}).Apply(opts...)
+	cols := AskRootFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (a *AskRoot) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskRootTable}).Apply(opts...)
 	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
 	if cfg.Where != "" {
 		query += " WHERE " + cfg.Where

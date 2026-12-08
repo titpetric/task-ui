@@ -10,7 +10,7 @@ class AskDoc {
 	const TABLE = "ask_doc";
 
 	/** fields is every column, in the order the schema declares them. */
-	public static $fields = ["id", "path", "hash", "chunker", "ingested_at"];
+	public static $fields = ["id", "path", "hash", "chunker", "ingested_at", "root_id"];
 
 	/** primary is the primary key columns. */
 	public static $primary = ["id"];
@@ -27,6 +27,8 @@ class AskDoc {
 	var $chunker = 0;
 	/** Ingested At */
 	var $ingested_at = "";
+	/** Root ID */
+	var $root_id = 0;
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::number($row, "id");
@@ -34,6 +36,7 @@ class AskDoc {
 		$this->hash = \Task\Row::text($row, "hash");
 		$this->chunker = \Task\Row::number($row, "chunker");
 		$this->ingested_at = \Task\Row::text($row, "ingested_at");
+		$this->root_id = \Task\Row::number($row, "root_id");
 	}
 	/** getId is ID. */
 	function getId() {
@@ -87,6 +90,17 @@ class AskDoc {
 	/** setIngestedAt sets Ingested At. */
 	function setIngestedAt($value) {
 		$this->ingested_at = $value;
+
+		return $this;
+	}
+	/** getRootId is Root ID. */
+	function getRootId() {
+		return $this->root_id;
+	}
+
+	/** setRootId sets Root ID. */
+	function setRootId($value) {
+		$this->root_id = $value;
 
 		return $this;
 	}

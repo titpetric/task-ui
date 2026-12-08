@@ -31,8 +31,13 @@ var declaredName = regexp.MustCompile(`(?m)^(?:func\s+(?:\([^)]*\)\s*)?|type\s+)
 // ChunkerVersion is the layout documents are cut into; a document cut by an older one is reindexed.
 const ChunkerVersion = 1
 
-// Index reads checkout and writes the ask database at dbPath, reindexing the files that changed.
+// Index reads checkout and writes the ask database at dbPath, the checkout being its only root.
 func Index(ctx context.Context, checkout, dbPath string) (Stats, error) {
+	return IndexRoots(ctx, []Root{{Dir: checkout}}, dbPath)
+}
+
+// IndexRoots reads roots and writes the ask database at dbPath, reindexing the files that changed.
+func IndexRoots(ctx context.Context, roots []Root, dbPath string) (Stats, error) {
 	store, err := storage.OpenAsk(ctx, dbPath, Migrations())
 	if err != nil {
 		return Stats{}, err
@@ -42,22 +47,45 @@ func Index(ctx context.Context, checkout, dbPath string) (Stats, error) {
 	if err != nil {
 		return Stats{}, err
 	}
-	paths, err := walk(ctx, checkout)
-	if err != nil {
-		return Stats{}, err
-	}
-	declared := declaredNames(checkout, paths)
 	seen := map[string]bool{}
 	stats := Stats{}
+	for _, root := range roots {
+		if err := indexRoot(ctx, store, root, docs, seen, &stats); err != nil {
+			return stats, err
+		}
+	}
+	removed, err := prune(ctx, store, docs, seen)
+	if err != nil {
+		return stats, err
+	}
+	stats.Removed = removed
+	if err := store.PruneRoots(ctx); err != nil {
+		return stats, err
+	}
+	return stats, store.ResolveRefs(ctx)
+}
+
+// indexRoot reads one tree into the index, the documents keyed by the path they open under.
+func indexRoot(ctx context.Context, store *storage.AskStorage, root Root, docs map[string]storage.AskDoc, seen map[string]bool, stats *Stats) error {
+	paths, err := walk(ctx, root.Dir)
+	if err != nil {
+		return err
+	}
+	declared := declaredNames(root.Dir, paths)
+	rootID, err := store.UpsertRoot(ctx, root.Workspace, root.Project, root.Prefix)
+	if err != nil {
+		return err
+	}
 	for _, rel := range paths {
-		seen[rel] = true
-		src, err := os.ReadFile(filepath.Join(checkout, filepath.FromSlash(rel)))
+		path := joinPath(root.Prefix, rel)
+		seen[path] = true
+		src, err := os.ReadFile(filepath.Join(root.Dir, filepath.FromSlash(rel)))
 		if err != nil || (ext(rel) == ".go" && generated(src)) {
 			continue
 		}
 		stats.Files++
 		hash := hashOf(src)
-		if doc, ok := docs[rel]; ok && doc.Hash == hash && doc.Chunker == ChunkerVersion {
+		if doc, ok := docs[path]; ok && doc.Hash == hash && doc.Chunker == ChunkerVersion {
 			continue
 		}
 		chunks, symbols := parse(rel, src, declared)
@@ -65,19 +93,14 @@ func Index(ctx context.Context, checkout, dbPath string) (Stats, error) {
 			chunks[i].Vec = Embed(chunks[i].Text)
 		}
 		ingested := time.Now().UTC().Format(time.RFC3339)
-		if err := store.Replace(ctx, rel, hash, ingested, ChunkerVersion, chunks, symbols); err != nil {
-			return stats, err
+		if err := store.Replace(ctx, path, rootID, hash, ingested, ChunkerVersion, chunks, symbols); err != nil {
+			return err
 		}
 		stats.Changed++
 		stats.Chunks += len(chunks)
 		stats.Symbols += len(symbols)
 	}
-	removed, err := prune(ctx, store, docs, seen)
-	if err != nil {
-		return stats, err
-	}
-	stats.Removed = removed
-	return stats, store.ResolveRefs(ctx)
+	return nil
 }
 
 // walk returns the files of checkout an index reads, relative and slash-separated, sorted.

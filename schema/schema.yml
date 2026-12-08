@@ -165,12 +165,52 @@
       type: text
       comment: Ingested At
       datatype: varchar
+    - name: root_id
+      type: integer
+      key: MUL
+      comment: Root ID
+      datatype: bigint
+      size: 8
   indexes:
     - columns:
         - id
       primary: true
       unique: true
     - name: sqlite_autoindex_ask_doc_1
+      columns:
+        - path
+      unique: true
+    - name: ask_doc_root
+      columns:
+        - root_id
+- name: ask_root
+  comment: Ask Root
+  columns:
+    - name: id
+      type: integer
+      key: PRI
+      comment: ID
+      datatype: bigint
+      size: 8
+    - name: workspace
+      type: text
+      comment: Workspace
+      datatype: varchar
+    - name: project
+      type: text
+      comment: Project
+      datatype: varchar
+    - name: path
+      type: text
+      key: MUL
+      comment: Path
+      datatype: varchar
+  indexes:
+    - columns:
+        - id
+      primary: true
+      unique: true
+    - name: sqlite_autoindex_ask_root_1
       columns:
         - path
       unique: true

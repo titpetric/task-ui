@@ -34,17 +34,21 @@ func TestAskStorage_Replace(t *testing.T) {
 		{Name: "Deploy", Kind: "func", File: "deploy.go", Line: 3, Signature: "func Deploy()", Refs: []string{"Rollback"}},
 		{Name: "Rollback", Kind: "func", File: "deploy.go", Line: 9, Signature: "func Rollback()"},
 	}
-	assert.NoError(t, store.Replace(ctx, "deploy.md", "hash1", "2026-12-05T10:00:00Z", 2, chunks, symbols))
+	root, err := store.UpsertRoot(ctx, "malta", "", "malta/agent-data")
+	assert.NoError(t, err)
+	assert.NoError(t, store.Replace(ctx, "malta/agent-data/deploy.md", root, "hash1", "2026-12-05T10:00:00Z", 2, chunks, symbols))
 	assert.NoError(t, store.ResolveRefs(ctx))
 
 	docs, err := store.Docs(ctx)
 	assert.NoError(t, err)
-	assert.Equal(t, map[string]storage.AskDoc{"deploy.md": {Hash: "hash1", Chunker: 2}}, docs)
+	assert.Equal(t, map[string]storage.AskDoc{"malta/agent-data/deploy.md": {Hash: "hash1", Chunker: 2}}, docs)
 
 	rows, err := store.Chunks(ctx)
 	assert.NoError(t, err)
 	assert.Len(t, rows, 2)
-	assert.Equal(t, "deploy.md", rows[0].Path)
+	assert.Equal(t, "malta", rows[0].Workspace)
+	assert.Equal(t, "malta/agent-data", rows[0].Prefix)
+	assert.Equal(t, "malta/agent-data/deploy.md", rows[0].Path)
 	assert.Equal(t, "2026-12-05T10:00:00Z", rows[0].IngestedAt)
 	assert.Equal(t, 1, rows[0].Start)
 
@@ -58,8 +62,10 @@ func TestAskStorage_ReplaceAgain(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	store := openAsk(t)
-	assert.NoError(t, store.Replace(ctx, "a.md", "one", "2026-12-05T10:00:00Z", 2, []storage.AskChunk{{Text: "old"}}, nil))
-	assert.NoError(t, store.Replace(ctx, "a.md", "two", "2026-12-05T11:00:00Z", 2, []storage.AskChunk{{Text: "new"}}, nil))
+	root, err := store.UpsertRoot(ctx, "", "", "")
+	assert.NoError(t, err)
+	assert.NoError(t, store.Replace(ctx, "a.md", root, "one", "2026-12-05T10:00:00Z", 2, []storage.AskChunk{{Text: "old"}}, nil))
+	assert.NoError(t, store.Replace(ctx, "a.md", root, "two", "2026-12-05T11:00:00Z", 2, []storage.AskChunk{{Text: "new"}}, nil))
 
 	docs, err := store.Docs(ctx)
 	assert.NoError(t, err)
