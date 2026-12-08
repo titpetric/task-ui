@@ -5828,6 +5828,10 @@
             fail(btn, res);
             return;
           }
+          if (btn.closest("[data-processes-block]")) {
+            window.location.reload();
+            return;
+          }
           document.dispatchEvent(new CustomEvent("taskui:pane", { detail: { id: "" } }));
           refreshNotes();
         });

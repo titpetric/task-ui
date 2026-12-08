@@ -1,7 +1,7 @@
 <section class="block dash-processes">
 	<div class="block-head">
 		<h3>Processes</h3>
-		<span class="dash-stats"><b>{data_processes.count}</b> in flight</span>
+		<span class="dash-stats"><b>{data_processes.count}</b> in flight{if $data_processes.killed} · <b class="bad">{data_processes.killed}</b> ended{/if}</span>
 	</div>
 {if $data_processes.rows}	<div class="table-wrap">
 	<table class="table processes">
@@ -16,9 +16,11 @@
 				<td class="nowrap">{proc.detail}{if $proc.memory} · {proc.memory}{/if}</td>
 				<td class="actions">
 					<a class="btn btn-xs" href="{proc.href}"{if $proc.kind === "run"} data-attach="{proc.id}"{/if}>Attach</a>
-{if $proc.kind === "claude"}					<button class="btn btn-xs" type="button" data-stop-thread="{proc.stop}">Stop</button>
+{if $proc.restart}					<button class="btn btn-xs" type="button" data-restart="{proc.restart}" data-confirm="Restart from this reply? It and every message after it are removed, and the question is asked again." data-confirm-ok="Restart">Restart</button>
+{elseif $proc.rerun}					<button class="btn btn-xs" type="button" data-rerun="{proc.rerun}">Rerun</button>
+{/if}{if $proc.kind === "claude"}					<button class="btn btn-xs" type="button" data-stop-thread="{proc.stop}">Stop</button>
 					<button class="btn btn-xs btn-danger" type="button" data-kill-thread="{proc.stop}">Kill</button>
-{else}					<button class="btn btn-xs" type="button" data-stop="{proc.stop}">Stop</button>
+{elseif $proc.kind === "run"}					<button class="btn btn-xs" type="button" data-stop="{proc.stop}">Stop</button>
 					<button class="btn btn-xs btn-danger" type="button" data-kill="{proc.stop}">Kill</button>
 {/if}				</td>
 			</tr>

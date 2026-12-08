@@ -3,7 +3,9 @@
 	<div class="block-head">
 		<h3>Processes</h3>
 		<span class="dash-stats"><b><?php echo htmlspecialchars($_v['data_processes']['count'], ENT_QUOTES);?>
-</b> in flight</span>
+</b> in flight<?php if($_v['data_processes']['killed']){?>
+ · <b class="bad"><?php echo htmlspecialchars($_v['data_processes']['killed'], ENT_QUOTES);?>
+</b> ended<?php }?></span>
 	</div>
 <?php if($_v['data_processes']['rows']){?>
 	<div class="table-wrap">
@@ -45,12 +47,18 @@
 "<?php if($_v['proc']['kind'] === "run"){?>
  data-attach="<?php echo htmlspecialchars($_v['proc']['id'], ENT_QUOTES);?>
 "<?php }?>>Attach</a>
-<?php if($_v['proc']['kind'] === "claude"){?>
+<?php if($_v['proc']['restart']){?>
+					<button class="btn btn-xs" type="button" data-restart="<?php echo htmlspecialchars($_v['proc']['restart'], ENT_QUOTES);?>
+" data-confirm="Restart from this reply? It and every message after it are removed, and the question is asked again." data-confirm-ok="Restart">Restart</button>
+<?php }elseif($_v['proc']['rerun']){?>
+					<button class="btn btn-xs" type="button" data-rerun="<?php echo htmlspecialchars($_v['proc']['rerun'], ENT_QUOTES);?>
+">Rerun</button>
+<?php }?><?php if($_v['proc']['kind'] === "claude"){?>
 					<button class="btn btn-xs" type="button" data-stop-thread="<?php echo htmlspecialchars($_v['proc']['stop'], ENT_QUOTES);?>
 ">Stop</button>
 					<button class="btn btn-xs btn-danger" type="button" data-kill-thread="<?php echo htmlspecialchars($_v['proc']['stop'], ENT_QUOTES);?>
 ">Kill</button>
-<?php }else{?>
+<?php }elseif($_v['proc']['kind'] === "run"){?>
 					<button class="btn btn-xs" type="button" data-stop="<?php echo htmlspecialchars($_v['proc']['stop'], ENT_QUOTES);?>
 ">Stop</button>
 					<button class="btn btn-xs btn-danger" type="button" data-kill="<?php echo htmlspecialchars($_v['proc']['stop'], ENT_QUOTES);?>

@@ -103,6 +103,48 @@ foreach ($runs as $run) {
 	$db->replace("run", $run);
 }
 
+// A prompt thread a kill cut, and the runs of its workspace the dashboard
+// groups: build twice with one failure, a test, and the killed prompt.
+seed_note($db, [
+	"id" => "fx-kill-1",
+	"channel" => "notes",
+	"parent_id" => "",
+	"user_id" => "fx-kill-u1",
+	"user_name" => "fx-kill-ann",
+	"body" => "restart the deploy",
+	"workspace_id" => "fx-kill-ws",
+	"dir" => "fx-kill-ws/app",
+	"created_at" => "2026-12-08 09:00:00.000 +0000 UTC",
+	"updated_at" => "2026-12-08 09:00:00.000 +0000 UTC",
+]);
+seed_note($db, [
+	"id" => "fx-kill-2",
+	"channel" => "notes",
+	"parent_id" => "fx-kill-1",
+	"user_id" => "fx-kill-u1",
+	"user_name" => "claude",
+	"body" => "task-ui was killed while the turn was going; restart it to continue.",
+	"state" => "failed",
+	"run_id" => "fx-kill-run",
+	"created_at" => "2026-12-08 09:01:00.000 +0000 UTC",
+]);
+$db->replace("user", ["id" => "fx-kill-u1", "name" => "fx-kill-ann", "role" => "admin", "admin" => 1]);
+$db->replace("workspace", ["id" => "fx-kill-ws", "folder" => "fx-kill-ws", "sort" => 97]);
+
+foreach ([
+	["id" => "fx-kill-r1", "job" => "build", "state" => "ok", "ago" => "-7200s"],
+	["id" => "fx-kill-r2", "job" => "build", "state" => "failed", "ago" => "-3600s"],
+	["id" => "fx-kill-r3", "job" => "test", "state" => "ok", "ago" => "-1800s"],
+	["id" => "fx-kill-run", "job" => "@claude-prompt", "state" => "killed", "ago" => "-900s", "user_name" => "claude"],
+] as $run) {
+	$run["folder"] = "fx-kill-ws/app";
+	$run["dir"] = "";
+	$run["user_name"] = $run["user_name"] ?? "fx-kill-ann";
+	$run["started_at"] = \DateTime::now()->add(\Time\Duration::parse($run["ago"]))->format(Task\Clock::STORED);
+	unset($run["ago"]);
+	$db->replace("run", $run);
+}
+
 // The users the dashboard panel opens on, and one act of theirs at the start
 // of today, so the panel's day never depends on when the suite runs.
 $db->replace("user", ["id" => "fx-panel-u1", "name" => "fx-panel-ann", "role" => "runner"]);

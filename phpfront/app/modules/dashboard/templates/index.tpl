@@ -2,7 +2,6 @@
 {include components/page-head.tpl}
 {if $data.note}<div class="alert bad" role="alert"><b>{data.note.pipelines} {data.note.says} errors</b> in {foreach $data.note.workspaces as $i => $ws}{if $i}, {/if}<a href="{ws.href}">{ws.name}</a>{/foreach}. {data.note.lists} them.</div>
 {/if}
-<div data-processes-block>{eval $data_processes = $data.processes}{include processes.tpl}</div>
 {if $data.dashboard}
 <p id="dashboard-live" class="visually-hidden" aria-live="polite"></p>
 {eval $dashboard = $data.dashboard}
@@ -16,6 +15,7 @@
 {eval $folder = $dashboard.folder}
 {include dashboard.tpl}
 {else}
+<div data-processes-block="table">{eval $data_processes = $data.processes}{include processes.tpl}</div>
 {foreach $data.workspaces as $ws}
 <section class="dash-group">
 	<div class="block-head">

@@ -26,6 +26,15 @@ class mod_dashboard implements Module {
 	/** ACTS is how many acts a user's panel lists. */
 	const ACTS = 100;
 
+	/** ACTIVITY is how many runs the project's job breakdown reads. */
+	const ACTIVITY = 400;
+
+	/** KILLED is how many ended runs of each bad state the process list adds. */
+	const KILLED = 8;
+
+	/** JOBS is how many jobs the project's activity card lists. */
+	const JOBS = 12;
+
 	function name() {
 		return "dashboard";
 	}
@@ -56,9 +65,11 @@ class mod_dashboard implements Module {
 		$folder = (string)$folder;
 		$processes = $this->processes($chrome, $folder);
 
-		if (Task\Route::input("processes") === "1") {
+		$partial = (string)Task\Route::input("processes");
+
+		if ($partial === "1" || $partial === "list") {
 			header("Content-Type: text/html; charset=utf-8");
-			echo $view->partial("processes.tpl", ["data_processes" => $processes]);
+			echo $view->partial($partial === "list" ? "process_list.tpl" : "processes.tpl", ["data_processes" => $processes]);
 
 			return;
 		}
@@ -102,6 +113,7 @@ class mod_dashboard implements Module {
 		$agents = $this->agents($chrome, $rows, $day, $week, $processes, $stats);
 		$days = $this->chart($calendar, $rows, $day, $mode, $folder);
 		$asked = $this->askedUser($chrome);
+		$activity = $this->activity($chrome, $folder, $calendar[0] . " 00:00:00");
 		$data = [
 			"folder" => $folder,
 			"day" => $day,
@@ -109,6 +121,8 @@ class mod_dashboard implements Module {
 			"status" => $this->status($day, $agents),
 			"days" => $days,
 			"rail" => $this->rail($agents, $day, $mode, $folder, $asked),
+			"activity" => $activity,
+			"processes" => $processes,
 			"table" => $this->table($agents, $days, $rows, $mode, $folder, $day),
 			"panel" => $this->panel($chrome, $asked, $day, $mode, $folder, $named, $agents, $stats),
 		];
@@ -249,7 +263,180 @@ class mod_dashboard implements Module {
 			];
 		}
 
-		return ["rows" => $out, "count" => count($out)];
+		$ended = $this->killed($chrome, $folder);
+
+		return [
+			"rows" => array_merge($out, $ended),
+			"count" => count($out),
+			"killed" => count($ended),
+		];
+	}
+
+	/** killed is the runs that ended badly in the window, newest first. */
+	function killed($chrome, $folder) {
+		$named = $chrome->workspaces();
+		$seen = new Task\Seen($chrome);
+		$runs = new Task\Runs\Runs($chrome->db);
+		$threads = new Task\Threads\Notes($chrome->db);
+		$threadsOK = $chrome->allowed("prompt/view") || $chrome->allowed("note/view");
+		$found = [];
+
+		foreach ([Task\Run::FAILED, Task\Run::KILLED, Task\Run::STOPPED] as $state) {
+			$filter = ["state" => $state, "limit" => self::KILLED];
+
+			if ($folder !== "") {
+				$filter["workspace"] = $folder;
+			}
+
+			foreach ($seen->of($runs->find($filter)) as $run) {
+				$found[$run->getId()] = $run;
+			}
+		}
+
+		usort($found, function($one, $other) {
+			return strcmp($other->getStartedAt(), $one->getStartedAt());
+		});
+
+		$out = [];
+
+		foreach (array_slice($found, 0, self::KILLED) as $run) {
+			$thread = $threads->byRun($run->getId());
+			$restart = $thread === null ? "" : self::replyOf($threads, $thread, $run->getId());
+			$space = Task\Workspace::split($named, $run->getFolder())[0];
+			$title = $thread === null ? Task\Run::lead($run) : Task\Note::excerpt($thread->getBody());
+			$where = $thread === null ? Task\Route::href("/runs/" . rawurlencode($run->getId())) : Task\Route::href("/threads/" . rawurlencode($thread->getId()));
+
+			$out[] = [
+				"kind" => $thread === null ? "failed" : "thread",
+				"id" => $run->getId(),
+				"title" => $title === "" ? $run->getJob() : $title,
+				"href" => $threadsOK ? $where : "",
+				"workspace" => $space === Task\Route::INTERNAL ? "instance" : $space,
+				"workspaceHref" => $space === Task\Route::INTERNAL ? "" : Task\Route::href("/w/" . rawurlencode($space)),
+				"who" => $chrome->who()->ofRun($run),
+				"state" => $run->getState(),
+				"tone" => "bad",
+				"pid" => "",
+				"detail" => Task\Clock::ago($run->getStartedAt()),
+				"memory" => "",
+				"stop" => "",
+				"restart" => $restart,
+				"rerun" => $run->getId(),
+			];
+		}
+
+		return $out;
+	}
+
+	/** activity groups the project's runs by job, with each job's acts and failures. */
+	function activity($chrome, $folder, $from) {
+		$named = $chrome->workspaces();
+		$folders = $this->folders($chrome, $folder, $named);
+
+		if (count($folders) === 0) {
+			return [
+				"rows" => [],
+				"total" => 0,
+				"failed" => 0,
+				"empty" => true,
+			];
+		}
+
+		$runs = new Task\Runs\Runs($chrome->db);
+		$seen = new Task\Seen($chrome);
+		$threads = new Task\Threads\Notes($chrome->db);
+		$threadsOK = $chrome->allowed("prompt/view") || $chrome->allowed("note/view");
+		$groups = [];
+		$total = 0;
+		$failed = 0;
+
+		foreach ($seen->of($runs->find([
+			"folders" => $folders,
+			"from" => $from,
+			"limit" => self::ACTIVITY,
+		])) as $run) {
+			$threaded = Task\Run::isPrompt($run) || Task\Run::isNote($run);
+			$key = $run->getJob() . "|" . ($threaded ? $run->getUserName() : "");
+			$bad = self::bad($run->getState());
+			$total++;
+
+			if (!isset($groups[$key])) {
+				$thread = $threaded ? $threads->byRun($run->getId()) : null;
+				$groups[$key] = [
+					"lead" => Task\Run::lead($run),
+					"trail" => Task\Run::trail($run),
+					"href" => $this->href($run, $thread, $threadsOK, $named),
+					"state" => $run->getState(),
+					"tone" => self::tone($run->getState()),
+					"ago" => Task\Clock::ago($run->getStartedAt()),
+					"stamp" => Task\Clock::read($run->getStartedAt()),
+					"started" => $run->getStartedAt(),
+					"runs" => 0,
+					"failed" => 0,
+					"width" => 0,
+					"bad" => 0,
+					"title" => "",
+				];
+			}
+
+			$groups[$key]["runs"]++;
+			if ($bad) {
+				$groups[$key]["failed"]++;
+				$failed++;
+			}
+		}
+
+		$max = 1;
+
+		foreach ($groups as $group) {
+			$max = max($max, $group["runs"]);
+		}
+
+		foreach ($groups as $key => $group) {
+			$groups[$key]["width"] = (int)round(100 * $group["runs"] / $max);
+			$groups[$key]["bad"] = (int)round(100 * $group["failed"] / $max);
+			$groups[$key]["title"] = sprintf("%d acts, %d failed", $group["runs"], $group["failed"]);
+		}
+
+		$out = array_values($groups);
+		usort($out, function($one, $other) {
+			return strcmp($other["started"], $one["started"]);
+		});
+
+		return [
+			"rows" => array_slice($out, 0, self::JOBS),
+			"total" => $total,
+			"failed" => $failed,
+			"empty" => count($out) === 0,
+		];
+	}
+
+	/** bad reports whether a state is one a run ended badly in. */
+	static function bad($state) {
+		return $state === Task\Run::FAILED || $state === Task\Run::KILLED || $state === Task\Run::STOPPED;
+	}
+
+	/** tone is the colour a state's badge takes. */
+	static function tone($state) {
+		if (self::bad($state)) {
+			return "bad";
+		}
+
+		return $state === Task\Run::RUNNING || $state === Task\Run::QUEUED ? "signal" : "";
+	}
+
+	/** replyOf is the reply a run wrote, the note a restart rolls the thread back to. */
+	static function replyOf($threads, $thread, $runID) {
+		$replies = $threads->replies([$thread->getId()]);
+		$found = "";
+
+		foreach ($replies[$thread->getId()] ?? [] as $reply) {
+			if ($reply->getRunId() === $runID) {
+				$found = $reply->getId();
+			}
+		}
+
+		return $found;
 	}
 
 	/** idleAgo is how long a session has been idle, "-" for one the host gave no moment for. */

@@ -4,13 +4,14 @@
 	"use strict";
 
 	var host = document.querySelector("[data-processes-block]");
+	var url = host && host.getAttribute("data-processes-block") === "list" ? "?processes=list" : "?processes=1";
 
 	function refresh() {
 		if (!host || !window.fetch || document.hidden) {
 			return;
 		}
 
-		fetch("?processes=1", { headers: { "X-Requested-With": "fetch" } })
+		fetch(url, { headers: { "X-Requested-With": "fetch" } })
 			.then(function (response) {
 				return response.ok ? response.text() : "";
 			})
@@ -25,6 +26,15 @@
 	if (host) {
 		setInterval(refresh, 5000);
 	}
+
+	document.addEventListener("click", function (event) {
+		var chip = event.target.closest ? event.target.closest("#dashboard-rail a") : null;
+		var more = document.querySelector(".dash-agents");
+
+		if (chip && more) {
+			more.open = true;
+		}
+	});
 
 	function marked(id) {
 		var found = document.querySelectorAll("[data-focus-id]");

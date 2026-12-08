@@ -30,6 +30,25 @@ $data = [
 	"rail" => $mod->rail($agents, $day, "table", "fx-dash-ws", ""),
 	"table" => $mod->table($agents, $days, $rows, "table", "fx-dash-ws", $day),
 	"panel" => $mod->panel($chrome, "", $day, "table", "fx-dash-ws", [], $agents, $stats),
+	"activity" => [
+		"rows" => [[
+			"lead" => "build", "trail" => "fx-dash-ws/a", "href" => "/runs/fx-dash-r1",
+			"state" => "failed", "tone" => "bad", "ago" => "1h ago", "stamp" => "",
+			"started" => "", "runs" => 3, "failed" => 1, "width" => 100, "bad" => 33,
+			"title" => "3 acts, 1 failed",
+		]],
+		"total" => 3, "failed" => 1, "empty" => false,
+	],
+	"processes" => [
+		"count" => 0, "killed" => 1,
+		"rows" => [[
+			"kind" => "thread", "id" => "fx-kill-run", "title" => "restart the deploy",
+			"href" => "/threads/fx-kill-1", "workspace" => "fx-dash-ws", "workspaceHref" => "",
+			"who" => $chrome->who()->of("ann"), "state" => "killed", "tone" => "bad",
+			"pid" => "", "detail" => "1h ago", "memory" => "", "stop" => "",
+			"restart" => "fx-kill-2", "rerun" => "fx-kill-run",
+		]],
+	],
 ];
 $view = new Task\View($mod, $chrome);
 $html = $view->partial("dashboard.tpl", $data);
@@ -37,6 +56,7 @@ $html = $view->partial("dashboard.tpl", $data);
 echo substr_count($html, "class=\"day hit-"), " ", strpos($html, "hx-get=\"/w/fx-dash-ws/dashboard?day=") !== false ? "hx" : "bad", "\n";
 echo strpos($html, "id=\"dashboard-table\"") !== false ? "table" : "bad", " ", strpos($html, "id=\"dashboard-panel\"") !== false ? "panel" : "bad", " ", strpos($html, "dash-chip") !== false ? "rail" : "bad", "\n";
 echo strpos($html, "aria-live=\"polite\"") !== false ? "live" : "bad", " ", strpos($html, "ann") !== false ? "agent" : "bad", "\n";
+echo strpos($html, "Project activity") !== false ? "activity" : "bad", " ", strpos($html, "dash-job-bar") !== false ? "bar" : "bad", " ", strpos($html, "data-restart=\"fx-kill-2\"") !== false ? "restart" : "bad", "\n";
 
 // The Excel view draws the dense matrix in place of the table.
 $data["table"] = $mod->table($agents, $days, $rows, "excel", "fx-dash-ws", $day);
@@ -107,6 +127,7 @@ echo substr_count($html, "btn btn-xs"), " ", substr_count($html, "data-stop=\"fx
 14 hx
 table panel rail
 live agent
+activity bar restart
 excel
 page htmx js
 empty no-dashboard
