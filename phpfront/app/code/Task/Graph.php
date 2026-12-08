@@ -21,8 +21,8 @@ class Graph {
 	const KNOWN = ["bench", "ci", "compose", "db", "docker", "gen", "go", "mdox", "release", "sca", "test"];
 
 	/** of is the one graph of a place's pipeline sources, or none for a place with none. */
-	static function of($groups, $workspaces) {
-		$data = self::merge($groups, $workspaces);
+	static function of($groups, $workspaces, $access = null) {
+		$data = self::merge($groups, $workspaces, $access);
 
 		if ($data === null) {
 			return [];
@@ -34,8 +34,8 @@ class Graph {
 	}
 
 	/** graph is one source's file and jobs as its own graph, for a caller that names a group. */
-	static function graph($group, $workspaces) {
-		$data = self::merge([$group], $workspaces);
+	static function graph($group, $workspaces, $access = null) {
+		$data = self::merge([$group], $workspaces, $access);
 
 		if ($data === null) {
 			return [];
@@ -54,7 +54,7 @@ class Graph {
 	}
 
 	/** merge reads every eligible group into one graph: a job node per target and its invokes. */
-	static function merge($groups, $workspaces) {
+	static function merge($groups, $workspaces, $access = null) {
 		$nodes = [];
 		$links = [];
 		$files = [];
@@ -65,7 +65,7 @@ class Graph {
 				continue;
 			}
 
-			$part = self::part($group, "f" . $index, $workspaces, $nodes, $links, $files);
+			$part = self::part($group, "f" . $index, $workspaces, $nodes, $links, $files, $access);
 
 			$parts[] = $part;
 		}
@@ -140,7 +140,7 @@ class Graph {
 	}
 
 	/** part is one source's jobs, placed in the merged graph. */
-	static function part($group, $file, $workspaces, &$nodes, &$links, &$files) {
+	static function part($group, $file, $workspaces, &$nodes, &$links, &$files, $access = null) {
 		$folder = Row::items($group, "folder");
 		$folder_id = Row::text($folder, "id");
 		$dir = Row::text($group, "dir");
@@ -174,6 +174,12 @@ class Graph {
 			$target["steps"] = $steps;
 			$target["default"] = $default;
 			$target["file"] = $file;
+			$target["folder"] = $folder_id;
+			$target["dir"] = $job_dir;
+			$target["can"] = $access === null ? true : Folders::allows($access, $folder, $job);
+			$target["confirm"] = Row::text($job, "confirm");
+			$target["args"] = Row::text($job, "args_command");
+			$target["what"] = Control::what($folder, $job);
 			$nodes[] = $target;
 
 			foreach (self::keys($job) as $key) {
@@ -225,6 +231,12 @@ class Graph {
 			"used" => 0,
 			"standalone" => false,
 			"file" => "",
+			"folder" => "",
+			"dir" => "",
+			"can" => false,
+			"confirm" => "",
+			"args" => "",
+			"what" => "",
 			"steps" => [],
 			"default" => false,
 		];

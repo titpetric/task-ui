@@ -8,6 +8,7 @@
 	var CARD_GAP_Y = 24;
 	var CARD_HEAD = 30;
 	var CARD_ROW = 20;
+	var CARD_FOOT = 34;
 	var seq = 0;
 
 	function radius(node) {
@@ -218,7 +219,10 @@
 		function cardBox(job) {
 			var rows = job.steps || [];
 			var chars = Math.min(54, rows.reduce(function (at, step) { return Math.max(at, String(step).length); }, String(job.label).length));
-			return { width: Math.max(200, Math.min(430, 48 + chars * 6.3)), height: CARD_HEAD + Math.max(1, rows.length) * CARD_ROW + 8 };
+			return {
+				width: Math.max(200, Math.min(430, 48 + chars * 6.3)),
+				height: CARD_HEAD + Math.max(1, rows.length) * CARD_ROW + 8 + (job.can ? CARD_FOOT : 0),
+			};
 		}
 
 		// pack lays the open cards in shelves under the drawing, none overlapping.
@@ -284,11 +288,46 @@
 				.text(function (item) { return particle(item.step, item.card.width - 42); });
 			row.append("title").text(function (item) { return item.index + 1 + ". " + item.step; });
 
+			card.each(function (item) {
+				if (!item.job.can) return;
+				var group = d3.select(this);
+				var top = item.height - CARD_FOOT;
+
+				group.append("line").attr("class", "dag-card-rule")
+					.attr("x1", 10).attr("x2", item.width - 10).attr("y1", top).attr("y2", top);
+
+				var run = group.append("foreignObject")
+					.attr("x", 10).attr("y", top + 5)
+					.attr("width", item.width - 20).attr("height", 26)
+					.append("xhtml:div").attr("class", "dag-card-foot")
+					.append("xhtml:button")
+					.attr("type", "button")
+					.attr("class", "btn btn-xs")
+					.attr("data-run", "")
+					.attr("data-folder", item.job.folder)
+					.attr("data-job", item.job.id)
+					.attr("data-title", item.job.what || item.job.label)
+					.attr("title", "Run " + (item.job.what || item.job.label));
+
+				if (item.job.dir) run.attr("data-dir", item.job.dir);
+				if (item.job.confirm) run.attr("data-confirm", item.job.confirm).attr("data-confirm-ok", "Run " + item.job.label);
+				if (item.job.args) run.attr("data-args", item.job.args);
+
+				run.append("xhtml:i").attr("class", "ic ic-play").attr("aria-hidden", "true");
+				run.append("xhtml:span").text("Run");
+			});
+
+			function inControl(event) {
+				var target = event.target;
+				return !!(target && target.closest && target.closest("button, a, input, select, textarea"));
+			}
+
 			card.on("click", function (event, item) {
+				if (inControl(event)) return;
 				event.preventDefault();
 				if (item.job.href) window.location.href = item.job.href;
 			}).on("keydown", function (event, item) {
-				if (event.key !== "Enter" && event.key !== " ") return;
+				if (inControl(event) || (event.key !== "Enter" && event.key !== " ")) return;
 				event.preventDefault();
 				if (item.job.href) window.location.href = item.job.href;
 			});
