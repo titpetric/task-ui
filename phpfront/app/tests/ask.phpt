@@ -22,6 +22,8 @@ $scope = ["workspace" => "malta", "project" => "", "limit" => 8, "query" => "dep
 list($hits, $none) = mod_ask::answers($scope, true);
 
 echo count($hits), " ", $hits[0]["rel"], ":", $hits[0]["lines"], " ", $hits[0]["project"], " ", $none === "" ? "answered" : "bad", "\n";
+echo $hits[0]["href"], "\n";
+echo strpos($hits[0]["html"], "<p>Run atkins deploy.</p>") !== false ? "html" : "bad", "\n";
 
 $scope = mod_ask::route("project:deploy limit:3 how deploy", "malta", ["malta"]);
 
@@ -49,6 +51,8 @@ list($hits, $none) = mod_ask::answers(["workspace" => "malta", "project" => "", 
 echo count($hits), " ", $none === mod_ask::NOINDEX ? "noindex" : "bad", "\n";
 ---
 1 README.md:3 deploy answered
+/files/malta/deploy/README.md
+html
 malta deploy 3 how deploy
 malta
 0 gap

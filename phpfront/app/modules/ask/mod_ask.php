@@ -119,6 +119,7 @@ class mod_ask implements Module {
 				"toolbar" => "inline",
 			]),
 			"composer" => self::composer($chrome, $folder, $draft, $indexed && $scope["query"] !== ""),
+			"q" => $scope["query"],
 			"scope" => self::scoped($scope, $indexed, count($hits)),
 			"hits" => $hits,
 			"none" => $none,
