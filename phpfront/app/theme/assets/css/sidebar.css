@@ -188,6 +188,32 @@
   }
 }
 
+.recents .recent-side {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  margin-inline-start: auto;
+}
+
+.recents a.recent.state-ok .avatar {
+  border-color: var(--ok);
+}
+
+.recents a.recent.state-failed .avatar,
+.recents a.recent.state-killed .avatar {
+  border-color: var(--bad);
+}
+
+.recents a.recent.state-running .avatar,
+.recents a.recent.state-queued .avatar {
+  border-color: var(--signal);
+}
+
+.recents a.recent.state-stopped .avatar {
+  border-color: var(--text-faint);
+}
+
 .recents .act {
   width: 0.8rem;
   height: 0.8rem;

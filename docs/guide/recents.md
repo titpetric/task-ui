@@ -4,7 +4,7 @@ The rail on the right of a wide screen: the latest runs, by anyone, newest at th
 
 The rail lists the latest 50, under headings of when they started: **In the last hour**, **1 hour ago**, **2 hours ago**, and past a day, **1 day ago** and on. It ends at the first end it reaches, of the page or of the screen. When some entries don't fit, its last slot is **All runs** with how many more there are, a link to **Runs**; when every entry fits, the list ends with the last one.
 
-Each entry shows how the run went (its dot), the job and folder, and who started it, as their initials. A workflow run shows the workflow's name and marks itself as a workflow. A run in progress carries a play or an eye:
+Each entry leads with the initials of who started it, their border the colour of how the run went, then the job and the folder. A thread adds its reply count and the context it read at the row's end; a workflow run shows the workflow's name and marks itself as a workflow. A run in progress carries a play or an eye:
 
 - **play** when you may run the job: attach on its page to type into it and end it;
 - **eye** when you may only watch.

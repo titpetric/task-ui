@@ -124,9 +124,11 @@ class Recent {
 			$runs[] = $this->ofRun($run, $access, $roles, $folders, isset($children[$id]) ? $children[$id] : 0);
 		}
 
+		$usage = $this->notes->usage(array_keys($threads));
+
 		foreach ($threads as $id => $note) {
 			$under = isset($replies[$id]) ? $replies[$id] : [];
-			$runs[] = $this->ofThread($note, $under, $roles);
+			$runs[] = $this->ofThread($note, $under, $roles, isset($usage[$id]) ? $usage[$id] : null);
 		}
 
 		foreach ($this->flows->visible($user, self::COUNT) as $flow) {
@@ -168,12 +170,18 @@ class Recent {
 		return Route::heldHref($place, $folders, $workspaces) !== "";
 	}
 
+	/** className is how the rail draws an entry: its own class and the state that colours it. */
+	static function className($flow, $state) {
+		return "recent" . ($flow ? " flow" : "") . ($state === "" ? "" : " state-" . $state);
+	}
+
 	/** ofThread is one thread as the rail reads it: what was asked, where, by whom and how it goes. */
-	function ofThread($note, $replies, $roles) {
+	function ofThread($note, $replies, $roles, $usage = null) {
 		$state = self::threadState($note->getState());
 		$user = $note->getUserName();
 
 		return [
+			"className" => self::className(false, $state),
 			"at" => self::threadAt($note, $replies),
 			"href" => Route::href("/threads/" . rawurlencode($note->getId())),
 			"name" => Threads\Conversation::title($note, $replies),
@@ -186,6 +194,7 @@ class Recent {
 			"thread" => true,
 			"user" => $user,
 			"children" => count($replies),
+			"context" => Threads\Timeline::context($usage),
 			"title" => "Open the thread by " . $user . ", " . ($state === "" ? "a message" : $state),
 			"avatar" => Who::avatar($user, self::role($roles, $user)),
 		];
@@ -288,6 +297,7 @@ class Recent {
 		}
 
 		return [
+			"className" => self::className(false, $state),
 			"at" => $run->getStartedAt(),
 			"href" => "/runs/" . $run->getId(),
 			"name" => Run::lead($run),
@@ -300,6 +310,7 @@ class Recent {
 			"thread" => false,
 			"user" => $user,
 			"children" => $children,
+			"context" => "",
 			"title" => "Open " . $name . ", " . $user . ", " . $state,
 			"avatar" => Who::avatar($user, self::role($roles, $user)),
 		];
@@ -311,6 +322,7 @@ class Recent {
 		$user = $flow->getUserName();
 
 		return [
+			"className" => self::className(true, $state),
 			"at" => $flow->getStartedAt(),
 			"href" => Route::href("/workflows/" . $flow->getWorkflowId()),
 			"name" => $flow->getName(),
@@ -323,6 +335,7 @@ class Recent {
 			"thread" => false,
 			"user" => $user,
 			"children" => 0,
+			"context" => "",
 			"title" => "Workflow " . $flow->getName() . ", " . $user . ", " . $state,
 			"avatar" => Who::avatar($user, self::role($roles, $user)),
 		];

@@ -113,7 +113,7 @@ $first = $table->get("fx-recent-1");
 $entry = $rail->ofRun($first, $access, $roles, []);
 
 echo $entry["href"], " ", $entry["name"], " ", $entry["place"], " [", $entry["icon"], "] ", $entry["state"], "\n";
-echo var_export($entry["ended"], true), " ", var_export($entry["flow"], true), " ", $entry["act"], " ", $entry["children"], "\n";
+echo var_export($entry["ended"], true), " ", var_export($entry["flow"], true), " ", $entry["act"], " ", $entry["children"], " ", $entry["className"], "\n";
 echo $entry["title"], "\n";
 echo $entry["avatar"]["name"], " ", $entry["avatar"]["role"], " ", $entry["avatar"]["initials"], "\n";
 
@@ -188,7 +188,7 @@ In the last hour
 3 hours ago: /runs/b,/workflows/y
 4 hours ago: /runs/c
 /runs/fx-recent-1 build fx-recent [] running
-false false eye 0
+false false eye 0 recent state-running
 Open fx-recent / build, ops, running
 ops runner OP
 @claude claude-prompt [prompt] 2
