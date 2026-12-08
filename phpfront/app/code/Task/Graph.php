@@ -174,6 +174,7 @@ class Graph {
 			$target["steps"] = $steps;
 			$target["default"] = $default;
 			$target["file"] = $file;
+			$target["job"] = $job_id;
 			$target["folder"] = $folder_id;
 			$target["dir"] = $job_dir;
 			$target["can"] = $access === null ? true : Folders::allows($access, $folder, $job);
@@ -231,6 +232,7 @@ class Graph {
 			"used" => 0,
 			"standalone" => false,
 			"file" => "",
+			"job" => "",
 			"folder" => "",
 			"dir" => "",
 			"can" => false,

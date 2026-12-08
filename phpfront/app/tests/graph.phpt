@@ -57,6 +57,7 @@ echo $byID["j1"]["label"], " ", $byID["j1"]["sub"], "\n";
 echo $byID["j2"]["label"], " ", $byID["j2"]["sub"], "\n";
 echo $byID["j3"]["label"], " ", $byID["j3"]["sub"], "\n";
 echo $byID["x4"]["label"], " ", $byID["x4"]["sub"], "\n";
+echo $byID["j1"]["job"], " ", $byID["j1"]["folder"], " ", $byID["j1"]["can"] ? "can" : "no", "\n";
 
 // The mobile button is the default job first, then the rest, with the rest
 // of the actions under the [...].
@@ -99,7 +100,7 @@ echo count($one["links"]), " ", $one["nodes"][1]["sub"], "\n";
 $namespaced = $group;
 $namespaced["jobs"] = [job("ci:daily", "daily")];
 $one = Task\Graph::graph($namespaced, []);
-echo $one["nodes"][0]["label"], "\n";
+echo $one["nodes"][0]["label"], " ", $one["nodes"][0]["job"], " ", $one["nodes"][0]["what"], "\n";
 
 // The row names the convention and the project; the workflow tree groups a target under its prefix.
 echo Task\Control::kindName("task"), " ", Task\Control::kindName("bake"), " ", Task\Control::shortName("bake:build", "build"), " ", Task\Control::shortName("test", "test"), "\n";
@@ -111,10 +112,11 @@ test used from 1 job
 build used from 1 job
 setup standalone
 fmt not listed
+test acme/web can
 web default|build|setup|test 0
 0 3 0
 5 3
 atkins | web/tools /f/acme/web/tools/default
 1 used from 1 job
-ci:daily
+ci:daily ci:daily acme/web / ci:daily
 taskfile docker bake build test

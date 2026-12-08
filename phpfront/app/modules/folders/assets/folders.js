@@ -305,7 +305,7 @@
 					.attr("class", "btn btn-xs")
 					.attr("data-run", "")
 					.attr("data-folder", item.job.folder)
-					.attr("data-job", item.job.id)
+					.attr("data-job", item.job.job)
 					.attr("data-title", item.job.what || item.job.label)
 					.attr("title", "Run " + (item.job.what || item.job.label));
 
