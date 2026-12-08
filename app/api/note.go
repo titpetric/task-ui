@@ -181,11 +181,11 @@ func (h *Handlers) restartNote(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusConflict, "the reply is still working; stop it first")
 		return
 	}
-	rule := "note/edit"
+	allowed := h.require(w, r, "note/edit")
 	if note.IsPrompt() {
-		rule = "prompt/edit"
+		allowed = h.require(w, r, "prompt/edit")
 	}
-	if !h.require(w, r, rule) {
+	if !allowed {
 		return
 	}
 	if h.opts.Runs == nil {
