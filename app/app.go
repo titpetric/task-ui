@@ -233,14 +233,16 @@ func (a *App) Serve(ctx context.Context, ln net.Listener) error {
 	}
 }
 
-// shutdown ends the runs and the server, within the grace.
+// shutdown waits for the live turns in flight, then ends the runs and the server.
 func (a *App) shutdown(server *http.Server) error {
-	ctx, cancel := context.WithTimeout(context.Background(), a.Config.Grace+5*time.Second)
-	defer cancel()
 	a.Board.Close()
 	if a.Board.Live != nil {
-		a.Board.Live.Shutdown()
+		drain, cancel := context.WithTimeout(context.Background(), a.Config.Drain)
+		a.Board.Live.Shutdown(drain)
+		cancel()
 	}
+	ctx, cancel := context.WithTimeout(context.Background(), a.Config.Grace+5*time.Second)
+	defer cancel()
 	a.Runner.Shutdown(ctx)
 	stopErr := server.Shutdown(ctx)
 	if err := clearRunning(a.Config.RunStateFile()); err != nil {

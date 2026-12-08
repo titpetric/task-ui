@@ -62,11 +62,7 @@ func (b *Board) live(runID string) bool {
 	}
 }
 
-// Recover fails the instructions a restart cut short, resumes a prompt's session, and starts what never ran.
-// The notice comes from every agent of the thread, a reply each, because a run of each was cut.
-// A note working without a run is an external agent's, which goes on.
-// An open instruction to the agent, never started or set open by hand, starts every agent the thread names.
-// An open prompt starts its prompt.
+// Recover resumes the sessions a restart cut short and starts what never ran.
 func (b *Board) Recover(ctx context.Context) error {
 	open, err := b.Notes.List(ctx, storage.NoteFilter{State: model.NoteOpen})
 	if err != nil {
@@ -86,6 +82,7 @@ func (b *Board) Recover(ctx context.Context) error {
 	}
 	keep, seen := b.liveSessions(), map[string]bool{}
 	var resumes []pendingResume
+	var queuedResumes []pendingResume
 	var retries []pendingLive
 	for _, note := range append(working, workingPrompts...) {
 		if note.RunID == "" && !note.IsPrompt() {
@@ -103,6 +100,14 @@ func (b *Board) Recover(ctx context.Context) error {
 				reason = "task-ui was killed while the turn was going; restart it to continue."
 			}
 			b.Live.Fail(ctx, note.ID, reason)
+			if queued, ok := b.Live.Queued(ctx, note.ID); ok {
+				if resume, ok := b.liveQueued(ctx, &note, queued); ok {
+					queuedResumes = append(queuedResumes, resume)
+					if !cut {
+						continue
+					}
+				}
+			}
 			if b.Crashed {
 				b.failCut(ctx, &note, reason, b.turnAnswer(ctx, turn, &note))
 				continue
@@ -150,6 +155,10 @@ func (b *Board) Recover(ctx context.Context) error {
 			}
 			b.dispatchFor(&open[i], b.threadAgents(ctx, &open[i]), nil)
 		}
+	}
+	// A turn a restart left queued never started: it goes after a crash too.
+	for _, queued := range queuedResumes {
+		b.Live.Resume(queued.note, queued.req)
 	}
 	for i := range prompts {
 		if prompts[i].RunID != "" {
@@ -241,6 +250,22 @@ func (b *Board) retryLive(ctx context.Context, thread *model.Note, turn *model.L
 		return pendingLive{}, false
 	}
 	return pendingLive{thread: thread, question: question, req: req}, true
+}
+
+// liveQueued prepares the turns a restart left queued to start, and answers whether they can.
+func (b *Board) liveQueued(ctx context.Context, thread *model.Note, turn *model.LiveTurn) (pendingResume, bool) {
+	if turn == nil || b.Users == nil {
+		return pendingResume{}, false
+	}
+	user, err := b.Users.Get(ctx, turn.UserID)
+	if err != nil {
+		return pendingResume{}, false
+	}
+	req, err := b.promptRequest(ctx, user, thread.Dir)
+	if err != nil {
+		return pendingResume{}, false
+	}
+	return pendingResume{note: thread, req: req}, true
 }
 
 // replyNote returns a reply by ID, nil for one that is gone.

@@ -54,6 +54,9 @@ func (l *LiveSessions) send(proc *liveProcess) {
 			return
 		case <-proc.wake:
 		}
+		if l.closing.Load() {
+			return
+		}
 		proc.mu.Lock()
 		busy := proc.current != nil
 		proc.mu.Unlock()
@@ -269,31 +272,6 @@ func liveRecord(event liveEvent) (kind, body, toolID, data string) {
 		return "result", event.Result, "", string(d)
 	}
 	return "", "", "", ""
-}
-
-// liveUsageOf sums what a turn read and wrote, the way a run's transcript records it.
-func liveUsageOf(event liveEvent) (input, output, cached, created int, cost float64) {
-	input, output = event.Usage.InputTokens, event.Usage.OutputTokens
-	cached, created = event.Usage.CacheReadInputTokens, event.Usage.CacheCreationInputTokens
-	cost = event.TotalCostUSD
-
-	if len(event.ModelUsage) == 0 {
-		return input, output, cached, created, cost
-	}
-
-	input, output, cached, created, cost = 0, 0, 0, 0, 0
-	for _, model := range event.ModelUsage {
-		input += model.InputTokens
-		output += model.OutputTokens
-		cached += model.CacheReadInputTokens
-		created += model.CacheCreationInputTokens
-		cost += model.CostUSD
-	}
-	if event.TotalCostUSD > 0 {
-		cost = event.TotalCostUSD
-	}
-
-	return input, output, cached, created, cost
 }
 
 // endTurn answers a turn, finishes its run and settles the thread.

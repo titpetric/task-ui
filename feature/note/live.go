@@ -108,8 +108,8 @@ func (l *LiveSessions) Remove(ctx context.Context, threadID string) {
 	}
 }
 
-// Shutdown stops every live process and waits for them.
-func (l *LiveSessions) Shutdown() {
+// Shutdown waits for each live turn in flight to answer, then stops the process.
+func (l *LiveSessions) Shutdown(ctx context.Context) {
 	if l == nil {
 		return
 	}
@@ -126,10 +126,41 @@ func (l *LiveSessions) Shutdown() {
 		wg.Add(1)
 		go func(proc *liveProcess) {
 			defer wg.Done()
-			proc.shutdown()
+			proc.drain(ctx)
+			proc.finish()
 		}(proc)
 	}
 	wg.Wait()
+	if len(procs) > 0 {
+		slog.Info("live sessions stopped", "count", len(procs))
+	}
+}
+
+// Resume starts a thread's session for the turns already queued and wakes it.
+func (l *LiveSessions) Resume(thread *model.Note, req runner.Request) bool {
+	if l == nil || l.closing.Load() || l.store == nil || l.board == nil || thread == nil || req.User == nil {
+		return false
+	}
+	proc := l.process(thread.ID)
+	if proc == nil {
+		var err error
+		proc, err = l.start(thread, req)
+		if err != nil {
+			slog.Warn("live session not resumed", "thread", thread.ID, "err", err)
+			return false
+		}
+	}
+	l.wake(proc)
+	return true
+}
+
+// Queued returns the oldest turn of a thread that no process sent.
+func (l *LiveSessions) Queued(ctx context.Context, threadID string) (*model.LiveTurn, bool) {
+	if l == nil || l.store == nil {
+		return nil, false
+	}
+	turn, err := l.store.NextQueued(ctx, threadID)
+	return turn, err == nil
 }
 
 // SessionIDs returns the Claude sessions the live threads hold, for the startup cleanup.

@@ -41,6 +41,7 @@ func TestNewConfig(t *testing.T) {
 	assert.Equal(t, 30*24*time.Hour, cfg.SessionMax, "the default ceiling, with no variable set")
 	assert.Equal(t, 2*time.Minute, cfg.Keep)
 	assert.Equal(t, 10*time.Second, cfg.Grace)
+	assert.Equal(t, 10*time.Minute, cfg.Drain)
 	assert.False(t, cfg.Discover)
 	assert.Equal(t, 22, cfg.Clock()().Hour())
 	assert.Equal(t, time.Friday, cfg.Clock()().Weekday())

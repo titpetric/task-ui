@@ -49,3 +49,28 @@ type liveModelUsage struct {
 	CacheCreationInputTokens int     `json:"cacheCreationInputTokens"`
 	CostUSD                  float64 `json:"costUSD"`
 }
+
+// liveUsageOf sums what a turn read and wrote, the way a run's transcript records it.
+func liveUsageOf(event liveEvent) (input, output, cached, created int, cost float64) {
+	input, output = event.Usage.InputTokens, event.Usage.OutputTokens
+	cached, created = event.Usage.CacheReadInputTokens, event.Usage.CacheCreationInputTokens
+	cost = event.TotalCostUSD
+
+	if len(event.ModelUsage) == 0 {
+		return input, output, cached, created, cost
+	}
+
+	input, output, cached, created, cost = 0, 0, 0, 0, 0
+	for _, model := range event.ModelUsage {
+		input += model.InputTokens
+		output += model.OutputTokens
+		cached += model.CacheReadInputTokens
+		created += model.CacheCreationInputTokens
+		cost += model.CostUSD
+	}
+	if event.TotalCostUSD > 0 {
+		cost = event.TotalCostUSD
+	}
+
+	return input, output, cached, created, cost
+}

@@ -307,6 +307,70 @@ func TestLiveSessions_StopKillsStubborn(t *testing.T) {
 	waitExit(t, pid)
 }
 
+// slowLiveClaude writes a claude that answers each turn after a pause.
+func slowLiveClaude(t *testing.T) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "claude")
+	body := `#!/bin/sh
+while IFS= read -r line; do
+printf '%s\n' "$line" >> "$TASK_UI_LIVE_DIR/input.log"
+sleep 0.3
+echo '{"type":"assistant","message":{"id":"m1","content":[{"type":"text","text":"ok"}]}}'
+echo '{"type":"result","result":"drained"}'
+done
+`
+	assert.NoError(t, os.WriteFile(path, []byte(body), 0o755))
+	return path
+}
+
+// waitSent waits for a thread's turn to reach the process.
+func waitSent(t *testing.T, liveStore *storage.LiveStorage, threadID string) {
+	t.Helper()
+	for i := 0; i < 400; i++ {
+		turns, err := liveStore.Turns(context.Background(), threadID)
+		if err == nil {
+			for _, turn := range turns {
+				if turn.State == "sent" {
+					return
+				}
+			}
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	t.Fatal("the turn was not sent")
+}
+
+// A shutdown waits for the turn in flight to answer instead of cutting it.
+func TestLiveSessions_ShutdownDrainsTurn(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	board, live, liveStore, ops := liveBoardWith(t, slowLiveClaude(t))
+	thread, err := board.Ask(ctx, ops, "", "infra", "first", note.Spoken{})
+	assert.NoError(t, err)
+	waitSent(t, liveStore, thread.ID)
+
+	done := make(chan struct{})
+	go func() {
+		drain, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		live.Shutdown(drain)
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(10 * time.Second):
+		t.Fatal("Shutdown did not return")
+	}
+
+	replies, err := board.Notes.Replies(ctx, []string{thread.ID})
+	assert.NoError(t, err)
+	assert.Equal(t, "drained", replies[thread.ID][0].Body, "the turn answered before the process stopped")
+
+	got, err := board.Notes.Get(ctx, thread.ID)
+	assert.NoError(t, err)
+	assert.Equal(t, model.NoteDone, got.State)
+}
+
 // Shutdown stops every live process, without a Stop per thread first.
 func TestLiveSessions_Shutdown(t *testing.T) {
 	t.Parallel()
@@ -324,7 +388,9 @@ func TestLiveSessions_Shutdown(t *testing.T) {
 
 	done := make(chan struct{})
 	go func() {
-		live.Shutdown()
+		ctx, cancel := context.WithTimeout(context.Background(), 150*time.Millisecond)
+		defer cancel()
+		live.Shutdown(ctx)
 		close(done)
 	}()
 	select {

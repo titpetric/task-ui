@@ -64,6 +64,10 @@ type Config struct {
 	// Grace is how long a stopped process gets before the kill.
 	// TASK_UI_GRACE, default 10s.
 	Grace time.Duration
+	// Drain is how long a shutdown waits for the live Claude turns in
+	// flight, so a deploy answers them rather than cutting them.
+	// TASK_UI_DRAIN, default 10m.
+	Drain time.Duration
 	// ComposeProject is the docker compose project task-ui runs in, whose
 	// compose up and down ask first on the actions bar.
 	// TASK_UI_COMPOSE_PROJECT; empty reads the compose label of the
@@ -161,9 +165,7 @@ func NewConfig(args []string) (*Config, error) {
 	return NewConfigAt("/", args)
 }
 
-// NewConfigAt reads the configuration as NewConfig does, with the
-// default data and key folders under base: base/data and base/keys when
-// they exist, else ./data and ./keys.
+// NewConfigAt returns the configuration, with the default folders under base.
 func NewConfigAt(base string, args []string) (*Config, error) {
 	for _, name := range model.SortedKeys(gone) {
 		if _, ok := os.LookupEnv(name); ok {
@@ -194,6 +196,9 @@ func NewConfigAt(base string, args []string) (*Config, error) {
 		return nil, err
 	}
 	if cfg.Grace, err = envDuration("TASK_UI_GRACE", 10*time.Second); err != nil {
+		return nil, err
+	}
+	if cfg.Drain, err = envDuration("TASK_UI_DRAIN", 10*time.Minute); err != nil {
 		return nil, err
 	}
 	if cfg.ArtifactHistory, err = envInt("TASK_UI_ARTIFACT_HISTORY", 50); err != nil {
@@ -235,8 +240,7 @@ func existing(dir, fallback string) string {
 	return fallback
 }
 
-// Validate fills the derived defaults and checks the workspace folder:
-// the default one, under the data directory, it makes.
+// Validate resolves the derived defaults and makes the workspace folder.
 func (c *Config) Validate() error {
 	if c.Root == "" {
 		if c.DataDir == "" {
