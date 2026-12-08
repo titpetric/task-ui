@@ -119,13 +119,19 @@
 /runs/<?php echo htmlspecialchars($_v['data_message']['run'], ENT_QUOTES);?>
 " title="The run this message comes from">run <?php echo htmlspecialchars($_v['data_message']['short'], ENT_QUOTES);?>
 </a>
-<?php if(!$_v['data_message']['working'] && $_v['data_message']['can_rerun']){?>
+<?php if($_v['data_message']['state'] === "failed"){ if($_v['data_message']['can_rerun']){?>
+			<button class="btn btn-xs" type="button" data-rerun="<?php echo htmlspecialchars($_v['data_message']['run'], ENT_QUOTES);?>
+" title="Run this question again">Rerun</button>
+<?php }?><?php }else{ if(!$_v['data_message']['working'] && $_v['data_message']['can_rerun']){?>
 			<button class="btn-icon" type="button" data-rerun="<?php echo htmlspecialchars($_v['data_message']['run'], ENT_QUOTES);?>
 " title="Run this question again" aria-label="Run this question again"><i class="ic ic-rotate" aria-hidden="true"></i></button>
-<?php }?><?php }?><?php if($_v['data_message']['can_restart']){?>
+<?php }?><?php }?><?php }?><?php if($_v['data_message']['can_restart']){ if($_v['data_message']['state'] === "failed"){?>
+			<button class="btn btn-xs" type="button" data-restart="<?php echo htmlspecialchars($_v['data_message']['id'], ENT_QUOTES);?>
+" data-confirm="Restart from this reply? It and every message after it are removed, and the question is asked again." data-confirm-ok="Restart" title="Restart from this reply"><i class="ic ic-rotate" aria-hidden="true"></i> Restart</button>
+<?php }else{?>
 			<button class="btn-icon" type="button" data-restart="<?php echo htmlspecialchars($_v['data_message']['id'], ENT_QUOTES);?>
 " data-confirm="Restart from this reply? It and every message after it are removed, and the question is asked again." data-confirm-ok="Restart" title="Restart from this reply" aria-label="Restart from this reply"><i class="ic ic-rotate" aria-hidden="true"></i></button>
-<?php }?>	</header>
+<?php }?><?php }?>	</header>
 <?php if($_v['data_message']['body']){?>
 	<div class="said-body prose"><?php echo $_v['data_message']['body'];?>
 </div>
