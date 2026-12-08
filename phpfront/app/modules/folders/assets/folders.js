@@ -444,6 +444,7 @@
 				.force("x", d3.forceX(columnX).strength(function (item) { return item.kind === "file" ? 0.45 : 0.14; }))
 				.force("y", d3.forceY(layerY).strength(function (item) { return item.kind === "file" ? 0.55 : 0.3; }))
 				.force("collide", d3.forceCollide().radius(collide))
+				.force("center", d3.forceCenter(width / 2, base * 0.46).strength(0.08))
 				.on("tick", tick)
 				.on("end", function () {
 					buildCards();
