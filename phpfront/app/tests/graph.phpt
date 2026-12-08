@@ -95,7 +95,13 @@ $called["jobs"][0]["invokes"] = [["text" => "build"]];
 $one = Task\Graph::graph($called, []);
 echo count($one["links"]), " ", $one["nodes"][1]["sub"], "\n";
 
-// The row names the convention and the project; the target drops the kind.
+// A namespaced job keeps its whole ID: ci:daily is not the job "daily".
+$namespaced = $group;
+$namespaced["jobs"] = [job("ci:daily", "daily")];
+$one = Task\Graph::graph($namespaced, []);
+echo $one["nodes"][0]["label"], "\n";
+
+// The row names the convention and the project; the workflow tree groups a target under its prefix.
 echo Task\Control::kindName("task"), " ", Task\Control::kindName("bake"), " ", Task\Control::shortName("bake:build", "build"), " ", Task\Control::shortName("test", "test"), "\n";
 ---
 1 pipelines  1
@@ -110,4 +116,5 @@ web default|build|setup|test 0
 5 3
 atkins | web/tools /f/acme/web/tools/default
 1 used from 1 job
+ci:daily
 taskfile docker bake build test

@@ -177,13 +177,7 @@ class Control {
 		return $out;
 	}
 
-	/**
-	 * button is one job of a row: what it says, what a click starts, and the
-	 * one of the three shapes it takes.
-	 *
-	 * The label drops the kind a source's ID puts in front of a target name:
-	 * the row already names the kind.
-	 */
+	/** button is one job of a row: its full ID, what a click starts, and the shape it takes. */
 	function button($folder, $job) {
 		$id = Row::text($job, "id");
 		$name = Row::text($job, "name");
@@ -201,7 +195,7 @@ class Control {
 			"folder" => Row::text($folder, "id"),
 			"job" => $id,
 			"name" => $name,
-			"label" => self::shortName($id, $name),
+			"label" => $id,
 			"last" => $this->colour($key),
 			"can" => $can,
 			"dir" => $dir,

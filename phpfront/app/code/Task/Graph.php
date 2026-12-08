@@ -170,7 +170,7 @@ class Graph {
 			}
 
 			$part["jobs"]["j" . $index] = $node;
-			$target = self::node($node, Control::shortName($job_id, Row::text($job, "name")), "", "job", $href);
+			$target = self::node($node, $job_id, "", "job", $href);
 			$target["steps"] = $steps;
 			$target["default"] = $default;
 			$target["file"] = $file;
