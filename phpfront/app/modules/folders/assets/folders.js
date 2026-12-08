@@ -297,8 +297,8 @@
 					.attr("x1", 10).attr("x2", item.width - 10).attr("y1", top).attr("y2", top);
 
 				var run = group.append("foreignObject")
-					.attr("x", 10).attr("y", top + 5)
-					.attr("width", item.width - 20).attr("height", 26)
+					.attr("x", 12).attr("y", top + 5)
+					.attr("width", item.width - 24).attr("height", 26)
 					.append("xhtml:div").attr("class", "dag-card-foot")
 					.append("xhtml:button")
 					.attr("type", "button")
