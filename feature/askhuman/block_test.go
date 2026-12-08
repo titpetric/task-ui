@@ -84,6 +84,9 @@ func TestBlocks_Edges(t *testing.T) {
 		"never closed":      {"```ask\nfields:\n  - {key: a, component: text}\n", 1},
 		"an empty block":    {"```ask\n```\n", 1},
 		"two in a row":      {"```ask\nfields:\n  - {key: a, component: text}\n```\n```ask\nfields: []\n```\n", 2},
+		"yaml ask":          {"```yaml\nask\nfields:\n  - {key: a, component: text}\n```\n", 1},
+		"yaml no ask":       {"```yaml\nfields:\n  - {key: a, component: text}\n```\n", 0},
+		"yaml ask word":     {"```yaml\nask me\nfields: []\n```\n", 0},
 	} {
 		blocks := askhuman.Blocks(test.markdown)
 		assert.Len(t, blocks, test.want, name)
@@ -92,6 +95,17 @@ func TestBlocks_Edges(t *testing.T) {
 			assert.True(t, block.End <= len(test.markdown), name)
 		}
 	}
+}
+
+// A yaml fence whose body opens with ask is one ask block, that line dropped.
+func TestBlocks_YAMLAsk(t *testing.T) {
+	t.Parallel()
+	body := "```yaml\nask\nfields:\n  - {key: a, component: text}\n```\n"
+	blocks := askhuman.Blocks(body)
+	assert.Len(t, blocks, 1)
+	assert.NoError(t, blocks[0].Err)
+	assert.Equal(t, "fields:\n  - {key: a, component: text}\n", blocks[0].Body)
+	assert.Equal(t, "a", blocks[0].Form.Fields[0].Key)
 }
 
 // TestBlockAt reads the ask at an index and names the one the body lacks.

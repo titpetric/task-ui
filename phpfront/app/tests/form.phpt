@@ -46,6 +46,11 @@ echo "[", substr($body, $blocks[0]["end"]), "]\n";
 echo count(Task\Form::blocks($deploy . "\n\nor else\n\n" . $deploy)), "\n";
 echo count(Task\Form::blocks("plain text and a ```yaml\nkey: value\n``` fence that is no ask")), "\n";
 
+// A yaml fence whose body opens with ask is one form, that line dropped.
+$under = Task\Form::blocks("```yaml\nask\nfields:\n  - {key: a, component: text}\n```");
+
+echo count($under), " ", Task\Form::block($under[0], null)["fields"][0]["key"], "\n";
+
 // A fence the dialect refuses carries the message and no form, which the
 // renderer draws in the form's place. Every message names the field.
 $refused = [
@@ -176,6 +181,7 @@ echo count(Task\Form::source("job", null)), count(Task\Form::source("key", null)
 It runs as you.]
 2
 0
+1 a
 ask: it declares nothing
 ask: field "env": it names no component
 ask: field 1: it has no key

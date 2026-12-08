@@ -2,7 +2,7 @@
 
 A fenced block whose first word is `ask` renders as a form in a note's reply. Its one button runs a job, or answers the agent that asked.
 
-The fence is three backticks and the word `ask`, and between them:
+The fence is three backticks and the word `ask`; a `yaml` fence whose first line is `ask` reads the same way, with that line dropped. Between them:
 
 ```yaml
 title: Deploy

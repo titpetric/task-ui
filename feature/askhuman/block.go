@@ -5,13 +5,16 @@ import (
 	"strings"
 )
 
-// The fence of an ask block: three backticks at the least, and the word the info string opens on.
+// The fence of an ask block: three backticks at the least, and the word the info string opens on,
+// or the same word opening a yaml fence's body.
 const (
 	minTicks = 3
 	infoWord = "ask"
+	yamlWord = "yaml"
+	ymlWord  = "yml"
 )
 
-// Block is one ask fence of a markdown body: where it is, the yaml in it and what Parse made of it.
+// Block is one ask fence in a markdown body: its offsets, its yaml and what Parse made of it.
 type Block struct {
 	// Start is the byte offset the fence opens at, its backticks included.
 	Start int
@@ -36,6 +39,9 @@ func Blocks(markdown string) []Block {
 			continue
 		}
 		block, after := open.scan(markdown, pos, next)
+		if body, ok := askUnderYAML(open.info, block.Body); ok {
+			block.Body, open.form = body, true
+		}
 		if open.form {
 			block.Form, block.Err = Parse([]byte(block.Body))
 			blocks = append(blocks, block)
@@ -45,7 +51,7 @@ func Blocks(markdown string) []Block {
 	return blocks
 }
 
-// BlockAt returns the form at an index of a body's ask fences, or why there is none.
+// BlockAt returns the form a body's ask fence at index holds, or why there is none.
 func BlockAt(markdown string, index int) (*Form, error) {
 	blocks := Blocks(markdown)
 	if index < 0 || index >= len(blocks) {
@@ -57,10 +63,11 @@ func BlockAt(markdown string, index int) (*Form, error) {
 	return blocks[index].Form, nil
 }
 
-// fence is a fence's opening line: how it is indented, how many backticks it took, whether it says ask.
+// fence is a fence's opening line: how it is indented, how many backticks it took, its info word and whether that says ask.
 type fence struct {
 	indent string
 	ticks  int
+	info   string
 	form   bool
 }
 
@@ -70,7 +77,20 @@ func fenceOf(line string) (fence, bool) {
 	if ticks < minTicks || strings.Contains(rest, "`") {
 		return fence{}, false
 	}
-	return fence{indent: indent, ticks: ticks, form: firstWord(rest) == infoWord}, true
+	info := firstWord(rest)
+	return fence{indent: indent, ticks: ticks, info: info, form: info == infoWord}, true
+}
+
+// askUnderYAML drops the ask line that opens a yaml fence's body, true when it found one.
+func askUnderYAML(info, body string) (string, bool) {
+	if (info != yamlWord && info != ymlWord) || body == "" {
+		return body, false
+	}
+	line, next := lineAt(body, 0)
+	if strings.TrimSpace(line) != infoWord {
+		return body, false
+	}
+	return body[next:], true
 }
 
 // closes reports whether a line closes the fence: as many backticks, and nothing after them.

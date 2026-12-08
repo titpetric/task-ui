@@ -212,6 +212,7 @@ a.mention:hover {
 /* .run-form styles the form a ```ask fence of a note's body draws. */
 .run-form {
   cursor: auto;
+  grid-template-columns: minmax(0, 1fr);
   margin: 0.6rem 0;
 
   & .form-title {

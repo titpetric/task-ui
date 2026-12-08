@@ -51,6 +51,9 @@ class Form {
 	const TICKS = 3;
 	const WORD = "ask";
 
+	/** YAML is the info word of a fence whose body may open with WORD instead. */
+	const YAML = ["yaml", "yml"];
+
 	/** KEYS are the keys each level of the dialect takes, and nothing else. */
 	const FORM_KEYS = [
 		"id",
@@ -119,6 +122,15 @@ class Form {
 			}
 
 			$block = self::scan($body, $fence, $pos, $line["next"]);
+
+			if (!$fence["form"] && in_array($fence["info"], self::YAML, true) && $block["body"] !== "") {
+				$first = self::lineAt($block["body"], 0);
+
+				if (trim($first["text"]) === self::WORD) {
+					$block["body"] = substr($block["body"], $first["next"]);
+					$fence["form"] = true;
+				}
+			}
 
 			if ($fence["form"]) {
 				$read = self::parse($block["body"]);
@@ -630,13 +642,13 @@ class Form {
 	static function html($block, $chrome, $note = "", $index = 0) {
 		$paths = [View::THEME];
 		$tpl = new \MiniTPL\Template($paths);
-		$tpl->load("components/form-block.tpl");
+		$tpl->load("components/markdown_ask.tpl");
 		$tpl->assign("data_form", self::block($block, $chrome, $note, $index));
 
 		return $tpl->get();
 	}
 
-	/** block is a fence as components/form-block.tpl reads it, the fields grouped by their section. */
+	/** block is a fence as components/markdown_ask.tpl reads it, the fields grouped by their section. */
 	static function block($block, $chrome, $note = "", $index = 0) {
 		$form = isset($block["form"]) ? $block["form"] : null;
 
@@ -888,7 +900,7 @@ class Form {
 		return ["text" => rtrim(substr($body, $pos, $at - $pos), "\r"), "next" => $at + 1];
 	}
 
-	/** fenceOf reads a line as a fence opener: its indent, its backticks and whether it says form; null for none. */
+	/** fenceOf reads a line as a fence opener: its indent, its backticks, its info word and whether that says form; null for none. */
 	static function fenceOf($line) {
 		$parts = self::fenceParts($line);
 
@@ -896,10 +908,13 @@ class Form {
 			return null;
 		}
 
+		$info = self::firstWord($parts["rest"]);
+
 		return [
 			"indent" => $parts["indent"],
 			"ticks" => $parts["ticks"],
-			"form" => self::firstWord($parts["rest"]) === self::WORD,
+			"info" => $info,
+			"form" => $info === self::WORD,
 		];
 	}
 
