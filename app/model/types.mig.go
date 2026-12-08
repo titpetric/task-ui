@@ -244,6 +244,333 @@ var ArtifactFields = []string{"id", "run_id", "folder", "job", "name", "path", "
 // ArtifactPrimaryFields are the primary key fields in the DB table.
 var ArtifactPrimaryFields = []string{"id"}
 
+// AskChunk generated for db table `ask_chunk`.
+//
+// Ask Chunk.
+type AskChunk struct {
+	// ID
+	ID int64 `db:"id" json:"id"`
+
+	// Doc ID
+	DocID int64 `db:"doc_id" json:"doc_id"`
+
+	// Ordinal
+	Ordinal int64 `db:"ordinal" json:"ordinal"`
+
+	// Text
+	Text string `db:"text" json:"text"`
+
+	// Start
+	Start int64 `db:"start" json:"start"`
+
+	// End
+	End int64 `db:"end" json:"end"`
+}
+
+// GetID will return the value of ID.
+func (a *AskChunk) GetID() int64 { return a.ID }
+
+// SetID sets ID to the provided value.
+func (a *AskChunk) SetID(val int64) { a.ID = val }
+
+// GetDocID will return the value of DocID.
+func (a *AskChunk) GetDocID() int64 { return a.DocID }
+
+// SetDocID sets DocID to the provided value.
+func (a *AskChunk) SetDocID(val int64) { a.DocID = val }
+
+// GetOrdinal will return the value of Ordinal.
+func (a *AskChunk) GetOrdinal() int64 { return a.Ordinal }
+
+// SetOrdinal sets Ordinal to the provided value.
+func (a *AskChunk) SetOrdinal(val int64) { a.Ordinal = val }
+
+// GetText will return the value of Text.
+func (a *AskChunk) GetText() string { return a.Text }
+
+// SetText sets Text to the provided value.
+func (a *AskChunk) SetText(val string) { a.Text = val }
+
+// GetStart will return the value of Start.
+func (a *AskChunk) GetStart() int64 { return a.Start }
+
+// SetStart sets Start to the provided value.
+func (a *AskChunk) SetStart(val int64) { a.Start = val }
+
+// GetEnd will return the value of End.
+func (a *AskChunk) GetEnd() int64 { return a.End }
+
+// SetEnd sets End to the provided value.
+func (a *AskChunk) SetEnd(val int64) { a.End = val }
+
+// AskChunkTable is the name of the table in the DB.
+const AskChunkTable = "`ask_chunk`"
+
+// AskChunkFields is a list of all columns in the DB table.
+var AskChunkFields = []string{"id", "doc_id", "ordinal", "text", "start", "end"}
+
+// AskChunkPrimaryFields are the primary key fields in the DB table.
+var AskChunkPrimaryFields = []string{"id"}
+
+// AskChunkVec generated for db table `ask_chunk_vec`.
+//
+// Ask Chunk Vec.
+type AskChunkVec struct {
+	// Chunk ID
+	ChunkID int64 `db:"chunk_id" json:"chunk_id"`
+
+	// Vec
+	Vec []byte `db:"vec" json:"vec"`
+}
+
+// GetChunkID will return the value of ChunkID.
+func (a *AskChunkVec) GetChunkID() int64 { return a.ChunkID }
+
+// SetChunkID sets ChunkID to the provided value.
+func (a *AskChunkVec) SetChunkID(val int64) { a.ChunkID = val }
+
+// GetVec will return the value of Vec.
+func (a *AskChunkVec) GetVec() []byte { return a.Vec }
+
+// SetVec sets Vec to the provided value.
+func (a *AskChunkVec) SetVec(val []byte) { a.Vec = val }
+
+// AskChunkVecTable is the name of the table in the DB.
+const AskChunkVecTable = "`ask_chunk_vec`"
+
+// AskChunkVecFields is a list of all columns in the DB table.
+var AskChunkVecFields = []string{"chunk_id", "vec"}
+
+// AskChunkVecPrimaryFields are the primary key fields in the DB table.
+var AskChunkVecPrimaryFields = []string{"chunk_id"}
+
+// AskDoc generated for db table `ask_doc`.
+//
+// Ask Doc.
+type AskDoc struct {
+	// ID
+	ID int64 `db:"id" json:"id"`
+
+	// Path
+	Path string `db:"path" json:"path"`
+
+	// Hash
+	Hash string `db:"hash" json:"hash"`
+
+	// Chunker
+	Chunker int64 `db:"chunker" json:"chunker"`
+
+	// Ingested At
+	IngestedAt string `db:"ingested_at" json:"ingested_at"`
+}
+
+// GetID will return the value of ID.
+func (a *AskDoc) GetID() int64 { return a.ID }
+
+// SetID sets ID to the provided value.
+func (a *AskDoc) SetID(val int64) { a.ID = val }
+
+// GetPath will return the value of Path.
+func (a *AskDoc) GetPath() string { return a.Path }
+
+// SetPath sets Path to the provided value.
+func (a *AskDoc) SetPath(val string) { a.Path = val }
+
+// GetHash will return the value of Hash.
+func (a *AskDoc) GetHash() string { return a.Hash }
+
+// SetHash sets Hash to the provided value.
+func (a *AskDoc) SetHash(val string) { a.Hash = val }
+
+// GetChunker will return the value of Chunker.
+func (a *AskDoc) GetChunker() int64 { return a.Chunker }
+
+// SetChunker sets Chunker to the provided value.
+func (a *AskDoc) SetChunker(val int64) { a.Chunker = val }
+
+// GetIngestedAt will return the value of IngestedAt.
+func (a *AskDoc) GetIngestedAt() string { return a.IngestedAt }
+
+// SetIngestedAt sets IngestedAt to the provided value.
+func (a *AskDoc) SetIngestedAt(val string) { a.IngestedAt = val }
+
+// AskDocTable is the name of the table in the DB.
+const AskDocTable = "`ask_doc`"
+
+// AskDocFields is a list of all columns in the DB table.
+var AskDocFields = []string{"id", "path", "hash", "chunker", "ingested_at"}
+
+// AskDocPrimaryFields are the primary key fields in the DB table.
+var AskDocPrimaryFields = []string{"id"}
+
+// AskSymbol generated for db table `ask_symbol`.
+//
+// Ask Symbol.
+type AskSymbol struct {
+	// ID
+	ID int64 `db:"id" json:"id"`
+
+	// Doc ID
+	DocID int64 `db:"doc_id" json:"doc_id"`
+
+	// Name
+	Name string `db:"name" json:"name"`
+
+	// Kind
+	Kind string `db:"kind" json:"kind"`
+
+	// Line
+	Line int64 `db:"line" json:"line"`
+
+	// Signature
+	Signature string `db:"signature" json:"signature"`
+
+	// Parent
+	Parent string `db:"parent" json:"parent"`
+}
+
+// GetID will return the value of ID.
+func (a *AskSymbol) GetID() int64 { return a.ID }
+
+// SetID sets ID to the provided value.
+func (a *AskSymbol) SetID(val int64) { a.ID = val }
+
+// GetDocID will return the value of DocID.
+func (a *AskSymbol) GetDocID() int64 { return a.DocID }
+
+// SetDocID sets DocID to the provided value.
+func (a *AskSymbol) SetDocID(val int64) { a.DocID = val }
+
+// GetName will return the value of Name.
+func (a *AskSymbol) GetName() string { return a.Name }
+
+// SetName sets Name to the provided value.
+func (a *AskSymbol) SetName(val string) { a.Name = val }
+
+// GetKind will return the value of Kind.
+func (a *AskSymbol) GetKind() string { return a.Kind }
+
+// SetKind sets Kind to the provided value.
+func (a *AskSymbol) SetKind(val string) { a.Kind = val }
+
+// GetLine will return the value of Line.
+func (a *AskSymbol) GetLine() int64 { return a.Line }
+
+// SetLine sets Line to the provided value.
+func (a *AskSymbol) SetLine(val int64) { a.Line = val }
+
+// GetSignature will return the value of Signature.
+func (a *AskSymbol) GetSignature() string { return a.Signature }
+
+// SetSignature sets Signature to the provided value.
+func (a *AskSymbol) SetSignature(val string) { a.Signature = val }
+
+// GetParent will return the value of Parent.
+func (a *AskSymbol) GetParent() string { return a.Parent }
+
+// SetParent sets Parent to the provided value.
+func (a *AskSymbol) SetParent(val string) { a.Parent = val }
+
+// AskSymbolTable is the name of the table in the DB.
+const AskSymbolTable = "`ask_symbol`"
+
+// AskSymbolFields is a list of all columns in the DB table.
+var AskSymbolFields = []string{"id", "doc_id", "name", "kind", "line", "signature", "parent"}
+
+// AskSymbolPrimaryFields are the primary key fields in the DB table.
+var AskSymbolPrimaryFields = []string{"id"}
+
+// AskSymbolEdge generated for db table `ask_symbol_edge`.
+//
+// Ask Symbol Edge.
+type AskSymbolEdge struct {
+	// From Name
+	FromName string `db:"from_name" json:"from_name"`
+
+	// To Name
+	ToName string `db:"to_name" json:"to_name"`
+
+	// Kind
+	Kind string `db:"kind" json:"kind"`
+
+	// Doc ID
+	DocID int64 `db:"doc_id" json:"doc_id"`
+}
+
+// GetFromName will return the value of FromName.
+func (a *AskSymbolEdge) GetFromName() string { return a.FromName }
+
+// SetFromName sets FromName to the provided value.
+func (a *AskSymbolEdge) SetFromName(val string) { a.FromName = val }
+
+// GetToName will return the value of ToName.
+func (a *AskSymbolEdge) GetToName() string { return a.ToName }
+
+// SetToName sets ToName to the provided value.
+func (a *AskSymbolEdge) SetToName(val string) { a.ToName = val }
+
+// GetKind will return the value of Kind.
+func (a *AskSymbolEdge) GetKind() string { return a.Kind }
+
+// SetKind sets Kind to the provided value.
+func (a *AskSymbolEdge) SetKind(val string) { a.Kind = val }
+
+// GetDocID will return the value of DocID.
+func (a *AskSymbolEdge) GetDocID() int64 { return a.DocID }
+
+// SetDocID sets DocID to the provided value.
+func (a *AskSymbolEdge) SetDocID(val int64) { a.DocID = val }
+
+// AskSymbolEdgeTable is the name of the table in the DB.
+const AskSymbolEdgeTable = "`ask_symbol_edge`"
+
+// AskSymbolEdgeFields is a list of all columns in the DB table.
+var AskSymbolEdgeFields = []string{"from_name", "to_name", "kind", "doc_id"}
+
+// AskSymbolEdgePrimaryFields are the primary key fields in the DB table.
+var AskSymbolEdgePrimaryFields = []string{"from_name", "to_name", "kind", "doc_id"}
+
+// AskSymbolRef generated for db table `ask_symbol_ref`.
+//
+// Ask Symbol Ref.
+type AskSymbolRef struct {
+	// From ID
+	FromID int64 `db:"from_id" json:"from_id"`
+
+	// To ID
+	ToID int64 `db:"to_id" json:"to_id"`
+
+	// Kind
+	Kind string `db:"kind" json:"kind"`
+}
+
+// GetFromID will return the value of FromID.
+func (a *AskSymbolRef) GetFromID() int64 { return a.FromID }
+
+// SetFromID sets FromID to the provided value.
+func (a *AskSymbolRef) SetFromID(val int64) { a.FromID = val }
+
+// GetToID will return the value of ToID.
+func (a *AskSymbolRef) GetToID() int64 { return a.ToID }
+
+// SetToID sets ToID to the provided value.
+func (a *AskSymbolRef) SetToID(val int64) { a.ToID = val }
+
+// GetKind will return the value of Kind.
+func (a *AskSymbolRef) GetKind() string { return a.Kind }
+
+// SetKind sets Kind to the provided value.
+func (a *AskSymbolRef) SetKind(val string) { a.Kind = val }
+
+// AskSymbolRefTable is the name of the table in the DB.
+const AskSymbolRefTable = "`ask_symbol_ref`"
+
+// AskSymbolRefFields is a list of all columns in the DB table.
+var AskSymbolRefFields = []string{"from_id", "to_id", "kind"}
+
+// AskSymbolRefPrimaryFields are the primary key fields in the DB table.
+var AskSymbolRefPrimaryFields = []string{"from_id", "to_id", "kind"}
+
 // Comment generated for db table `comment`.
 type Comment struct {
 	// ID
@@ -4407,6 +4734,372 @@ func (a *Artifact) Update(opts ...QueryOption) string {
 // Delete starts building a DELETE query.
 func (a *Artifact) Delete(opts ...QueryOption) string {
 	cfg := (&QueryConfig{Table: ArtifactTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Insert starts building an INSERT INTO query.
+func (a *AskChunk) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskChunkTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := AskChunkFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (a *AskChunk) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskChunkTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (a *AskChunk) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskChunkTable}).Apply(opts...)
+	cols := AskChunkFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (a *AskChunk) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskChunkTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Insert starts building an INSERT INTO query.
+func (a *AskChunkVec) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskChunkVecTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := AskChunkVecFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (a *AskChunkVec) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskChunkVecTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (a *AskChunkVec) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskChunkVecTable}).Apply(opts...)
+	cols := AskChunkVecFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (a *AskChunkVec) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskChunkVecTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Insert starts building an INSERT INTO query.
+func (a *AskDoc) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskDocTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := AskDocFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (a *AskDoc) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskDocTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (a *AskDoc) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskDocTable}).Apply(opts...)
+	cols := AskDocFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (a *AskDoc) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskDocTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Insert starts building an INSERT INTO query.
+func (a *AskSymbol) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskSymbolTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := AskSymbolFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (a *AskSymbol) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskSymbolTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (a *AskSymbol) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskSymbolTable}).Apply(opts...)
+	cols := AskSymbolFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (a *AskSymbol) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskSymbolTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Insert starts building an INSERT INTO query.
+func (a *AskSymbolEdge) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskSymbolEdgeTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := AskSymbolEdgeFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (a *AskSymbolEdge) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskSymbolEdgeTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (a *AskSymbolEdge) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskSymbolEdgeTable}).Apply(opts...)
+	cols := AskSymbolEdgeFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (a *AskSymbolEdge) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskSymbolEdgeTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Insert starts building an INSERT INTO query.
+func (a *AskSymbolRef) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskSymbolRefTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := AskSymbolRefFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (a *AskSymbolRef) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskSymbolRefTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (a *AskSymbolRef) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskSymbolRefTable}).Apply(opts...)
+	cols := AskSymbolRefFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (a *AskSymbolRef) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AskSymbolRefTable}).Apply(opts...)
 	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
 	if cfg.Where != "" {
 		query += " WHERE " + cfg.Where

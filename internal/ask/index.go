@@ -28,14 +28,17 @@ var codeExts = map[string]bool{".md": true, ".markdown": true, ".go": true, ".ph
 // declaredName reads a Go file's top-level func and type names, at the start of a line.
 var declaredName = regexp.MustCompile(`(?m)^(?:func\s+(?:\([^)]*\)\s*)?|type\s+)([A-Za-z_]\w*)`)
 
+// ChunkerVersion is the layout documents are cut into; a document cut by an older one is reindexed.
+const ChunkerVersion = 1
+
 // Index reads checkout and writes the ask database at dbPath, reindexing the files that changed.
 func Index(ctx context.Context, checkout, dbPath string) (Stats, error) {
-	store, err := storage.OpenAsk(ctx, dbPath)
+	store, err := storage.OpenAsk(ctx, dbPath, Migrations())
 	if err != nil {
 		return Stats{}, err
 	}
 	defer store.Close()
-	hashes, err := store.Hashes(ctx)
+	docs, err := store.Docs(ctx)
 	if err != nil {
 		return Stats{}, err
 	}
@@ -54,7 +57,7 @@ func Index(ctx context.Context, checkout, dbPath string) (Stats, error) {
 		}
 		stats.Files++
 		hash := hashOf(src)
-		if hashes[rel] == hash {
+		if doc, ok := docs[rel]; ok && doc.Hash == hash && doc.Chunker == ChunkerVersion {
 			continue
 		}
 		chunks, symbols := parse(rel, src, declared)
@@ -62,14 +65,14 @@ func Index(ctx context.Context, checkout, dbPath string) (Stats, error) {
 			chunks[i].Vec = Embed(chunks[i].Text)
 		}
 		ingested := time.Now().UTC().Format(time.RFC3339)
-		if err := store.Replace(ctx, rel, hash, ingested, chunks, symbols); err != nil {
+		if err := store.Replace(ctx, rel, hash, ingested, ChunkerVersion, chunks, symbols); err != nil {
 			return stats, err
 		}
 		stats.Changed++
 		stats.Chunks += len(chunks)
 		stats.Symbols += len(symbols)
 	}
-	removed, err := prune(ctx, store, hashes, seen)
+	removed, err := prune(ctx, store, docs, seen)
 	if err != nil {
 		return stats, err
 	}
@@ -142,9 +145,9 @@ func hashOf(src []byte) string {
 }
 
 // prune removes the documents the checkout no longer holds, and answers how many.
-func prune(ctx context.Context, store *storage.AskStorage, hashes map[string]string, seen map[string]bool) (int, error) {
+func prune(ctx context.Context, store *storage.AskStorage, docs map[string]storage.AskDoc, seen map[string]bool) (int, error) {
 	removed := 0
-	for path := range hashes {
+	for path := range docs {
 		if seen[path] {
 			continue
 		}

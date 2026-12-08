@@ -49,7 +49,7 @@ func TestIndex(t *testing.T) {
 	assert.Equal(t, 0, stats.Changed, "an unchanged checkout writes nothing")
 	assert.Equal(t, 0, stats.Chunks)
 
-	store, err := storage.OpenAsk(ctx, db)
+	store, err := storage.OpenAsk(ctx, db, ask.Migrations())
 	assert.NoError(t, err)
 	defer store.Close()
 	rows, err := store.Chunks(ctx)
@@ -65,7 +65,7 @@ func TestIndex(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, 1, stats.Changed)
 	assert.Equal(t, 1, stats.Removed)
-	hashes, err := store.Hashes(ctx)
+	docs, err := store.Docs(ctx)
 	assert.NoError(t, err)
-	assert.Len(t, hashes, 1)
+	assert.Len(t, docs, 1)
 }

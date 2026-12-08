@@ -15,7 +15,7 @@ import (
 	"github.com/titpetric/task-ui/storage"
 )
 
-// askUsage is what task-ui ask answers to a call it does not know.
+// askUsage names the calls task-ui ask accepts.
 const askUsage = "usage: task-ui ask index [-dir <checkout>] [-db <path>] | task-ui ask [-n 5] [-db <path>] <question>"
 
 // askCommand runs task-ui ask: index a checkout's docs and symbols, or answer a question from the index.
@@ -55,7 +55,7 @@ func askAnswer(ctx context.Context, args []string, stdout io.Writer) error {
 	if strings.TrimSpace(query) == "" {
 		return errors.New(askUsage)
 	}
-	store, err := storage.OpenAsk(ctx, askPath(*db))
+	store, err := storage.OpenAsk(ctx, askPath(*db), ask.Migrations())
 	if err != nil {
 		return err
 	}

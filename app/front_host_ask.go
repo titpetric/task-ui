@@ -31,7 +31,7 @@ func (h *FrontHost) Ask(ctx context.Context, workspace, query string, limit int)
 	if _, err := os.Stat(path); err != nil {
 		return nil
 	}
-	store, err := storage.OpenAsk(ctx, path)
+	store, err := storage.OpenAsk(ctx, path, ask.Migrations())
 	if err != nil {
 		return nil
 	}

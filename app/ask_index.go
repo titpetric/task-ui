@@ -45,13 +45,13 @@ func buildAsk(ctx context.Context, root, workspace string) (phpfront.AskStats, e
 	return phpfront.AskStats{Files: stats.Files, Changed: stats.Changed, Removed: stats.Removed, Chunks: stats.Chunks, Symbols: stats.Symbols}, err
 }
 
-// triggerAskIndexes builds the index of every workspace that has none.
+// triggerAskIndexes builds the index of every workspace that has an agent-data directory.
 func triggerAskIndexes(ctx context.Context, root string, folders []string) {
 	if root == "" {
 		return
 	}
 	for _, workspace := range folders {
-		if askIndexed(root, workspace) {
+		if _, err := os.Stat(folder.AgentDataDir(root, workspace)); err != nil {
 			continue
 		}
 		stats, err := buildAsk(ctx, root, workspace)

@@ -41,12 +41,7 @@ import (
 // the two layouts read as one.
 const Pattern = "*.up.sql"
 
-// Migrations returns every owner's migrations as one flat filesystem, each
-// file at its base name.
-//
-// The order a run applies them in is the order of those names, which is the
-// order every instance has already applied: see the package comment for what
-// rests on that.
+// Migrations returns every owner's migrations as one flat filesystem, applied in the order of the names.
 func Migrations(owners ...fs.FS) (fs.FS, error) {
 	// fstest.MapFS, not a type of this package: mig walks the whole of fs.FS.
 	merged := fstest.MapFS{}

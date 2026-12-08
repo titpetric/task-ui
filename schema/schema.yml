@@ -78,6 +78,211 @@
       columns:
         - workspace_id
         - created_at
+- name: ask_chunk
+  comment: Ask Chunk
+  columns:
+    - name: id
+      type: integer
+      key: PRI
+      comment: ID
+      datatype: bigint
+      size: 8
+    - name: doc_id
+      type: integer
+      key: MUL
+      comment: Doc ID
+      datatype: bigint
+      size: 8
+    - name: ordinal
+      type: integer
+      comment: Ordinal
+      datatype: bigint
+      size: 8
+    - name: text
+      type: text
+      comment: Text
+      datatype: varchar
+    - name: start
+      type: integer
+      comment: Start
+      datatype: bigint
+      size: 8
+    - name: end
+      type: integer
+      comment: End
+      datatype: bigint
+      size: 8
+  indexes:
+    - columns:
+        - id
+      primary: true
+      unique: true
+    - name: ask_chunk_doc
+      columns:
+        - doc_id
+- name: ask_chunk_vec
+  comment: Ask Chunk Vec
+  columns:
+    - name: chunk_id
+      type: integer
+      key: PRI
+      comment: Chunk ID
+      datatype: bigint
+      size: 8
+    - name: vec
+      type: blob
+      comment: Vec
+      datatype: blob
+  indexes:
+    - columns:
+        - chunk_id
+      primary: true
+      unique: true
+- name: ask_doc
+  comment: Ask Doc
+  columns:
+    - name: id
+      type: integer
+      key: PRI
+      comment: ID
+      datatype: bigint
+      size: 8
+    - name: path
+      type: text
+      key: MUL
+      comment: Path
+      datatype: varchar
+    - name: hash
+      type: text
+      comment: Hash
+      datatype: varchar
+    - name: chunker
+      type: integer
+      comment: Chunker
+      datatype: bigint
+      size: 8
+    - name: ingested_at
+      type: text
+      comment: Ingested At
+      datatype: varchar
+  indexes:
+    - columns:
+        - id
+      primary: true
+      unique: true
+    - name: sqlite_autoindex_ask_doc_1
+      columns:
+        - path
+      unique: true
+- name: ask_symbol
+  comment: Ask Symbol
+  columns:
+    - name: id
+      type: integer
+      key: PRI
+      comment: ID
+      datatype: bigint
+      size: 8
+    - name: doc_id
+      type: integer
+      key: MUL
+      comment: Doc ID
+      datatype: bigint
+      size: 8
+    - name: name
+      type: text
+      key: MUL
+      comment: Name
+      datatype: varchar
+    - name: kind
+      type: text
+      comment: Kind
+      datatype: varchar
+    - name: line
+      type: integer
+      comment: Line
+      datatype: bigint
+      size: 8
+    - name: signature
+      type: text
+      comment: Signature
+      datatype: varchar
+    - name: parent
+      type: text
+      comment: Parent
+      datatype: varchar
+  indexes:
+    - columns:
+        - id
+      primary: true
+      unique: true
+    - name: ask_symbol_doc
+      columns:
+        - doc_id
+    - name: ask_symbol_name
+      columns:
+        - name
+- name: ask_symbol_edge
+  comment: Ask Symbol Edge
+  columns:
+    - name: from_name
+      type: text
+      key: PRI
+      comment: From Name
+      datatype: varchar
+    - name: to_name
+      type: text
+      key: PRI
+      comment: To Name
+      datatype: varchar
+    - name: kind
+      type: text
+      key: PRI
+      comment: Kind
+      datatype: varchar
+    - name: doc_id
+      type: integer
+      key: PRI
+      comment: Doc ID
+      datatype: bigint
+      size: 8
+  indexes:
+    - name: sqlite_autoindex_ask_symbol_edge_1
+      columns:
+        - from_name
+        - to_name
+        - kind
+        - doc_id
+      primary: true
+      unique: true
+- name: ask_symbol_ref
+  comment: Ask Symbol Ref
+  columns:
+    - name: from_id
+      type: integer
+      key: PRI
+      comment: From ID
+      datatype: bigint
+      size: 8
+    - name: to_id
+      type: integer
+      key: PRI
+      comment: To ID
+      datatype: bigint
+      size: 8
+    - name: kind
+      type: text
+      key: PRI
+      comment: Kind
+      datatype: varchar
+  indexes:
+    - name: sqlite_autoindex_ask_symbol_ref_1
+      columns:
+        - from_id
+        - to_id
+        - kind
+      primary: true
+      unique: true
 - name: comment
   comment: Comment
   columns:

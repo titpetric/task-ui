@@ -9,7 +9,7 @@ func TestAskStorage(t *testing.T) {
 	t.Parallel()
 	_ = OpenAsk
 	_ = (*AskStorage).Close
-	_ = (*AskStorage).Hashes
+	_ = (*AskStorage).Docs
 	_ = (*AskStorage).Replace
 	_ = (*AskStorage).ResolveRefs
 	_ = (*AskStorage).Remove
@@ -18,5 +18,6 @@ func TestAskStorage(t *testing.T) {
 	_ = AskChunk{}
 	_ = AskSymbol{}
 	_ = AskChunkRow{}
+	_ = AskDoc{}
 	_ = AskStats{}
 }

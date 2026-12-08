@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/titpetric/task-ui/internal/ask"
 	"github.com/titpetric/task-ui/internal/assert"
 	"github.com/titpetric/task-ui/storage"
 )
@@ -14,7 +15,7 @@ import (
 // openAsk returns an ask store over a database of its own.
 func openAsk(t *testing.T) *storage.AskStorage {
 	t.Helper()
-	store, err := storage.OpenAsk(context.Background(), filepath.Join(t.TempDir(), "index", "ask.db"))
+	store, err := storage.OpenAsk(context.Background(), filepath.Join(t.TempDir(), "index", "ask.db"), ask.Migrations())
 	assert.NoError(t, err)
 	t.Cleanup(func() { store.Close() })
 	return store
@@ -33,12 +34,12 @@ func TestAskStorage_Replace(t *testing.T) {
 		{Name: "Deploy", Kind: "func", File: "deploy.go", Line: 3, Signature: "func Deploy()", Refs: []string{"Rollback"}},
 		{Name: "Rollback", Kind: "func", File: "deploy.go", Line: 9, Signature: "func Rollback()"},
 	}
-	assert.NoError(t, store.Replace(ctx, "deploy.md", "hash1", "2026-12-05T10:00:00Z", chunks, symbols))
+	assert.NoError(t, store.Replace(ctx, "deploy.md", "hash1", "2026-12-05T10:00:00Z", 2, chunks, symbols))
 	assert.NoError(t, store.ResolveRefs(ctx))
 
-	hashes, err := store.Hashes(ctx)
+	docs, err := store.Docs(ctx)
 	assert.NoError(t, err)
-	assert.Equal(t, map[string]string{"deploy.md": "hash1"}, hashes)
+	assert.Equal(t, map[string]storage.AskDoc{"deploy.md": {Hash: "hash1", Chunker: 2}}, docs)
 
 	rows, err := store.Chunks(ctx)
 	assert.NoError(t, err)
@@ -57,12 +58,12 @@ func TestAskStorage_ReplaceAgain(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	store := openAsk(t)
-	assert.NoError(t, store.Replace(ctx, "a.md", "one", "2026-12-05T10:00:00Z", []storage.AskChunk{{Text: "old"}}, nil))
-	assert.NoError(t, store.Replace(ctx, "a.md", "two", "2026-12-05T11:00:00Z", []storage.AskChunk{{Text: "new"}}, nil))
+	assert.NoError(t, store.Replace(ctx, "a.md", "one", "2026-12-05T10:00:00Z", 2, []storage.AskChunk{{Text: "old"}}, nil))
+	assert.NoError(t, store.Replace(ctx, "a.md", "two", "2026-12-05T11:00:00Z", 2, []storage.AskChunk{{Text: "new"}}, nil))
 
-	hashes, err := store.Hashes(ctx)
+	docs, err := store.Docs(ctx)
 	assert.NoError(t, err)
-	assert.Equal(t, map[string]string{"a.md": "two"}, hashes)
+	assert.Equal(t, map[string]storage.AskDoc{"a.md": {Hash: "two", Chunker: 2}}, docs)
 	rows, err := store.Chunks(ctx)
 	assert.NoError(t, err)
 	assert.Len(t, rows, 1)
@@ -70,9 +71,9 @@ func TestAskStorage_ReplaceAgain(t *testing.T) {
 	assert.Equal(t, "2026-12-05T11:00:00Z", rows[0].IngestedAt)
 
 	assert.NoError(t, store.Remove(ctx, "a.md"))
-	hashes, err = store.Hashes(ctx)
+	docs, err = store.Docs(ctx)
 	assert.NoError(t, err)
-	assert.Len(t, hashes, 0)
+	assert.Len(t, docs, 0)
 	rows, err = store.Chunks(ctx)
 	assert.NoError(t, err)
 	assert.Len(t, rows, 0)
