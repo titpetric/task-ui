@@ -148,7 +148,7 @@
 <?php } if($_v['data']['dashboard']){?>
 
 <p id="dashboard-live" class="visually-hidden" aria-live="polite"></p>
-<?php $_v['dashboard'] = $_v['data']['dashboard'];$_v['days'] = $_v['dashboard']['days'];$_v['rail'] = $_v['dashboard']['rail'];$_v['table'] = $_v['dashboard']['table'];$_v['panel'] = $_v['dashboard']['panel'];$_v['status'] = $_v['dashboard']['status'];$_v['day'] = $_v['dashboard']['day'];$_v['view'] = $_v['dashboard']['view'];$_v['folder'] = $_v['dashboard']['folder'];?>
+<?php $_v['dashboard'] = $_v['data']['dashboard'];$_v['days'] = $_v['dashboard']['days'];$_v['rail'] = $_v['dashboard']['rail'];$_v['table'] = $_v['dashboard']['table'];$_v['panel'] = $_v['dashboard']['panel'];$_v['activity'] = $_v['dashboard']['activity'];$_v['processes'] = $_v['dashboard']['processes'];$_v['status'] = $_v['dashboard']['status'];$_v['day'] = $_v['dashboard']['day'];$_v['view'] = $_v['dashboard']['view'];$_v['folder'] = $_v['dashboard']['folder'];?>
 
 <div id="dashboard" class="dashboard" data-day="<?php echo htmlspecialchars($_v['day'], ENT_QUOTES);?>
 " data-view="<?php echo htmlspecialchars($_v['view'], ENT_QUOTES);?>
