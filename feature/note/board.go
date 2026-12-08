@@ -1,7 +1,7 @@
 // Package note is the notes board: messages users leave for each other,
 // the replies to them, and the notes that hand someone an instruction.
 //
-// A note on the board, or a reply, that names another user with @, such
+// A note, or a reply, that names another user with @, such
 // as @claude or @consuela, from someone who may run jobs, is an
 // instruction to the users it names. A reply that names nobody instructs
 // the users its note names. A message naming several users instructs each
@@ -13,8 +13,8 @@
 // from someone who may not run jobs, is a message and nothing more.
 //
 // A prompt from a folder page is a note too, with the workspace of the
-// folder and the place it runs: Claude Code on the thread in that
-// directory, as the user who asks, its answer the reply. The board does
+// folder and the place it runs: Claude Code in the thread's directory,
+// as the user who asks, its answer the reply. The board does
 // not list prompts; their folder's page does.
 package note
 
@@ -58,7 +58,7 @@ const answerer = "claude"
 // tail is how many lines of a run's output the agent's reply quotes.
 const tail = 30
 
-// Board posts notes and replies, and starts the agent on its notes.
+// Board posts notes and replies, and starts the agent for its notes.
 type Board struct {
 	Notes *storage.NoteStorage
 	Chats *storage.ChatStorage
@@ -129,10 +129,7 @@ type Board struct {
 	closing atomic.Bool
 }
 
-// Post leaves a note on the board, or a reply under one of them. A note naming
-// another user opens an instruction, and so does a reply. A reply that
-// names nobody addresses the users its note names. The board starts the
-// agent's job on the whole thread for each agent a message addresses.
+// Post leaves a note or a reply and starts the agent for the users it addresses.
 func (b *Board) Post(ctx context.Context, user *model.User, parentID, body string) (*model.Note, error) {
 	if user == nil || strings.TrimSpace(body) == "" {
 		return nil, fmt.Errorf("%w: a note needs an author and some text", ErrInvalid)
@@ -191,10 +188,7 @@ func (b *Board) permissions(ctx context.Context, user *model.User) permission.Se
 	return b.Users.Permissions(ctx, user)
 }
 
-// Comment replies to a note, and moves its instruction to the state the
-// caller names: working, done or failed. A user the instruction names
-// reports with it; its author and an admin may set the state too, and
-// anyone allowed to post may reply.
+// Comment replies to a note and moves its instruction to the state the caller names.
 func (b *Board) Comment(ctx context.Context, user *model.User, id, body, state string) (*model.Note, error) {
 	note, err := b.Notes.Get(ctx, id)
 	if err != nil {

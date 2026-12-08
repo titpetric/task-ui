@@ -1,12 +1,23 @@
 package note_test
 
 import (
+	"context"
 	"testing"
 
 	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/feature/note"
 	"github.com/titpetric/task-ui/internal/assert"
 )
+
+// A summary on an instance with no runs refuses before it reads anything.
+func TestBoard_SummarizeWithoutRuns(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	_, err := (&note.Board{}).SummarizeRun(ctx, nil, "r1")
+	assert.ErrorIs(t, err, note.ErrNoPrompt)
+	_, err = (&note.Board{}).SummarizeBatch(ctx, nil, "r1")
+	assert.ErrorIs(t, err, note.ErrNoPrompt)
+}
 
 // A summary is the thread Run and summarize asks about a run; its run
 // is the first answer's.

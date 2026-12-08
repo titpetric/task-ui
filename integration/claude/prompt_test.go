@@ -31,6 +31,16 @@ func TestWorkflowBuilder(t *testing.T) {
 	assert.Contains(t, claude.WorkflowBuilder, "verbatim")
 }
 
+// A failed run a user started gets the cause and an action list, and no
+// change until the user answers the form.
+func TestRunFailureTriage(t *testing.T) {
+	t.Parallel()
+	assert.Contains(t, claude.RunFailureTriage, "Find the root cause")
+	assert.Contains(t, claude.RunFailureTriage, "Change nothing yet")
+	assert.Contains(t, claude.RunFailureTriage, "numbered action list")
+	assert.Contains(t, claude.RunFailureTriage, "a submit that names no job")
+}
+
 // A triage finds the cause, fixes it in the folder alone and ends with
 // the one line the scheduler reads.
 func TestRunTriage(t *testing.T) {

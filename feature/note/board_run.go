@@ -23,11 +23,7 @@ const (
 	aboutBytes = 256 << 10
 )
 
-// AskRun puts a prompt to Claude about a run, from the run's page: a
-// thread in the run's directory that holds the run, which Claude gets
-// with the run's details and the end of its output. Asking takes
-// prompt/edit and a run the user sees, none of Claude's own; Ask with
-// the thread as parent replies in it.
+// AskRun asks Claude about a run, in a prompt thread that holds the run.
 func (b *Board) AskRun(ctx context.Context, user *model.User, runID, body string) (*model.Note, error) {
 	if b.Runs == nil {
 		return nil, fmt.Errorf("%w: prompts about runs aren't available on this instance", ErrNoPrompt)
@@ -45,8 +41,8 @@ func (b *Board) AskRun(ctx context.Context, user *model.User, runID, body string
 	return b.ask(ctx, user, "", run.Where(), run.ID, "", body, Spoken{}, "", "run")
 }
 
-// SummaryQuestion is the question of the thread Run and summarize
-// asks about its run; instructions pairs claude.RunSummary with it.
+// SummaryQuestion is the question of a run's summary thread; instructions
+// pairs claude.RunSummary with it.
 const SummaryQuestion = "Summarize this run."
 
 // SummarizeRun asks Claude, as the run's starter, for the summary of a run that ended.
@@ -54,17 +50,16 @@ func (b *Board) SummarizeRun(ctx context.Context, user *model.User, runID string
 	return b.AskRun(ctx, user, runID, SummaryQuestion)
 }
 
-// BatchSummaryQuestion is the question of the thread Run and
-// summarize on the inventory asks about a batch of host runs;
+// BatchSummaryQuestion is the question of a batch's summary thread;
 // instructions pairs it with claude.HostsSummary.
 const BatchSummaryQuestion = "Summarize the runs on these hosts."
 
-// SummarizeBatch asks Claude for the summary of a batch of host runs, a thread every run page of the batch lists.
+// SummarizeBatch asks Claude for the summary of a batch, a thread every run page in the batch lists.
 func (b *Board) SummarizeBatch(ctx context.Context, user *model.User, runID string) (*model.Note, error) {
 	return b.AskRun(ctx, user, runID, BatchSummaryQuestion)
 }
 
-// IsSummary reports whether a thread is the summary of Run and summarize.
+// IsSummary reports a summary thread of Run and summarize.
 func IsSummary(thread *model.Note) bool {
 	if thread == nil || thread.ParentID != "" || thread.AboutRunID == "" {
 		return false
@@ -72,9 +67,7 @@ func IsSummary(thread *model.Note) bool {
 	return thread.Body == SummaryQuestion || thread.Body == BatchSummaryQuestion
 }
 
-// SummaryRunID returns the run that answers a thread's question: the
-// run its first reply names, or the thread's run until that reply exists.
-// A reply asked later runs again; the first answer stays the summary.
+// SummaryRunID returns the run that answers a thread's question, else the thread's run.
 func SummaryRunID(thread *model.Note, replies []model.Note) string {
 	for _, reply := range replies {
 		if reply.RunID != "" {
@@ -91,7 +84,8 @@ func SummaryRunID(thread *model.Note, replies []model.Note) string {
 // beside the thread: the summary's shape for the question of SummarizeRun,
 // SummarizeBatch or a workflow's summary step alone in its thread,
 // claude.RunTriage for TriageRun's, claude.WorkflowBuilder for every run of a
-// thread of the Workflows page, nothing otherwise.
+// Workflows page thread, claude.RunFailureTriage for TriageFailure's,
+// nothing otherwise.
 func instructions(note *model.Note, thread string) []string {
 	if note.Area == model.AreaWorkflows {
 		return []string{"TASK_UI_PROMPT_INSTRUCTIONS=" + claude.WorkflowBuilder}
@@ -109,6 +103,8 @@ func instructions(note *model.Note, thread string) []string {
 		return []string{"TASK_UI_PROMPT_INSTRUCTIONS=" + claude.HostsSummary}
 	case TriageQuestion:
 		return []string{"TASK_UI_PROMPT_INSTRUCTIONS=" + claude.RunTriage}
+	case FailureQuestion:
+		return []string{"TASK_UI_PROMPT_INSTRUCTIONS=" + claude.RunFailureTriage}
 	}
 	return nil
 }

@@ -119,6 +119,9 @@ func (a *App) wire(version string) error {
 		AgentMemoryLimit: cfg.AgentMemoryLimit, Crashed: a.crashed,
 	}
 	a.Board.Live = note.NewLiveSessions(store.Live, a.Board)
+	if modelled(context.Background(), svc.Integrations) {
+		a.Failures = &note.FailureWatch{Events: svc.Events, Users: store.Users, Triager: a.Board}
+	}
 	a.Workflows.Prompter = a.Board
 	a.Workflows.Output = a.Board
 	a.Scheduler.Board = a.Board

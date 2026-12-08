@@ -45,6 +45,8 @@ type App struct {
 	Guard     *access.Guard
 	// Board is the notes board and the chat.
 	Board *note.Board
+	// Failures triages a failed run a user started, nil without a model.
+	Failures *note.FailureWatch
 	// Search indexes documentation and job targets for the API and MCP.
 	Search *search.Indexer
 	// UsersFile is the password file, nil when there is none.
@@ -65,8 +67,7 @@ type App struct {
 	addr    atomic.Pointer[string]
 }
 
-// New opens the database, reads the users, and builds everything. It
-// marks runs a previous process left running as killed.
+// New opens the database and builds the instance over it.
 func New(ctx context.Context, cfg *Config, version string) (*App, error) {
 	db, err := openStorage(ctx, cfg)
 	if err != nil {
@@ -190,8 +191,7 @@ func (a *App) Addr() string {
 	return ""
 }
 
-// Run listens on the configured address and serves until the context
-// ends.
+// Run listens on the configured address and serves until the context ends.
 func (a *App) Run(ctx context.Context) error {
 	ln, err := net.Listen("tcp", a.Config.Listen)
 	if err != nil {
@@ -200,15 +200,16 @@ func (a *App) Run(ctx context.Context) error {
 	return a.Serve(ctx, ln)
 }
 
-// Serve serves on a listener, with the scheduler and the password file
-// watch running, until the context ends. It kills running jobs on the
-// way out.
+// Serve serves on ln until the context ends, then kills the running jobs.
 func (a *App) Serve(ctx context.Context, ln net.Listener) error {
 	addr := ln.Addr().String()
 	a.addr.Store(&addr)
 	slog.Info("task-ui listening", "addr", addr, "root", a.Config.Root)
 
 	go a.Scheduler.Run(ctx)
+	if a.Failures != nil {
+		go a.Failures.Run(ctx)
+	}
 	if err := a.Search.Trigger(ctx); err != nil {
 		slog.Error("the search index did not start", "err", err)
 	}

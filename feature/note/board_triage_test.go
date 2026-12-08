@@ -1,11 +1,26 @@
 package note_test
 
 import (
+	"context"
 	"testing"
 
 	"github.com/titpetric/task-ui/feature/note"
 	"github.com/titpetric/task-ui/internal/assert"
 )
+
+// A triage on an instance with no runs refuses before it reads anything.
+func TestBoard_TriageRun(t *testing.T) {
+	t.Parallel()
+	_, _, err := (&note.Board{}).TriageRun(context.Background(), nil, "r1")
+	assert.ErrorIs(t, err, note.ErrNoPrompt)
+}
+
+// A failed run's triage refuses the same way without run storage.
+func TestBoard_TriageFailure(t *testing.T) {
+	t.Parallel()
+	_, err := (&note.Board{}).TriageFailure(context.Background(), nil, "r1")
+	assert.ErrorIs(t, err, note.ErrNoPrompt)
+}
 
 // The verdict is the last Result line, in any case, spacing or
 // emphasis; an answer missing that line is not resolved.
