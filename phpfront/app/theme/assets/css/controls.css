@@ -129,6 +129,12 @@ select {
   font-size: var(--fs-label);
 }
 
+.btn-xs {
+  height: var(--control-xs);
+  padding: 0 0.4rem;
+  font-size: var(--fs-tick);
+}
+
 .btn-lg {
   height: calc(var(--control) * 1.15);
   padding-inline: 1.15rem;

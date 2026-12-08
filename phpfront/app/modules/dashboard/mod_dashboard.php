@@ -173,8 +173,9 @@ class mod_dashboard implements Module {
 	}
 
 	/**
-	 * processes is the live Claude sessions the reader may see: their own, or
-	 * every one for an admin, each with the PID and memory its group holds.
+	 * processes is the process manager's rows: every automation in flight and
+	 * every live Claude session the reader may see, each with what may be done
+	 * to it. The last column of the table is actions.
 	 *
 	 * A folder filters them to one workspace, "" for every workspace.
 	 */
@@ -183,32 +184,83 @@ class mod_dashboard implements Module {
 		$admin = $reader !== null && Task\User::admin($reader);
 		$id = $reader === null ? "" : $reader->getID();
 		$named = $chrome->workspaces();
+		$seen = new Task\Seen($chrome);
+		$runs = new Task\Runs\Runs($chrome->db);
 		$out = [];
+
+		foreach (array_reverse(Task\Host::running()) as $held) {
+			$run = $runs->get(Task\Row::text($held, "id"));
+
+			if ($run === null || Task\Run::isPrompt($run) || Task\Run::isNote($run) || count($seen->of([$run])) === 0) {
+				continue;
+			}
+
+			$space = Task\Workspace::split($named, $run->getFolder())[0];
+
+			if ($folder !== "" && $space !== $folder) {
+				continue;
+			}
+
+			$root = $space === Task\Route::INTERNAL;
+			$out[] = [
+				"kind" => "run",
+				"id" => $run->getId(),
+				"title" => $run->getJob(),
+				"href" => Task\Route::href("/runs/" . $run->getId()),
+				"workspace" => $root ? "instance" : $space,
+				"workspaceHref" => $root ? "" : Task\Route::href("/w/" . rawurlencode($space)),
+				"who" => $chrome->who()->ofRun($run),
+				"state" => $run->getState(),
+				"tone" => "signal",
+				"pid" => "",
+				"detail" => Task\Clock::ago($run->getStartedAt()),
+				"memory" => "",
+				"stop" => $run->getId(),
+			];
+		}
 
 		foreach (Task\Host::processes() as $row) {
 			if (!$admin && Task\Row::text($row, "user_id") !== $id) {
 				continue;
 			}
 
-			if ($folder !== "" && Task\Workspace::split($named, Task\Row::text($row, "folder"))[0] !== $folder) {
+			$space = Task\Workspace::split($named, Task\Row::text($row, "folder"))[0];
+
+			if ($folder !== "" && $space !== $folder) {
 				continue;
 			}
 
 			$thread = Task\Row::text($row, "thread_id");
 			$working = Task\Row::flag($row, "active");
 			$out[] = [
-				"thread" => $thread,
+				"kind" => "claude",
+				"id" => $thread,
+				"title" => Task\Note::excerpt(Task\Row::text($row, "question")),
 				"href" => Task\Route::href("/threads/" . Task\Route::pathEscape($thread)),
-				"question" => Task\Note::excerpt(Task\Row::text($row, "question")),
-				"user" => Task\Row::text($row, "user_name"),
+				"workspace" => $space === Task\Route::INTERNAL ? "instance" : $space,
+				"workspaceHref" => $space === Task\Route::INTERNAL ? "" : Task\Route::href("/w/" . rawurlencode($space)),
+				"who" => $chrome->who()->of(Task\Row::text($row, "user_name")),
 				"state" => $working ? "working" : "idle",
 				"tone" => $working ? "signal" : "",
 				"pid" => Task\Row::number($row, "pid"),
+				"detail" => $working ? "working" : self::idleAgo(Task\Row::text($row, "idle")),
 				"memory" => Task\Size::bytes((int)Task\Row::number($row, "rss")),
+				"stop" => $thread,
 			];
 		}
 
 		return ["rows" => $out, "count" => count($out)];
+	}
+
+	/** idleAgo is how long a session has been idle, "-" for one the host gave no moment for. */
+	static function idleAgo($stamp) {
+		if (!is_string($stamp) || preg_match('/^\d{4}-\d{2}-\d{2}T/', $stamp) !== 1) {
+			return "-";
+		}
+
+		$at = DateTime::parse(Task\Clock::CLOCK, $stamp);
+
+		return Task\Clock::ago($at->in(Time\Location::utc())->format(Task\Clock::STORED));
 	}
 
 	/**

@@ -12,9 +12,15 @@ The tiles follow the runs as they happen, with no reload: a run that starts adds
 
 Each tile's terminal is also a URL of its own, `/api/runs/{id}/frame.svg` as a picture or `/api/runs/{id}/frame.txt` as text, for a wall screen or a script.
 
-## Claude processes
+## Processes
 
-An idle prompt session is a process but not a run, so the dashboard lists the live Claude sessions too: the thread, whether it is working or idle, its PID and the resident memory its process group holds, refreshed every five seconds. A reader sees their own sessions; an admin sees every one. A session starts with its thread's first turn and stops after ten idle minutes, or when it passes `TASK_UI_AGENT_MEM_LIMIT`.
+Under the tiles, one row per process: every automation in flight and every live Claude session. A row says what the process is, its workspace, who started it, its state, its PID, how long it has run or the resident memory its process group holds, and its actions.
+
+The last column is always actions, each a `.btn-xs` control: **Attach** opens the run window or the thread, **Stop** ends the process and lets it settle, **Kill** ends it now. An idle prompt session is a process but not a run, so its actions end the session rather than a run. The list refreshes while the page is open.
+
+A reader sees their own sessions; an admin sees every one. A workspace dashboard lists only that workspace's processes; `/` lists every process the reader may see. A session starts with its thread's first turn and stops after ten idle minutes, or when it passes `TASK_UI_AGENT_MEM_LIMIT`.
+
+The rules this page and `/runs` hold to are in [The operational dashboard](../decisions/operational-dashboard.md).
 
 ---
 

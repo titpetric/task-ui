@@ -291,3 +291,30 @@ func (h *Handlers) chatArtifactAllowed(r *http.Request, path string) bool {
 	}
 	return h.chatMember(r, note)
 }
+
+// endThreadSession stops the live Claude session a thread holds, or its process group.
+func (h *Handlers) endThreadSession(w http.ResponseWriter, r *http.Request) {
+	if !h.require(w, r, "note/edit") || !h.board(w) {
+		return
+	}
+	thread, err := h.opts.Board.Notes.Get(r.Context(), param(r, "id"))
+	if err != nil {
+		failErr(w, err)
+		return
+	}
+	user := access.UserFrom(r.Context())
+	if thread.ParentID != "" || thread.Channel == model.ChannelChat || !h.threadVisible(r, thread) {
+		failErr(w, storage.ErrNotFound)
+		return
+	}
+	if thread.UserName != user.Name && !user.CanAdmin() {
+		fail(w, http.StatusForbidden, "only the thread's author or an admin ends its session")
+		return
+	}
+	h.opts.Board.Live.Stop(thread.ID)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handlers) stopThread(w http.ResponseWriter, r *http.Request) { h.endThreadSession(w, r) }
+
+func (h *Handlers) killThread(w http.ResponseWriter, r *http.Request) { h.endThreadSession(w, r) }

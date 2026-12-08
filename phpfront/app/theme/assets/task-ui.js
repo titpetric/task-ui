@@ -921,6 +921,13 @@
     });
   }
 
+  function endThread(id, how) {
+    return api("POST", "/api/threads/" + encodeURIComponent(id) + "/" + how).then(function (res) {
+      if (res.status >= 300) fail(null, res);
+      else window.location.reload();
+    });
+  }
+
   if (dialog) {
     dialog.addEventListener("close", teardown);
     els.close.addEventListener("click", function () { dialog.close(); });
@@ -5775,7 +5782,7 @@
   // --------------------------------------------------------------- clicks
 
   document.addEventListener("click", function (event) {
-    var btn = event.target.closest("[data-run], [data-rerun], [data-attach], [data-replay], [data-stop], [data-kill], [data-delete], [data-copy], [data-summarize-run]");
+    var btn = event.target.closest("[data-run], [data-rerun], [data-attach], [data-replay], [data-stop], [data-kill], [data-stop-thread], [data-kill-thread], [data-delete], [data-copy], [data-summarize-run]");
     if (!btn) return;
     // A link inside the element matched is a link: it navigates, it does
     // not run or attach for the element around it.
@@ -5796,6 +5803,17 @@
           else next(btn.dataset.next, btn, "DELETE");
         });
       });
+      return;
+    }
+
+    if (btn.hasAttribute("data-stop-thread")) {
+      event.preventDefault();
+      endThread(btn.dataset.stopThread, "stop");
+      return;
+    }
+    if (btn.hasAttribute("data-kill-thread")) {
+      event.preventDefault();
+      confirm("Kill the Claude session? It stops right away.", "Kill").then(function (ok) { if (ok) endThread(btn.dataset.killThread, "kill"); });
       return;
     }
 

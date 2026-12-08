@@ -133,6 +133,8 @@ func (h *Handlers) Routes() http.Handler {
 	r.Get("/threads/{id}", h.getThread)
 	r.Post("/threads/{id}/read", h.readThread)
 	r.Post("/threads/{id}/agent", h.setThreadAgent)
+	r.Post("/threads/{id}/stop", h.stopThread)
+	r.Post("/threads/{id}/kill", h.killThread)
 	r.Get("/threads/messages/{id}/audio", h.threadAudio)
 
 	r.Get("/projects", h.listProjects)

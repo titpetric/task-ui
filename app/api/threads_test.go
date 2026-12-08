@@ -42,6 +42,9 @@ func TestThreadHandlers(t *testing.T) {
 		_ = (*Handlers).readThread
 		_ = (*Handlers).threadAudio
 		_ = (*Handlers).chatArtifactAllowed
+		_ = (*Handlers).endThreadSession
+		_ = (*Handlers).stopThread
+		_ = (*Handlers).killThread
 	)
 	_ = http.StatusOK
 }

@@ -111,10 +111,17 @@ Task\Host::$processes = [
 		"folder" => "", "dir" => "", "session" => "s2", "idle" => "2026-12-03T10:00:00Z",
 	],
 ];
+// A run the runner lists but the table does not hold is no row of the list.
+Task\Host::$running = [["key" => "fx-dash-gone", "id" => "fx-dash-gone", "state" => "running"]];
+
 $chrome = new Task\Chrome;
 $live = $mod->processes($chrome);
 echo $live["count"], " ", $live["rows"][0]["pid"], " ", $live["rows"][0]["state"], " ", $live["rows"][0]["memory"], " ", $live["rows"][0]["href"], "\n";
 Task\Host::$processes = [];
+Task\Host::$running = [];
+
+// A session the host gave no idle moment for has been idle for no time it names.
+echo mod_dashboard::idleAgo(""), " ", mod_dashboard::idleAgo("nope"), "\n";
 ---
 build|/f/fx-dash/build|fx-dash|2.5s|fx-dash-ann
 test|/f/atlas/src/app/test|src/app|1.0s|fx-dash-ann
@@ -126,3 +133,4 @@ internal/build 2/1 2/1
 space 2/1 2/1 Last 24 hours: 2 runs, 1 failed. Last 7 days: 2 runs, 1 failed.
 user 0/0 1/0
 1 4242 idle 2.0 GB /threads/fx-dash-t1
+- -

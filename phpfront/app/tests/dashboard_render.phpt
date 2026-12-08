@@ -61,6 +61,48 @@ $view->page($index);
 $page = ob_get_clean();
 
 echo strpos($page, "No workspaces yet") !== false ? "empty" : "bad", " ", strpos($page, "id=\"dashboard\"") === false ? "no-dashboard" : "leak", "\n";
+
+// The process manager draws one row per process, the actions in the last
+// column and each a .btn-xs control: a run ends by its ID, a session by its
+// thread.
+$procs = [
+	"count" => 2,
+	"rows" => [
+	[
+		"kind" => "run",
+		"id" => "fx-proc-run-1",
+		"title" => "build",
+		"href" => "/runs/fx-proc-run-1",
+		"workspace" => "fx-proc-ws",
+		"workspaceHref" => "/w/fx-proc-ws",
+		"who" => $chrome->who()->of("ann"),
+		"state" => "running",
+		"tone" => "signal",
+		"pid" => "",
+		"detail" => "1m",
+		"memory" => "",
+		"stop" => "fx-proc-run-1",
+	],
+	[
+		"kind" => "claude",
+		"id" => "fx-proc-thread-1",
+		"title" => "why is the build red",
+		"href" => "/threads/fx-proc-thread-1",
+		"workspace" => "fx-proc-ws",
+		"workspaceHref" => "/w/fx-proc-ws",
+		"who" => $chrome->who()->of("ann"),
+		"state" => "idle",
+		"tone" => "",
+		"pid" => "4242",
+		"detail" => "2m",
+		"memory" => "2.0 GB",
+		"stop" => "fx-proc-thread-1",
+	],
+	],
+];
+$html = $view->partial("processes.tpl", ["data_processes" => $procs]);
+
+echo substr_count($html, "btn btn-xs"), " ", substr_count($html, "data-stop=\"fx-proc-run-1\""), " ", substr_count($html, "data-stop-thread=\"fx-proc-thread-1\""), " ", substr_count($html, "data-kill-thread=\"fx-proc-thread-1\""), " ", strpos($html, "<th class=\"actions\">Actions</th>") !== false ? "last" : "bad", "\n";
 ---
 14 hx
 table panel rail
@@ -68,3 +110,4 @@ live agent
 excel
 page htmx js
 empty no-dashboard
+6 1 1 1 last
