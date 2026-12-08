@@ -61,7 +61,7 @@ func TestFrontHost_BuildAskIndex(t *testing.T) {
 
 	hits := host.Ask(ctx, "titpetric", "deploy the site", 5)
 	assert.Greater(t, len(hits), 0)
-	assert.Equal(t, "docs/deploy.md", hits[0].Path)
+	assert.Equal(t, "titpetric/agent-data/docs/deploy.md", hits[0].Path)
 }
 
 // A build of a workspace with no agent-data fails, and leaves no index behind.
