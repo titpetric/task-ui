@@ -1,5 +1,5 @@
-// The folder page's pipeline graph: the pipeline files across the top, each
-// file's jobs under it, and an opened job's commands in a card below.
+// The folder page's pipeline graph: a column per pipeline file, its jobs
+// stacked under it, and an opened job's commands in a card below.
 (function () {
 	"use strict";
 
@@ -8,8 +8,7 @@
 	var JOB_R = 12;
 	var FILE_Y = 46;
 	var JOB_TOP = 136;
-	var JOB_ROW = 88;
-	var JOB_CELL = 126;
+	var JOB_ROW = 64;
 	var CARD_GAP_X = 20;
 	var CARD_GAP_Y = 24;
 	var CARD_HEAD = 30;
@@ -34,8 +33,25 @@
 	}
 
 	function size(host) {
-		var width = Math.max(320, host.clientWidth || 960);
-		return width;
+		return Math.max(320, host.clientWidth || 960);
+	}
+
+	// rounded joins points with an elbow at each turn, so a link runs in the
+	// gaps between the balls and never across one.
+	function rounded(points, radius) {
+		var out = "M" + points[0][0] + "," + points[0][1];
+		for (var i = 1; i < points.length - 1; i++) {
+			var prev = points[i - 1], at = points[i], next = points[i + 1];
+			var inX = at[0] - prev[0], inY = at[1] - prev[1];
+			var outX = next[0] - at[0], outY = next[1] - at[1];
+			var inLen = Math.sqrt(inX * inX + inY * inY) || 1;
+			var outLen = Math.sqrt(outX * outX + outY * outY) || 1;
+			var r = Math.min(radius, inLen / 2, outLen / 2);
+			out += "L" + (at[0] - inX / inLen * r) + "," + (at[1] - inY / inLen * r);
+			out += "Q" + at[0] + "," + at[1] + " " + (at[0] + outX / outLen * r) + "," + (at[1] + outY / outLen * r);
+		}
+		var last = points[points.length - 1];
+		return out + "L" + last[0] + "," + last[1];
 	}
 
 	function draw(host) {
@@ -92,30 +108,30 @@
 			var bottom = FILE_Y + 40;
 
 			files.forEach(function (file, index) {
-				file.x = PAD + slotW * (index + 0.5);
+				var left = PAD + slotW * index;
+				file.x = left + slotW / 2;
 				file.y = FILE_Y;
-				file.maxLabel = Math.max(60, slotW - 8);
+				file.left = left;
+				file.right = left + slotW;
+				file.maxLabel = Math.max(60, slotW - 10);
 
-				var own = jobsOf(file);
-				var cols = Math.max(1, Math.min(own.length || 1, Math.floor(slotW / JOB_CELL)));
-				own.forEach(function (job, at) {
-					var col = at % cols, row = Math.floor(at / cols);
-					job.x = PAD + slotW * index + slotW * (col + 0.5) / cols;
-					job.y = JOB_TOP + row * JOB_ROW;
-					job.maxLabel = Math.max(56, slotW / cols - 10);
+				jobsOf(file).forEach(function (job, at) {
+					job.x = file.x;
+					job.y = JOB_TOP + at * JOB_ROW;
+					job.left = left;
+					job.right = left + slotW;
+					job.maxLabel = Math.max(56, slotW - 10);
 					bottom = Math.max(bottom, job.y + 42);
 				});
 			});
 
-			var externalY = bottom + 74;
+			var externalY = bottom + 64;
 			externals.forEach(function (node, index) {
 				node.x = PAD + (width - PAD * 2) * (index + 1) / (externals.length + 1);
 				node.y = externalY;
 			});
 			if (externals.length) bottom = externalY + 26;
 
-			// A card sits under its own job where it fits, and each shelf is
-			// centred once packed, so the detail stays near what it explains.
 			var cards = [];
 			var shelves = [];
 			var tops = Math.max(bottom + 76, externalY + 90);
@@ -168,46 +184,110 @@
 			return [from.x + dx / len * r, from.y + dy / len * r];
 		}
 
-		// curve draws a link between two balls, or from a ball into the top of
-		// a card: it meets each ball square to its rim and bows gently aside.
-		function curve(edge, index) {
-			if (edge.card) {
-				var job = edge.source;
-				var card = edge.card;
-				var sx = job.x, sy = job.y + radius(job);
-				var tx = card.x + card.width / 2, ty = card.y;
-				var span = ty - sy;
-				return "M" + sx + "," + sy +
-					"C" + sx + "," + (sy + span * 0.4) + " " + tx + "," + (ty - span * 0.4) + " " + tx + "," + ty;
-			}
+		function cubicAt(p0, c1, c2, p3, t) {
+			var u = 1 - t;
+			return [
+				u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p3[0],
+				u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p3[1],
+			];
+		}
 
+		// clearance is how far a path stays from every ball and label it does
+		// not join: a link reads around what the drawing shows.
+		function clearance(points, source, target) {
+			var least = Infinity;
+			nodes.forEach(function (node) {
+				if (node === source || node === target) return;
+				var width = Math.min(node.maxLabel || 140, Math.max(String(node.label || "").length, String(node.sub || "").length) * 6.3 + 8);
+				var box = [node.x - width / 2, node.y + radius(node) + 2, width, 28];
+				points.forEach(function (point) {
+					var dx = point[0] - node.x, dy = point[1] - node.y;
+					var gap = Math.sqrt(dx * dx + dy * dy) - radius(node) - 6;
+					var bx = Math.max(box[0], Math.min(point[0], box[0] + box[2]));
+					var by = Math.max(box[1], Math.min(point[1], box[1] + box[3]));
+					var labelGap = Math.sqrt((point[0] - bx) * (point[0] - bx) + (point[1] - by) * (point[1] - by)) - 4;
+					if (labelGap < gap) gap = labelGap;
+					if (gap < least) least = gap;
+				});
+			});
+			return least;
+		}
+
+		// curve joins two balls: the ends leave and meet each rim square to it,
+		// and the bow is the one that keeps the path farthest from the other
+		// balls, so a link reads around them and not across them.
+		function curve(edge) {
 			var source = typeof edge.source === "object" ? edge.source : byID[edge.source];
 			var target = typeof edge.target === "object" ? edge.target : byID[edge.target];
-
-			if (!source || !target) {
-				return "";
-			}
-
-			// A file holds its jobs from above, so its links leave the bottom
-			// rim and meet the top of each ball in one clean fan.
-			if (edge.kind === "root" && source.kind === "file") {
-				var fx = source.x, fy = source.y + radius(source);
-				var jx = target.x, jy = target.y - radius(target) - 3;
-				var mid = (fy + jy) / 2;
-				return "M" + fx + "," + fy + "C" + fx + "," + mid + " " + jx + "," + mid + " " + jx + "," + jy;
-			}
+			if (!source || !target) return "";
 
 			var head = rim(source, target, 2);
 			var tail = rim(target, source, 4);
 			var dx = target.x - source.x, dy = target.y - source.y;
 			var len = Math.sqrt(dx * dx + dy * dy) || 1;
-			var ux = dx / len, uy = dy / len;
-			var same = Math.abs(source.y - target.y) < 4;
-			var bend = ((index % 2 === 0) ? 1 : -1) * Math.min(26, len * 0.09);
-			var sag = same ? 42 : 0;
-			var c1x = head[0] + dx * 0.3 - uy * bend, c1y = head[1] + dy * 0.3 + ux * bend + sag;
-			var c2x = head[0] + dx * 0.7 - uy * bend, c2y = head[1] + dy * 0.7 + ux * bend + sag;
-			return "M" + head[0] + "," + head[1] + "C" + c1x + "," + c1y + " " + c2x + "," + c2y + " " + tail[0] + "," + tail[1];
+			var px = -dy / len, py = dx / len;
+			var reach = Math.min(220, Math.max(32, len * 1.1));
+			var best = null;
+
+			for (var step = -16; step <= 16; step++) {
+				var bend = reach * step / 16;
+				var c1 = [head[0] + dx * 0.33 + px * bend, head[1] + dy * 0.33 + py * bend];
+				var c2 = [head[0] + dx * 0.67 + px * bend, head[1] + dy * 0.67 + py * bend];
+				var points = [];
+				for (var t = 1; t < 16; t++) points.push(cubicAt(head, c1, c2, tail, t / 16));
+				var gap = clearance(points, source, target);
+				var score = gap - Math.abs(bend) * 0.04 - (gap < 10 ? (10 - gap) * 3 : 0);
+				if (!best || score > best.score + 0.01 || (Math.abs(score - best.score) <= 0.01 && Math.abs(bend) < Math.abs(best.bend))) {
+					best = { score: score, bend: bend, c1: c1, c2: c2 };
+				}
+			}
+
+			return "M" + head[0] + "," + head[1] + "C" + best.c1[0] + "," + best.c1[1] + " " + best.c2[0] + "," + best.c2[1] + " " + tail[0] + "," + tail[1];
+		}
+
+		// spine holds a file's jobs: one dashed line down the column's left
+		// margin, a stub into each job's rim, so no line crosses a ball.
+		function spine(file, jobs) {
+			if (!jobs.length) return "";
+			var x = file.left + 14;
+			var last = jobs[jobs.length - 1].y;
+			return rounded([[file.x - radius(file) - 2, file.y], [x, file.y], [x, last]], 8);
+		}
+
+		function stub(file, job) {
+			return rounded([[file.left + 14, job.y], [job.x - radius(job) - 2, job.y]], 6);
+		}
+
+		var probe = document.createElementNS("http://www.w3.org/2000/svg", "path");
+
+		function pathPoints(d, step) {
+			probe.setAttribute("d", d);
+			var len = probe.getTotalLength();
+			var points = [];
+			for (var at = 0; at <= len; at += step) {
+				var point = probe.getPointAtLength(at);
+				points.push([point.x, point.y]);
+			}
+			return points;
+		}
+
+		function cardPath(card) {
+			var job = card.job;
+			var best = null;
+			[job.right - 14, job.right - 22, job.right - 30].forEach(function (x) {
+				[card.y - 10, card.y - 18, card.y - 26].forEach(function (lane) {
+					var d = rounded([
+						[job.x + radius(job) + 2, job.y],
+						[x, job.y],
+						[x, lane],
+						[card.x + card.width / 2, lane],
+						[card.x + card.width / 2, card.y],
+					], 8);
+					var score = clearance(pathPoints(d, 6), job, null) - d.length * 0.01;
+					if (!best || score > best.score) best = { d: d, score: score };
+				});
+			});
+			return best.d;
 		}
 
 		function toggle(job) {
@@ -225,25 +305,37 @@
 			layer.selectAll("*").remove();
 			var cards = layout();
 
-			var visible = function (edge) {
-				if (edge.card) return true;
+			var rootLinks = layer.append("g").attr("class", "dag-links dag-roots");
+			files.forEach(function (file) {
+				var jobs = jobsOf(file);
+				var line = spine(file, jobs);
+				if (line) rootLinks.append("path").attr("class", "dag-link root").attr("d", line);
+				jobs.forEach(function (job) {
+					rootLinks.append("path").attr("class", "dag-link root").attr("d", stub(file, job));
+				});
+			});
+
+			var shown = links.filter(function (edge) {
+				if (edge.kind === "root") return false;
 				var source = typeof edge.source === "object" ? edge.source : byID[edge.source];
 				var target = typeof edge.target === "object" ? edge.target : byID[edge.target];
 				return Boolean(source && target);
-			};
-
-			var shown = links.filter(visible).concat(cards.map(function (card) {
-				return { source: card.job, target: card.job, card: card, kind: "exec" };
-			}));
+			});
 
 			layer.append("g").attr("class", "dag-links").selectAll("path")
 				.data(shown).join("path")
 				.attr("class", function (edge) { return "dag-link " + edge.kind; })
-				.attr("d", function (edge, index) { return curve(edge, index); })
-				.attr("marker-end", function (edge) { return edge.kind === "invoke" ? "url(#dag-arrow)" : edge.kind === "exec" ? "url(#dag-arrow-ok)" : null; });
+				.attr("d", function (edge) { return curve(edge); })
+				.attr("marker-end", function (edge) { return edge.kind === "invoke" ? "url(#dag-arrow)" : null; });
+
+			layer.append("g").attr("class", "dag-links dag-cards-links").selectAll("path")
+				.data(cards).join("path")
+				.attr("class", "dag-link exec")
+				.attr("d", function (card) { return cardPath(card); })
+				.attr("marker-end", "url(#dag-arrow-ok)");
 
 			var node = layer.append("g").attr("class", "dag-nodes").selectAll("g")
-				.data(nodes.filter(function (item) { return item.kind !== "step"; })).join("g")
+				.data(nodes).join("g")
 				.attr("class", function (item) { return "dag-node dag-" + item.kind + (item.default ? " dag-default" : "") + (opened[item.id] ? " dag-open" : "") + (item.href || (item.steps && item.steps.length) ? " has-href" : ""); })
 				.attr("transform", function (item) { return "translate(" + item.x + "," + item.y + ")"; })
 				.attr("tabindex", function (item) { return item.href || (item.steps && item.steps.length) ? 0 : null; })
