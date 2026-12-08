@@ -73,6 +73,44 @@ $joined = Task\Threads\Talk::messages($notes->get("fx-talk-2"), [$notes->get("fx
 echo count($joined), " ", $joined[0]["audio"], " ", var_export(strpos($joined[0]["body"], "ship the release") !== false, true), "\n";
 echo Task\Threads\Talk::opening($notes->get("fx-talk-2"), [$notes->get("fx-talk-3")]), "\n";
 
+// An agent's reply offers a restart once it has ended; a working one does not.
+seed_note($db, [
+	"id" => "fx-talk-4",
+	"channel" => "notes",
+	"parent_id" => "",
+	"user_id" => "fx-talk-u1",
+	"user_name" => "fx-talk-ann",
+	"body" => "what changed",
+	"created_at" => "2026-11-16 10:02:00.000 +0000 UTC",
+	"updated_at" => "2026-11-16 10:02:00.000 +0000 UTC",
+]);
+seed_note($db, [
+	"id" => "fx-talk-5",
+	"channel" => "notes",
+	"parent_id" => "fx-talk-4",
+	"user_id" => "fx-talk-u1",
+	"user_name" => "claude",
+	"body" => "the deploy",
+	"state" => "done",
+	"run_id" => "fx-talk-run",
+	"agent" => "claude",
+	"created_at" => "2026-11-16 10:02:01.000 +0000 UTC",
+]);
+seed_note($db, [
+	"id" => "fx-talk-6",
+	"channel" => "notes",
+	"parent_id" => "fx-talk-4",
+	"user_id" => "fx-talk-u1",
+	"user_name" => "claude",
+	"body" => "",
+	"state" => "working",
+	"run_id" => "fx-talk-run2",
+	"agent" => "claude",
+	"created_at" => "2026-11-16 10:02:02.000 +0000 UTC",
+]);
+echo var_export(Task\Threads\Talk::message($notes->get("fx-talk-5"), $chrome)["can_restart"], true), " ";
+echo var_export(Task\Threads\Talk::message($notes->get("fx-talk-6"), $chrome)["can_restart"], true), "\n";
+
 // A live text ending in an ask shows the line, not the form's source.
 $asked = Task\Threads\Talk::quote("Shall I?\n\n```ask\nfields:\n  - name: go\n```");
 echo var_export(strpos($asked, Task\Threads\Talk::ASK) !== false, true), " ", var_export(strpos($asked, "name: go") === false, true), "\n";
@@ -85,4 +123,5 @@ ship the release
 true
 1 /artifacts/files/voice/2026-11-16T10-00-01.wav?raw true
 ship the release
+true false
 true true

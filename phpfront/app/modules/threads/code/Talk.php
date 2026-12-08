@@ -231,6 +231,7 @@ class Talk {
 			"run" => $run,
 			"short" => substr($run, 0, 8),
 			"can_rerun" => $run !== "" && $chrome->allowed($rule),
+			"can_restart" => $agent && !$working && $run !== "" && $chrome->allowed($rule),
 			"work" => [],
 			"working_view" => [],
 			"ago" => \Task\Clock::ago($note->getCreatedAt()),

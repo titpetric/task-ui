@@ -86,6 +86,38 @@ func TestNoteStorage(t *testing.T) {
 	}
 }
 
+// A restart drops the reply it names and every comment after it, and leaves the thread and the messages before it.
+func TestNoteStorage_Restart(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	notes := storage.NewNoteStorage(newDB(t))
+	thread := &model.Note{UserName: "ops", Body: "a thread", State: model.NoteOpen}
+	assert.NoError(t, notes.Create(ctx, thread))
+	first := &model.Note{UserName: "claude", Body: "first", ParentID: thread.ID, Agent: "claude", RunID: "r1"}
+	assert.NoError(t, notes.Create(ctx, first))
+	assert.NoError(t, notes.Create(ctx, &model.Note{UserName: "ops", Body: "again", ParentID: thread.ID}))
+	last := &model.Note{UserName: "claude", Body: "second", ParentID: thread.ID, Agent: "claude", RunID: "r2"}
+	assert.NoError(t, notes.Create(ctx, last))
+
+	removed, err := notes.Restart(ctx, thread.ID, first.ID)
+	assert.NoError(t, err)
+	assert.Equal(t, int64(3), removed)
+
+	replies, err := notes.Replies(ctx, []string{thread.ID})
+	assert.NoError(t, err)
+	assert.Len(t, replies[thread.ID], 0)
+	_, err = notes.Get(ctx, first.ID)
+	assert.ErrorIs(t, err, storage.ErrNotFound)
+	_, err = notes.Get(ctx, last.ID)
+	assert.ErrorIs(t, err, storage.ErrNotFound)
+	_, err = notes.Get(ctx, thread.ID)
+	assert.NoError(t, err, "the thread stays")
+
+	removed, err = notes.Restart(ctx, thread.ID, "missing")
+	assert.NoError(t, err)
+	assert.Equal(t, int64(0), removed, "a reply of no thread removes nothing")
+}
+
 // Delete keeps the rows for retention, and Purge is what frees them.
 func TestNoteStorage_Purge(t *testing.T) {
 	t.Parallel()

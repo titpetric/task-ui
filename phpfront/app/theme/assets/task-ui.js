@@ -5782,7 +5782,7 @@
   // --------------------------------------------------------------- clicks
 
   document.addEventListener("click", function (event) {
-    var btn = event.target.closest("[data-run], [data-rerun], [data-attach], [data-replay], [data-stop], [data-kill], [data-stop-thread], [data-kill-thread], [data-delete], [data-copy], [data-summarize-run]");
+    var btn = event.target.closest("[data-run], [data-rerun], [data-attach], [data-replay], [data-stop], [data-kill], [data-stop-thread], [data-kill-thread], [data-delete], [data-copy], [data-summarize-run], [data-restart]");
     if (!btn) return;
     // A link inside the element matched is a link: it navigates, it does
     // not run or attach for the element around it.
@@ -5814,6 +5814,24 @@
     if (btn.hasAttribute("data-kill-thread")) {
       event.preventDefault();
       confirm("Kill the Claude session? It stops right away.", "Kill").then(function (ok) { if (ok) endThread(btn.dataset.killThread, "kill"); });
+      return;
+    }
+
+    if (btn.hasAttribute("data-restart")) {
+      event.preventDefault();
+      confirm(btn.dataset.confirm || "Restart from this reply?", btn.dataset.confirmOk || "Restart").then(function (ok) {
+        if (!ok) return;
+        btn.disabled = true;
+        api("POST", "/api/notes/" + encodeURIComponent(btn.dataset.restart) + "/restart").then(function (res) {
+          btn.disabled = false;
+          if (res.status >= 300) {
+            fail(btn, res);
+            return;
+          }
+          document.dispatchEvent(new CustomEvent("taskui:pane", { detail: { id: "" } }));
+          refreshNotes();
+        });
+      });
       return;
     }
 

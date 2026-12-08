@@ -173,8 +173,7 @@ func (s *NoteStorage) Get(ctx context.Context, id string) (*model.Note, error) {
 	return note, notFound(err)
 }
 
-// ByRun returns the thread a run of Claude's answers, by the run the
-// thread or one of its replies names, or ErrNotFound.
+// ByRun returns the thread a run answered, by the thread or a reply it names, or ErrNotFound.
 func (s *NoteStorage) ByRun(ctx context.Context, runID string) (*model.Note, error) {
 	if runID == "" {
 		return nil, ErrNotFound
@@ -357,8 +356,7 @@ func (s *NoteStorage) Release(ctx context.Context, id, state string) error {
 	})
 }
 
-// Answer replaces the agent's answer in its reply, with the run it comes from.
-// The state is working while a run answers it again, empty once it has.
+// Answer replaces the agent's answer in its reply, with the run it comes from and the state it holds.
 func (s *NoteStorage) Answer(ctx context.Context, id, body, state, runID string) error {
 	body = strings.TrimSpace(body)
 	if body == "" {
@@ -378,6 +376,25 @@ func (s *NoteStorage) change(ctx context.Context, query string, args ...any) err
 		return ErrNotFound
 	}
 	return nil
+}
+
+// Restart drops a reply and every comment after it in its thread, with their events, and answers how many comments it removed.
+func (s *NoteStorage) Restart(ctx context.Context, threadID, replyID string) (int64, error) {
+	var removed int64
+	err := inTx(ctx, s.db, func(c conn) error {
+		if err := c.Exec(ctx, `DELETE FROM comment_event WHERE comment_id IN (
+			SELECT id FROM comment WHERE thread_id = ? AND rowid >= (SELECT rowid FROM comment WHERE id = ? AND thread_id = ?))`,
+			threadID, replyID, threadID); err != nil {
+			return err
+		}
+		if err := c.Exec(ctx, `DELETE FROM comment WHERE thread_id = ? AND id <> ? AND rowid >= (SELECT rowid FROM comment WHERE id = ? AND thread_id = ?)`,
+			threadID, threadID, replyID, threadID); err != nil {
+			return err
+		}
+		removed = c.RowsAffected()
+		return nil
+	})
+	return removed, err
 }
 
 // Delete marks a thread deleted, out of every listing, or removes one reply.
