@@ -111,6 +111,31 @@ seed_note($db, [
 echo var_export(Task\Threads\Talk::message($notes->get("fx-talk-5"), $chrome)["can_restart"], true), " ";
 echo var_export(Task\Threads\Talk::message($notes->get("fx-talk-6"), $chrome)["can_restart"], true), "\n";
 
+// A run that did not stamp its reply's agent still leaves a restart on it.
+seed_note($db, [
+	"id" => "fx-talk-7",
+	"channel" => "notes",
+	"parent_id" => "",
+	"user_id" => "fx-talk-u1",
+	"user_name" => "fx-talk-ann",
+	"body" => "what else",
+	"created_at" => "2026-11-16 10:03:00.000 +0000 UTC",
+	"updated_at" => "2026-11-16 10:03:00.000 +0000 UTC",
+]);
+seed_note($db, [
+	"id" => "fx-talk-8",
+	"channel" => "notes",
+	"parent_id" => "fx-talk-7",
+	"user_id" => "fx-talk-u1",
+	"user_name" => "claude",
+	"body" => "the rest",
+	"state" => "done",
+	"run_id" => "fx-talk-run3",
+	"created_at" => "2026-11-16 10:03:01.000 +0000 UTC",
+]);
+$unstamped = Task\Threads\Talk::messages($notes->get("fx-talk-7"), [$notes->get("fx-talk-8")], $chrome, null, [], ["fx-talk-run3" => "fx-talk-8"]);
+echo var_export($unstamped[1]["agent"], true), " ", var_export($unstamped[1]["can_restart"], true), "\n";
+
 // A live text ending in an ask shows the line, not the form's source.
 $asked = Task\Threads\Talk::quote("Shall I?\n\n```ask\nfields:\n  - name: go\n```");
 echo var_export(strpos($asked, Task\Threads\Talk::ASK) !== false, true), " ", var_export(strpos($asked, "name: go") === false, true), "\n";
@@ -124,4 +149,5 @@ true
 1 /artifacts/files/voice/2026-11-16T10-00-01.wav?raw true
 ship the release
 true false
+true true
 true true

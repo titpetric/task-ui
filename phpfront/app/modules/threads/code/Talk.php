@@ -39,6 +39,8 @@ class Talk {
 			$said = self::message($reply, $chrome, $seen);
 			$said["agent"] = $said["agent"] || in_array($reply->getId(), $answers, true);
 			$said["className"] = self::className($said["mine"], $said["agent"], $said["working"]);
+			// An answer the row does not stamp with an agent is still the run's.
+			$said["can_restart"] = $said["agent"] && !$said["working"] && $said["can_rerun"];
 
 			if ($said["audio"] === "" && isset($spoken[$at])) {
 				$said["audio"] = $spoken[$at];
