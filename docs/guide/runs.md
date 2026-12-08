@@ -62,6 +62,8 @@ The list shows a page of runs at a time. **Page size** picks 15, the default, 50
 
 With the Claude Code integration set up for you (see [Settings](settings.md#integrations)), a finished run also has **Summary**: Claude reads the end of its output, up to 2000 lines, and writes one or two short paragraphs on what it did and how it ended, the cause when it failed, then a markdown table of the values worth a glance, such as versions, images, counts or durations, when the output has any, in a window. task-ui keeps the summary by run. The next **Summary** of that run, by anyone, shows the kept one at once, without asking Claude again.
 
+A run a user started from a page that fails with a non-zero exit opens a thread by itself, as that user, when the Claude Code or OpenRouter integration is set up: the question is `Why did this run fail?`. The agent reads the run's output and the job in its folder, then replies with the cause and a numbered action list, changing nothing until the starter answers. Scheduled runs, runs another run dispatched, Claude's own runs, host runs, killed runs and runs with no starter are left alone, and one run opens one thread. The starter needs `prompt/edit`: the watcher opens the thread as them. A user without it is refused, and the failure stays on the run's page. The Threads list marks the row `reply` while the agent waits. See [Threads](threads.md#answering-a-form) for what the form in its reply fills in.
+
 ## The run window
 
 ![A run in its window](https://cdn.si/titpetric/task-ui/docs/assets/run-dark.png)

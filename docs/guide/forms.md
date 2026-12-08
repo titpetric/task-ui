@@ -91,6 +91,8 @@ A placeholder that names no field of the form is an error. Parsing the block rep
 
 A form with no job answers the note's agent. It is asked the rendered `prompt`, or a sentence naming the answers where the form renders none, followed by the two artifact paths and the instruction to continue the work they decide and not ask the same questions again.
 
+In a thread's pane the browser fills the reply from the answering form instead: as its answers change, the reply box holds a bold title line and one `- label: answer` line per shown field, the chosen options by their labels and a reason in brackets. The form's button writes them again and moves the cursor there. The reader edits the reply and **Send** posts it, which answers the agent again. The form's own `general_note` box is not drawn, and its button submits nothing to the sink. A form that names a job keeps its **Run** button.
+
 ## The sink
 
 `POST /api/forms/submit` takes `{note, block, values, note_text}`, where `block` is the ask's index in the note's body. It needs `prompt/edit` or `note/edit` and the reader's view of the thread.
