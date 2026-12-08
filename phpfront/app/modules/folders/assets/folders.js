@@ -91,6 +91,7 @@
 		marker(arrowDim, "var(--line-2)");
 
 		var layer = svg.append("g").attr("class", "dag-canvas");
+		var hullLayer = layer.append("g").attr("class", "dag-hulls");
 		var linkLayer = layer.append("g").attr("class", "dag-links");
 		var cardLinkLayer = layer.append("g").attr("class", "dag-links dag-cards-links");
 		var nodeLayer = layer.append("g").attr("class", "dag-nodes");
@@ -111,23 +112,40 @@
 			];
 		}
 
-		// clearance returns how far a path stays from every ball and label it misses.
-		function clearance(points, source, target) {
+		// cardGap is how far a path to the card stays from every ball, label and other card.
+		function cardGap(points, job) {
 			var least = Infinity;
+
 			nodes.forEach(function (node) {
-				if (node === source || node === target) return;
 				var label = Math.min(node.maxLabel || 140, Math.max(String(node.label || "").length, String(node.sub || "").length) * 6.3 + 8);
 				var box = [node.x - label / 2, node.y + radius(node) + 2, label, 28];
+
 				points.forEach(function (point) {
-					var dx = point[0] - node.x, dy = point[1] - node.y;
-					var gap = Math.sqrt(dx * dx + dy * dy) - radius(node) - 6;
 					var bx = Math.max(box[0], Math.min(point[0], box[0] + box[2]));
 					var by = Math.max(box[1], Math.min(point[1], box[1] + box[3]));
-					var labelGap = Math.sqrt((point[0] - bx) * (point[0] - bx) + (point[1] - by) * (point[1] - by)) - 4;
-					if (labelGap < gap) gap = labelGap;
+					var gap = Math.sqrt((point[0] - bx) * (point[0] - bx) + (point[1] - by) * (point[1] - by)) - 4;
+
+					if (node !== job) {
+						var dx = point[0] - node.x, dy = point[1] - node.y;
+						gap = Math.min(gap, Math.sqrt(dx * dx + dy * dy) - radius(node) - 6);
+					}
+
 					if (gap < least) least = gap;
 				});
 			});
+
+			cards.forEach(function (other) {
+				if (other.id === job.id) return;
+
+				points.forEach(function (point) {
+					var bx = Math.max(other.x - 6, Math.min(point[0], other.x + other.width + 6));
+					var by = Math.max(other.y - 6, Math.min(point[1], other.y + other.height + 6));
+					var gap = Math.sqrt((point[0] - bx) * (point[0] - bx) + (point[1] - by) * (point[1] - by)) - 4;
+
+					if (gap < least) least = gap;
+				});
+			});
+
 			return least;
 		}
 
@@ -144,11 +162,11 @@
 			return least;
 		}
 
-		// curve meets each rim square to it and bows only to clear a third ball.
-		function curve(edge, steps) {
+		// curveShape meets each rim square to it and bows only to clear a third ball.
+		function curveShape(edge, steps) {
 			var from = typeof edge.source === "object" ? edge.source : byID[edge.source];
 			var to = typeof edge.target === "object" ? edge.target : byID[edge.target];
-			if (!from || !to) return "";
+			if (!from || !to) return null;
 
 			var head = rim(from, to, 2);
 			var tail = rim(to, from, 4);
@@ -171,57 +189,158 @@
 				}
 			}
 
-			return "M" + head[0] + "," + head[1] + "C" + best.c1[0] + "," + best.c1[1] + " " + best.c2[0] + "," + best.c2[1] + " " + tail[0] + "," + tail[1];
+			return { head: head, c1: best.c1, c2: best.c2, tail: tail };
 		}
 
-		function along(points, step) {
+		function curve(edge, steps) {
+			var shape = curveShape(edge, steps);
+
+			if (!shape) return "";
+
+			return "M" + shape.head[0] + "," + shape.head[1] + "C" + shape.c1[0] + "," + shape.c1[1] + " " + shape.c2[0] + "," + shape.c2[1] + " " + shape.tail[0] + "," + shape.tail[1];
+		}
+
+		function side(a, b, c) {
+			return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+		}
+
+		function crosses(a, b, c, d) {
+			return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+		}
+
+		// otherLinks samples every link the card's own may have to cross.
+		function otherLinks(job) {
 			var out = [];
-			for (var i = 1; i < points.length; i++) {
-				var a = points[i - 1], b = points[i];
-				var len = Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1])) || 1;
-				for (var at = 0; at <= len; at += step) out.push([a[0] + (b[0] - a[0]) * at / len, a[1] + (b[1] - a[1]) * at / len]);
-			}
+
+			edges.forEach(function (edge) {
+				var from = typeof edge.source === "object" ? edge.source.id : edge.source;
+				var to = typeof edge.target === "object" ? edge.target.id : edge.target;
+
+				if (from === job.id || to === job.id) return;
+
+				var shape = curveShape(edge, 2);
+				if (!shape) return;
+
+				var points = [];
+				for (var t = 1; t < 10; t++) points.push(cubicAt(shape.head, shape.c1, shape.c2, shape.tail, t / 10));
+				out.push(points);
+			});
+
 			return out;
 		}
 
-		function rounded(points, radius) {
-			var path = "M" + points[0][0] + "," + points[0][1];
-			for (var i = 1; i < points.length; i++) {
-				var prev = points[i - 1], at = points[i], next = points[i + 1];
-				if (!next) {
-					path += "L" + at[0] + "," + at[1];
-					continue;
+		function crossed(points, others) {
+			var count = 0;
+
+			others.forEach(function (line) {
+				for (var i = 1; i < points.length; i++) {
+					for (var j = 1; j < line.length; j++) {
+						if (crosses(points[i - 1], points[i], line[j - 1], line[j])) {
+							count++;
+							return;
+						}
+					}
 				}
-				var inLen = Math.sqrt((at[0] - prev[0]) * (at[0] - prev[0]) + (at[1] - prev[1]) * (at[1] - prev[1])) || 1;
-				var outLen = Math.sqrt((next[0] - at[0]) * (next[0] - at[0]) + (next[1] - at[1]) * (next[1] - at[1])) || 1;
-				var cut = Math.min(radius, inLen / 2, outLen / 2);
-				var from = [at[0] + (prev[0] - at[0]) / inLen * cut, at[1] + (prev[1] - at[1]) / inLen * cut];
-				var to = [at[0] + (next[0] - at[0]) / outLen * cut, at[1] + (next[1] - at[1]) / outLen * cut];
-				path += "L" + from[0] + "," + from[1] + "Q" + at[0] + "," + at[1] + " " + to[0] + "," + to[1];
-			}
-			return path;
+			});
+
+			return count;
 		}
 
-		// cardCurve leaves a job sideways and follows the clearest lane to the card.
+		// cardCurve bows the card's link through the widest gap between the drawing's links.
 		function cardCurve(job, card) {
-			var laneY = card.y - 14;
-			var tx = card.x + card.width / 2;
-			var side = labelWidth(job) / 2 + 8;
+			var end = [card.x + card.width / 2, card.y];
+			var others = otherLinks(job);
+			var reach = Math.min(140, Math.max(40, Math.hypot(end[0] - job.x, end[1] - job.y) * 0.3));
 			var best = null;
 
-			for (var dir = -1; dir <= 1; dir += 2) {
-				var rimX = job.x + dir * (radius(job) + 3);
-				for (var laneX = PAD; laneX <= width - PAD; laneX += 20) {
-					if ((laneX - rimX) * dir < 0) continue;
-					var points = [[rimX, job.y], [laneX, job.y], [laneX, laneY], [tx, laneY], [tx, card.y]];
-					var gap = clearance(along(points, 10), job, null);
-					var score = gap - Math.abs(laneX - job.x) * 0.03 - Math.abs(laneX - tx) * 0.01;
-					if (Math.abs(laneX - job.x) < side) score -= 100;
-					if (!best || score > best.score) best = { score: score, points: points };
-				}
+			[-1, 0, 1].forEach(function (dir) {
+				var dx0 = end[0] - job.x, dy0 = end[1] - job.y;
+				var len0 = Math.sqrt(dx0 * dx0 + dy0 * dy0) || 1;
+				var start = dir === 0
+					? [job.x + dx0 / len0 * (radius(job) + 3), job.y + dy0 / len0 * (radius(job) + 3)]
+					: [job.x + dir * (radius(job) + 3), job.y];
+				var dx = end[0] - start[0], dy = end[1] - start[1];
+				var len = Math.sqrt(dx * dx + dy * dy) || 1;
+				var px = -dy / len, py = dx / len;
+
+				[-1, 1].forEach(function (turn) {
+					[0.35, 0.55, 0.75].forEach(function (frac) {
+						var bend = turn * reach * frac;
+						var c1 = [start[0] + dx * 0.33 + px * bend, start[1] + dy * 0.33 + py * bend];
+						var c2 = [start[0] + dx * 0.67 + px * bend, start[1] + dy * 0.67 + py * bend];
+						var points = [];
+						for (var t = 1; t < 14; t++) points.push(cubicAt(start, c1, c2, end, t / 14));
+						var score = Math.min(cardGap(points, job), 20) - Math.abs(bend) * 0.12 - crossed(points, others) * 12;
+
+						if (!best || score > best.score) {
+							best = { score: score, start: start, c1: c1, c2: c2, end: end };
+						}
+					});
+				});
+			});
+
+			return "M" + best.start[0] + "," + best.start[1] + "C" + best.c1[0] + "," + best.c1[1] + " " + best.c2[0] + "," + best.c2[1] + " " + best.end[0] + "," + best.end[1];
+		}
+
+		function convex(points) {
+			var list = points.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+			var lower = [], upper = [];
+
+			function turn(o, a, b) {
+				return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
 			}
 
-			return rounded(best.points, 8);
+			list.forEach(function (point) {
+				while (lower.length >= 2 && turn(lower[lower.length - 2], lower[lower.length - 1], point) <= 0) lower.pop();
+				lower.push(point);
+			});
+			list.slice().reverse().forEach(function (point) {
+				while (upper.length >= 2 && turn(upper[upper.length - 2], upper[upper.length - 1], point) <= 0) upper.pop();
+				upper.push(point);
+			});
+
+			lower.pop();
+			upper.pop();
+
+			return lower.concat(upper);
+		}
+
+		// hullPath draws the soft boundary around the jobs of one pipeline file.
+		function hullPath(group) {
+			var points = [];
+
+			group.forEach(function (item) {
+				var rx = radius(item) + 22, ry = radius(item) + 34;
+
+				for (var at = 0; at < 10; at++) {
+					var angle = Math.PI * 2 * at / 10;
+					points.push([item.x + Math.cos(angle) * rx, item.y + Math.sin(angle) * ry]);
+				}
+			});
+
+			var hull = convex(points);
+
+			if (hull.length < 3) return "";
+
+			return d3.line().curve(d3.curveBasisClosed)(hull);
+		}
+
+		// groups lists the jobs of each pipeline file, in the order they were drawn.
+		function groups() {
+			var order = [], out = {};
+
+			nodes.forEach(function (item) {
+				if (item.kind !== "job" || !item.file) return;
+
+				if (!out[item.file]) {
+					out[item.file] = [];
+					order.push(item.file);
+				}
+
+				out[item.file].push(item);
+			});
+
+			return order.map(function (key) { return out[key]; });
 		}
 
 		function cardBox(job) {
@@ -376,12 +495,13 @@
 				}
 			});
 
+			hulls.attr("d", hullPath);
 			link.attr("d", function (edge) { return curve(edge, 7); });
 			node.attr("transform", function (item) { return "translate(" + item.x + "," + item.y + ")"; });
 			cardLinkLayer.selectAll("path").attr("d", function (item) { return cardCurve(item.job, item); });
 		}
 
-		var link, node;
+		var link, node, hulls;
 
 		var hints = { setup: "the default job runs it first", daily: "runs daily" };
 
@@ -419,8 +539,9 @@
 				simulation.stop();
 			}
 
-			layer.selectAll("g.dag-links, g.dag-nodes, g.dag-cards").remove();
-			linkLayer = layer.insert("g", ".dag-nodes").attr("class", "dag-links");
+			layer.selectAll("g.dag-hulls, g.dag-links, g.dag-nodes, g.dag-cards").remove();
+			hullLayer = layer.append("g").attr("class", "dag-hulls");
+			linkLayer = layer.append("g").attr("class", "dag-links");
 			cardLinkLayer = layer.append("g").attr("class", "dag-links dag-cards-links");
 			nodeLayer = layer.append("g").attr("class", "dag-nodes");
 			cardLayer = layer.append("g").attr("class", "dag-cards");
@@ -454,6 +575,10 @@
 					kind: edge.kind,
 				};
 			});
+
+			hulls = hullLayer.selectAll("path")
+				.data(groups()).join("path")
+				.attr("class", "dag-hull");
 
 			link = linkLayer.selectAll("path")
 				.data(simEdges).join("path")
