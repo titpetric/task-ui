@@ -325,19 +325,51 @@
 			return d3.line().curve(d3.curveBasisClosed)(hull);
 		}
 
-		// groups lists the jobs of each pipeline file, in the order they were drawn.
+		// groups partitions the jobs around the root jobs that run one or more of them.
 		function groups() {
-			var order = [], out = {};
+			var runs = {}, adj = {}, owner = {}, queue = [], order = [];
 
 			nodes.forEach(function (item) {
-				if (item.kind !== "job" || !item.file) return;
+				adj[item.id] = [];
+			});
 
-				if (!out[item.file]) {
-					out[item.file] = [];
-					order.push(item.file);
-				}
+			edges.forEach(function (edge) {
+				var from = typeof edge.source === "object" ? edge.source.id : edge.source;
+				var to = typeof edge.target === "object" ? edge.target.id : edge.target;
 
-				out[item.file].push(item);
+				if (!adj[from] || !adj[to]) return;
+
+				adj[from].push(to);
+				adj[to].push(from);
+
+				if (edge.kind === "invoke") runs[from] = true;
+			});
+
+			nodes.forEach(function (item) {
+				var id = String(item.job || item.label || "");
+
+				if (item.kind !== "job" || !runs[item.id] || id.indexOf(":") !== -1) return;
+
+				owner[item.id] = item.id;
+				queue.push(item.id);
+				order.push(item.id);
+			});
+
+			for (var at = 0; at < queue.length; at++) {
+				adj[queue[at]].forEach(function (next) {
+					if (owner[next]) return;
+
+					owner[next] = owner[queue[at]];
+					queue.push(next);
+				});
+			}
+
+			var out = {};
+
+			order.forEach(function (key) { out[key] = []; });
+
+			nodes.forEach(function (item) {
+				if (item.kind === "job" && owner[item.id]) out[owner[item.id]].push(item);
 			});
 
 			return order.map(function (key) { return out[key]; });
