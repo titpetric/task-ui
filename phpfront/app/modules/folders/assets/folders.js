@@ -76,6 +76,7 @@
 		var id = "dag" + (++seq);
 		var arrow = id + "-arrow";
 		var arrowOk = id + "-arrow-ok";
+		var arrowDim = id + "-arrow-dim";
 		var defs = svg.append("defs");
 
 		function marker(name, color) {
@@ -86,6 +87,7 @@
 
 		marker(arrow, "var(--signal)");
 		marker(arrowOk, "var(--ok)");
+		marker(arrowDim, "var(--line-2)");
 
 		var layer = svg.append("g").attr("class", "dag-canvas");
 		var linkLayer = layer.append("g").attr("class", "dag-links");
@@ -262,6 +264,18 @@
 			svg.attr("viewBox", [0, 0, width, height].join(" ")).attr("width", "100%").attr("height", height);
 		}
 
+		// tone marks an edge at an opened job, and dims the others while a card is open.
+		function tone(edge) {
+			var open = Object.keys(opened).some(function (key) { return opened[key]; });
+
+			if (!open) return "";
+
+			var from = typeof edge.source === "object" ? edge.source.id : edge.source;
+			var to = typeof edge.target === "object" ? edge.target.id : edge.target;
+
+			return opened[from] || opened[to] ? " focused" : " unfocused";
+		}
+
 		function buildCards() {
 			var packed = pack();
 			cards = packed.cards;
@@ -339,9 +353,16 @@
 
 			cardLinkLayer.selectAll("path")
 				.data(cards).join("path")
-				.attr("class", "dag-link exec")
+				.attr("class", "dag-link exec focused")
 				.attr("d", function (item) { return cardCurve(item.job, item); })
 				.attr("marker-end", "url(#" + arrowOk + ")");
+
+			link.attr("class", function (edge) { return "dag-link " + edge.kind + tone(edge); })
+				.attr("marker-end", function (edge) {
+					if (edge.kind !== "invoke") return null;
+
+					return tone(edge) === " unfocused" ? "url(#" + arrowDim + ")" : "url(#" + arrow + ")";
+				});
 		}
 
 		function tick() {
@@ -361,6 +382,21 @@
 
 		var link, node;
 
+		// linked reports the jobs an opened card's edges reach.
+		function linked() {
+			var out = {};
+
+			edges.forEach(function (edge) {
+				var from = typeof edge.source === "object" ? edge.source.id : edge.source;
+				var to = typeof edge.target === "object" ? edge.target.id : edge.target;
+
+				if (opened[from]) out[to] = true;
+				if (opened[to]) out[from] = true;
+			});
+
+			return out;
+		}
+
 		function render() {
 			if (simulation) {
 				nodes.forEach(function (item) { placed[item.id] = { x: item.x, y: item.y }; });
@@ -379,6 +415,7 @@
 			nodes.forEach(function (item) { byID[item.id] = item; });
 
 			var externals = nodes.filter(function (item) { return item.kind === "external"; });
+			var near = linked();
 
 			externals.forEach(function (item, index) {
 				item.spreadX = PAD + (width - PAD * 2) * (index + 1) / (externals.length + 1);
@@ -390,6 +427,7 @@
 				item.y = prior ? prior.y : item.kind === "external" ? base * 0.78 : base * 0.38;
 				item.maxLabel = item.maxLabel || Math.max(70, Math.min(180, width / 4));
 				item.r = item.kind === "external" ? 8 : JOB_R * (1 + 0.1 * (calls[item.id] || 0));
+				item.connected = !!near[item.id];
 			});
 
 			var simEdges = edges.map(function (edge) {
@@ -413,6 +451,7 @@
 
 			node.append("circle").attr("class", "dag-hit").attr("r", function (item) { return radius(item) + 10; });
 			node.append("circle").attr("r", radius);
+			node.filter(function (item) { return item.connected; }).append("circle").attr("class", "dag-dot").attr("r", 5);
 			node.append("text").attr("class", "dag-label").attr("dy", function (item) { return radius(item) + 14; })
 				.text(function (item) { return clip(item.label, item.maxLabel || 140); });
 			node.append("text").attr("class", "dag-sub").attr("dy", function (item) { return radius(item) + 25; })

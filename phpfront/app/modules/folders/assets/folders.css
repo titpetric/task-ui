@@ -94,6 +94,13 @@
   stroke-width: 2;
 }
 
+.dag-node circle.dag-dot,
+.dag-node.dag-open circle.dag-dot {
+  fill: var(--signal);
+  stroke: none;
+  pointer-events: none;
+}
+
 .dag-link {
   fill: none;
   stroke: var(--signal);
@@ -173,6 +180,16 @@
   stroke: var(--ok);
   stroke-dasharray: 5 4;
   opacity: 0.8;
+}
+
+.dag-link.focused {
+  stroke-width: 2.2;
+  opacity: 1;
+}
+
+.dag-link.unfocused {
+  stroke: var(--line-2);
+  opacity: 0.35;
 }
 
 /* The mobile view of a workflow: its default job and children as one button,
