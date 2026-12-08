@@ -115,9 +115,8 @@ class Sidebar {
 
 			$target = Route::unscoped($target);
 
-			// The index carries no workspace's own pages: Workflows, Threads,
-			// Artifacts and Scheduled list once a page names a workspace.
-			if ($path === "/" && in_array($target, self::SCOPED, true)) {
+			// A page in no workspace lists none of its pages; Ask is one too.
+			if ($this->workspace === "" && in_array($target, self::SCOPED, true)) {
 				continue;
 			}
 

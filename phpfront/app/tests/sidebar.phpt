@@ -162,15 +162,18 @@ echo count($observability->items($keeper, "/w/fx-sb-ws/workflows")), " ", count(
 
 // The index carries no workspace's own list, and a workspace page carries all
 // five: Workflows, Threads, Artifacts, Scheduled and Ask.
-$scoped = new Task\Sidebar(null, [
+$views = [
 	mod("taskui/workflows", "Workflows", "workflow", "/workflows", true, ""),
 	mod("taskui/threads", "Threads", "note", "/threads", true, ""),
 	mod("taskui/artifacts", "Artifacts", "box", "/artifacts", true, ""),
 	mod("taskui/schedules", "Scheduled", "clock", "/schedules", true, ""),
 	mod("taskui/ask", "Ask", "magnifier", "/ask", true, ""),
-], "", "fx-sb-ws");
+];
+$index = new Task\Sidebar(null, $views, "", "");
+$scoped = new Task\Sidebar(null, $views, "", "fx-sb-ws");
 
-echo count($scoped->items($keeper, "/")), " ", count($scoped->items($keeper, "/w/fx-sb-ws")), "\n";
+// A page in no workspace carries none of its pages, the index and a root link alike.
+echo count($index->items($keeper, "/")), " ", count($index->items($keeper, "/runs")), " ", count($scoped->items($keeper, "/w/fx-sb-ws")), "\n";
 
 // A workspace page links each of the four under its own prefix.
 Task\Route::workspace("fx-sb-ws");
@@ -202,5 +205,5 @@ module A module NULL
 /development/w/fx-sb-ws/settings
 /development/settings
 1 1
-0 5
+0 0 5
 /development/w/fx-sb-ws/workflows /development/w/fx-sb-ws/threads /development/w/fx-sb-ws/artifacts /development/w/fx-sb-ws/schedules /development/w/fx-sb-ws/ask
