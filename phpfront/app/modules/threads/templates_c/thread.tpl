@@ -118,7 +118,7 @@
 /runs/<?php echo htmlspecialchars($_v['data_message']['run'], ENT_QUOTES);?>
 " title="The run this message comes from">run <?php echo htmlspecialchars($_v['data_message']['short'], ENT_QUOTES);?>
 </a>
-<?php if($_v['data_message']['state'] === "failed"){ if($_v['data_message']['can_rerun']){?>
+<?php if($_v['data_message']['state'] === "failed"){ if($_v['data_message']['can_rerun'] && !$_v['data_message']['can_restart']){?>
 			<button class="btn btn-xs" type="button" data-rerun="<?php echo htmlspecialchars($_v['data_message']['run'], ENT_QUOTES);?>
 " title="Run this question again">Rerun</button>
 <?php }?><?php }else{ if(!$_v['data_message']['working'] && $_v['data_message']['can_rerun']){?>

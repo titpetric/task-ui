@@ -5,6 +5,16 @@ description: Task\Threads\Talk shows a spoken note as its transcript and links t
 
 require "ext/autoload.php";
 
+// render draws one message as the pane does.
+function render($message) {
+	$tpl = new MiniTPL\Template(["modules/threads/templates/", "theme/templates/"]);
+	$tpl->load("components/message.tpl");
+	$tpl->assign("base", "");
+	$tpl->assign("data_message", $message);
+
+	return $tpl->get();
+}
+
 // A note the orb left when no agent answered: the body holds the prompt's
 // words, the spoken column the transcript, and the audio path the clip.
 $db = Task\DB::writer();
@@ -164,6 +174,24 @@ $hidden = new Task\Seen($chrome);
 $cut = Task\Threads\Talk::messages($notes->get("fx-talk-9"), [$notes->get("fx-talk-10")], $chrome, $hidden);
 echo var_export($cut[0]["can_continue"], true), " ", var_export($cut[1]["can_restart"], true), " ", var_export($cut[1]["run"], true), " ", $cut[0]["continue_id"] === "fx-talk-10" ? "continue" : "-", "\n";
 
+// A note written before the user was renamed is still the reader's own.
+seed_note($db, [
+	"id" => "fx-talk-11",
+	"channel" => "notes",
+	"parent_id" => "fx-talk-4",
+	"user_id" => "fx-talk-u1",
+	"user_name" => "fx-talk-renamed",
+	"body" => "my own reply",
+	"created_at" => "2026-11-16 10:05:00.000 +0000 UTC",
+]);
+$renamed = Task\Threads\Talk::message($notes->get("fx-talk-11"), $chrome);
+echo $renamed["className"], " ", var_export($renamed["mine"], true), "\n";
+
+// A failed answer offers Resume alone: the rerun it replaces asks first.
+$shown = Task\Threads\Talk::messages($notes->get("fx-talk-9"), [$notes->get("fx-talk-10")], $chrome);
+$html = render($shown[1]);
+echo var_export(strpos($html, "Resume</button>") !== false, true), " ", var_export(strpos($html, ">Rerun</button>") === false, true), "\n";
+
 // A live text ending in an ask shows the line, not the form's source.
 $asked = Task\Threads\Talk::quote("Shall I?\n\n```ask\nfields:\n  - name: go\n```");
 echo var_export(strpos($asked, Task\Threads\Talk::ASK) !== false, true), " ", var_export(strpos($asked, "name: go") === false, true), "\n";
@@ -179,4 +207,6 @@ ship the release
 true false
 true true
 true true '' continue
+said mine true
+true true
 true true

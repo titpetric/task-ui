@@ -203,6 +203,17 @@ class Talk {
 		return $out;
 	}
 
+	/** authored reports whether the reader wrote the note, by ID where both name one. */
+	static function authored($note, $chrome) {
+		$id = $chrome->user === null ? "" : $chrome->user->getID();
+
+		if ($id !== "" && $note->getUserId() !== "") {
+			return $note->getUserId() === $id;
+		}
+
+		return $note->getUserName() === $chrome->name();
+	}
+
 	/** className is the class of a message: whose side it is on, and whether it is being written. */
 	static function className($mine, $agent, $working) {
 		$classes = ["said"];
@@ -226,7 +237,7 @@ class Talk {
 	static function message($note, $chrome, $seen = null) {
 		$author = $note->getUserName();
 		$run = $note->getRunId();
-		$mine = $author === $chrome->name();
+		$mine = self::authored($note, $chrome);
 		$agent = $note->getParentId() !== "" && $note->getAgent() !== "";
 		// A question carries the working state of the run it started; only the agent's answer is written by it.
 		$working = $agent && $note->getState() === \Task\Note::WORKING;
