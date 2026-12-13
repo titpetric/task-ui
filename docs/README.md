@@ -43,6 +43,7 @@ Every list marks a job, a workflow or a run with `#!`: faint until it has run, t
 | [Prompts](guide/prompts.md)            | A prompt file                           | AGENTS.md, context.md, TOOLS.md, the render order, the user's system prompt and git identity                                |
 | [Recents](guide/recents.md)            | Recents                                  | The latest runs, by anyone                                                                                                  |
 | [Settings](guide/settings.md)          | The user menu, Instance Settings         | The instance's steps, workspaces, users, secrets and env, SSH keys, integrations                                             |
+| [Harnesses](guide/harnesses.md)        | An agent user's profile                  | The harness, endpoint, key and system prompt an agent user runs with, and the default agent                                  |
 | [Dictation](guide/voice.md)            | The microphone in a prompt box           | Recording a prompt, the transcript, the kept clip and the reading of a reply                                                |
 | [Asks](guide/forms.md)                 | An ask block of a note's reply           | The yaml dialect: questions, sections, components, options, when, the sink and the artifacts it writes                      |
 | [MCP](guide/mcp.md)                    |                                          | Tokens, and the tools an agent runs jobs with                                                                               |

@@ -250,6 +250,7 @@ The services task-ui talks to, with their API keys and tokens, a card per integr
 
 - **Claude Code**: the token Claude Code signs in with, from `claude setup-token`, for the whole instance, and **Who**, the element [Who gets it](#who-gets-it) describes: a box for each role and each user, checked for those whose runs get it as `CLAUDE_CODE_OAUTH_TOKEN`, such as the admin role and the user `claude`. Check the agent's user too: the agent job of the [Notes](notes.md) board runs as that user. With no box checked, every run gets it. The token alone sets the integration up. With OpenRouter set up, its auth token stands in for this one.
 - **OpenRouter**: a key that sends Claude Code to OpenRouter's gateway; the key sets every variable, see [OpenRouter](#openrouter) below.
+- **Local model**: an OpenAI- or Anthropic-compatible endpoint on this machine or the LAN, its address, model and key; while set up, a run sends its requests there. See [Harnesses](harnesses.md).
 - **Forgejo**: the git host's URL and a token, for the sync that makes workspaces of its organisations and users and projects of their repositories, see [Forgejo](#forgejo) below.
 - **Beszel**: the hub's URL, as task-ui reaches it, and a token, for the [Inventory](inventory.md) page. task-ui reads the collections `systems`, `system_stats`, the latest minute of each host and its records of eight or two hours for the charts, `containers`, the containers each host runs, and `container_stats`, their records, the newest minute on a hub without `containers`. A read-only user reads them all.
 - **Speech to text**: the `whisper-cli` binary and the ggml model that the `setup` job of the `stt` folder builds, and how many threads one clip takes. With it the microphone's words come from this instance; without it the clip comes back empty and the prompt stays as it was. See [Dictation](voice.md).
@@ -375,6 +376,8 @@ The **edit page**, at `/users/<name>/edit`, from **Edit** on the profile or in a
   - **Role**: runner or viewer, what the user's permissions start from without the flag.
   - **MCP agent user**: the user's token reaches the MCP endpoint, and an agent learns of work from the notes that name the user. Off, it ends the user's MCP token.
   - **Run instance Claude when mentioned**: a note naming the user starts the Notes agent as them. It needs MCP agent user.
+  - **Default agent**: a prompt that names no agent starts as this user. One user holds it at a time; it needs MCP agent user and Run instance Claude.
+- **Agent**: the harness, endpoint, key and system prompt of an agent user, see [Harnesses](harnesses.md). A user who is not an agent reads the sentence that says which two switches make one.
 - **Folders**: which folders the user sees, **All folders**, or **Custom** and the folders checked.
 - **Permissions**: the user's own rules, on top of the role's (see [Permissions](#permissions)).
 - **Keys**: the SSH keys linked to the user, with **Generate key** (see [Keys](#keys)).
