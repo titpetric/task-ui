@@ -7,8 +7,7 @@ import (
 	"os"
 )
 
-// Note answers the board thread in TASK_UI_NOTE and writes the reply to the terminal and to TASK_UI_NOTE_REPLY, which the board posts.
-// It errors when the thread is empty, no token is set, or the reply file cannot be created.
+// Note answers the board thread in TASK_UI_NOTE and writes the reply to TASK_UI_NOTE_REPLY.
 func (a *Agent) Note(ctx context.Context) error {
 	thread := a.getenv("TASK_UI_NOTE")
 	if thread == "" {
@@ -32,7 +31,7 @@ func (a *Agent) Note(ctx context.Context) error {
 		defer reply.Close()
 		out = reply
 	}
-	return a.ask(ctx, a.getenv("TASK_UI_WORKSPACE_DIR"), prompt, a.context(), out)
+	return a.ask(ctx, a.getenv("TASK_UI_WORKSPACE_DIR"), prompt, system(a.context(), a.getenv("TASK_UI_AGENT_PROMPT")), out)
 }
 
 // notePrompt returns the prompt for note id: the author, the thread and the agent this run answers as.

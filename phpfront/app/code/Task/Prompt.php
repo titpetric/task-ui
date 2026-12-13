@@ -101,7 +101,7 @@ class Prompt {
 		]);
 	}
 
-	/** agents is the users a box offers to answer as, by name, the first the default. */
+	/** agents is the users a box offers to answer as, by name, the marked default first. */
 	static function agents($chrome) {
 		$names = [];
 		$users = new User($chrome->db);
@@ -110,7 +110,13 @@ class Prompt {
 			$names[] = $user->getName();
 		}
 
-		return ["names" => $names, "current" => count($names) === 0 ? "" : $names[0]];
+		$current = Agent::defaultName($chrome->db);
+
+		if ($current === "" || !in_array($current, $names, true)) {
+			$current = count($names) === 0 ? "" : $names[0];
+		}
+
+		return ["names" => $names, "current" => $current];
 	}
 
 	/** links is a place's threads as components/prompt.tpl reads them. */

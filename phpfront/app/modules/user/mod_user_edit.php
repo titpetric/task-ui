@@ -22,7 +22,7 @@ require "ext/autoload.php";
 // would refuse.
 class mod_user_edit implements Module {
 	/** LEAD is the sentence under the heading, which names the blocks. */
-	const LEAD = "The roles, folders, permissions, keys, MCP access and linked accounts of %s.";
+	const LEAD = "The roles, agent, folders, permissions, keys, MCP access and linked accounts of %s.";
 
 	/** NOBODY is what a name no row holds answers. */
 	const NOBODY = "No user by that name.";
@@ -40,7 +40,7 @@ class mod_user_edit implements Module {
 	}
 
 	function tables() {
-		return ["user", "permission_policy", "user_auth_token"];
+		return ["user", "agent_profile", "permission_policy", "user_auth_token"];
 	}
 
 	function serve() {
@@ -72,6 +72,7 @@ class mod_user_edit implements Module {
 			"api" => "/api/users/" . $user->getId(),
 			"view" => Task\Route::href("/users/" . $name),
 			"roles" => $this->roles($chrome, $user),
+			"agent" => $this->agent($chrome, $user),
 			"folders" => $this->folders($chrome, $user),
 			"permissions" => $this->permissions($chrome, $users, $user, $own),
 			"keys" => $this->keys($chrome, $name, $own),
@@ -121,6 +122,8 @@ class mod_user_edit implements Module {
 		$name = $user->getName();
 		$edits = Task\User::admin($chrome->user);
 		$next = "/users/" . $name . "/edit?notice=Roles+saved#roles";
+		$agents = new Task\User\Agents($chrome->db);
+		$profile = $agents->get($user->getId());
 
 		return [
 			"edits" => $edits,
@@ -130,6 +133,45 @@ class mod_user_edit implements Module {
 			"admin" => $user->getAdmin(),
 			"mcp" => $user->getMcp(),
 			"reply" => $user->getAgentReply(),
+			"default" => $profile !== null && $profile->getDefaultAgent(),
+		];
+	}
+
+	/**
+	 * agent is the Agent block: the harness and endpoint the user's threads
+	 * run with, the key the endpoint takes and the system prompt that says
+	 * what the user is for.
+	 *
+	 * Only an agent user has one; anybody else reads the sentence that says
+	 * which two switches in Roles make one.
+	 */
+	function agent($chrome, $user) {
+		$id = $user->getId();
+		$name = $user->getName();
+		$agents = new Task\User\Agents($chrome->db);
+		$profile = $agents->get($id);
+
+		return [
+			"edits" => $chrome->allowed("user/edit"),
+			"is_agent" => $user->getAgentReply() && $user->getMcp(),
+			"api" => "/api/users/" . $id . "/agent",
+			"next" => Task\Route::href("/users/" . $name . "/edit?notice=Agent+saved#agent"),
+			"harnesses" => self::options(Task\Agent::HARNESSES, $profile === null ? "claude" : $profile->getHarness()),
+			"harness" => $profile === null ? "claude" : $profile->getHarness(),
+			"providers" => self::options(Task\Agent::PROVIDERS, $profile === null ? "" : $profile->getProvider()),
+			"provider" => $profile === null ? "" : $profile->getProvider(),
+			"base_url" => $profile === null ? "" : $profile->getBaseUrl(),
+			"model" => $profile === null ? "" : $profile->getModel(),
+			"has_prompt" => $profile !== null && $profile->getSystemPrompt() !== "",
+			"markdown" => Task\Composer::field([
+				"name" => "system_prompt",
+				"value" => $profile === null ? "" : $profile->getSystemPrompt(),
+				"rows" => 8,
+				"label" => "System prompt",
+				"placeholder" => "You own the release pipeline. Read a request as an instruction to ...",
+				"mentions" => false,
+				"toolbar" => "full",
+			]),
 		];
 	}
 
@@ -246,6 +288,21 @@ class mod_user_edit implements Module {
 			"add" => Task\User\Connect::add(Task\Route::site()),
 			"settings" => Task\User\Connect::settings(Task\Route::site()),
 		];
+	}
+
+	/** options is a map of id to label as a select reads it, the chosen one marked. */
+	static function options($map, $chosen) {
+		$out = [];
+
+		foreach ($map as $value => $label) {
+			$out[] = [
+				"value" => $value,
+				"label" => $label,
+				"selected" => $value === $chosen,
+			];
+		}
+
+		return $out;
 	}
 
 	/** rows is one table row per token, each with the DELETE of its own. */

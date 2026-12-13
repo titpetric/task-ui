@@ -180,7 +180,7 @@ func (b *Board) dispatchPrompt(thread, question *model.Note, req runner.Request,
 	}()
 }
 
-// answerPlaceholder drops the empty reply a crash left and returns the one a run fills.
+// answerPlaceholder drops an empty reply a crash left and returns the reply a run fills.
 func (b *Board) answerPlaceholder(ctx context.Context, thread *model.Note) *model.Note {
 	name := b.AnswererOf(ctx, thread)
 	if name == "" {
@@ -214,7 +214,7 @@ func (b *Board) answerPlaceholder(ctx context.Context, thread *model.Note) *mode
 	return reply
 }
 
-// ended reports whether a run the store holds has ended.
+// ended reports a run the store holds that has ended.
 func (b *Board) ended(ctx context.Context, runID string) bool {
 	if b.Runs == nil {
 		return false
@@ -273,6 +273,7 @@ func (b *Board) promptEnv(thread, question *model.Note, req runner.Request, agai
 	}
 	if agent := b.AnswererOf(ctx, thread); agent != "" {
 		req.Env = append(req.Env, "TASK_UI_PROMPT_AGENT="+agent)
+		req.Env = append(req.Env, b.agentEnv(ctx, agent)...)
 	}
 	req.Env = append(req.Env, instructions(thread, said)...)
 	req.Env = append(req.Env, mcp...)
@@ -322,6 +323,13 @@ func (b *Board) resolveAgent(ctx context.Context, name string) (string, error) {
 			return "", fmt.Errorf("%w: no agent %q", ErrInvalid, name)
 		}
 		return user.Name, nil
+	}
+	if b.Agents != nil && b.Users != nil {
+		if profile, err := b.Agents.Default(ctx); err == nil {
+			if user, err := b.Users.Get(ctx, profile.UserID); err == nil && user.AgentReply && user.Mcp {
+				return user.Name, nil
+			}
+		}
 	}
 	if b.Users != nil {
 		if agents, err := b.Users.Agents(ctx); err == nil && len(agents) > 0 {
@@ -393,7 +401,7 @@ func (b *Board) promptRequest(ctx context.Context, user *model.User, dir string)
 	return req, nil
 }
 
-// sees reports whether a user sees the place dir names.
+// sees reports access to the place dir names for a user.
 func sees(user *model.User, f *folder.Folder, dir string) bool {
 	switch {
 	case f != nil:
@@ -404,7 +412,7 @@ func sees(user *model.User, f *folder.Folder, dir string) bool {
 	return user.CanSee(dir)
 }
 
-// isWorkspace reports whether a folder ID is a named workspace's.
+// isWorkspace reports a folder ID that names a workspace.
 func (b *Board) isWorkspace(ctx context.Context, id string) bool {
 	if b.Workspaces == nil {
 		return false

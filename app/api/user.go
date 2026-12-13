@@ -19,20 +19,21 @@ type UserRequest struct {
 	Password string   `json:"password,omitempty"`
 	Folders  []string `json:"folders"`
 	// Admin, Role, MCP and AgentReply change what the user is; absent
-	// keeps the value. Role is runner or viewer.
-	Admin      *bool  `json:"admin,omitempty"`
-	Role       string `json:"role,omitempty"`
-	MCP        *bool  `json:"mcp,omitempty"`
-	AgentReply *bool  `json:"agent_reply,omitempty"`
+	// keeps the value. Role is runner or viewer. DefaultAgent marks the
+	// agent a prompt starts as when it names none.
+	Admin        *bool  `json:"admin,omitempty"`
+	Role         string `json:"role,omitempty"`
+	MCP          *bool  `json:"mcp,omitempty"`
+	AgentReply   *bool  `json:"agent_reply,omitempty"`
+	DefaultAgent *bool  `json:"default_agent,omitempty"`
 }
 
 // flags reports whether the request changes what the user is.
 func (req *UserRequest) flags() bool {
-	return req.Admin != nil || req.Role != "" || req.MCP != nil || req.AgentReply != nil
+	return req.Admin != nil || req.Role != "" || req.MCP != nil || req.AgentReply != nil || req.DefaultAgent != nil
 }
 
-// managedElsewhere is the reply to making or removing users without a
-// password file to write.
+// managedElsewhere answers making or removing users when no password file is set.
 const managedElsewhere = "users are managed in the password file: task-ui passwd <user> adds or resets one, removing the line removes the user; an admin sets the roles on the user's profile or with task-ui user"
 
 // listUsers returns every user. Takes user/view.
@@ -178,6 +179,10 @@ func (h *Handlers) setFlags(w http.ResponseWriter, r *http.Request, user *model.
 	if !mcp && req.AgentReply == nil {
 		reply = false
 	}
+	if req.DefaultAgent != nil && *req.DefaultAgent && !(mcp && reply) {
+		fail(w, http.StatusBadRequest, "only an agent user is the default agent")
+		return
+	}
 	switch err := h.opts.Users.SetFlags(r.Context(), user, admin, role, mcp, reply, false); {
 	case errors.Is(err, storage.ErrLastAdmin):
 		fail(w, http.StatusConflict, "the last admin keeps the admin flag")
@@ -185,6 +190,15 @@ func (h *Handlers) setFlags(w http.ResponseWriter, r *http.Request, user *model.
 	case err != nil:
 		fail(w, http.StatusBadRequest, err.Error())
 		return
+	}
+	if h.opts.Agents != nil {
+		on := req.DefaultAgent != nil && *req.DefaultAgent
+		if req.DefaultAgent != nil || !(user.AgentReply && user.Mcp) {
+			if err := h.setAgentDefault(r.Context(), user.ID, on); err != nil {
+				failErr(w, err)
+				return
+			}
+		}
 	}
 	writeJSON(w, http.StatusOK, h.userView(r.Context(), user))
 }

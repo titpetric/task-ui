@@ -52,7 +52,11 @@ class Conversation {
 		$agent = $note->getAgent();
 
 		if ($agent === "" && $prompt) {
-			$agent = count($agentNames) > 0 ? $agentNames[0] : "claude";
+			$agent = \Task\Agent::defaultName($chrome->db);
+
+			if ($agent === "") {
+				$agent = count($agentNames) > 0 ? $agentNames[0] : "claude";
+			}
 		}
 
 		$menu = self::menu($note, $chrome);

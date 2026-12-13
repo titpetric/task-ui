@@ -22,6 +22,7 @@ import (
 //
 // A change to this list is therefore an edit of every name in it, which a review sees.
 var migrations = []string{
+	"agent_profile.up.sql",
 	"artifact.up.sql",
 	"artifact_commit.up.sql",
 	"artifact_user.up.sql",

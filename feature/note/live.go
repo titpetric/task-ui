@@ -256,6 +256,10 @@ func (l *LiveSessions) start(thread *model.Note, req runner.Request) (*liveProce
 		"TASK_UI_LIVE_THREAD="+thread.ID,
 	)
 	req.Env = append(req.Env, instructions(thread, thread.Body)...)
+	if agent := l.board.AnswererOf(ctx, thread); agent != "" {
+		req.Env = append(req.Env, "TASK_UI_PROMPT_AGENT="+agent)
+		req.Env = append(req.Env, l.board.agentEnv(ctx, agent)...)
+	}
 	req.Env = append(req.Env, l.board.hosts(ctx)...)
 	mcp, closeMCP := l.board.mcpEnv(req.User, thread.ID)
 	req.Env = append(req.Env, mcp...)

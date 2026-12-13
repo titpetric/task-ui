@@ -9,6 +9,7 @@ type AppStorage struct {
 	DB storage.DB
 
 	Users     *storage.UserStorage
+	Agents    *storage.AgentStorage
 	Emails    *storage.UserEmailStorage
 	Passwords *storage.UserAuthPasswordStorage
 	Sessions  *storage.UserSessionStorage
@@ -49,6 +50,7 @@ func NewAppStorage(db storage.DB) *AppStorage {
 		DB: db,
 
 		Users:     storage.NewUserStorage(db),
+		Agents:    storage.NewAgentStorage(db),
 		Emails:    storage.NewUserEmailStorage(db),
 		Passwords: storage.NewUserAuthPasswordStorage(db),
 		Sessions:  storage.NewUserSessionStorage(db),

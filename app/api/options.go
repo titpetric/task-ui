@@ -28,6 +28,9 @@ import (
 // Options are what the handlers work with.
 type Options struct {
 	Users    *storage.UserStorage
+	// Agents keep the harness, endpoint and system prompt of an agent user;
+	// nil answers their routes with 404.
+	Agents *storage.AgentStorage
 	Projects *storage.ProjectStorage
 	// Workspaces are the directories the projects may clone inside,
 	Workspaces *storage.WorkspaceStorage

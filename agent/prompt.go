@@ -8,8 +8,7 @@ import (
 	"strings"
 )
 
-// Prompt answers the thread in TASK_UI_PROMPT and writes the reply to the terminal and to TASK_UI_PROMPT_REPLY.
-// It errors when the thread is empty, no directory resolves, or no token is set. The package doc lists the variables it reads.
+// Prompt answers the thread in TASK_UI_PROMPT and writes the reply to TASK_UI_PROMPT_REPLY.
 func (a *Agent) Prompt(ctx context.Context) error {
 	thread := a.getenv("TASK_UI_PROMPT")
 	if thread == "" {
@@ -60,7 +59,7 @@ func (a *Agent) Prompt(ctx context.Context) error {
 		defer reply.Close()
 		out = reply
 	}
-	return a.ask(ctx, dir, prompt, system(a.getenv("TASK_UI_PROMPT_INSTRUCTIONS"), promptAgent(a), source, inventory(a.getenv("TASK_UI_HOSTS")), a.context()), out)
+	return a.ask(ctx, dir, prompt, system(a.getenv("TASK_UI_PROMPT_INSTRUCTIONS"), promptAgent(a), source, inventory(a.getenv("TASK_UI_HOSTS")), a.context(), a.getenv("TASK_UI_AGENT_PROMPT")), out)
 }
 
 // promptPage names the page a resumed prompt's answer is shown on.

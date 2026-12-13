@@ -21,6 +21,7 @@
 //   - TASK_UI_PROMPT_RUN, a file describing the run a thread is about
 //   - TASK_UI_PROMPT_WORKFLOW, the same for a workflow run's steps
 //   - TASK_UI_PROMPT_INSTRUCTIONS, prepended to the system prompt
+//   - TASK_UI_AGENT_PROMPT, the system prompt of the agent that answers
 //   - TASK_UI_PROMPT_SOURCE, the thread the final message answers, its
 //     place and its link
 //   - TASK_UI_HOSTS, the inventory Claude may inspect over ssh

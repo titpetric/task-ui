@@ -82,6 +82,7 @@ func (a *App) wire(version string) error {
 		ArtifactRoot:     cfg.ArtifactsDir(),
 		ArtifactStore:    svc.Artifacts,
 		Integrations:     svc.Integrations,
+		Agents:           store.Agents,
 		Grace:            cfg.Grace,
 		AgentMemoryLimit: cfg.AgentMemoryLimit,
 		KillTimeout:      cfg.Grace + 5*time.Second,
@@ -112,7 +113,7 @@ func (a *App) wire(version string) error {
 	a.Guard.Now = cfg.Clock()
 	a.Guard.RunTokens = access.NewRunTokens()
 	a.Board = &note.Board{
-		Notes: store.Notes, NoteEvents: store.NoteEvents, Chats: store.Chats, Users: store.Users, Runs: store.Runs, WorkflowRuns: store.WorkflowRuns, RunSummaries: store.RunSummaries, Catalogue: a.Catalogue, Runner: a.Runner,
+		Notes: store.Notes, NoteEvents: store.NoteEvents, Chats: store.Chats, Users: store.Users, Agents: store.Agents, Runs: store.Runs, WorkflowRuns: store.WorkflowRuns, RunSummaries: store.RunSummaries, Catalogue: a.Catalogue, Runner: a.Runner,
 		Recordings: svc.Recordings, Events: svc.Events, Root: cfg.Root, ClaudeDir: cfg.ClaudeDir(), Workspaces: store.Workspaces, Artifacts: svc.Artifacts,
 		Hosts: promptHosts(svc.Hosts, svc.SSH, store.Hosts.Names), BaseURL: cfg.URL,
 		RunTokens: a.Guard.RunTokens, MCPURL: func() string { return MCPURL(a.Addr()) },
@@ -211,7 +212,7 @@ func (a *App) wire(version string) error {
 	}
 	apiHandlers := api.New(api.Options{
 		STT:   svc.STT,
-		Users: store.Users, Projects: store.Projects, Workspaces: store.Workspaces, Runs: store.Runs, Artifacts: store.Artifacts, ArtifactStore: svc.Artifacts, Schedules: store.Schedules, Secrets: svc.Secrets, SecretReads: store.SecretReads,
+		Users: store.Users, Agents: store.Agents, Projects: store.Projects, Workspaces: store.Workspaces, Runs: store.Runs, Artifacts: store.Artifacts, ArtifactStore: svc.Artifacts, Schedules: store.Schedules, Secrets: svc.Secrets, SecretReads: store.SecretReads,
 		FolderRefs: store.FolderRefs,
 		Workflows:  store.Workflows, WorkflowRuns: store.WorkflowRuns, Flows: a.Workflows, Events: svc.Events,
 		Runner: a.Runner, Catalogue: a.Catalogue, Steps: a.Catalogue.Steps(), Git: svc.Git, Keys: svc.Keystore, Env: svc.Env, Recordings: svc.Recordings, Root: cfg.Root, Data: cfg.DataDir, Board: a.Board,

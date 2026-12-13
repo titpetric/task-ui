@@ -124,6 +124,101 @@ func (q *QueryConfig) Apply(opts ...QueryOption) *QueryConfig {
 	return &cfg
 }
 
+// AgentProfile generated for db table `agent_profile`.
+//
+// Agent Profile.
+type AgentProfile struct {
+	// User ID
+	UserID string `db:"user_id" json:"user_id"`
+
+	// Harness
+	Harness string `db:"harness" json:"harness"`
+
+	// Provider
+	Provider string `db:"provider" json:"provider"`
+
+	// Base URL
+	BaseURL string `db:"base_url" json:"base_url"`
+
+	// Model
+	Model string `db:"model" json:"model"`
+
+	// Default Agent
+	DefaultAgent bool `db:"default_agent" json:"default_agent"`
+
+	// System Prompt
+	SystemPrompt string `db:"system_prompt" json:"system_prompt"`
+
+	// Created At
+	CreatedAt *time.Time `db:"created_at" json:"created_at"`
+
+	// Updated At
+	UpdatedAt *time.Time `db:"updated_at" json:"updated_at"`
+}
+
+// GetUserID will return the value of UserID.
+func (a *AgentProfile) GetUserID() string { return a.UserID }
+
+// SetUserID sets UserID to the provided value.
+func (a *AgentProfile) SetUserID(val string) { a.UserID = val }
+
+// GetHarness will return the value of Harness.
+func (a *AgentProfile) GetHarness() string { return a.Harness }
+
+// SetHarness sets Harness to the provided value.
+func (a *AgentProfile) SetHarness(val string) { a.Harness = val }
+
+// GetProvider will return the value of Provider.
+func (a *AgentProfile) GetProvider() string { return a.Provider }
+
+// SetProvider sets Provider to the provided value.
+func (a *AgentProfile) SetProvider(val string) { a.Provider = val }
+
+// GetBaseURL will return the value of BaseURL.
+func (a *AgentProfile) GetBaseURL() string { return a.BaseURL }
+
+// SetBaseURL sets BaseURL to the provided value.
+func (a *AgentProfile) SetBaseURL(val string) { a.BaseURL = val }
+
+// GetModel will return the value of Model.
+func (a *AgentProfile) GetModel() string { return a.Model }
+
+// SetModel sets Model to the provided value.
+func (a *AgentProfile) SetModel(val string) { a.Model = val }
+
+// GetDefaultAgent will return the value of DefaultAgent.
+func (a *AgentProfile) GetDefaultAgent() bool { return a.DefaultAgent }
+
+// SetDefaultAgent sets DefaultAgent to the provided value.
+func (a *AgentProfile) SetDefaultAgent(val bool) { a.DefaultAgent = val }
+
+// GetSystemPrompt will return the value of SystemPrompt.
+func (a *AgentProfile) GetSystemPrompt() string { return a.SystemPrompt }
+
+// SetSystemPrompt sets SystemPrompt to the provided value.
+func (a *AgentProfile) SetSystemPrompt(val string) { a.SystemPrompt = val }
+
+// GetCreatedAt will return the value of CreatedAt.
+func (a *AgentProfile) GetCreatedAt() *time.Time { return a.CreatedAt }
+
+// SetCreatedAt sets CreatedAt to the provided value.
+func (a *AgentProfile) SetCreatedAt(stamp time.Time) { a.CreatedAt = &stamp }
+
+// GetUpdatedAt will return the value of UpdatedAt.
+func (a *AgentProfile) GetUpdatedAt() *time.Time { return a.UpdatedAt }
+
+// SetUpdatedAt sets UpdatedAt to the provided value.
+func (a *AgentProfile) SetUpdatedAt(stamp time.Time) { a.UpdatedAt = &stamp }
+
+// AgentProfileTable is the name of the table in the DB.
+const AgentProfileTable = "`agent_profile`"
+
+// AgentProfileFields is a list of all columns in the DB table.
+var AgentProfileFields = []string{"user_id", "harness", "provider", "base_url", "model", "default_agent", "system_prompt", "created_at", "updated_at"}
+
+// AgentProfilePrimaryFields are the primary key fields in the DB table.
+var AgentProfilePrimaryFields = []string{"user_id"}
+
 // Artifact generated for db table `artifact`.
 type Artifact struct {
 	// ID
@@ -4738,6 +4833,67 @@ var WorkspaceKeyGrantFields = []string{"id", "workspace_id", "key_name", "role",
 
 // WorkspaceKeyGrantPrimaryFields are the primary key fields in the DB table.
 var WorkspaceKeyGrantPrimaryFields = []string{"id"}
+
+// Insert starts building an INSERT INTO query.
+func (a *AgentProfile) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AgentProfileTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := AgentProfileFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (a *AgentProfile) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AgentProfileTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (a *AgentProfile) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AgentProfileTable}).Apply(opts...)
+	cols := AgentProfileFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (a *AgentProfile) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: AgentProfileTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
 
 // Insert starts building an INSERT INTO query.
 func (a *Artifact) Insert(opts ...QueryOption) string {

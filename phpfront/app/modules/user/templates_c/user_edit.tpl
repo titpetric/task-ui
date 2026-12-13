@@ -170,6 +170,12 @@
 			<small class="faint">A note naming <?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
  starts the Notes agent as them; needs MCP agent user.</small>
 		</div>
+		<div class="field">
+			<label class="check"><input type="checkbox" name="default_agent"<?php if($_v['data']['roles']['default']){?>
+ checked<?php }?>> Default agent</label>
+			<small class="faint">A prompt that names no agent starts as <?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
+.</small>
+		</div>
 		<div class="form-foot">
 			<a class="btn" href="<?php echo htmlspecialchars($_v['data']['view'], ENT_QUOTES);?>
 ">Cancel</a>
@@ -182,6 +188,83 @@ Administrative privileges (all). <?php }?>Role: <?php echo htmlspecialchars($_v[
 .<?php if($_v['data']['roles']['mcp']){?>
  MCP agent user.<?php }?><?php if($_v['data']['roles']['reply']){?>
  Runs instance Claude when mentioned.<?php }?></p>
+<?php }?></section>
+
+<section class="block" id="agent">
+	<h3>Agent <small>the harness and endpoint <?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
+ runs</small></h3>
+<?php if(!$_v['data']['agent']['is_agent']){?>
+	<p><?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
+ is not an agent user. Turn on MCP agent user and Run instance Claude in Roles to set its harness, endpoint and system prompt.</p>
+<?php }elseif($_v['data']['agent']['edits']){?>
+	<form class="form" data-api="<?php echo htmlspecialchars($_v['data']['agent']['api'], ENT_QUOTES);?>
+" data-method="PUT" data-next="<?php echo htmlspecialchars($_v['data']['agent']['next'], ENT_QUOTES);?>
+">
+		<div class="field">
+			<label for="a-harness">Harness</label>
+			<select id="a-harness" name="harness">
+<?php if(!empty($_v['data']['agent']['harnesses']))foreach($_v['data']['agent']['harnesses'] as $_v['option']){?>				<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
+"<?php if($_v['option']['selected']){?>
+ selected<?php }?>><?php echo htmlspecialchars($_v['option']['label'], ENT_QUOTES);?>
+</option>
+<?php }?>			</select>
+			<small class="faint">The agent CLI the user's threads run. This instance installs Claude Code; the Harnesses chapter covers the others.</small>
+		</div>
+		<div class="field">
+			<label for="a-provider">Endpoint</label>
+			<select id="a-provider" name="provider">
+<?php if(!empty($_v['data']['agent']['providers']))foreach($_v['data']['agent']['providers'] as $_v['option']){?>				<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
+"<?php if($_v['option']['selected']){?>
+ selected<?php }?>><?php echo htmlspecialchars($_v['option']['label'], ENT_QUOTES);?>
+</option>
+<?php }?>			</select>
+			<small class="faint">Instance default reads the Settings integrations. A provider here overrides them for this user's runs.</small>
+		</div>
+		<div class="field">
+			<label for="a-base">Base URL</label>
+			<input id="a-base" name="base_url" value="<?php echo htmlspecialchars($_v['data']['agent']['base_url'], ENT_QUOTES);?>
+" placeholder="https://openrouter.ai/api" autocomplete="off" spellcheck="false">
+			<small class="faint">Empty takes the provider's own address.</small>
+		</div>
+		<div class="field">
+			<label for="a-model">Model</label>
+			<input id="a-model" name="model" value="<?php echo htmlspecialchars($_v['data']['agent']['model'], ENT_QUOTES);?>
+" placeholder="deepseek/deepseek-v4.1-flash-1017" autocomplete="off" spellcheck="false">
+			<small class="faint">Empty takes the provider's default.</small>
+		</div>
+		<div class="field">
+			<label for="a-key">API key</label>
+			<input id="a-key" name="api_key" type="password" autocomplete="new-password" placeholder="Leave empty to keep the current key">
+			<small class="faint">Stored encrypted for this user and sent to the endpoint as its token.</small>
+		</div>
+		<div class="field">
+			<label class="check"><input type="checkbox" name="clear_key"> Remove the stored key</label>
+		</div>
+		<div class="field">
+			<label for="a-prompt">System prompt</label>
+			<small class="faint">The agent's area of responsibility, its purpose and how it reads a request.</small>
+			<?php $_v['data_markdown'] = $_v['data']['agent']['markdown'];?>
+<textarea name="<?php echo htmlspecialchars($_v['data_markdown']['name'], ENT_QUOTES);?>
+" rows="<?php echo htmlspecialchars($_v['data_markdown']['rows'], ENT_QUOTES);?>
+" spellcheck="false" data-markdown data-toolbar="<?php echo htmlspecialchars($_v['data_markdown']['toolbar'], ENT_QUOTES);?>
+"<?php if($_v['data_markdown']['mentions']){?>
+ data-mentions<?php }?><?php if($_v['data_markdown']['placeholder']){?>
+ placeholder="<?php echo htmlspecialchars($_v['data_markdown']['placeholder'], ENT_QUOTES);?>
+"<?php }?> aria-label="<?php echo htmlspecialchars($_v['data_markdown']['label'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['data_markdown']['value'], ENT_QUOTES);?>
+</textarea>
+		</div>
+		<div class="form-foot">
+			<a class="btn" href="<?php echo htmlspecialchars($_v['data']['view'], ENT_QUOTES);?>
+">Cancel</a>
+			<button class="btn btn-primary" type="submit">Save</button>
+		</div>
+	</form>
+<?php }else{?>
+	<p>Harness: <?php echo htmlspecialchars($_v['data']['agent']['harness'], ENT_QUOTES);?>
+. Endpoint: <?php echo htmlspecialchars($_v['data']['agent']['provider'], ENT_QUOTES);?>
+.<?php if($_v['data']['agent']['has_prompt']){?>
+ A system prompt is set.<?php }?></p>
 <?php }?></section>
 
 <section class="block" id="folders">

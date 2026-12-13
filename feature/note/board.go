@@ -63,6 +63,8 @@ type Board struct {
 	Notes *storage.NoteStorage
 	Chats *storage.ChatStorage
 	Users *storage.UserStorage
+	// Agents keep the agent users' profiles; nil leaves the first agent the default.
+	Agents *storage.AgentStorage
 	// Runs reads the run a prompt asks about; nil turns those off.
 	Runs *storage.RunStorage
 	// WorkflowRuns reads the workflow run whose prompt a thread asks;
@@ -267,6 +269,7 @@ func (b *Board) dispatch(note, again *model.Note, agent *model.User) {
 	}
 	mcp, closeMCP := b.mcpEnv(agent, "")
 	req.Env = append(req.Env, mcp...)
+	req.Env = append(req.Env, b.agentEnv(ctx, agent.Name)...)
 	go func() {
 		defer closeMCP()
 		b.runAs(context.Background(), &own, &own, req, answer, "The agent job", agent.Name, again)

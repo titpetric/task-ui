@@ -171,6 +171,8 @@ func (h *Handlers) Routes() http.Handler {
 	r.Post("/users", h.createUser)
 	r.Put("/users/{id}", h.updateUser)
 	r.Delete("/users/{id}", h.deleteUser)
+	r.Get("/users/{id}/agent", h.getAgent)
+	r.Put("/users/{id}/agent", h.putAgent)
 	r.Post("/users/{id}/mcp", h.issueMCP)
 	r.Delete("/users/{id}/mcp", h.disableMCP)
 	r.Delete("/users/{id}/mcp/{token}", h.deleteMCPToken)

@@ -21,6 +21,7 @@ type Kind struct {
 const (
 	Claude     = "claude"
 	OpenRouter = "openrouter"
+	Local      = "local"
 	Forgejo    = "forgejo"
 	Beszel     = "beszel"
 	STT        = "stt"
@@ -81,6 +82,24 @@ func Kinds() []Kind {
 				"The account needs credit, and the model must be one OpenRouter serves; the default is `deepseek/deepseek-v4.1-flash-1017`.",
 				"Paste the key as the API key here, leave the switches on and Save.",
 				"A Claude run then asks OpenRouter. Switch a variable off to leave it out of the runs; its value stays for the next switch on.",
+			},
+		},
+		{
+			ID:          Local,
+			Title:       "Local model",
+			Description: "An OpenAI- or Anthropic-compatible endpoint on this machine or the LAN; while set up, a run sends its requests there instead of OpenRouter or the Claude Code token.",
+			Fields: []Field{
+				{Name: "base_url", Label: "Base URL", Env: "ANTHROPIC_BASE_URL", Placeholder: "http://127.0.0.1:8080/v1", Help: "Where Claude Code sends its requests, with the path the server answers at."},
+				{Name: "token", Label: "API key", Secret: true, Optional: true, Env: "ANTHROPIC_AUTH_TOKEN", Default: "local", Help: "The endpoint's key; a server that takes none accepts any value."},
+				{Name: "api_key", Label: "ANTHROPIC_API_KEY", Optional: true, Env: "ANTHROPIC_API_KEY", Empty: true, Help: "Sent empty, so Claude Code signs in with the key alone."},
+				{Name: "model", Label: "Model", Optional: true, Env: "ANTHROPIC_MODEL", Help: "The model the endpoint serves, as the server lists it."},
+				{Name: "who", Label: "Who", Optional: true, Who: true, Help: "The roles and users whose runs get it; none checked is everyone."},
+			},
+			Steps: []string{
+				"Serve an OpenAI-compatible model on this machine or the LAN, such as llama.cpp's server or vLLM.",
+				"Enter the address its Anthropic-compatible API answers at, with the path, such as `http://127.0.0.1:8080/v1`.",
+				"Enter the model's name as the server lists it. A server that takes no key accepts the default one.",
+				"Save. A run then sends its requests there instead of OpenRouter or the Claude Code token.",
 			},
 		},
 		{
@@ -146,9 +165,7 @@ func KindOf(id string) *Kind {
 	return nil
 }
 
-// Credential names what the steps lead to, for their heading: the label
-// of the first secret the user brings, "token" or "OAuth token"; "" for a
-// kind without one.
+// Credential names the label of the first secret a user brings, "" for a kind without one.
 func (k *Kind) Credential() string {
 	for _, field := range k.Fields {
 		if !field.Secret || field.Generated {
@@ -173,8 +190,7 @@ func (k *Kind) Field(name string) *Field {
 	return nil
 }
 
-// ToggleField returns the setting a request's "<name>.enabled" names, a
-// setting with a switch; nil for any other name.
+// ToggleField returns the setting a request's "<name>.enabled" names, nil for any other name.
 func (k *Kind) ToggleField(name string) *Field {
 	base, ok := strings.CutSuffix(name, ".enabled")
 	if !ok {

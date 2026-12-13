@@ -26,6 +26,9 @@ type Options struct {
 	// Integrations add to a run what an integration has for its folder,
 	// such as the Claude Code token. Nil adds nothing.
 	Integrations Integrations
+	// Agents keep the agent users' profiles: a run that names one gets its
+	// endpoint and key. Nil adds nothing.
+	Agents *storage.AgentStorage
 	Git          *git.Git
 	// Keys are the key folder: a run gets the SSH keys linked to the
 	// role or the name of whoever started it, and its workspace's,

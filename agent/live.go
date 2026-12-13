@@ -12,7 +12,6 @@ import (
 )
 
 // Live keeps one Claude Code session open, one turn per stream-json line on stdin.
-// It writes each event to stdout as it comes and keeps the session for the next start.
 func (a *Agent) Live(ctx context.Context) error {
 	dir := a.getenv("TASK_UI_LIVE_DIR")
 	if dir == "" {
@@ -87,7 +86,7 @@ func (a *Agent) liveSystem() string {
 		line = "task-ui keeps this Claude Code session open for thread " + thread + ". Each message on stdin is a turn; your final message of the turn is the reply, in markdown. " +
 			"A file for this thread goes under $TASK_UI_ARTIFACTS/threads/" + thread + "/; a tool other threads reuse goes under $TASK_UI_ARTIFACTS/tools/."
 	}
-	return system(line, a.getenv("TASK_UI_PROMPT_INSTRUCTIONS"), a.context())
+	return system(line, a.getenv("TASK_UI_PROMPT_INSTRUCTIONS"), a.context(), a.getenv("TASK_UI_AGENT_PROMPT"))
 }
 
 // streamLiveTo relays each event to out and records it, until Claude closes the stream.

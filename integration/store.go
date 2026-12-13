@@ -19,7 +19,7 @@ import (
 	"github.com/titpetric/task-ui/feature/secret"
 )
 
-// ScopePrefix starts the scope of an integration's secrets.
+// ScopePrefix starts an integration's secret scope.
 const ScopePrefix = "integration:"
 
 // UserScopePrefix starts the scope of a user's own secrets, user:<name>,
@@ -27,6 +27,17 @@ const ScopePrefix = "integration:"
 // integration's: encrypted with the instance key, listed on no Secrets
 // page and read by no run.
 const UserScopePrefix = "user:"
+
+// AgentScopePrefix starts the scope holding an agent user's endpoint key, agent:<user id>.
+const AgentScopePrefix = "agent:"
+
+// AgentKeyName is the secret name of an agent user's endpoint key in its scope.
+const AgentKeyName = "api_key"
+
+// AgentScope returns the secret scope holding an agent user's endpoint key.
+func AgentScope(userID string) string {
+	return AgentScopePrefix + userID
+}
 
 // ErrUnknown reports an integration or a setting task-ui does not know.
 var ErrUnknown = errors.New("unknown integration")
@@ -52,10 +63,7 @@ func (s *Store) Values(ctx context.Context, id string) (map[string]string, error
 	return values, nil
 }
 
-// Save writes an integration's settings. An empty secret field keeps the
-// value it has, so a form never has to show one, or takes a generated
-// value the first time when the field says so; an empty field with
-// options takes the first; an empty plain field clears it.
+// Save writes an integration's settings; an empty secret keeps its value, and an empty plain field clears it.
 func (s *Store) Save(ctx context.Context, id string, values map[string]string) error {
 	kind := KindOf(id)
 	if kind == nil {
@@ -128,7 +136,7 @@ func (s *Store) Save(ctx context.Context, id string, values map[string]string) e
 	return nil
 }
 
-// Delete removes every setting of an integration.
+// Delete removes every setting an integration holds.
 func (s *Store) Delete(ctx context.Context, id string) error {
 	if KindOf(id) == nil {
 		return ErrUnknown
@@ -145,10 +153,7 @@ func (s *Store) Delete(ctx context.Context, id string) error {
 	return nil
 }
 
-// Env returns what the integrations add to a run by a user of a role: each
-// set up integration's variables, when its Who names the user or the role,
-// or names nobody. OpenRouter's auth token stands in for the Claude Code
-// token, so the two sign-ins never compete.
+// Env returns the variables the integrations add to a run by a user of a role.
 func (s *Store) Env(ctx context.Context, user, role string) (map[string]string, error) {
 	vars := map[string]string{}
 	for _, kind := range Kinds() {
@@ -182,13 +187,13 @@ func (s *Store) Env(ctx context.Context, user, role string) (map[string]string, 
 			vars[field.Env] = value
 		}
 	}
-	if vars["ANTHROPIC_AUTH_TOKEN"] != "" {
+	if _, ok := vars["ANTHROPIC_AUTH_TOKEN"]; ok {
 		delete(vars, "CLAUDE_CODE_OAUTH_TOKEN")
 	}
 	return vars, nil
 }
 
-// emitsEnv reports whether an integration sets any environment variable.
+// emitsEnv reports an integration that sets environment variables.
 func emitsEnv(kind Kind) bool {
 	for _, field := range kind.Fields {
 		if field.Env != "" {
@@ -198,8 +203,7 @@ func emitsEnv(kind Kind) bool {
 	return false
 }
 
-// Enabled reports whether a setting's switch is on: its companion row
-// says so, or its default without one.
+// Enabled reports a setting's switch: its companion row says so, or its default without one.
 func Enabled(field Field, values map[string]string) bool {
 	if !field.Toggle {
 		return true
@@ -220,7 +224,7 @@ func generated() string {
 	return hex.EncodeToString(raw[:])
 }
 
-// listed reports whether a comma separated list names the item, or is *.
+// listed reports a comma separated list naming the item, or *.
 func listed(list, item string) bool {
 	for _, name := range strings.Split(list, ",") {
 		name = strings.TrimSpace(name)
@@ -246,14 +250,12 @@ func (s *Store) rows(ctx context.Context, id string) (map[string]model.Secret, e
 	return rows, nil
 }
 
-// Internal reports whether a secret's scope belongs to an integration or
-// to a user, hidden from the secrets page.
+// Internal reports a secret's scope as an integration's or a user's, hidden from the secrets page.
 func Internal(scope string) bool {
-	return strings.HasPrefix(scope, ScopePrefix) || strings.HasPrefix(scope, UserScopePrefix)
+	return strings.HasPrefix(scope, ScopePrefix) || strings.HasPrefix(scope, UserScopePrefix) || strings.HasPrefix(scope, AgentScopePrefix)
 }
 
-// Configured reports whether every setting of an integration that is not
-// optional has a value.
+// Configured reports an integration whose required settings all have a value.
 func Configured(kind Kind, values map[string]string) bool {
 	for _, field := range kind.Fields {
 		if !field.Optional && values[field.Name] == "" {
