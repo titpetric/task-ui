@@ -27,10 +27,6 @@ class mod_runs implements Module {
 		return "list";
 	}
 
-	function tables() {
-		return ["run", "user", "workspace"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$chrome->heading("Runs", [["text" => "Runs", "href" => ""]]);

@@ -39,10 +39,6 @@ class mod_secret_reads implements Module {
 		return "settings";
 	}
 
-	function tables() {
-		return ["secret", "secret_read"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

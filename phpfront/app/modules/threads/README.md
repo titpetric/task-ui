@@ -2,8 +2,6 @@
 
 Generated from the module by `atkins docs`. DO NOT EDIT.
 
-![The tables this module reads](schema.svg)
-
 mod_threads is the messenger: every thread the reader may see down the left, newest first, and the selected conversation on the right.
 
 A thread is a note of the board, a prompt asked from a page, or a chat with another user: one table, one split. The selection is the `id` parameter, and a reader with none gets the box that starts a thread. The right pane is the same template the thread page draws, and the script swaps it through /threads/{id}?pane=1 without leaving the page.
@@ -18,185 +16,6 @@ The box is components/composer.tpl, which asks Claude or writes a note, and a ch
 | `GET`  | `/threads/{id}`               | [`mod_thread.php`](mod_thread.php)   |
 | `GET`  | `/w/{workspace}/threads`      | [`mod_threads.php`](mod_threads.php) |
 | `GET`  | `/threads`                    | [`mod_threads.php`](mod_threads.php) |
-
-## The data model
-
-### `comment`
-
-Comment
-
-| Column       | Type        | Key     |
-|--------------|-------------|---------|
-| `id`         | `text`      | primary |
-| `thread_id`  | `text`      | indexed |
-| `user_id`    | `text`      | indexed |
-| `user_name`  | `text`      |         |
-| `body`       | `text`      |         |
-| `mentions`   | `text`      |         |
-| `spoken`     | `text`      |         |
-| `audio_path` | `text`      | indexed |
-| `state`      | `TEXT`      |         |
-| `run_id`     | `text`      | indexed |
-| `agent`      | `text`      |         |
-| `edited_at`  | `timestamp` |         |
-| `created_at` | `timestamp` |         |
-
-### `comment_event`
-
-Comment Event
-
-| Column        | Type        | Key     |
-|---------------|-------------|---------|
-| `id`          | `text`      | primary |
-| `comment_id`  | `text`      | indexed |
-| `run_id`      | `text`      | indexed |
-| `question_id` | `text`      | indexed |
-| `seq`         | `integer`   | indexed |
-| `kind`        | `TEXT`      |         |
-| `tool_id`     | `text`      | indexed |
-| `body`        | `text`      |         |
-| `data`        | `text`      |         |
-| `created_at`  | `timestamp` |         |
-
-### `live_session`
-
-Live Session
-
-| Column           | Type        | Key     |
-|------------------|-------------|---------|
-| `thread_id`      | `text`      | primary |
-| `user_id`        | `text`      | indexed |
-| `user_name`      | `text`      |         |
-| `claude_session` | `text`      |         |
-| `dir`            | `text`      |         |
-| `workspace_id`   | `text`      | indexed |
-| `state`          | `TEXT`      | indexed |
-| `error`          | `text`      |         |
-| `started_at`     | `timestamp` |         |
-| `last_turn_at`   | `timestamp` |         |
-| `idle_at`        | `timestamp` | indexed |
-| `created_at`     | `timestamp` |         |
-| `updated_at`     | `timestamp` |         |
-
-### `live_turn`
-
-Live Turn
-
-| Column        | Type        | Key     |
-|---------------|-------------|---------|
-| `id`          | `text`      | primary |
-| `thread_id`   | `text`      | indexed |
-| `question_id` | `text`      | indexed |
-| `answer_id`   | `text`      | indexed |
-| `user_id`     | `text`      | indexed |
-| `user_name`   | `text`      |         |
-| `state`       | `TEXT`      | indexed |
-| `claude_uuid` | `text`      |         |
-| `error`       | `text`      |         |
-| `created_at`  | `timestamp` | indexed |
-| `sent_at`     | `timestamp` |         |
-| `answered_at` | `timestamp` |         |
-
-### `run`
-
-Run
-
-| Column           | Type        | Key     |
-|------------------|-------------|---------|
-| `id`             | `text`      | primary |
-| `folder`         | `text`      | indexed |
-| `job`            | `text`      | indexed |
-| `user_id`        | `text`      | indexed |
-| `user_name`      | `text`      |         |
-| `state`          | `TEXT`      | indexed |
-| `exit_code`      | `integer`   |         |
-| `forced`         | `integer`   |         |
-| `scheduled`      | `integer`   |         |
-| `term_cols`      | `integer`   |         |
-| `term_rows`      | `integer`   |         |
-| `cast_path`      | `text`      |         |
-| `reason`         | `text`      |         |
-| `started_at`     | `timestamp` | indexed |
-| `finished_at`    | `timestamp` |         |
-| `created_at`     | `timestamp` |         |
-| `updated_at`     | `timestamp` |         |
-| `dir`            | `text`      |         |
-| `args`           | `text`      |         |
-| `target`         | `text`      |         |
-| `batch_id`       | `text`      | indexed |
-| `message`        | `text`      |         |
-| `title`          | `text`      |         |
-| `parent_id`      | `text`      | indexed |
-| `parent_kind`    | `text`      |         |
-| `claude_session` | `text`      |         |
-| `workspace_id`   | `text`      | indexed |
-
-### `thread`
-
-Thread
-
-| Column                  | Type        | Key     |
-|-------------------------|-------------|---------|
-| `id`                    | `text`      | primary |
-| `workspace_id`          | `text`      | indexed |
-| `project_id`            | `text`      | indexed |
-| `folder`                | `text`      | indexed |
-| `kind`                  | `TEXT`      |         |
-| `title`                 | `text`      |         |
-| `user_id`               | `text`      | indexed |
-| `user_name`             | `text`      |         |
-| `agent`                 | `text`      |         |
-| `state`                 | `TEXT`      | indexed |
-| `run_id`                | `text`      | indexed |
-| `about_run_id`          | `text`      | indexed |
-| `about_workflow_run_id` | `text`      | indexed |
-| `origin`                | `text`      | indexed |
-| `area`                  | `text`      |         |
-| `fork_of`               | `text`      |         |
-| `report_markdown`       | `text`      |         |
-| `deleted_at`            | `timestamp` | indexed |
-| `created_at`            | `timestamp` |         |
-| `updated_at`            | `timestamp` |         |
-
-### `thread_artifact`
-
-Thread Artifact
-
-| Column       | Type        | Key     |
-|--------------|-------------|---------|
-| `thread_id`  | `text`      | primary |
-| `comment_id` | `text`      | indexed |
-| `path`       | `text`      | primary |
-| `kind`       | `text`      |         |
-| `created_at` | `timestamp` |         |
-
-### `thread_participant`
-
-Thread Participant
-
-| Column         | Type        | Key     |
-|----------------|-------------|---------|
-| `thread_id`    | `text`      | primary |
-| `user_id`      | `text`      | primary |
-| `user_name`    | `text`      |         |
-| `last_read_at` | `timestamp` |         |
-| `created_at`   | `timestamp` |         |
-
-### `user`
-
-User
-
-| Column        | Type        | Key     |
-|---------------|-------------|---------|
-| `id`          | `text`      | primary |
-| `name`        | `text`      | indexed |
-| `role`        | `TEXT`      |         |
-| `folders`     | `text`      |         |
-| `created_at`  | `timestamp` |         |
-| `updated_at`  | `timestamp` |         |
-| `admin`       | `boolean`   |         |
-| `mcp`         | `boolean`   |         |
-| `agent_reply` | `boolean`   |         |
 
 ## Operations
 
@@ -259,6 +78,7 @@ Talk is one thread as a conversation: the messages in the order they were said, 
 | Method                                                                                      | What it does                                                                                                                                                                                                                                                                                                                                                           |
 |---------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `messages($note, $replies, $chrome, $seen = null, $work = [], $answers = [], $status = [])` | messages is the thread and its replies, oldest first, as the template reads them. An answer the session read out is named by the recording the question was spoken into, `<clip>.<n>.reply.wav`, which is what the brief in docs/guide/voice.md tells the session to write. The row does not hold it, so the folder is listed once and the answers take what is there. |
+| `continues(&$out, $allowed)`                                                                | continues marks the reply an agent's failed answer followed, naming the answer a Continue restarts.                                                                                                                                                                                                                                                                    |
 | `hand(&$out, $answers)`                                                                     | hand hides a question's run once its answer carries it.                                                                                                                                                                                                                                                                                                                |
 | `attach(&$out, $work, $answers, $status = [])`                                              | attach puts each run's work under the answer it wrote, and a live run's state in its bubble.                                                                                                                                                                                                                                                                           |
 | `live($run, $status)`                                                                       | live is a working run as its answer draws it: state, latest text, tools and subagents.                                                                                                                                                                                                                                                                                 |
@@ -266,6 +86,7 @@ Talk is one thread as a conversation: the messages in the order they were said, 
 | `joins($note, $reply)`                                                                      | joins reports whether a note and the reply after it are one recording.                                                                                                                                                                                                                                                                                                 |
 | `opening($note, $replies)`                                                                  | opening is what a thread is read as: the transcript of its first message.                                                                                                                                                                                                                                                                                              |
 | `spokenFor($note, $replies)`                                                                | spokenFor is the answers of a voice thread that were read out, by their place in the thread: an empty list for a thread nobody spoke.                                                                                                                                                                                                                                  |
+| `authored($note, $chrome)`                                                                  | authored reports whether the reader wrote the note, by ID where both name one.                                                                                                                                                                                                                                                                                         |
 | `className($mine, $agent, $working)`                                                        | className is the class of a message: whose side it is on, and whether it is being written.                                                                                                                                                                                                                                                                             |
 | `message($note, $chrome, $seen = null)`                                                     | message is one thing somebody said, as the thread template reads it.                                                                                                                                                                                                                                                                                                   |
 | `said($note)`                                                                               | said is what a message shows: the transcription where one was spoken, and the body otherwise. A spoken message's body carries what the agent needs beside the words - where the clip is, and the brief the session opens on - and none of that was said by anyone.                                                                                                     |
@@ -279,6 +100,7 @@ Timeline is the list the Threads page draws: one row per thread, newest first, w
 | Method                                                                         | What it does                                                                            |
 |--------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
 | `row($note, $replies, $chrome, $seen = null, $selectedID = "", $usage = null)` | row is one thread as components/thread-row.tpl reads it.                                |
+| `awaiting($note, $replies)`                                                    | awaiting reports whether a failed-run triage waits for its starter's reply.             |
 | `visible($note, $chrome)`                                                      | visible reports whether the reader may read a root note of the feed.                    |
 | `chat($row, $chrome, $selectedID = "")`                                        | chat is one chat thread as components/thread-row.tpl reads it.                          |
 | `context($usage)`                                                              | context is the share of the context window a thread used, as a row scans it.            |
@@ -318,4 +140,4 @@ Work is what Claude did on one thread: each run's status, text, thinking, tool c
 
 ---
 
-The tables come from `tables()` on `mod_thread`, `mod_threads`. The operations are the classes of `storage/`, which hold every statement this module runs.
+The operations are the classes of `storage/` and `code/`, which hold every statement and every rule this module runs.

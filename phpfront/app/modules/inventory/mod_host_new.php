@@ -23,10 +23,6 @@ class mod_host_new implements Module {
 		return "server";
 	}
 
-	function tables() {
-		return ["host"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

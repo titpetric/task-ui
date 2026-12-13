@@ -29,10 +29,6 @@ class mod_permissions implements Module {
 		return "settings";
 	}
 
-	function tables() {
-		return ["user", "permission_policy"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

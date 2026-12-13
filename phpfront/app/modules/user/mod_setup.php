@@ -25,10 +25,6 @@ class mod_setup implements Module {
 		return "logout";
 	}
 
-	function tables() {
-		return ["user"];
-	}
-
 	/** error is the sentence the form comes back with, empty for none. */
 	function error($code) {
 		switch ($code) {

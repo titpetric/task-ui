@@ -2,8 +2,6 @@
 
 Generated from the module by `atkins docs`. DO NOT EDIT.
 
-![The tables this module reads](schema.svg)
-
 mod_schedules lists what runs on a cron expression, the jobs and the workflows; adding one and changing one are the add and edit pages.
 
 The page is read only. Every form on it calls /api/schedules from the browser, so the markup carries the data-* attributes task-ui.js drives and nothing here writes.
@@ -18,150 +16,6 @@ The page is read only. Every form on it calls /api/schedules from the browser, s
 | `GET`  | `/schedules/edit/{id}`               | [`mod_schedule_edit.php`](mod_schedule_edit.php) |
 | `GET`  | `/w/{workspace}/schedules`           | [`mod_schedules.php`](mod_schedules.php)         |
 | `GET`  | `/schedules`                         | [`mod_schedules.php`](mod_schedules.php)         |
-
-## The data model
-
-### `key_info`
-
-Key Info
-
-| Column               | Type        | Key     |
-|----------------------|-------------|---------|
-| `name`               | `text`      | primary |
-| `purpose`            | `TEXT`      | indexed |
-| `algo`               | `text`      |         |
-| `bits`               | `integer`   |         |
-| `fingerprint`        | `text`      | indexed |
-| `scope`              | `text`      | indexed |
-| `comment`            | `text`      |         |
-| `created_at`         | `timestamp` |         |
-| `updated_at`         | `timestamp` |         |
-| `backup`             | `text`      |         |
-| `backup_fingerprint` | `text`      |         |
-| `rotated_at`         | `timestamp` |         |
-
-### `key_role`
-
-Key Role
-
-| Column       | Type        | Key     |
-|--------------|-------------|---------|
-| `id`         | `text`      | primary |
-| `key_name`   | `text`      | indexed |
-| `role`       | `TEXT`      | indexed |
-| `created_at` | `timestamp` |         |
-
-### `key_user`
-
-Key User
-
-| Column       | Type        | Key     |
-|--------------|-------------|---------|
-| `id`         | `text`      | primary |
-| `key_name`   | `text`      | indexed |
-| `user_name`  | `text`      | indexed |
-| `created_at` | `timestamp` |         |
-
-### `schedule`
-
-Schedule
-
-| Column         | Type        | Key     |
-|----------------|-------------|---------|
-| `id`           | `text`      | primary |
-| `folder`       | `text`      | indexed |
-| `job`          | `text`      | indexed |
-| `user_id`      | `text`      | indexed |
-| `user_name`    | `text`      |         |
-| `expression`   | `text`      |         |
-| `enabled`      | `integer`   | indexed |
-| `last_run_at`  | `timestamp` |         |
-| `next_run_at`  | `timestamp` | indexed |
-| `created_at`   | `timestamp` |         |
-| `updated_at`   | `timestamp` |         |
-| `source`       | `text`      |         |
-| `target`       | `text`      |         |
-| `args`         | `text`      |         |
-| `triage`       | `integer`   |         |
-| `workflow_id`  | `text`      | indexed |
-| `workspace_id` | `text`      | indexed |
-
-### `user`
-
-User
-
-| Column        | Type        | Key     |
-|---------------|-------------|---------|
-| `id`          | `text`      | primary |
-| `name`        | `text`      | indexed |
-| `role`        | `TEXT`      |         |
-| `folders`     | `text`      |         |
-| `created_at`  | `timestamp` |         |
-| `updated_at`  | `timestamp` |         |
-| `admin`       | `boolean`   |         |
-| `mcp`         | `boolean`   |         |
-| `agent_reply` | `boolean`   |         |
-
-### `workflow`
-
-Workflow
-
-| Column           | Type        | Key     |
-|------------------|-------------|---------|
-| `id`             | `text`      | primary |
-| `name`           | `text`      | indexed |
-| `user_id`        | `text`      | indexed |
-| `user_name`      | `text`      |         |
-| `created_at`     | `timestamp` |         |
-| `updated_at`     | `timestamp` |         |
-| `description`    | `text`      |         |
-| `prompt`         | `text`      |         |
-| `prompt_folder`  | `text`      |         |
-| `run_as_user_id` | `text`      | indexed |
-| `runs_over`      | `text`      |         |
-| `sidebar_hidden` | `boolean`   |         |
-| `workspace_id`   | `text`      | indexed |
-
-### `workflow_step`
-
-Workflow Step
-
-| Column         | Type      | Key     |
-|----------------|-----------|---------|
-| `id`           | `text`    | primary |
-| `workflow_id`  | `text`    | indexed |
-| `position`     | `integer` | indexed |
-| `folder`       | `text`    |         |
-| `job`          | `text`    |         |
-| `disabled`     | `boolean` |         |
-| `prompt`       | `text`    |         |
-| `dir`          | `text`    |         |
-| `workflow_ref` | `text`    |         |
-| `target`       | `text`    |         |
-| `args`         | `text`    |         |
-| `kind`         | `TEXT`    |         |
-| `markers`      | `text`    |         |
-| `tries`        | `integer` |         |
-
-### `workspace`
-
-Workspace
-
-| Column            | Type        | Key     |
-|-------------------|-------------|---------|
-| `id`              | `text`      | primary |
-| `folder`          | `text`      | indexed |
-| `title`           | `text`      |         |
-| `description`     | `text`      |         |
-| `created_at`      | `timestamp` |         |
-| `updated_at`      | `timestamp` |         |
-| `home_project_id` | `text`      | indexed |
-| `home_url`        | `text`      |         |
-| `home_branch`     | `text`      |         |
-| `hours`           | `text`      |         |
-| `shallow`         | `boolean`   |         |
-| `sidebar_limit`   | `integer`   |         |
-| `sort`            | `integer`   |         |
 
 ## Operations
 
@@ -202,4 +56,4 @@ Schedules reads the schedule table: every schedule, the ones of a folder and the
 
 ---
 
-The tables come from `tables()` on `mod_schedule_add`, `mod_schedule_edit`, `mod_schedules`. The operations are the classes of `storage/`, which hold every statement this module runs.
+The operations are the classes of `storage/` and `code/`, which hold every statement and every rule this module runs.

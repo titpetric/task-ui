@@ -10,6 +10,5 @@ $module->setIcon("clock");
 $module->enableSideBar();
 $module->setSideBarHref("/schedules");
 $module->setSideBarRule("");
-$module->setTables(["schedule"]);
 
 return $module;

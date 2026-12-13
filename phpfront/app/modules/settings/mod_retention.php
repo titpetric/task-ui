@@ -52,10 +52,6 @@ class mod_retention implements Module {
 		return "settings";
 	}
 
-	function tables() {
-		return ["setting", "run"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

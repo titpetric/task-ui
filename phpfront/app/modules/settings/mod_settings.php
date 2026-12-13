@@ -30,10 +30,6 @@ class mod_settings implements Module {
 		return "settings";
 	}
 
-	function tables() {
-		return ["secret", "user", "workspace", "workflow", "workflow_step"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

@@ -10,6 +10,5 @@ $module->setIcon("grid");
 $module->enableSideBar();
 $module->setSideBarHref("/");
 $module->setSideBarRule("");
-$module->setTables([]);
 
 return $module;

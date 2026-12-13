@@ -32,10 +32,6 @@ class mod_users implements Module {
 		return "settings";
 	}
 
-	function tables() {
-		return ["user"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

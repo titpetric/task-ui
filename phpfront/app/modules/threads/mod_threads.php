@@ -43,23 +43,6 @@ class mod_threads implements Module {
 		return "note";
 	}
 
-	function tables() {
-		return [
-			"thread",
-			"comment",
-			"thread_participant",
-			"comment_event",
-			"thread_artifact",
-			"live_session",
-			"live_turn",
-			"note",
-			"note_event",
-			"note_participant",
-			"run",
-			"user",
-		];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

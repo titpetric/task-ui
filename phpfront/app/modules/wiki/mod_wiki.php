@@ -36,10 +36,6 @@ class mod_wiki implements Module {
 		return "note";
 	}
 
-	function tables() {
-		return [];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

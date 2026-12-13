@@ -14,7 +14,6 @@ class Module {
 	public $description = "";
 	public $icon = "";
 	public $version = "";
-	public $tables = [];
 	public $sidebar = false;
 	public $sidebarHref = "";
 	public $sidebarRule = "module";
@@ -40,10 +39,6 @@ class Module {
 
 	function setVersion($version) {
 		$this->version = trim($version);
-	}
-
-	function setTables($tables) {
-		$this->tables = $tables;
 	}
 
 	function enableSideBar() {

@@ -45,10 +45,6 @@ class mod_host implements Module {
 		return "server";
 	}
 
-	function tables() {
-		return [];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

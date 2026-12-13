@@ -1,20 +1,17 @@
 <?php
 
-// Writes each module's README.md and schema.puml, and renders the diagram.
+// Writes each module's README.md: its pages and its operations.
 //
 //   phpscript run tools/docs.php
 //
-// The pages come from the @route annotations, the data model from the tables
-// the module names and schema/schema.yml, and the operations from the classes
-// of storage/, read with token_get_all: `phpscript list` reports a class name
-// and no methods, so the API is re-found here. See docs/todo-correction.md.
+// The pages come from the @route annotations, and the operations from the
+// classes of storage/ and code/, read with token_get_all: `phpscript list`
+// reports a class name and no methods, so the API is re-found here. See
+// docs/todo-correction.md.
 //
 // A mod_ file is required for its class, which its SAPI guard makes safe.
 
 require "ext/autoload.php";
-
-/** SCHEMA is schema/schema.yml as tools/models.php copied it into the tree. */
-const SCHEMA = "tools/schema.json";
 
 /** docblock is the text of a /** *\/ comment, one line. */
 function docblock($text) {
@@ -224,77 +221,6 @@ function routes($dir) {
 	return $out;
 }
 
-/** schema is the tables of schema.yml a module names, in the file's order. */
-function schema($wanted) {
-	$file = json_decode(file_get_contents(SCHEMA), true);
-	$out = [];
-
-	if (!is_array($file)) {
-		return $out;
-	}
-
-	foreach ($file as $table) {
-		if (!in_array($table["name"], $wanted, true)) {
-			continue;
-		}
-
-		$columns = [];
-
-		foreach ($table["columns"] as $column) {
-			$key = isset($column["key"]) ? $column["key"] : "";
-			$columns[] = [
-				"name" => $column["name"],
-				"type" => $column["type"],
-				"key" => $key === "PRI" ? "primary" : ($key === "MUL" ? "indexed" : ""),
-				"mark" => $key === "PRI" ? "*" : "+",
-			];
-		}
-
-		$out[] = [
-			"name" => $table["name"],
-			"comment" => isset($table["comment"]) ? $table["comment"] : "",
-			"columns" => $columns,
-		];
-	}
-
-	return $out;
-}
-
-/**
- * links are the references between the tables shown, by the naming
- * convention: a column <table>_id points at <table>. The schema declares no
- * foreign key, so the name is what there is to read.
- */
-function links($tables) {
-	$names = [];
-
-	foreach ($tables as $table) {
-		$names[] = $table["name"];
-	}
-
-	$out = [];
-
-	foreach ($tables as $table) {
-		foreach ($table["columns"] as $column) {
-			if (substr($column["name"], -3) !== "_id") {
-				continue;
-			}
-
-			$target = substr($column["name"], 0, strlen($column["name"]) - 3);
-
-			if ($target !== $table["name"] && in_array($target, $names, true)) {
-				$out[] = [
-					"from" => $table["name"],
-					"to" => $target,
-					"column" => $column["name"],
-				];
-			}
-		}
-	}
-
-	return $out;
-}
-
 /** modules are the module directories, by name. */
 function modules() {
 	$out = [];
@@ -315,9 +241,8 @@ function modules() {
 /**
  * load requires a module's files and answers every Module they declared.
  *
- * All of them, because a module directory holds one class per page and each
- * names the tables its own page reads: the data model of the directory is what
- * they name together, and the first file glob happens to answer is not it.
+ * All of them, because a module directory holds one class per page and the
+ * README names them together.
  */
 function load($name) {
 	$found = glob("modules/" . $name . "/mod_*.php");
@@ -353,32 +278,6 @@ function own($modules, $name) {
 	}
 
 	return $modules[0];
-}
-
-/** prune drops the diagram a module used to have and no longer earns. */
-function prune($dir) {
-	$found = [$dir . "/schema.puml", $dir . "/schema.svg"];
-
-	foreach ($found as $file) {
-		if (file_exists($file)) {
-			unlink($file);
-		}
-	}
-}
-
-/** declares is the tables a directory's classes name, each one once. */
-function declares($modules) {
-	$out = [];
-
-	foreach ($modules as $module) {
-		foreach ($module->tables() as $table) {
-			if (!in_array($table, $out, true)) {
-				$out[] = $table;
-			}
-		}
-	}
-
-	return $out;
 }
 
 /** names is the classes of a directory, as the footer spells them. */
@@ -425,7 +324,6 @@ foreach (modules() as $name) {
 
 	$module = own($declared, $name);
 	$dir = "modules/" . $name;
-	$tables = schema(declares($declared));
 
 	// The operations are both of a module's own directories: storage/ runs the
 	// statements and code/ is the logic over the rows that is neither a
@@ -436,27 +334,15 @@ foreach (modules() as $name) {
 	$stored = api($dir . "/storage");
 	$logic = api($dir . "/code");
 	$classes = array_merge($stored, $logic);
-
-	// A module whose pages read no table of their own gets no diagram: an
-	// empty one renders to a blank SVG, which reads as a drawing that failed
-	// rather than as a module with nothing to draw. The README says so in
-	// words instead.
-	if (count($tables) === 0) {
-		prune($dir);
-	} else {
-		file_put_contents($dir . "/schema.puml", render($name, "schema.puml.tpl", ["tables" => $tables, "links" => links($tables)]));
-	}
-
 	file_put_contents($dir . "/README.md", render($name, "readme.md.tpl", [
 		"title" => $module->title(),
 		"module" => names($declared),
 		"description" => description($dir . "/mod_" . $name . ".php"),
 		"routes" => routes($dir),
-		"tables" => $tables,
 		"classes" => $classes,
 	]));
 
-	echo $name, ": ", count($tables), " tables, ", count(routes($dir)), " routes\n";
+	echo $name, ": ", count(routes($dir)), " routes\n";
 	$written++;
 }
 

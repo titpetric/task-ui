@@ -53,10 +53,6 @@ class mod_profile implements Module {
 		return "users";
 	}
 
-	function tables() {
-		return ["user", "run", "workflow_run", "workflow_run_step", "thread", "comment", "workspace"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

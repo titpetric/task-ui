@@ -44,22 +44,6 @@ class mod_folder implements Module {
 		return "folder";
 	}
 
-	function tables() {
-		return [
-			"workspace",
-			"schedule",
-			"run",
-			"run_summary",
-			"thread",
-			"comment",
-			"thread_artifact",
-			"user",
-			"key_info",
-			"key_role",
-			"key_user",
-		];
-	}
-
 	/**
 	 * serve resolves the path into one of the three pages, in the order
 	 * frontend/folder.go resolves it.

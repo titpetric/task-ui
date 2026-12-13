@@ -74,14 +74,6 @@ func TestModuleSidebar(t *testing.T) {
 	assert.Equal(t, phpfront.ModuleRule, fresh.GetSideBarRule(), "a module that set no rule takes the module rule")
 }
 
-func TestModule_SetTables(t *testing.T) {
-	t.Parallel()
-	m := &phpfront.Module{}
-	m.SetTables([]any{"run_summary", "run", " ", "run_queued"})
-	assert.Equal(t, []string{"run", "run_queued", "run_summary"}, m.Tables,
-		"the tables read in the order a schema is listed in")
-}
-
 func TestModuleLabel(t *testing.T) {
 	t.Parallel()
 	m := &phpfront.Module{Vendor: "titpetric", Plugin: "mysql"}

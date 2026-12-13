@@ -9,6 +9,5 @@ $module = new Task\Module;
 $module->setName("taskui/probe");
 $module->setTitle("The probe");
 $module->setIcon("list");
-$module->setTables(array());
 
 Task::register($module);

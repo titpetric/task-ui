@@ -52,11 +52,6 @@ class mod_telemetry implements Module {
 		return "settings";
 	}
 
-	/** The options are the tracer's own and are in no table of this database. */
-	function tables() {
-		return [];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

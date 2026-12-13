@@ -10,6 +10,5 @@ $module->setIcon("list");
 $module->enableSideBar();
 $module->setSideBarHref("/runs");
 $module->setSideBarRule("");
-$module->setTables(["run", "run_queued", "run_summary"]);
 
 return $module;

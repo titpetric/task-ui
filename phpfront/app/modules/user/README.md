@@ -2,8 +2,6 @@
 
 Generated from the module by `atkins docs`. DO NOT EDIT.
 
-![The tables this module reads](schema.svg)
-
 ## Pages
 
 | Method | Path                     | Answered by                                      |
@@ -14,222 +12,17 @@ Generated from the module by `atkins docs`. DO NOT EDIT.
 | `GET`  | `/users/{name}/edit`     | [`mod_user_edit.php`](mod_user_edit.php)         |
 | `GET`  | `/users/{name}/settings` | [`mod_user_settings.php`](mod_user_settings.php) |
 
-## The data model
-
-### `comment`
-
-Comment
-
-| Column       | Type        | Key     |
-|--------------|-------------|---------|
-| `id`         | `text`      | primary |
-| `thread_id`  | `text`      | indexed |
-| `user_id`    | `text`      | indexed |
-| `user_name`  | `text`      |         |
-| `body`       | `text`      |         |
-| `mentions`   | `text`      |         |
-| `spoken`     | `text`      |         |
-| `audio_path` | `text`      | indexed |
-| `state`      | `TEXT`      |         |
-| `run_id`     | `text`      | indexed |
-| `agent`      | `text`      |         |
-| `edited_at`  | `timestamp` |         |
-| `created_at` | `timestamp` |         |
-
-### `permission_policy`
-
-Permission Policy
-
-| Column         | Type        | Key     |
-|----------------|-------------|---------|
-| `id`           | `text`      | primary |
-| `subject_kind` | `TEXT`      | indexed |
-| `subject`      | `text`      | indexed |
-| `path`         | `text`      | indexed |
-| `effect`       | `TEXT`      |         |
-| `created_at`   | `timestamp` |         |
-
-### `run`
-
-Run
-
-| Column           | Type        | Key     |
-|------------------|-------------|---------|
-| `id`             | `text`      | primary |
-| `folder`         | `text`      | indexed |
-| `job`            | `text`      | indexed |
-| `user_id`        | `text`      | indexed |
-| `user_name`      | `text`      |         |
-| `state`          | `TEXT`      | indexed |
-| `exit_code`      | `integer`   |         |
-| `forced`         | `integer`   |         |
-| `scheduled`      | `integer`   |         |
-| `term_cols`      | `integer`   |         |
-| `term_rows`      | `integer`   |         |
-| `cast_path`      | `text`      |         |
-| `reason`         | `text`      |         |
-| `started_at`     | `timestamp` | indexed |
-| `finished_at`    | `timestamp` |         |
-| `created_at`     | `timestamp` |         |
-| `updated_at`     | `timestamp` |         |
-| `dir`            | `text`      |         |
-| `args`           | `text`      |         |
-| `target`         | `text`      |         |
-| `batch_id`       | `text`      | indexed |
-| `message`        | `text`      |         |
-| `title`          | `text`      |         |
-| `parent_id`      | `text`      | indexed |
-| `parent_kind`    | `text`      |         |
-| `claude_session` | `text`      |         |
-| `workspace_id`   | `text`      | indexed |
-
-### `thread`
-
-Thread
-
-| Column                  | Type        | Key     |
-|-------------------------|-------------|---------|
-| `id`                    | `text`      | primary |
-| `workspace_id`          | `text`      | indexed |
-| `project_id`            | `text`      | indexed |
-| `folder`                | `text`      | indexed |
-| `kind`                  | `TEXT`      |         |
-| `title`                 | `text`      |         |
-| `user_id`               | `text`      | indexed |
-| `user_name`             | `text`      |         |
-| `agent`                 | `text`      |         |
-| `state`                 | `TEXT`      | indexed |
-| `run_id`                | `text`      | indexed |
-| `about_run_id`          | `text`      | indexed |
-| `about_workflow_run_id` | `text`      | indexed |
-| `origin`                | `text`      | indexed |
-| `area`                  | `text`      |         |
-| `fork_of`               | `text`      |         |
-| `report_markdown`       | `text`      |         |
-| `deleted_at`            | `timestamp` | indexed |
-| `created_at`            | `timestamp` |         |
-| `updated_at`            | `timestamp` |         |
-
-### `user`
-
-User
-
-| Column        | Type        | Key     |
-|---------------|-------------|---------|
-| `id`          | `text`      | primary |
-| `name`        | `text`      | indexed |
-| `role`        | `TEXT`      |         |
-| `folders`     | `text`      |         |
-| `created_at`  | `timestamp` |         |
-| `updated_at`  | `timestamp` |         |
-| `admin`       | `boolean`   |         |
-| `mcp`         | `boolean`   |         |
-| `agent_reply` | `boolean`   |         |
-
-### `user_auth_token`
-
-User Auth Token
-
-| Column       | Type        | Key     |
-|--------------|-------------|---------|
-| `id`         | `text`      | primary |
-| `user_id`    | `text`      | indexed |
-| `name`       | `text`      | indexed |
-| `hash`       | `text`      | indexed |
-| `used_at`    | `timestamp` |         |
-| `created_at` | `timestamp` |         |
-| `updated_at` | `timestamp` |         |
-| `expires_at` | `timestamp` |         |
-| `kind`       | `text`      | indexed |
-
-### `user_setting`
-
-User Setting
-
-| Column       | Type        | Key     |
-|--------------|-------------|---------|
-| `user_id`    | `text`      | primary |
-| `name`       | `text`      | primary |
-| `value`      | `text`      |         |
-| `updated_at` | `timestamp` |         |
-
-### `user_sidebar`
-
-User Sidebar
-
-| Column       | Type        | Key     |
-|--------------|-------------|---------|
-| `user_id`    | `text`      | primary |
-| `href`       | `text`      | primary |
-| `position`   | `integer`   | indexed |
-| `hidden`     | `boolean`   |         |
-| `created_at` | `timestamp` |         |
-| `updated_at` | `timestamp` |         |
-
-### `workflow_run`
-
-Workflow Run
-
-| Column         | Type        | Key     |
-|----------------|-------------|---------|
-| `id`           | `text`      | primary |
-| `workflow_id`  | `text`      | indexed |
-| `name`         | `text`      |         |
-| `user_id`      | `text`      | indexed |
-| `user_name`    | `text`      |         |
-| `state`        | `TEXT`      | indexed |
-| `message`      | `text`      |         |
-| `started_at`   | `timestamp` | indexed |
-| `finished_at`  | `timestamp` |         |
-| `created_at`   | `timestamp` |         |
-| `updated_at`   | `timestamp` |         |
-| `input`        | `text`      |         |
-| `answer`       | `text`      |         |
-| `workspace_id` | `text`      | indexed |
-
-### `workflow_run_step`
-
-Workflow Run Step
-
-| Column             | Type        | Key     |
-|--------------------|-------------|---------|
-| `id`               | `text`      | primary |
-| `workflow_run_id`  | `text`      | indexed |
-| `position`         | `integer`   | indexed |
-| `folder`           | `text`      |         |
-| `job`              | `text`      |         |
-| `run_id`           | `text`      | indexed |
-| `state`            | `TEXT`      |         |
-| `created_at`       | `timestamp` |         |
-| `updated_at`       | `timestamp` |         |
-| `prompt`           | `text`      |         |
-| `answer`           | `text`      |         |
-| `workflow_ref`     | `text`      |         |
-| `workflow_run_ref` | `text`      |         |
-| `kind`             | `TEXT`      |         |
-| `markers`          | `text`      |         |
-
-### `workspace`
-
-Workspace
-
-| Column            | Type        | Key     |
-|-------------------|-------------|---------|
-| `id`              | `text`      | primary |
-| `folder`          | `text`      | indexed |
-| `title`           | `text`      |         |
-| `description`     | `text`      |         |
-| `created_at`      | `timestamp` |         |
-| `updated_at`      | `timestamp` |         |
-| `home_project_id` | `text`      | indexed |
-| `home_url`        | `text`      |         |
-| `home_branch`     | `text`      |         |
-| `hours`           | `text`      |         |
-| `shallow`         | `boolean`   |         |
-| `sidebar_limit`   | `integer`   |         |
-| `sort`            | `integer`   |         |
-
 ## Operations
+
+### `Agents`
+
+Agents reads the user_agent_profile table: one agent user's harness, endpoint and system prompt, and the user marked the default agent.
+
+| Method          | What it does                                                     |
+|-----------------|------------------------------------------------------------------|
+| `get($userID)`  | get is a user's profile, or null.                                |
+| `defaultUser()` | defaultUser is the user marked the default agent, or null.       |
+| `defaultName()` | defaultName is the default agent's name, "" when none is marked. |
 
 ### `Tokens`
 
@@ -265,4 +58,4 @@ Connect is how a client is told to connect with a token it has just been given: 
 
 ---
 
-The tables come from `tables()` on `mod_login`, `mod_profile`, `mod_setup`, `mod_user_edit`, `mod_user_settings`. The operations are the classes of `storage/`, which hold every statement this module runs.
+The operations are the classes of `storage/` and `code/`, which hold every statement and every rule this module runs.

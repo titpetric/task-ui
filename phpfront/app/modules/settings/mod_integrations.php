@@ -85,10 +85,6 @@ class mod_integrations implements Module {
 		return "settings";
 	}
 
-	function tables() {
-		return ["user", "run"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

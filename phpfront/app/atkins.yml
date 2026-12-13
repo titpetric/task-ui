@@ -64,10 +64,9 @@ jobs:
       - phpscript run tools/precompile.php
 
   docs:
-    desc: "Regenerate each module's README, schema diagram and data model"
+    desc: "Regenerate each module's README"
     steps:
       - phpscript run tools/docs.php
-      - plantuml -tsvg modules/*/schema.puml
       - splint fix --markdown -i modules ./...
 
   ruleslint:

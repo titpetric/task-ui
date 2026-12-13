@@ -10,6 +10,5 @@ $module->setIcon("magnifier");
 $module->enableSideBar();
 $module->setSideBarHref("/ask");
 $module->setSideBarRule("workspace/view");
-$module->setTables([]);
 
 return $module;

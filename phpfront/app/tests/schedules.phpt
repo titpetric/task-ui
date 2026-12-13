@@ -8,7 +8,6 @@ require "modules/schedules/mod_schedules.php";
 $mod = new mod_schedules;
 
 echo $mod->name(), " ", $mod->title(), " ", $mod->icon(), "\n";
-echo implode(",", $mod->tables()), "\n";
 echo var_export($mod instanceof Module, true), "\n";
 
 // A row says what it starts and whether it runs. The columns are integers on
@@ -286,7 +285,6 @@ echo implode(",", array_keys($mod->visible($his, $flows))), "\n";
 echo count($his->runAsUsers()), "\n";
 ---
 schedules Scheduled clock
-schedule,workflow,workflow_step,workspace,user,key_info,key_role,key_user
 true
 true false false false
 false true true false

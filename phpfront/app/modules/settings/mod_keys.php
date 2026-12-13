@@ -37,10 +37,6 @@ class mod_keys implements Module {
 		return "settings";
 	}
 
-	function tables() {
-		return ["user", "workspace", "secret"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

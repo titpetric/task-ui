@@ -24,10 +24,6 @@ class mod_login implements Module {
 		return "logout";
 	}
 
-	function tables() {
-		return ["user"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 

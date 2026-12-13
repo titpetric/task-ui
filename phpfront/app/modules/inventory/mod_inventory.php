@@ -46,10 +46,6 @@ class mod_inventory implements Module {
 		return "server";
 	}
 
-	function tables() {
-		return ["host", "run", "thread", "comment", "user", "workspace"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

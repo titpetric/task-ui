@@ -1,5 +1,5 @@
 name: threads
-description: The threads module names itself, its icon and the tables its docs read, and implements the whole Module contract.
+description: The threads module names itself and its icon, and implements the whole Module contract.
 ---
 <?php
 
@@ -9,7 +9,6 @@ require "modules/threads/storage/Notes.php";
 $mod = new mod_threads;
 
 echo $mod->name(), " ", $mod->title(), " ", $mod->icon(), "\n";
-echo implode(",", $mod->tables()), "\n";
 echo var_export($mod instanceof Module, true), "\n";
 
 // The sentence under the heading is HTML the module writes, because it names a
@@ -27,7 +26,6 @@ $store = new Task\Threads\Notes;
 echo $store->session("fx-th-live"), " [", $store->session("fx-th-none"), "] ", count($store->live(0)), "\n";
 ---
 threads Threads note
-thread,comment,thread_participant,comment_event,thread_artifact,live_session,live_turn,note,note_event,note_participant,run,user
 true
 true
  Name <span class="mention">@claude</span> to start the agent on a thread, and reply to follow up: a reply goes to it without naming it again.

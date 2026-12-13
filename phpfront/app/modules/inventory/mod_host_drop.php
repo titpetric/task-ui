@@ -26,10 +26,6 @@ class mod_host_drop implements Module {
 		return "server";
 	}
 
-	function tables() {
-		return ["host"];
-	}
-
 	function serve() {
 		$db = Task\DB::writer();
 		$chrome = new Task\Chrome($db);

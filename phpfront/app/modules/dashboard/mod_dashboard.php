@@ -47,10 +47,6 @@ class mod_dashboard implements Module {
 		return "grid";
 	}
 
-	function tables() {
-		return [];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$chrome->rail = true;

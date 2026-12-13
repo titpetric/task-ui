@@ -44,10 +44,6 @@ class mod_workspace_new implements Module {
 		return "settings";
 	}
 
-	function tables() {
-		return [];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

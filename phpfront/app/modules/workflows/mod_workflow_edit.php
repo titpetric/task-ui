@@ -63,20 +63,6 @@ class mod_workflow_edit implements Module {
 		return "workflow";
 	}
 
-	function tables() {
-		return [
-			"workflow",
-			"workflow_step",
-			"workflow_run",
-			"schedule",
-			"user",
-			"key_info",
-			"key_role",
-			"key_user",
-			"workspace",
-		];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

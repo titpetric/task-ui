@@ -27,10 +27,6 @@ class mod_notfound implements Module {
 		return "file";
 	}
 
-	function tables() {
-		return [];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

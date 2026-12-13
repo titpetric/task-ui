@@ -15,10 +15,6 @@ The instance page at / lists the workspaces and their latest work. A workspace p
 | `GET`  | `/w/{workspace}/dashboard`           | [`mod_dashboard.php`](mod_dashboard.php) |
 | `GET`  | `/w/{workspace}/dashboard/user/{id}` | [`mod_dashboard.php`](mod_dashboard.php) |
 
-## The data model
-
-No page of this module reads a table of its own. The chrome every page draws reads the instance's, which `docs/phpfront.md` lists once.
-
 ## Operations
 
 ### `Stats`
@@ -35,4 +31,4 @@ Stats sums the run table for the dashboard: one row per folder, job and user tha
 
 ---
 
-The tables come from `tables()` on `mod_dashboard`. The operations are the classes of `storage/`, which hold every statement this module runs.
+The operations are the classes of `storage/` and `code/`, which hold every statement and every rule this module runs.

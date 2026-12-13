@@ -64,17 +64,6 @@ The 69 templates are `html/template` and not MiniTPL, so they cannot move to `ap
 
 ## Tooling
 
-### plantuml writes the JVM version into every diagram
-
-Every `schema.svg` carries a footer naming the local Java build, so a JDK patch rewrites all 14 with no change to the diagram:
-
-```diff
--Java Version: 25.0.4.1+1-1-26.04.4-Ubuntu
-+Java Version: 25.0.5.0.3+1-1-26.04.1-Ubuntu
-```
-
-Add `-nometadata` to the plantuml step of `phpfront/app/atkins.yml`.
-
 ### mdox
 
 Every pipeline in the workspace is on `splint fix --markdown`; the shared `~/.atkins/skills/mdox.yml` installs splint and calls it. The `mdox` binary is still at `/usr/local/bin/mdox` and nothing reinstalls it. Delete it when convenient.

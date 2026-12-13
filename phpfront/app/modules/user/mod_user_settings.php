@@ -37,10 +37,6 @@ class mod_user_settings implements Module {
 		return "users";
 	}
 
-	function tables() {
-		return ["user", "user_setting", "user_sidebar"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

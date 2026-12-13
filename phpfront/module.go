@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"sort"
 	"strings"
 )
 
@@ -40,11 +39,6 @@ type Module struct {
 	// Version is whatever the module calls its own, for the module table.
 	Version string
 
-	// Tables are the tables the module bundles: the ones its own schema/
-	// creates, which nothing else may create. A table it reads and does not
-	// own is not one of these.
-	Tables []string
-
 	// Sidebar is whether the module's row belongs in the sidebar, and
 	// SidebarHref the link it opens. SidebarRule is the permission the row
 	// needs, and SidebarNeeds the configuration it waits for. A module that
@@ -55,8 +49,7 @@ type Module struct {
 	SidebarNeeds string
 }
 
-// NewModule returns the empty module `new Task\Module` builds, which names
-// itself through the setters. The context is the interpreter's.
+// NewModule returns the empty module `new Task\Module` builds, named through the setters.
 func NewModule(_ context.Context) (*Module, error) {
 	return &Module{SidebarRule: ModuleRule}, nil
 }
@@ -84,12 +77,6 @@ func (m *Module) SetIcon(icon string) { m.Icon = strings.TrimSpace(icon) }
 
 // SetVersion sets what the module calls its own version.
 func (m *Module) SetVersion(version string) { m.Version = strings.TrimSpace(version) }
-
-// SetTables names the tables the module bundles, the array PHP hands over.
-func (m *Module) SetTables(tables any) {
-	m.Tables = names(tables)
-	sort.Strings(m.Tables)
-}
 
 // EnableSideBar puts the module's row in the sidebar.
 func (m *Module) EnableSideBar() { m.Sidebar = true }
@@ -163,8 +150,7 @@ func (m *Module) Project() string {
 	return short + "_" + hex.EncodeToString(digest[:])[:ProjectLimit-len(short)-1]
 }
 
-// Label is the title, falling back to the plugin half of the name, so a module
-// that set none still reads as something in the sidebar.
+// Label returns the title, or the plugin half of the name for a module without one.
 func (m *Module) Label() string {
 	if m.Title != "" {
 		return m.Title
@@ -172,8 +158,7 @@ func (m *Module) Label() string {
 	return m.Plugin
 }
 
-// Validate reports what keeps a module out of the table: a name it never set,
-// and a root the Manager could not fill.
+// Validate reports a module without a name or a root directory.
 func (m *Module) Validate() error {
 	if m.Name() == "" {
 		return fmt.Errorf("%w: the module registered no name", ErrName)

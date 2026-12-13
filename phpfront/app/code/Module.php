@@ -12,9 +12,6 @@ interface Module {
 	/** icon names a symbol of the sprite, without the i- prefix. */
 	function icon();
 
-	/** tables are the tables this module reads, for the generated docs. */
-	function tables();
-
 	/** serve answers the matched request. */
 	function serve();
 }

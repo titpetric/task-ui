@@ -30,20 +30,6 @@ class mod_workflow_new implements Module {
 		return "workflow";
 	}
 
-	function tables() {
-		return [
-			"workflow",
-			"workflow_step",
-			"workflow_run",
-			"workflow_run_step",
-			"user",
-			"key_info",
-			"key_role",
-			"key_user",
-			"workspace",
-		];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

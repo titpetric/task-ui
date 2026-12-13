@@ -49,10 +49,6 @@ class mod_ask implements Module {
 		return "magnifier";
 	}
 
-	function tables() {
-		return [];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

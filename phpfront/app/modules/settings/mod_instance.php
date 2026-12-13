@@ -77,15 +77,6 @@ class mod_instance implements Module {
 		return "settings";
 	}
 
-	/**
-	 * The tool table is the only one the page reads of its own. What the
-	 * server runs with, the measure of the disk and the key folder are the
-	 * host's, and none of the three is a table of this database.
-	 */
-	function tables() {
-		return ["tool"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

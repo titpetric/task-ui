@@ -83,10 +83,6 @@ class mod_workspace_settings implements Module {
 		return "settings";
 	}
 
-	function tables() {
-		return ["workspace", "project", "secret"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

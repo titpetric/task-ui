@@ -39,10 +39,6 @@ class mod_user_edit implements Module {
 		return "users";
 	}
 
-	function tables() {
-		return ["user", "agent_profile", "permission_policy", "user_auth_token"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

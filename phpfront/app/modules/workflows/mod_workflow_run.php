@@ -35,19 +35,6 @@ class mod_workflow_run implements Module {
 		return "workflow";
 	}
 
-	function tables() {
-		return [
-			"workflow",
-			"workflow_step",
-			"workflow_run",
-			"workflow_run_step",
-			"run",
-			"note",
-			"user",
-			"workspace",
-		];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

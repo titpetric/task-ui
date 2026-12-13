@@ -36,19 +36,6 @@ class mod_run implements Module {
 		return "list";
 	}
 
-	function tables() {
-		return [
-			"run",
-			"artifact",
-			"thread",
-			"comment",
-			"thread_artifact",
-			"run_summary",
-			"user",
-			"workspace",
-		];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

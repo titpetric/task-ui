@@ -48,10 +48,6 @@ class mod_secret_edit implements Module {
 		return "settings";
 	}
 
-	function tables() {
-		return ["secret", "workspace"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

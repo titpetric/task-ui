@@ -43,10 +43,6 @@ class mod_secret_new implements Module {
 		return "settings";
 	}
 
-	function tables() {
-		return ["workspace"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

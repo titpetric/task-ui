@@ -49,10 +49,6 @@ class mod_artifacts implements Module {
 		return "box";
 	}
 
-	function tables() {
-		return ["artifact", "user"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

@@ -27,10 +27,6 @@ class mod_report implements Module {
 		return "list";
 	}
 
-	function tables() {
-		return ["run", "thread", "comment", "run_summary", "user", "workspace"];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);

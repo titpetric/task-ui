@@ -10,6 +10,5 @@ $module->setIcon("box");
 $module->enableSideBar();
 $module->setSideBarHref("/artifacts");
 $module->setSideBarRule("");
-$module->setTables(["artifact"]);
 
 return $module;

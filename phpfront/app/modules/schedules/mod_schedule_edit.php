@@ -41,19 +41,6 @@ class mod_schedule_edit implements Module {
 		return "clock";
 	}
 
-	function tables() {
-		return [
-			"schedule",
-			"workflow",
-			"workflow_step",
-			"workspace",
-			"user",
-			"key_info",
-			"key_role",
-			"key_user",
-		];
-	}
-
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);
