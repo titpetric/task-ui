@@ -1,6 +1,6 @@
-# Agent Profile
+# User Agent Profile
 
-Agent Profile.
+User Agent Profile.
 
 | Name          | Type     | Key | Comment       |
 |---------------|----------|-----|---------------|

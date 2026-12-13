@@ -31,24 +31,24 @@ var Providers = []string{"", "anthropic", "openrouter", "openai"}
 var ErrAgentProfile = errors.New("invalid agent profile")
 
 // Get returns a user's profile, ErrNotFound for a user without one.
-func (s *AgentStorage) Get(ctx context.Context, userID string) (*model.AgentProfile, error) {
-	profile, err := client(s.db).Get[model.AgentProfile](ctx, "SELECT * FROM agent_profile WHERE user_id = ?", userID)
+func (s *AgentStorage) Get(ctx context.Context, userID string) (*model.UserAgentProfile, error) {
+	profile, err := client(s.db).Get[model.UserAgentProfile](ctx, "SELECT * FROM user_agent_profile WHERE user_id = ?", userID)
 	return profile, notFound(err)
 }
 
 // List returns every profile, by user ID.
-func (s *AgentStorage) List(ctx context.Context) ([]model.AgentProfile, error) {
-	return client(s.db).Select[model.AgentProfile](ctx, "SELECT * FROM agent_profile ORDER BY user_id")
+func (s *AgentStorage) List(ctx context.Context) ([]model.UserAgentProfile, error) {
+	return client(s.db).Select[model.UserAgentProfile](ctx, "SELECT * FROM user_agent_profile ORDER BY user_id")
 }
 
 // Default returns the profile marked the default agent, ErrNotFound for no such row.
-func (s *AgentStorage) Default(ctx context.Context) (*model.AgentProfile, error) {
-	profile, err := client(s.db).Get[model.AgentProfile](ctx, "SELECT * FROM agent_profile WHERE default_agent = 1 LIMIT 1")
+func (s *AgentStorage) Default(ctx context.Context) (*model.UserAgentProfile, error) {
+	profile, err := client(s.db).Get[model.UserAgentProfile](ctx, "SELECT * FROM user_agent_profile WHERE default_agent = 1 LIMIT 1")
 	return profile, notFound(err)
 }
 
 // Set writes a profile; a default profile clears the flag on the other rows.
-func (s *AgentStorage) Set(ctx context.Context, profile *model.AgentProfile) error {
+func (s *AgentStorage) Set(ctx context.Context, profile *model.UserAgentProfile) error {
 	if profile.UserID == "" {
 		return fmt.Errorf("%w: a profile needs a user", ErrAgentProfile)
 	}
@@ -61,11 +61,11 @@ func (s *AgentStorage) Set(ctx context.Context, profile *model.AgentProfile) err
 	now := stamp()
 	return inTx(ctx, s.db, func(c conn) error {
 		if profile.DefaultAgent {
-			if err := c.Exec(ctx, "UPDATE agent_profile SET default_agent = 0, updated_at = ? WHERE user_id <> ? AND default_agent = 1", now, profile.UserID); err != nil {
+			if err := c.Exec(ctx, "UPDATE user_agent_profile SET default_agent = 0, updated_at = ? WHERE user_id <> ? AND default_agent = 1", now, profile.UserID); err != nil {
 				return err
 			}
 		}
-		return c.Exec(ctx, `INSERT INTO agent_profile (user_id, harness, provider, base_url, model, default_agent, system_prompt, created_at, updated_at)
+		return c.Exec(ctx, `INSERT INTO user_agent_profile (user_id, harness, provider, base_url, model, default_agent, system_prompt, created_at, updated_at)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 			ON CONFLICT(user_id) DO UPDATE SET harness = excluded.harness, provider = excluded.provider, base_url = excluded.base_url, model = excluded.model, default_agent = excluded.default_agent, system_prompt = excluded.system_prompt, updated_at = excluded.updated_at`,
 			profile.UserID, profile.Harness, profile.Provider, profile.BaseURL, profile.Model, profile.DefaultAgent, profile.SystemPrompt, now, now)
@@ -74,5 +74,5 @@ func (s *AgentStorage) Set(ctx context.Context, profile *model.AgentProfile) err
 
 // Delete removes a user's profile; a user without one keeps none.
 func (s *AgentStorage) Delete(ctx context.Context, userID string) error {
-	return client(s.db).Exec(ctx, "DELETE FROM agent_profile WHERE user_id = ?", userID)
+	return client(s.db).Exec(ctx, "DELETE FROM user_agent_profile WHERE user_id = ?", userID)
 }

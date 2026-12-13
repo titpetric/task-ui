@@ -1,63 +1,3 @@
-- name: agent_profile
-  comment: Agent Profile
-  columns:
-    - name: user_id
-      type: text
-      key: PRI
-      comment: User ID
-      datatype: char(26)
-    - name: harness
-      type: TEXT
-      comment: Harness
-      datatype: varchar
-      values:
-        - claude
-        - herdr
-        - opencode
-        - pi
-    - name: provider
-      type: TEXT
-      comment: Provider
-      datatype: varchar
-      values:
-        - ""
-        - anthropic
-        - openai
-        - openrouter
-    - name: base_url
-      type: text
-      comment: Base URL
-      datatype: varchar
-    - name: model
-      type: text
-      comment: Model
-      datatype: varchar
-    - name: default_agent
-      type: boolean
-      key: MUL
-      comment: Default Agent
-      datatype: boolean
-    - name: system_prompt
-      type: text
-      comment: System Prompt
-      datatype: varchar
-    - name: created_at
-      type: timestamp
-      comment: Created At
-      datatype: datetime
-    - name: updated_at
-      type: timestamp
-      comment: Updated At
-      datatype: datetime
-  indexes:
-    - name: sqlite_autoindex_agent_profile_1
-      columns:
-        - user_id
-      primary: true
-      unique: true
-    - name: idx_agent_profile_default
-      columns:
-        - default_agent
 - name: artifact
   comment: Artifact
   columns:
@@ -2193,6 +2133,66 @@
       columns:
         - name
       unique: true
+- name: user_agent_profile
+  comment: User Agent Profile
+  columns:
+    - name: user_id
+      type: text
+      key: PRI
+      comment: User ID
+      datatype: char(26)
+    - name: harness
+      type: TEXT
+      comment: Harness
+      datatype: varchar
+      values:
+        - claude
+        - herdr
+        - opencode
+        - pi
+    - name: provider
+      type: TEXT
+      comment: Provider
+      datatype: varchar
+      values:
+        - ""
+        - anthropic
+        - openai
+        - openrouter
+    - name: base_url
+      type: text
+      comment: Base URL
+      datatype: varchar
+    - name: model
+      type: text
+      comment: Model
+      datatype: varchar
+    - name: default_agent
+      type: boolean
+      key: MUL
+      comment: Default Agent
+      datatype: boolean
+    - name: system_prompt
+      type: text
+      comment: System Prompt
+      datatype: varchar
+    - name: created_at
+      type: timestamp
+      comment: Created At
+      datatype: datetime
+    - name: updated_at
+      type: timestamp
+      comment: Updated At
+      datatype: datetime
+  indexes:
+    - name: sqlite_autoindex_user_agent_profile_1
+      columns:
+        - user_id
+      primary: true
+      unique: true
+    - name: idx_user_agent_profile_default
+      columns:
+        - default_agent
 - name: user_auth_password
   comment: User Auth Password
   columns:

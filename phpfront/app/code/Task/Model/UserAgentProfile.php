@@ -4,10 +4,10 @@
 
 namespace Task\Model;
 
-// AgentProfile is a row of the agent_profile table.
-class AgentProfile {
+// UserAgentProfile is a row of the user_agent_profile table.
+class UserAgentProfile {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "agent_profile";
+	const TABLE = "user_agent_profile";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -171,7 +171,7 @@ class AgentProfile {
 		}
 
 		foreach ($found as $row) {
-			$out[] = new AgentProfile($row);
+			$out[] = new UserAgentProfile($row);
 		}
 
 		return $out;

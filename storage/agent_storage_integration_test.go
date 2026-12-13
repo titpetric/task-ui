@@ -22,7 +22,7 @@ func TestAgentStorage(t *testing.T) {
 	_, err = agents.Default(ctx)
 	assert.ErrorIs(t, err, storage.ErrNotFound)
 
-	first := &model.AgentProfile{UserID: "u1", Harness: "claude", Provider: "openrouter", BaseURL: "https://openrouter.ai/api", Model: "m", SystemPrompt: "You triage runs.", DefaultAgent: true}
+	first := &model.UserAgentProfile{UserID: "u1", Harness: "claude", Provider: "openrouter", BaseURL: "https://openrouter.ai/api", Model: "m", SystemPrompt: "You triage runs.", DefaultAgent: true}
 	assert.NoError(t, agents.Set(ctx, first))
 	got, err := agents.Get(ctx, "u1")
 	assert.NoError(t, err)
@@ -30,7 +30,7 @@ func TestAgentStorage(t *testing.T) {
 	assert.Equal(t, "You triage runs.", got.SystemPrompt)
 	assert.NotNil(t, got.CreatedAt)
 
-	second := &model.AgentProfile{UserID: "u2", Harness: "opencode", DefaultAgent: true}
+	second := &model.UserAgentProfile{UserID: "u2", Harness: "opencode", DefaultAgent: true}
 	assert.NoError(t, agents.Set(ctx, second))
 	got, err = agents.Get(ctx, "u1")
 	assert.NoError(t, err)
@@ -51,9 +51,9 @@ func TestAgentStorage(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Len(t, list, 2)
 
-	assert.ErrorIs(t, agents.Set(ctx, &model.AgentProfile{UserID: "u3", Harness: "nope"}), storage.ErrAgentProfile)
-	assert.ErrorIs(t, agents.Set(ctx, &model.AgentProfile{UserID: "u3", Harness: "claude", Provider: "nope"}), storage.ErrAgentProfile)
-	assert.ErrorIs(t, agents.Set(ctx, &model.AgentProfile{Harness: "claude"}), storage.ErrAgentProfile)
+	assert.ErrorIs(t, agents.Set(ctx, &model.UserAgentProfile{UserID: "u3", Harness: "nope"}), storage.ErrAgentProfile)
+	assert.ErrorIs(t, agents.Set(ctx, &model.UserAgentProfile{UserID: "u3", Harness: "claude", Provider: "nope"}), storage.ErrAgentProfile)
+	assert.ErrorIs(t, agents.Set(ctx, &model.UserAgentProfile{Harness: "claude"}), storage.ErrAgentProfile)
 
 	assert.NoError(t, agents.Delete(ctx, "u1"))
 	_, err = agents.Get(ctx, "u1")

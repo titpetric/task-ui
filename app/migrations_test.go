@@ -22,7 +22,6 @@ import (
 //
 // A change to this list is therefore an edit of every name in it, which a review sees.
 var migrations = []string{
-	"agent_profile.up.sql",
 	"artifact.up.sql",
 	"artifact_commit.up.sql",
 	"artifact_user.up.sql",
@@ -89,6 +88,7 @@ var migrations = []string{
 	"thread_participant.up.sql",
 	"tool.up.sql",
 	"user.up.sql",
+	"user_agent_profile.up.sql",
 	"user_auth_password.up.sql",
 	"user_auth_token.up.sql",
 	"user_auth_token_expiry.up.sql",
@@ -153,9 +153,8 @@ func TestMigrations(t *testing.T) {
 	assert.Equal(t, migrations, files)
 }
 
-// Nothing but migrations reaches the merged set: a module's schema/ holds the
-// generated schema.puml and schema.svg beside the SQL, and mig would try to
-// execute either of them.
+// Nothing but migrations reaches the merged set: a module's schema/ may hold
+// another file, and mig would try to execute it.
 func TestMigrationsCarryNothingElse(t *testing.T) {
 	t.Parallel()
 	entries, err := fs.ReadDir(app.Migrations(), ".")

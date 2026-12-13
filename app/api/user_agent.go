@@ -43,7 +43,7 @@ type agentView struct {
 }
 
 // apply writes the request onto a profile and refuses what a run cannot take.
-func (req *agentRequest) apply(profile *model.AgentProfile, user *model.User) error {
+func (req *agentRequest) apply(profile *model.UserAgentProfile, user *model.User) error {
 	profile.Harness = strings.TrimSpace(req.Harness)
 	if profile.Harness == "" {
 		profile.Harness = "claude"
@@ -152,10 +152,10 @@ func (h *Handlers) putAgent(w http.ResponseWriter, r *http.Request) {
 }
 
 // agentProfile returns a user's profile, a fresh one when they have none.
-func (h *Handlers) agentProfile(ctx context.Context, userID string) (*model.AgentProfile, error) {
+func (h *Handlers) agentProfile(ctx context.Context, userID string) (*model.UserAgentProfile, error) {
 	profile, err := h.opts.Agents.Get(ctx, userID)
 	if errors.Is(err, storage.ErrNotFound) {
-		return &model.AgentProfile{UserID: userID, Harness: "claude"}, nil
+		return &model.UserAgentProfile{UserID: userID, Harness: "claude"}, nil
 	}
 	return profile, err
 }
@@ -189,7 +189,7 @@ func (h *Handlers) setAgentDefault(ctx context.Context, userID string, on bool) 
 		if !on {
 			return nil
 		}
-		profile = &model.AgentProfile{UserID: userID, Harness: "claude"}
+		profile = &model.UserAgentProfile{UserID: userID, Harness: "claude"}
 	} else if err != nil {
 		return err
 	}

@@ -1,8 +1,8 @@
--- agent_profile: The harness, endpoint and system prompt an agent user runs
--- with. One row per user, written for the users whose notes start an agent;
--- the row's absence is the instance default, Claude Code with the instance's
--- integrations.
-CREATE TABLE IF NOT EXISTS agent_profile (
+-- user_agent_profile: The harness, endpoint and system prompt an agent user
+-- runs with. One row per user, written for the users whose notes start an
+-- agent; the row's absence is the instance default, Claude Code with the
+-- instance's integrations.
+CREATE TABLE IF NOT EXISTS user_agent_profile (
     -- user_id is the agent user the profile belongs to
     user_id CHAR(26) PRIMARY KEY NOT NULL,
     -- harness is the agent CLI the user's threads run: claude, pi, opencode or herdr
@@ -21,4 +21,4 @@ CREATE TABLE IF NOT EXISTS agent_profile (
     updated_at DATETIME
 );
 
-CREATE INDEX IF NOT EXISTS idx_agent_profile_default ON agent_profile(default_agent);
+CREATE INDEX IF NOT EXISTS idx_user_agent_profile_default ON user_agent_profile(default_agent);
