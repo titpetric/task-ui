@@ -173,6 +173,35 @@ func TestRunTwice(t *testing.T) {
 	}
 }
 
+// A directory under the root that holds a workspace is not a stray checkout.
+func TestRunKeepsAWorkspaceDirectory(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	db, err := storage.OpenAndMigrate(ctx, ":memory:", app.Migrations())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	data := t.TempDir()
+	root := filepath.Join(data, "workspaces")
+	write(t, filepath.Join(root, "def", "agent-data", "prompts", "context.md"), "mine\n")
+	write(t, filepath.Join(root, "checkout", ".git", "HEAD"), "ref: refs/heads/main\n")
+	ws := model.Workspace{ID: "1", Folder: model.Default, Title: model.Default}
+	err = migration.Run(ctx, migration.Options{
+		Root: root, Data: data, Workspaces: []model.Workspace{ws},
+		Projects: storage.NewProjectStorage(db), Log: quiet,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "def", "agent-data", "prompts", "context.md")); err != nil {
+		t.Fatalf("the workspace moved: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(data, "legacy-root", "checkout")); err != nil {
+		t.Fatalf("the stray checkout stayed: %v", err)
+	}
+}
+
 // A workspace with no directory gets its context and tree.
 func TestRunMissingWorkspace(t *testing.T) {
 	t.Parallel()

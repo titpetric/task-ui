@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"syscall"
 
 	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/internal/agentdata"
@@ -35,9 +36,7 @@ type Options struct {
 	Log *slog.Logger
 }
 
-// Run moves every workspace to <workspace>/agent-data and <workspace>/tree,
-// renders the context of the workspace and of each project, and pushes both to
-// their bare repositories. A workspace whose tree exists is already done.
+// Run moves every workspace to the tree and agent-data layout and seeds its context; an already moved workspace is left alone.
 func Run(ctx context.Context, opts Options) error {
 	if opts.Root == "" || opts.Data == "" {
 		return errors.New("the migration needs the workspaces root and the data directory")
@@ -102,7 +101,7 @@ func migrateWorkspace(ctx context.Context, opts Options, log *slog.Logger, works
 	if err := os.MkdirAll(treeDir, 0o755); err != nil {
 		return err
 	}
-	if err := moveStray(treeDir, log); err != nil {
+	if err := moveStray(treeDir, log, workspaceNames(opts)); err != nil {
 		return err
 	}
 	if err := treeProjects(ctx, opts, log, workspace, projects, treeDir); err != nil {
@@ -212,13 +211,11 @@ func moveLegacyRoot(log *slog.Logger, opts Options) error {
 	if err != nil {
 		return err
 	}
-	named := map[string]bool{}
-	for _, workspace := range opts.Workspaces {
-		named[workspace.Folder] = true
-	}
+	named := workspaceNames(opts)
 	for _, entry := range entries {
 		name := entry.Name()
-		if strings.HasPrefix(name, ".") || named[name] {
+		// home and src are the layouts the migration reads and writes; agent-data and tree are the names it moves them to.
+		if strings.HasPrefix(name, ".") || name == "home" || name == "src" || name == folder.Home || name == folder.Src || named[name] {
 			continue
 		}
 		to := filepath.Join(opts.Data, "legacy-root", name)
@@ -229,7 +226,13 @@ func moveLegacyRoot(log *slog.Logger, opts Options) error {
 		if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
 			return err
 		}
-		if err := os.Rename(filepath.Join(opts.Root, name), to); err != nil {
+		from := filepath.Join(opts.Root, name)
+		if err := os.Rename(from, to); err != nil {
+			// A root that is a mount point or holds one cannot be renamed across file systems; it is the layout already.
+			if errors.Is(err, syscall.EXDEV) || errors.Is(err, syscall.EBUSY) {
+				log.Warn("a legacy root entry stays on its file system", "name", name, "from", from, "to", to)
+				continue
+			}
 			return err
 		}
 		log.Info("legacy root entry moved", "name", name, "to", to)
@@ -237,8 +240,8 @@ func moveLegacyRoot(log *slog.Logger, opts Options) error {
 	return nil
 }
 
-// moveStray moves a checkout left directly under a workspace into its tree.
-func moveStray(treeDir string, log *slog.Logger) error {
+// moveStray moves a checkout left directly under a workspace into its tree; a directory that is a workspace is left.
+func moveStray(treeDir string, log *slog.Logger, named map[string]bool) error {
 	wsDir := filepath.Dir(treeDir)
 	entries, err := os.ReadDir(wsDir)
 	if err != nil {
@@ -246,7 +249,7 @@ func moveStray(treeDir string, log *slog.Logger) error {
 	}
 	for _, entry := range entries {
 		name := entry.Name()
-		if !entry.IsDir() || strings.HasPrefix(name, ".") || name == folder.Home || name == folder.Checkout {
+		if !entry.IsDir() || strings.HasPrefix(name, ".") || name == folder.Home || name == folder.Checkout || named[name] {
 			continue
 		}
 		from, to := filepath.Join(wsDir, name), filepath.Join(treeDir, name)
@@ -254,11 +257,28 @@ func moveStray(treeDir string, log *slog.Logger) error {
 			continue
 		}
 		if err := os.Rename(from, to); err != nil {
+			if errors.Is(err, syscall.EXDEV) || errors.Is(err, syscall.EBUSY) {
+				log.Warn("a stray checkout stays on its file system", "from", from, "to", to)
+				continue
+			}
 			return err
 		}
 		log.Info("stray checkout moved", "from", from, "to", to)
 	}
 	return nil
+}
+
+// workspaceNames returns the folders of the workspaces and the directories under the root that hold one.
+func workspaceNames(opts Options) map[string]bool {
+	var folders []string
+	for _, workspace := range opts.Workspaces {
+		folders = append(folders, workspace.Folder)
+	}
+	named := map[string]bool{}
+	for _, name := range folder.ScanWorkspaces(opts.Root, folders) {
+		named[name] = true
+	}
+	return named
 }
 
 // nest moves a checkout into a directory of its own, at <name>/tree.
