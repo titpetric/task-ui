@@ -13,37 +13,44 @@ import (
 
 	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/internal/claudesession"
+	"github.com/titpetric/task-ui/runner"
 )
 
-// liveProcess is one thread's Claude process and the turn it answers.
+// liveProcess is one thread's Claude process, or a harness turn worker, and the turn it answers.
 type liveProcess struct {
-	threadID  string
-	root      *model.Note
-	userID    string
-	userName  string
-	session   string
-	folder    string
-	dir       string
-	cmd       interface{ Wait() error }
-	stdin     io.WriteCloser
-	cleanup   func()
-	wake      chan struct{}
-	done      chan struct{}
-	stopOnce  sync.Once
-	watchOnce sync.Once
-	watch     func()
-	pgid      int
-	ownGroup  bool
-	grace     time.Duration
-	endReason string
-	mu        sync.Mutex
-	current   *model.LiveTurn
-	answer    *model.Note
-	runID     string
-	seq       int64
-	last      time.Time
-	resumed   bool
-	retried   bool
+	threadID    string
+	root        *model.Note
+	userID      string
+	userName    string
+	session     string
+	folder      string
+	dir         string
+	harness     bool
+	harnessName string
+	ctx         context.Context
+	request     runner.Request
+	stopCh      chan struct{}
+	cancel      context.CancelFunc
+	cmd         interface{ Wait() error }
+	stdin       io.WriteCloser
+	cleanup     func()
+	wake        chan struct{}
+	done        chan struct{}
+	stopOnce    sync.Once
+	watchOnce   sync.Once
+	watch       func()
+	pgid        int
+	ownGroup    bool
+	grace       time.Duration
+	endReason   string
+	mu          sync.Mutex
+	current     *model.LiveTurn
+	answer      *model.Note
+	runID       string
+	seq         int64
+	last        time.Time
+	resumed     bool
+	retried     bool
 }
 
 // send writes a queued turn to the process, one at a time.
@@ -372,6 +379,10 @@ func (p *liveProcess) stopWatch() {
 
 // stopGroup closes stdin and signals the group once, without waiting.
 func (p *liveProcess) stopGroup(reason string) {
+	if p.harness {
+		p.closeHarness()
+		return
+	}
 	p.stopOnce.Do(func() {
 		if reason != "" {
 			p.mu.Lock()
@@ -394,6 +405,14 @@ func (p *liveProcess) stopGroup(reason string) {
 
 // shutdown stops the process and waits for it within a bounded time.
 func (p *liveProcess) shutdown() {
+	if p.harness {
+		p.closeHarness()
+		select {
+		case <-p.done:
+		case <-time.After(p.grace):
+		}
+		return
+	}
 	p.stopGroup("")
 	select {
 	case <-p.done:

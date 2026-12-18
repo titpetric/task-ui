@@ -174,6 +174,24 @@
 </code>, the task goes to stdin.</small>
 	</div>
 	<div class="field">
+		<label for="h-start-args">Start session arguments <span class="faint">comma separated</span></label>
+		<input type="text" id="h-start-args" name="start_args" value="<?php echo htmlspecialchars($_v['data']['start_args'], ENT_QUOTES);?>
+" data-type="list" placeholder="--session-id, <?php echo htmlspecialchars($_v['session'], ENT_QUOTES);?>
+" spellcheck="false" autocomplete="off">
+		<small class="faint">Appended when a thread starts its named session. <code><?php echo htmlspecialchars($_v['session'], ENT_QUOTES);?>
+</code> is the session ID and <code><?php echo htmlspecialchars($_v['thread'], ENT_QUOTES);?>
+</code> the thread ID.</small>
+	</div>
+	<div class="field">
+		<label for="h-resume-args">Resume session arguments <span class="faint">comma separated</span></label>
+		<input type="text" id="h-resume-args" name="resume_args" value="<?php echo htmlspecialchars($_v['data']['resume_args'], ENT_QUOTES);?>
+" data-type="list" placeholder="--resume, <?php echo htmlspecialchars($_v['session'], ENT_QUOTES);?>
+" spellcheck="false" autocomplete="off">
+		<small class="faint">Appended when a thread continues its named session, with <code><?php echo htmlspecialchars($_v['session'], ENT_QUOTES);?>
+</code> and <code><?php echo htmlspecialchars($_v['thread'], ENT_QUOTES);?>
+</code>.</small>
+	</div>
+	<div class="field">
 		<label for="h-install">Install command <span class="faint">optional</span></label>
 		<input type="text" id="h-install" name="install" value="<?php echo htmlspecialchars($_v['data']['install'], ENT_QUOTES);?>
 " placeholder="npm install -g opencode-ai" spellcheck="false" autocomplete="off">

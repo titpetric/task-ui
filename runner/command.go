@@ -14,12 +14,12 @@ import (
 // claudeEnv returns the variables a prompt run's Claude Code reads for its session, none without one.
 func (m *Manager) claudeEnv(session *Session) []string {
 	run := session.Run
-	if run.ClaudeSession == "" || m.opts.ClaudeDir == "" {
+	if run.ClaudeSession == "" {
 		return nil
 	}
-	env := []string{
-		"TASK_UI_CLAUDE_SESSION=" + run.ClaudeSession,
-		"TASK_UI_CLAUDE_CONFIG=" + claudesession.Dir(m.opts.ClaudeDir, run.UserName, run.ClaudeSession),
+	env := []string{"TASK_UI_CLAUDE_SESSION=" + run.ClaudeSession}
+	if m.opts.ClaudeDir != "" {
+		env = append(env, "TASK_UI_CLAUDE_CONFIG="+claudesession.Dir(m.opts.ClaudeDir, run.UserName, run.ClaudeSession))
 	}
 	if session.resume {
 		env = append(env, "TASK_UI_CLAUDE_RESUME=1")

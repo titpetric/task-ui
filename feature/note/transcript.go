@@ -154,6 +154,9 @@ func (b *Board) watch(note, question *model.Note, req *runner.Request, again *mo
 	if b.NoteEvents == nil || b.Events == nil || req.Transcript != "" {
 		return nil, nil
 	}
+	if harness := localEnv(req.Env, "TASK_UI_AGENT_HARNESS"); harness != "" && harness != "claude" {
+		return nil, nil
+	}
 	file, err := os.CreateTemp("", "note-events-*.jsonl")
 	if err != nil {
 		slog.Warn("transcript file not made", "note", note.ID, "err", err)

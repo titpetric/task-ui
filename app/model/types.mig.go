@@ -961,6 +961,12 @@ type HarnessDef struct {
 
 	// Updated At
 	UpdatedAt *time.Time `db:"updated_at" json:"updated_at"`
+
+	// Start Args
+	StartArgs string `db:"start_args" json:"start_args"`
+
+	// Resume Args
+	ResumeArgs string `db:"resume_args" json:"resume_args"`
 }
 
 // GetID will return the value of ID.
@@ -1017,11 +1023,23 @@ func (h *HarnessDef) GetUpdatedAt() *time.Time { return h.UpdatedAt }
 // SetUpdatedAt sets UpdatedAt to the provided value.
 func (h *HarnessDef) SetUpdatedAt(stamp time.Time) { h.UpdatedAt = &stamp }
 
+// GetStartArgs will return the value of StartArgs.
+func (h *HarnessDef) GetStartArgs() string { return h.StartArgs }
+
+// SetStartArgs sets StartArgs to the provided value.
+func (h *HarnessDef) SetStartArgs(val string) { h.StartArgs = val }
+
+// GetResumeArgs will return the value of ResumeArgs.
+func (h *HarnessDef) GetResumeArgs() string { return h.ResumeArgs }
+
+// SetResumeArgs sets ResumeArgs to the provided value.
+func (h *HarnessDef) SetResumeArgs(val string) { h.ResumeArgs = val }
+
 // HarnessDefTable is the name of the table in the DB.
 const HarnessDefTable = "`harness_def`"
 
 // HarnessDefFields is a list of all columns in the DB table.
-var HarnessDefFields = []string{"id", "name", "command", "args", "install", "description", "sort", "created_at", "updated_at"}
+var HarnessDefFields = []string{"id", "name", "command", "args", "install", "description", "sort", "created_at", "updated_at", "start_args", "resume_args"}
 
 // HarnessDefPrimaryFields are the primary key fields in the DB table.
 var HarnessDefPrimaryFields = []string{"id"}

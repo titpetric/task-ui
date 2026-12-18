@@ -39,6 +39,35 @@ func liveBoard(t *testing.T) (*note.Board, *note.LiveSessions, *storage.LiveStor
 	return liveBoardWith(t, fakeLiveClaude(t))
 }
 
+// harnessLiveBoard is a board whose agent runs a shell harness script.
+func harnessLiveBoard(t *testing.T, script string) (*note.Board, *note.LiveSessions, *storage.LiveStorage, *model.User, *model.User) {
+	t.Helper()
+	ctx := context.Background()
+	db, err := storage.OpenAndMigrate(ctx, ":memory:", app.Migrations())
+	assert.NoError(t, err)
+	t.Cleanup(func() { db.Close() })
+	users, runs, liveStore, workspaces := storage.NewUserStorage(db), storage.NewRunStorage(db), storage.NewLiveStorage(db), storage.NewWorkspaceStorage(db)
+	agents := storage.NewAgentStorage(db)
+	ops := &model.User{Name: "ops", Role: model.RoleAdmin}
+	agent := &model.User{Name: "harness-agent", Role: model.RoleViewer, AgentReply: true, Mcp: true}
+	assert.NoError(t, users.Create(ctx, ops))
+	assert.NoError(t, users.Create(ctx, agent))
+	assert.NoError(t, agents.Set(ctx, &model.UserAgentProfile{UserID: agent.ID, Harness: "opencode"}))
+	assert.NoError(t, workspaces.Create(ctx, &model.Workspace{Folder: "infra", Title: "infra"}))
+	root := t.TempDir()
+	home := folder.HomeDir(root, "infra")
+	assert.NoError(t, os.MkdirAll(home, 0o755))
+	infra := &folder.Folder{ID: "infra", Title: "infra", Dir: home}
+	manager := runner.New(runner.Options{Runs: runs, Workspaces: workspaces, Recordings: &recording.Store{Root: t.TempDir()}, Integrations: liveIntegrations{}, ClaudeDir: t.TempDir(), Agents: agents})
+	board := &note.Board{
+		Notes: storage.NewNoteStorage(db), NoteEvents: storage.NewNoteEventStorage(db), Users: users, Agents: agents, Runs: runs, Workspaces: workspaces,
+		Catalogue: folders{infra}, Runner: manager, Events: event.NewBus(), Root: root, AgentCommand: []string{"sh", "-c", script},
+	}
+	live := note.NewLiveSessions(liveStore, board)
+	board.Live = live
+	return board, live, liveStore, ops, agent
+}
+
 // liveBoardWith is liveBoard with the fake claude a test names.
 func liveBoardWith(t *testing.T, claude string) (*note.Board, *note.LiveSessions, *storage.LiveStorage, *model.User) {
 	t.Helper()
@@ -305,6 +334,44 @@ func TestLiveSessions_StopKillsStubborn(t *testing.T) {
 		t.Fatal("Stop did not return")
 	}
 	waitExit(t, pid)
+}
+
+// A non-Claude harness runs a thread's messages one at a time and resumes its named session.
+func TestLiveSessions_HarnessQueue(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	logPath := filepath.Join(t.TempDir(), "turns.log")
+	script := `printf 'session=%s resume=%s harness=%s\n' "$TASK_UI_CLAUDE_SESSION" "$TASK_UI_CLAUDE_RESUME" "$TASK_UI_AGENT_HARNESS" >> "` + logPath + `"
+if [ -n "$TASK_UI_HARNESS_SESSION_FILE" ] && [ ! -s "$TASK_UI_HARNESS_SESSION_FILE" ]; then printf 'ses_captured' > "$TASK_UI_HARNESS_SESSION_FILE"; fi
+sleep 0.25
+printf 'answered\n' > "$TASK_UI_PROMPT_REPLY"`
+	board, live, liveStore, ops, agent := harnessLiveBoard(t, script)
+	events, cancel := board.Events.Subscribe(note.Topic)
+	defer cancel()
+
+	thread, err := board.AskAs(ctx, ops, "", "infra", "first", note.Spoken{}, agent.Name, "")
+	assert.NoError(t, err)
+	_, err = board.Ask(ctx, ops, thread.ID, "", "second", note.Spoken{})
+	assert.NoError(t, err)
+	settles(t, events, thread.ID)
+
+	replies, err := board.Notes.Replies(ctx, []string{thread.ID})
+	assert.NoError(t, err)
+	assert.Len(t, replies[thread.ID], 3, "both questions are answered in order")
+	assert.Equal(t, "answered", replies[thread.ID][0].Body)
+	assert.Equal(t, "answered", replies[thread.ID][2].Body)
+
+	data, err := os.ReadFile(logPath)
+	assert.NoError(t, err)
+	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
+	assert.Len(t, lines, 2, "one harness process ran each queued turn")
+	assert.Contains(t, lines[0], "resume= harness=opencode")
+	assert.Contains(t, lines[1], "session=ses_captured resume=1 harness=opencode")
+
+	session, err := liveStore.Session(ctx, thread.ID)
+	assert.NoError(t, err)
+	assert.Equal(t, "ses_captured", session.ClaudeSession)
+	live.Stop(thread.ID)
 }
 
 // slowLiveClaude writes a claude that answers each turn after a pause.

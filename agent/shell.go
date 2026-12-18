@@ -19,6 +19,9 @@ func (a *Agent) Shell(args []string) error {
 		return err
 	}
 	wd, _ := os.Getwd()
-	argv := append(append([]string{"claude", "--dangerously-skip-permissions", "--append-system-prompt", a.context()}, a.homeArgs(wd)...), args...)
+	argv := append([]string{"claude"}, a.claudeArgs()...)
+	argv = append(argv, "--append-system-prompt", a.context())
+	argv = append(argv, a.homeArgs(wd)...)
+	argv = append(argv, args...)
 	return syscall.Exec(path, argv, a.environ())
 }

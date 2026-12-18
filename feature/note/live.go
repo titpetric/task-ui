@@ -64,9 +64,6 @@ func (l *LiveSessions) Dispatch(thread, question *model.Note, req runner.Request
 	if l == nil || l.closing.Load() || l.store == nil || l.board == nil || thread == nil || again == nil || req.User == nil {
 		return false
 	}
-	if harness := localEnv(req.Env, "TASK_UI_AGENT_HARNESS"); harness != "" && harness != "claude" {
-		return false
-	}
 	proc := l.process(thread.ID)
 	if proc == nil {
 		var err error
@@ -249,9 +246,25 @@ func (l *LiveSessions) wake(proc *liveProcess) {
 	}
 }
 
-// start builds and starts a thread's Claude process with a session of its own.
+// harnessOf returns the harness a thread's session runs.
+func (l *LiveSessions) harnessOf(ctx context.Context, thread *model.Note, req runner.Request) string {
+	if harness := localEnv(req.Env, "TASK_UI_AGENT_HARNESS"); harness != "" {
+		return harness
+	}
+	if agent := l.board.AnswererOf(ctx, thread); agent != "" {
+		if harness := localEnv(l.board.agentEnv(ctx, agent), "TASK_UI_AGENT_HARNESS"); harness != "" {
+			return harness
+		}
+	}
+	return "claude"
+}
+
+// start builds and starts a thread's session, a persistent Claude process or a harness turn worker.
 func (l *LiveSessions) start(thread *model.Note, req runner.Request) (*liveProcess, error) {
 	ctx := context.Background()
+	if harness := l.harnessOf(ctx, thread, req); harness != "claude" {
+		return l.startHarness(thread, req, harness)
+	}
 	live, err := l.store.Session(ctx, thread.ID)
 	resumed := err == nil
 	if resumed && live.ClaudeSession != "" {

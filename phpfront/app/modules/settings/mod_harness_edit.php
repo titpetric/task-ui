@@ -14,7 +14,7 @@ require "ext/autoload.php";
 // which gates the change again.
 class mod_harness_edit implements Module {
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "A CLI task-ui runs for an agent profile. The command is found on the run's PATH; the arguments template says how the task and system instructions reach it.";
+	const LEAD = "A CLI task-ui runs for an agent profile. The command is found on the run's PATH; the arguments template says how the task and system instructions reach it, and the session templates name or resume a thread's session.";
 
 	/** NEXT is where the script goes once the harness is saved. */
 	const NEXT = "/settings/harnesses?notice=Harness+saved";
@@ -59,12 +59,6 @@ class mod_harness_edit implements Module {
 		$id = $row->getId();
 		$name = $row->getName();
 		$title = "Edit " . $name;
-		$args = json_decode($row->getArgs(), true);
-
-		if (!is_array($args)) {
-			$args = [];
-		}
-
 		$chrome->heading($title, [
 			["text" => "Settings", "href" => "/settings"],
 			["text" => Task\Setup::HARNESSES, "href" => "/settings/harnesses"],
@@ -80,13 +74,26 @@ class mod_harness_edit implements Module {
 			"id" => $id,
 			"name" => $name,
 			"command" => $row->getCommand(),
-			"args" => implode(", ", $args),
+			"args" => self::listText($row->getArgs()),
+			"start_args" => self::listText($row->getStartArgs()),
+			"resume_args" => self::listText($row->getResumeArgs()),
 			"install" => $row->getInstall(),
 			"description" => $row->getDescription(),
 			"submit" => self::SUBMIT,
 			"next" => self::NEXT,
 			"cancel" => Task\Route::href("/settings/harnesses"),
 		], "harness_form.tpl");
+	}
+
+	/** listText is a JSON array of strings as the form's comma separated field shows it. */
+	static function listText($raw) {
+		$args = json_decode($raw, true);
+
+		if (!is_array($args)) {
+			return "";
+		}
+
+		return implode(", ", $args);
 	}
 }
 

@@ -42,6 +42,9 @@ echo $secrets->byId("fx-models-s-ws") === null ? "ws-missing" : "ws-visible", " 
 echo Task\Agent::RESOURCE_PROVIDERS["openapi"], "\n";
 $harnesses = Task\Agent::harnesses();
 echo isset($harnesses["claude"]) ? "claude" : "no-claude", " ", isset($harnesses["opencode"]) ? "opencode" : "no-opencode", " ", isset($harnesses["pi"]) ? "pi" : "no-pi", " ", isset($harnesses["herdr"]) ? "herdr" : "no-herdr", "\n";
+$storeH = new Task\Settings\Harnesses;
+$claude = $storeH->row("claude");
+echo implode(" ", json_decode($claude->getArgs(), true)), " ", implode(" ", json_decode($claude->getStartArgs(), true)), " ", implode(" ", json_decode($claude->getResumeArgs(), true)), "\n";
 $agents = new Task\User\Agents;
 echo count($agents->combos()), "\n";
 echo Task\Notice::notice("Model resource added"), " [", Task\Notice::notice("<script>alert(1)</script>"), "] [", Task\Notice::error("not-a-notice"), "]\n";
@@ -59,5 +62,6 @@ model-hidden agent-hidden
 ws-visible count-ok
 OpenAPI
 claude opencode pi herdr
+--dangerously-skip-permissions --session-id {session} --resume {session}
 2
 Model resource added [] []

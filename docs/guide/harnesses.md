@@ -23,13 +23,14 @@ A profile that names a `combo_id` resolves its harness and endpoint from the com
 
 ## Harness definitions
 
-**Settings → Harnesses** manages the CLIs task-ui can run. A definition has an ID (`claude`, `opencode`, `pi`, `herdr` or a new slug), display name, executable command, argument template and optional install command.
+**Settings → Harnesses** manages the CLIs task-ui can run. A definition has an ID (`claude`, `opencode`, `pi`, `herdr` or a new slug), display name, executable command, argument template, start and resume session templates and optional install command.
 
 - **Command** is looked up on the run's `PATH`.
-- **Arguments** are a comma-separated list. Placeholders: `{prompt}` for the task, `{system}` for system instructions, `{model}` for the configured model, `{dir}` for the working directory. Without `{prompt}`, the task is sent to stdin.
-- **Install** is an optional shell command run by the **Install** action on the Harnesses page, as the task-ui process. **Add harness** defines a new CLI and **Edit** changes its command, arguments or install step.
+- **Arguments** are a comma-separated list. Placeholders: `{prompt}` for the task, `{system}` for system instructions, `{model}` for the configured model, `{dir}` for the working directory. Without `{prompt}`, the task is sent to stdin. The defaults pass each CLI's non-interactive permission flag: `--dangerously-skip-permissions` for Claude, `--auto` for opencode, `--approve` for PI and `--allow-all-unsafe` for herdr.
+- **Start session arguments** and **resume session arguments** are appended before the prompt when a thread starts or continues its named session. Placeholders: `{session}` for the session ID and `{thread}` for the thread ID. The defaults use `--session-id` and `--resume` for Claude, `--title` and `--session` for opencode, `--session-id` for PI, and `--session` for herdr.
+- **Install** is an optional shell command run by the **Install** action on the Harnesses page, as the task-ui process. **Add harness** defines a new CLI and **Edit** changes its command, arguments, session templates or install step.
 
-Claude live threads use Claude Code's stream-json protocol; other harnesses run a one-shot turn for a prompt or note and return stdout as the answer.
+Claude live threads use Claude Code's stream-json protocol and keep one process per thread. Other harnesses run one queued turn per process with their start or resume session flags, so a thread keeps its conversation and new messages wait their turn. opencode's JSON events supply its reply text and session ID.
 
 ## The proxy
 

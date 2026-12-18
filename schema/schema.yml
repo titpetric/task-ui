@@ -563,6 +563,14 @@
       type: timestamp
       comment: Updated At
       datatype: datetime
+    - name: start_args
+      type: text
+      comment: Start Args
+      datatype: varchar
+    - name: resume_args
+      type: text
+      comment: Resume Args
+      datatype: varchar
   indexes:
     - name: sqlite_autoindex_harness_def_1
       columns:

@@ -18,7 +18,7 @@ class mod_harness_new implements Module {
 	const TITLE = "Add harness";
 
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "A CLI task-ui runs for an agent profile. The command is found on the run's PATH; the arguments template says how the task and system instructions reach it.";
+	const LEAD = "A CLI task-ui runs for an agent profile. The command is found on the run's PATH; the arguments template says how the task and system instructions reach it, and the session templates name or resume a thread's session.";
 
 	/** NEXT is where the script goes once the harness is added. */
 	const NEXT = "/settings/harnesses?notice=Harness+added";
@@ -64,6 +64,8 @@ class mod_harness_new implements Module {
 			"name" => "",
 			"command" => "",
 			"args" => "",
+			"start_args" => "",
+			"resume_args" => "",
 			"install" => "",
 			"description" => "",
 			"submit" => self::SUBMIT,

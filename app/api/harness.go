@@ -19,6 +19,8 @@ type harnessRequest struct {
 	Name        string   `json:"name"`
 	Command     string   `json:"command"`
 	Args        []string `json:"args"`
+	StartArgs   []string `json:"start_args"`
+	ResumeArgs  []string `json:"resume_args"`
 	Install     string   `json:"install"`
 	Description string   `json:"description"`
 	Sort        int64    `json:"sort"`
@@ -30,19 +32,36 @@ type harnessView struct {
 	Name        string   `json:"name"`
 	Command     string   `json:"command"`
 	Args        []string `json:"args"`
+	StartArgs   []string `json:"start_args"`
+	ResumeArgs  []string `json:"resume_args"`
 	Install     string   `json:"install"`
 	Description string   `json:"description"`
 	Sort        int64    `json:"sort"`
 }
 
+// harnessArgs decodes one argument list.
+func harnessArgs(raw string) []string {
+	args := []string{}
+	_ = json.Unmarshal([]byte(raw), &args)
+	return args
+}
+
 // harnessRead turns a stored definition into its view.
 func harnessRead(def *model.HarnessDef) harnessView {
-	args := []string{}
-	_ = json.Unmarshal([]byte(def.Args), &args)
 	return harnessView{
-		ID: def.ID, Name: def.Name, Command: def.Command, Args: args,
+		ID: def.ID, Name: def.Name, Command: def.Command, Args: harnessArgs(def.Args),
+		StartArgs: harnessArgs(def.StartArgs), ResumeArgs: harnessArgs(def.ResumeArgs),
 		Install: def.Install, Description: def.Description, Sort: def.Sort,
 	}
+}
+
+// harnessEncode encodes one argument list, empty when nil.
+func harnessEncode(args []string) (string, error) {
+	if args == nil {
+		args = []string{}
+	}
+	data, err := json.Marshal(args)
+	return string(data), err
 }
 
 // harnessWrite applies a request to a definition.
@@ -55,16 +74,15 @@ func (req *harnessRequest) harnessWrite(def *model.HarnessDef) error {
 	def.Install = strings.TrimSpace(req.Install)
 	def.Description = strings.TrimSpace(req.Description)
 	def.Sort = req.Sort
-	args := req.Args
-	if args == nil {
-		args = []string{}
-	}
-	data, err := json.Marshal(args)
-	if err != nil {
+	var err error
+	if def.Args, err = harnessEncode(req.Args); err != nil {
 		return err
 	}
-	def.Args = string(data)
-	return nil
+	if def.StartArgs, err = harnessEncode(req.StartArgs); err != nil {
+		return err
+	}
+	def.ResumeArgs, err = harnessEncode(req.ResumeArgs)
+	return err
 }
 
 // listHarnesses returns every harness definition. Takes integration/view.

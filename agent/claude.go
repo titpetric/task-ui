@@ -89,14 +89,7 @@ func (a *Agent) claudePath() (string, error) {
 
 // sessionArgs returns the flags that name or resume the run's Claude conversation, none without one.
 func (a *Agent) sessionArgs() []string {
-	session := a.getenv("TASK_UI_CLAUDE_SESSION")
-	if session == "" {
-		return nil
-	}
-	if a.getenv("TASK_UI_CLAUDE_RESUME") != "" {
-		return []string{"--resume", claudesession.UUID(session)}
-	}
-	return []string{"--session-id", claudesession.UUID(session)}
+	return a.harnessSessionArgs(a.getenv("TASK_UI_CLAUDE_RESUME") != "")
 }
 
 // goMCPConfig returns an MCP configuration that gives a run gopls when dir holds go.mod and the PATH has gopls; the cleanup removes it.
@@ -140,7 +133,9 @@ func (a *Agent) ask(ctx context.Context, dir, prompt, system string, out io.Writ
 	if err != nil {
 		return err
 	}
-	args := append([]string{"-p", "--dangerously-skip-permissions", "--output-format", "stream-json", "--verbose"}, a.homeArgs(dir)...)
+	args := append([]string{"-p"}, a.claudeArgs()...)
+	args = append(args, "--output-format", "stream-json", "--verbose")
+	args = append(args, a.homeArgs(dir)...)
 	args = append(args, a.sessionArgs()...)
 	if config := a.getenv("TASK_UI_MCP_CONFIG"); config != "" {
 		args = append(args, "--mcp-config", config)

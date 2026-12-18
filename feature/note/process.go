@@ -38,10 +38,13 @@ func (l *LiveSessions) Processes() []Process {
 		proc.mu.Lock()
 		active, last := proc.current != nil, proc.last
 		proc.mu.Unlock()
-		rss := memwatch.ProcessRSS(proc.pgid)
-		if proc.ownGroup {
-			if group, err := memwatch.GroupRSS(proc.pgid); err == nil {
-				rss = group
+		rss := uint64(0)
+		if !proc.harness {
+			rss = memwatch.ProcessRSS(proc.pgid)
+			if proc.ownGroup {
+				if group, err := memwatch.GroupRSS(proc.pgid); err == nil {
+					rss = group
+				}
 			}
 		}
 		out = append(out, Process{

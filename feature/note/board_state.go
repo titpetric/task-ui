@@ -327,10 +327,11 @@ func (b *Board) liveSessions() map[string]bool {
 
 // stopped reports a shutdown's kill, which leaves the session for Recover, else removes the run's session.
 func (b *Board) stopped(req runner.Request) bool {
-	if b.closing.Load() {
+	if b.closing.Load() && localEnv(req.Env, "TASK_UI_LIVE_TURN") == "" {
 		return true
 	}
-	if b.ClaudeDir != "" && req.User != nil {
+	harness := localEnv(req.Env, "TASK_UI_AGENT_HARNESS")
+	if b.ClaudeDir != "" && req.User != nil && (harness == "" || harness == "claude") {
 		_ = claudesession.Remove(claudesession.Dir(b.ClaudeDir, req.User.Name, req.ClaudeSession))
 	}
 	return false

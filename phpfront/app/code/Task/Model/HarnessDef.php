@@ -20,6 +20,8 @@ class HarnessDef {
 		"sort",
 		"created_at",
 		"updated_at",
+		"start_args",
+		"resume_args",
 	];
 
 	/** primary is the primary key columns. */
@@ -45,6 +47,10 @@ class HarnessDef {
 	var $created_at = "";
 	/** Updated At */
 	var $updated_at = "";
+	/** Start Args */
+	var $start_args = "";
+	/** Resume Args */
+	var $resume_args = "";
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");
@@ -56,6 +62,8 @@ class HarnessDef {
 		$this->sort = \Task\Row::number($row, "sort");
 		$this->created_at = \Task\Row::stamp($row, "created_at");
 		$this->updated_at = \Task\Row::stamp($row, "updated_at");
+		$this->start_args = \Task\Row::text($row, "start_args");
+		$this->resume_args = \Task\Row::text($row, "resume_args");
 	}
 	/** getId is ID. */
 	function getId() {
@@ -153,6 +161,28 @@ class HarnessDef {
 	/** setUpdatedAt sets Updated At. */
 	function setUpdatedAt($value) {
 		$this->updated_at = $value;
+
+		return $this;
+	}
+	/** getStartArgs is Start Args. */
+	function getStartArgs() {
+		return $this->start_args;
+	}
+
+	/** setStartArgs sets Start Args. */
+	function setStartArgs($value) {
+		$this->start_args = $value;
+
+		return $this;
+	}
+	/** getResumeArgs is Resume Args. */
+	function getResumeArgs() {
+		return $this->resume_args;
+	}
+
+	/** setResumeArgs sets Resume Args. */
+	function setResumeArgs($value) {
+		$this->resume_args = $value;
 
 		return $this;
 	}

@@ -98,9 +98,29 @@ $combo = render("model_combo_form.tpl", [
 ]);
 
 echo var_export(strpos($combo, "Choose a model resource") !== false, true), " ", var_export(strpos($combo, "fx-models-gpu (OpenAPI, qwen3-coder)") !== false, true), "\n";
+
+$harness = render("harness_form.tpl", [
+	"head" => $head->data(),
+	"editing" => false,
+	"action" => "/api/harnesses",
+	"method" => "POST",
+	"id" => "",
+	"name" => "",
+	"command" => "",
+	"args" => "",
+	"start_args" => "",
+	"resume_args" => "",
+	"install" => "",
+	"description" => "",
+	"submit" => "Add harness",
+	"next" => "/settings/harnesses?notice=Harness+added",
+	"cancel" => "/settings/harnesses",
+]);
+echo var_export(strpos($harness, 'name="start_args"') !== false, true), " ", var_export(strpos($harness, 'name="resume_args"') !== false, true), "\n";
 ---
 true true true true
 true true
 true true true true true
 true true true
+true true
 true true

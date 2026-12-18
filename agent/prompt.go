@@ -26,7 +26,7 @@ func (a *Agent) Prompt(ctx context.Context) error {
 	}
 	source := a.getenv("TASK_UI_PROMPT_SOURCE")
 	prompt := ""
-	if a.getenv("TASK_UI_CLAUDE_RESUME") != "" {
+	if a.harness() == "claude" && a.getenv("TASK_UI_CLAUDE_RESUME") != "" {
 		prompt = "task-ui restarted while you worked. Continue the same task in this conversation and finish it. " + answerLine(promptPage(a))
 	} else {
 		prompt = "A prompt from a task-ui folder page. " + threadIntro(a, "the last message is the question") + "\n\n" +

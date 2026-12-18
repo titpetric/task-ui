@@ -231,19 +231,23 @@ func TestModelResourceProbe(t *testing.T) {
 func TestHarnessAPI(t *testing.T) {
 	t.Parallel()
 	env := newModelResourceEnv(t, false, false)
-	rec := modelResourceCall(t, env, http.MethodPost, "/harnesses", `{"id":"test-cli","name":"Test CLI","command":"test-cli","args":["run","{prompt}"],"install":"true"}`)
+	rec := modelResourceCall(t, env, http.MethodPost, "/harnesses", `{"id":"test-cli","name":"Test CLI","command":"test-cli","args":["run","{prompt}"],"start_args":["--session-id","{session}"],"resume_args":["--resume","{session}"],"install":"true"}`)
 	assert.Equal(t, http.StatusCreated, rec.Code)
 	var view struct {
-		ID   string   `json:"id"`
-		Args []string `json:"args"`
+		ID         string   `json:"id"`
+		Args       []string `json:"args"`
+		StartArgs  []string `json:"start_args"`
+		ResumeArgs []string `json:"resume_args"`
 	}
 	modelResourceDecode(t, rec, &view)
 	assert.Equal(t, "test-cli", view.ID)
 	assert.Equal(t, []string{"run", "{prompt}"}, view.Args)
+	assert.Equal(t, []string{"--session-id", "{session}"}, view.StartArgs)
+	assert.Equal(t, []string{"--resume", "{session}"}, view.ResumeArgs)
 
 	rec = modelResourceCall(t, env, http.MethodPost, "/harnesses/test-cli/install", "")
 	assert.Equal(t, http.StatusOK, rec.Code)
-	rec = modelResourceCall(t, env, http.MethodPut, "/harnesses/test-cli", `{"name":"Test CLI 2","command":"test-cli","args":["{prompt}"],"install":""}`)
+	rec = modelResourceCall(t, env, http.MethodPut, "/harnesses/test-cli", `{"name":"Test CLI 2","command":"test-cli","args":["{prompt}"],"start_args":[],"resume_args":[],"install":""}`)
 	assert.Equal(t, http.StatusOK, rec.Code)
 
 	rec = modelResourceCall(t, env, http.MethodPost, "/model-resources", `{"name":"Local","provider":"openai","base_url":"http://127.0.0.1:1/v1"}`)

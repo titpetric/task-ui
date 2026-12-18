@@ -30,8 +30,26 @@ func (p *liveProcess) drain(ctx context.Context) {
 	}
 }
 
+// closeHarness stops a harness turn worker.
+func (p *liveProcess) closeHarness() {
+	p.stopOnce.Do(func() {
+		close(p.stopCh)
+		if p.cancel != nil {
+			p.cancel()
+		}
+	})
+}
+
 // finish closes stdin and lets the process exit before it is signalled.
 func (p *liveProcess) finish() {
+	if p.harness {
+		p.closeHarness()
+		select {
+		case <-p.done:
+		case <-time.After(p.grace):
+		}
+		return
+	}
 	p.stopWatch()
 	_ = p.stdin.Close()
 	select {

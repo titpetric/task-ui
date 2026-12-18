@@ -24,7 +24,7 @@ func (a *Agent) Live(ctx context.Context) error {
 		return errors.New("TASK_UI_LIVE_DIR or TASK_UI_WORKSPACE_DIR: this job runs in a folder or a workspace")
 	}
 	if a.harness() != "claude" {
-		return errNoHarness
+		return errNoLiveHarness
 	}
 	if !a.signedIn() {
 		return errNoToken
@@ -33,7 +33,9 @@ func (a *Agent) Live(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	args := append([]string{"-p", "--dangerously-skip-permissions", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"}, a.homeArgs(dir)...)
+	args := append([]string{"-p"}, a.claudeArgs()...)
+	args = append(args, "--input-format", "stream-json", "--output-format", "stream-json", "--verbose")
+	args = append(args, a.homeArgs(dir)...)
 	args = append(args, a.sessionArgs()...)
 	if config := a.getenv("TASK_UI_MCP_CONFIG"); config != "" {
 		args = append(args, "--mcp-config", config)

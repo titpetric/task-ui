@@ -22,6 +22,16 @@
 		<small class="faint">Use <code>{prompt}</code> for the task, <code>{system}</code> for system instructions, <code>{model}</code> for the model and <code>{dir}</code> for the working directory. Without <code>{prompt}</code>, the task goes to stdin.</small>
 	</div>
 	<div class="field">
+		<label for="h-start-args">Start session arguments <span class="faint">comma separated</span></label>
+		<input type="text" id="h-start-args" name="start_args" value="{data.start_args}" data-type="list" placeholder="--session-id, {session}" spellcheck="false" autocomplete="off">
+		<small class="faint">Appended when a thread starts its named session. <code>{session}</code> is the session ID and <code>{thread}</code> the thread ID.</small>
+	</div>
+	<div class="field">
+		<label for="h-resume-args">Resume session arguments <span class="faint">comma separated</span></label>
+		<input type="text" id="h-resume-args" name="resume_args" value="{data.resume_args}" data-type="list" placeholder="--resume, {session}" spellcheck="false" autocomplete="off">
+		<small class="faint">Appended when a thread continues its named session, with <code>{session}</code> and <code>{thread}</code>.</small>
+	</div>
+	<div class="field">
 		<label for="h-install">Install command <span class="faint">optional</span></label>
 		<input type="text" id="h-install" name="install" value="{data.install}" placeholder="npm install -g opencode-ai" spellcheck="false" autocomplete="off">
 		<small class="faint">Run by the Install action on the Harnesses page as the task-ui process.</small>

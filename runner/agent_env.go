@@ -42,6 +42,8 @@ func (m *Manager) agentEnv(ctx context.Context, env []string) map[string]string 
 		if def, err := m.opts.Agents.Harnesses.Get(ctx, endpoint.Harness); err == nil {
 			vars["TASK_UI_HARNESS_COMMAND"] = def.Command
 			vars["TASK_UI_HARNESS_ARGS"] = def.Args
+			vars["TASK_UI_HARNESS_START_ARGS"] = def.StartArgs
+			vars["TASK_UI_HARNESS_RESUME_ARGS"] = def.ResumeArgs
 		}
 	}
 	return vars
