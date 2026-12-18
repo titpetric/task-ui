@@ -35,48 +35,16 @@
 {/if}</section>
 
 <section class="block" id="agent">
-	<h3>Agent <small>the harness and endpoint {data.name} runs</small></h3>
-{if !$data.agent.is_agent}	<p>{data.name} is not an agent user. Turn on MCP agent user and Run instance Claude in Roles to set its harness, endpoint and system prompt.</p>
+	<h3>Agent <small>the combo {data.name} runs</small></h3>
+{if !$data.agent.is_agent}	<p>{data.name} is not an agent user. Turn on MCP agent user and Run instance Claude in Roles to set its combo and system prompt.</p>
 {elseif $data.agent.edits}	<form class="form" data-api="{data.agent.api}" data-method="PUT" data-next="{data.agent.next}">
 		<div class="field">
 			<label for="a-combo">Combo</label>
 			<select id="a-combo" name="combo_id">
-				<option value=""{if !$data.agent.combo_id} selected{/if}>None (use the fields below)</option>
+				<option value=""{if !$data.agent.combo_id} selected{/if}>Instance default</option>
 {foreach $data.agent.combos as $option}				<option value="{option.value}"{if $option.selected} selected{/if}>{option.label}</option>
 {/foreach}			</select>
-			<small class="faint">A saved harness and model resource pair; when set it replaces the harness and endpoint fields below.{if $data.agent.models_href} <a href="{data.agent.models_href}">Manage models and combos</a>.{/if}{if $data.agent.harnesses_href} <a href="{data.agent.harnesses_href}">Manage harnesses</a>.{/if}</small>
-		</div>
-		<div class="field">
-			<label for="a-harness">Harness</label>
-			<select id="a-harness" name="harness">
-{foreach $data.agent.harnesses as $option}				<option value="{option.value}"{if $option.selected} selected{/if}>{option.label}</option>
-{/foreach}			</select>
-			<small class="faint">The agent CLI the user's threads run. This instance installs Claude Code; the Harnesses chapter covers the others.</small>
-		</div>
-		<div class="field">
-			<label for="a-provider">Endpoint</label>
-			<select id="a-provider" name="provider">
-{foreach $data.agent.providers as $option}				<option value="{option.value}"{if $option.selected} selected{/if}>{option.label}</option>
-{/foreach}			</select>
-			<small class="faint">Instance default reads the Settings integrations. A provider here overrides them for this user's runs.</small>
-		</div>
-		<div class="field">
-			<label for="a-base">Base URL</label>
-			<input id="a-base" name="base_url" value="{data.agent.base_url}" placeholder="https://openrouter.ai/api" autocomplete="off" spellcheck="false">
-			<small class="faint">Empty takes the provider's own address.</small>
-		</div>
-		<div class="field">
-			<label for="a-model">Model</label>
-			<input id="a-model" name="model" value="{data.agent.model}" placeholder="deepseek/deepseek-v4.1-flash-1017" autocomplete="off" spellcheck="false">
-			<small class="faint">Empty takes the provider's default.</small>
-		</div>
-		<div class="field">
-			<label for="a-key">API key</label>
-			<input id="a-key" name="api_key" type="password" autocomplete="new-password" placeholder="Leave empty to keep the current key">
-			<small class="faint">Stored encrypted for this user and sent to the endpoint as its token.</small>
-		</div>
-		<div class="field">
-			<label class="check"><input type="checkbox" name="clear_key"> Remove the stored key</label>
+			<small class="faint">A combo sets the harness, endpoint, base URL, model and key. Instance default runs Claude with the instance integrations.{if $data.agent.models_href} <a href="{data.agent.models_href}">Manage models and combos</a>.{/if}{if $data.agent.harnesses_href} <a href="{data.agent.harnesses_href}">Manage harnesses</a>.{/if}</small>
 		</div>
 		<div class="field">
 			<label for="a-prompt">System prompt</label>
@@ -88,7 +56,7 @@
 			<button class="btn btn-primary" type="submit">Save</button>
 		</div>
 	</form>
-{else}	<p>Harness: {data.agent.harness}. Endpoint: {data.agent.provider}.{if $data.agent.has_prompt} A system prompt is set.{/if}</p>
+{else}	<p>{if $data.agent.combo}Combo: {data.agent.combo}.{else}No combo selected.{/if}{if $data.agent.has_prompt} A system prompt is set.{/if}</p>
 {/if}</section>
 
 <section class="block" id="folders">

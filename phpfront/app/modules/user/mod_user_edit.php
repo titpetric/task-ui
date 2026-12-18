@@ -134,9 +134,8 @@ class mod_user_edit implements Module {
 	}
 
 	/**
-	 * agent is the Agent block: the harness and endpoint the user's threads
-	 * run with, the key the endpoint takes and the system prompt that says
-	 * what the user is for.
+	 * agent is the Agent block: the saved combo the user's threads run with
+	 * and the system prompt that says what the user is for.
 	 *
 	 * Only an agent user has one; anybody else reads the sentence that says
 	 * which two switches in Roles make one.
@@ -148,6 +147,13 @@ class mod_user_edit implements Module {
 		$profile = $agents->get($id);
 		$combo = $profile === null ? "" : $profile->getComboId();
 		$combos = $agents->combos();
+		$chosen = "";
+
+		foreach ($combos as $row) {
+			if ($row["id"] === $combo) {
+				$chosen = self::comboLabel($row);
+			}
+		}
 
 		return [
 			"edits" => $chrome->allowed("user/edit"),
@@ -156,14 +162,9 @@ class mod_user_edit implements Module {
 			"next" => Task\Route::href("/users/" . $name . "/edit?notice=Agent+saved#agent"),
 			"combos" => self::comboOptions($combos, $combo),
 			"combo_id" => $combo,
+			"combo" => $chosen,
 			"models_href" => $chrome->allowed("integration/view") ? Task\Route::href("/settings/models") : "",
 			"harnesses_href" => $chrome->allowed("integration/view") ? Task\Route::href("/settings/harnesses") : "",
-			"harnesses" => self::options(Task\Agent::harnesses($chrome->db), $profile === null ? "claude" : $profile->getHarness()),
-			"harness" => $profile === null ? "claude" : $profile->getHarness(),
-			"providers" => self::options(Task\Agent::PROVIDERS, $profile === null ? "" : $profile->getProvider()),
-			"provider" => $profile === null ? "" : $profile->getProvider(),
-			"base_url" => $profile === null ? "" : $profile->getBaseUrl(),
-			"model" => $profile === null ? "" : $profile->getModel(),
 			"has_prompt" => $profile !== null && $profile->getSystemPrompt() !== "",
 			"markdown" => Task\Composer::field([
 				"name" => "system_prompt",
@@ -292,19 +293,11 @@ class mod_user_edit implements Module {
 		];
 	}
 
-	/** options is a map of id to label as a select reads it, the chosen one marked. */
-	static function options($map, $chosen) {
-		$out = [];
+	/** comboLabel is the select label of a saved combo. */
+	static function comboLabel($combo) {
+		$detail = $combo["model_name"] ? $combo["model_name"] : "no resource";
 
-		foreach ($map as $value => $label) {
-			$out[] = [
-				"value" => $value,
-				"label" => $label,
-				"selected" => $value === $chosen,
-			];
-		}
-
-		return $out;
+		return $combo["name"] . " (" . $combo["harness"] . ", " . $detail . ")";
 	}
 
 	/** comboOptions are the saved combos as select options, the chosen one marked. */
@@ -313,10 +306,9 @@ class mod_user_edit implements Module {
 
 		foreach ($combos as $combo) {
 			$id = $combo["id"];
-			$detail = $combo["model_name"] ? $combo["model_name"] : "no resource";
 			$out[] = [
 				"value" => $id,
-				"label" => $combo["name"] . " (" . $combo["harness"] . ", " . $detail . ")",
+				"label" => self::comboLabel($combo),
 				"selected" => $id === $chosen,
 			];
 		}

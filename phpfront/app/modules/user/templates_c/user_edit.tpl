@@ -191,11 +191,11 @@ Administrative privileges (all). <?php }?>Role: <?php echo htmlspecialchars($_v[
 <?php }?></section>
 
 <section class="block" id="agent">
-	<h3>Agent <small>the harness and endpoint <?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
+	<h3>Agent <small>the combo <?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
  runs</small></h3>
 <?php if(!$_v['data']['agent']['is_agent']){?>
 	<p><?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
- is not an agent user. Turn on MCP agent user and Run instance Claude in Roles to set its harness, endpoint and system prompt.</p>
+ is not an agent user. Turn on MCP agent user and Run instance Claude in Roles to set its combo and system prompt.</p>
 <?php }elseif($_v['data']['agent']['edits']){?>
 	<form class="form" data-api="<?php echo htmlspecialchars($_v['data']['agent']['api'], ENT_QUOTES);?>
 " data-method="PUT" data-next="<?php echo htmlspecialchars($_v['data']['agent']['next'], ENT_QUOTES);?>
@@ -204,57 +204,17 @@ Administrative privileges (all). <?php }?>Role: <?php echo htmlspecialchars($_v[
 			<label for="a-combo">Combo</label>
 			<select id="a-combo" name="combo_id">
 				<option value=""<?php if(!$_v['data']['agent']['combo_id']){?>
- selected<?php }?>>None (use the fields below)</option>
+ selected<?php }?>>Instance default</option>
 <?php if(!empty($_v['data']['agent']['combos']))foreach($_v['data']['agent']['combos'] as $_v['option']){?>				<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
 "<?php if($_v['option']['selected']){?>
  selected<?php }?>><?php echo htmlspecialchars($_v['option']['label'], ENT_QUOTES);?>
 </option>
 <?php }?>			</select>
-			<small class="faint">A saved harness and model resource pair; when set it replaces the harness and endpoint fields below.<?php if($_v['data']['agent']['models_href']){?>
+			<small class="faint">A combo sets the harness, endpoint, base URL, model and key. Instance default runs Claude with the instance integrations.<?php if($_v['data']['agent']['models_href']){?>
  <a href="<?php echo htmlspecialchars($_v['data']['agent']['models_href'], ENT_QUOTES);?>
 ">Manage models and combos</a>.<?php }?><?php if($_v['data']['agent']['harnesses_href']){?>
  <a href="<?php echo htmlspecialchars($_v['data']['agent']['harnesses_href'], ENT_QUOTES);?>
 ">Manage harnesses</a>.<?php }?></small>
-		</div>
-		<div class="field">
-			<label for="a-harness">Harness</label>
-			<select id="a-harness" name="harness">
-<?php if(!empty($_v['data']['agent']['harnesses']))foreach($_v['data']['agent']['harnesses'] as $_v['option']){?>				<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
-"<?php if($_v['option']['selected']){?>
- selected<?php }?>><?php echo htmlspecialchars($_v['option']['label'], ENT_QUOTES);?>
-</option>
-<?php }?>			</select>
-			<small class="faint">The agent CLI the user's threads run. This instance installs Claude Code; the Harnesses chapter covers the others.</small>
-		</div>
-		<div class="field">
-			<label for="a-provider">Endpoint</label>
-			<select id="a-provider" name="provider">
-<?php if(!empty($_v['data']['agent']['providers']))foreach($_v['data']['agent']['providers'] as $_v['option']){?>				<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
-"<?php if($_v['option']['selected']){?>
- selected<?php }?>><?php echo htmlspecialchars($_v['option']['label'], ENT_QUOTES);?>
-</option>
-<?php }?>			</select>
-			<small class="faint">Instance default reads the Settings integrations. A provider here overrides them for this user's runs.</small>
-		</div>
-		<div class="field">
-			<label for="a-base">Base URL</label>
-			<input id="a-base" name="base_url" value="<?php echo htmlspecialchars($_v['data']['agent']['base_url'], ENT_QUOTES);?>
-" placeholder="https://openrouter.ai/api" autocomplete="off" spellcheck="false">
-			<small class="faint">Empty takes the provider's own address.</small>
-		</div>
-		<div class="field">
-			<label for="a-model">Model</label>
-			<input id="a-model" name="model" value="<?php echo htmlspecialchars($_v['data']['agent']['model'], ENT_QUOTES);?>
-" placeholder="deepseek/deepseek-v4.1-flash-1017" autocomplete="off" spellcheck="false">
-			<small class="faint">Empty takes the provider's default.</small>
-		</div>
-		<div class="field">
-			<label for="a-key">API key</label>
-			<input id="a-key" name="api_key" type="password" autocomplete="new-password" placeholder="Leave empty to keep the current key">
-			<small class="faint">Stored encrypted for this user and sent to the endpoint as its token.</small>
-		</div>
-		<div class="field">
-			<label class="check"><input type="checkbox" name="clear_key"> Remove the stored key</label>
 		</div>
 		<div class="field">
 			<label for="a-prompt">System prompt</label>
@@ -277,9 +237,10 @@ Administrative privileges (all). <?php }?>Role: <?php echo htmlspecialchars($_v[
 		</div>
 	</form>
 <?php }else{?>
-	<p>Harness: <?php echo htmlspecialchars($_v['data']['agent']['harness'], ENT_QUOTES);?>
-. Endpoint: <?php echo htmlspecialchars($_v['data']['agent']['provider'], ENT_QUOTES);?>
-.<?php if($_v['data']['agent']['has_prompt']){?>
+	<p><?php if($_v['data']['agent']['combo']){?>
+Combo: <?php echo htmlspecialchars($_v['data']['agent']['combo'], ENT_QUOTES);?>
+.<?php }else{?>
+No combo selected.<?php }?><?php if($_v['data']['agent']['has_prompt']){?>
  A system prompt is set.<?php }?></p>
 <?php }?></section>
 
