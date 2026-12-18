@@ -425,7 +425,7 @@ every version<?php }?></td><td class="var" data-label="Variable"><code>TASK_UI_A
 </td>
 			</tr>
 <?php }else{?>
-			<tr><td class="key">Encryption key</td><td colspan="4" data-label="Key"><span class="badge bad">missing</span> <span class="faint">The integrations' settings and the secrets need one.</span></td>
+			<tr><td class="key">Encryption key</td><td colspan="3" data-label="Key"><span class="badge bad">missing</span> <span class="faint">The integrations' settings and the secrets need one.</span></td>
 				<td class="actions"><?php if($_v['data']['keys']['edits']){?>
 <form class="inline" data-api="/api/keys/encrypt/rotate" data-method="POST" data-next="<?php echo htmlspecialchars($_v['data']['keys']['next'], ENT_QUOTES);?>
 " data-confirm="Generate the instance's encryption key?" data-confirm-ok="Generate"><button class="btn btn-sm" type="submit">Generate</button></form> <a class="btn btn-sm" href="<?php echo htmlspecialchars($_v['data']['keys']['upload'], ENT_QUOTES);?>
@@ -503,7 +503,7 @@ every version<?php }?></td><td class="var" data-label="Variable"><code>TASK_UI_A
 </td>
 			</tr>
 <?php }else{?>
-			<tr><td class="key">Git key</td><td colspan="4" data-label="Key"><span class="faint">none: git uses ssh's own</span></td>
+			<tr><td class="key">Git key</td><td colspan="3" data-label="Key"><span class="faint">none: git uses ssh's own</span></td>
 				<td class="actions"><?php if($_v['data']['keys']['edits']){?>
 <a class="btn btn-sm" href="<?php echo htmlspecialchars($_v['data']['keys']['every'], ENT_QUOTES);?>
 ">Choose</a><?php }?></td></tr>

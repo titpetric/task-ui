@@ -169,7 +169,7 @@ Out of hours **Run** fails, and **Run force** asks why: it needs a reason, keeps
 
 ## Keys
 
-Every workspace has SSH keys of its own, in the key folder, `TASK_UI_SSH_DIR`, out of its directory, where a `git add -A` would publish them: `workspace_<folder>_<name>_<algorithm>.key` and `.pub`, the files `0600`. The **SSH keys** section of a workspace's settings page, `/w/malta/settings`, lists them in the keys table of the Keys page, name, algorithm, size, public key with its copy button, purpose and the **⋯** menu, never a private key. With none, it says "No keys added." beside **Upload key** and **Generate key**.
+Every workspace has SSH keys of its own, in the key folder, `TASK_UI_SSH_DIR`, out of its directory, where a `git add -A` would publish them: `workspace_<folder>_<name>_<algorithm>.key` and `.pub`, the files `0600`. The **SSH keys** section of a workspace's settings page, `/w/malta/settings`, lists them in the keys table of the Keys page: name, algorithm, size, SHA256 fingerprint with a copy button that copies the public key, and the **⋯** menu with purpose and actions, never a private key. With none, it says "No keys added." beside **Upload key** and **Generate key**.
 
 **Edit workspace**, in the **⋯** menu of the workspace's page at `/f/malta`, or **SSH keys** in the same menu, opens `/w/malta/settings`: settings, home repository, projects, SSH keys and a link to its secrets. **Generate key** and **Upload key** in the SSH keys block open their forms in a dialog over the list, and **Remove** retires a key. There is no form that asks whose runs get one: a key added here is a key of this workspace, so every run of this workspace gets it. The page and the menu item take `workspace/view`, the forms `workspace/edit`, as the key routes do.
 

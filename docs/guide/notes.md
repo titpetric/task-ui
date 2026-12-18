@@ -50,7 +50,7 @@ Every field here is the markdown editor: the heading, the bold and the list draw
 
 ## The agent
 
-An admin makes a user an agent on the user's edit page: **MCP agent user** under MCP access, then **Respond to mentions as an agent** under Roles, which needs the first; `task-ui user agent <name> on` sets both (see [Running the server](../running.md#users-and-roles)). The agent's user has to exist in the password file, and its role decides what its runs may reach. Its harness and model resource live on the Agent block; the instance's Claude integration under [Settings](settings.md#integrations) holds the token when the Model is Instance default.
+An admin makes a user an agent on the user's edit page: **MCP agent user**, then **Respond to mentions as an agent**, both under **Flags**, with the second needing the first; `task-ui user agent <name> on` sets both (see [Running the server](../running.md#users-and-roles)). The agent's user has to exist in the password file, and its role decides what its runs may reach. Its harness and model resource live on the Agent block; the instance's Claude integration under [Settings](settings.md#integrations) holds the token when the Model is Instance default.
 
 ### The Claude jobs
 

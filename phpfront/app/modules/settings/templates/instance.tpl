@@ -111,9 +111,9 @@
 	<table class="table instance-keys key-table cards">
 		{include components/key-head.tpl}
 		<tbody>
-{if $data.keys.encrypt}{eval $data_key = $data.keys.encrypt}{include components/key-row.tpl}{else}			<tr><td class="key">Encryption key</td><td colspan="4" data-label="Key"><span class="badge bad">missing</span> <span class="faint">The integrations' settings and the secrets need one.</span></td>
+{if $data.keys.encrypt}{eval $data_key = $data.keys.encrypt}{include components/key-row.tpl}{else}			<tr><td class="key">Encryption key</td><td colspan="3" data-label="Key"><span class="badge bad">missing</span> <span class="faint">The integrations' settings and the secrets need one.</span></td>
 				<td class="actions">{if $data.keys.edits}<form class="inline" data-api="/api/keys/encrypt/rotate" data-method="POST" data-next="{data.keys.next}" data-confirm="Generate the instance's encryption key?" data-confirm-ok="Generate"><button class="btn btn-sm" type="submit">Generate</button></form> <a class="btn btn-sm" href="{data.keys.upload}">Upload</a>{/if}</td></tr>
-{/if}{if $data.keys.git}{eval $data_key = $data.keys.git}{include components/key-row.tpl}{else}			<tr><td class="key">Git key</td><td colspan="4" data-label="Key"><span class="faint">none: git uses ssh's own</span></td>
+{/if}{if $data.keys.git}{eval $data_key = $data.keys.git}{include components/key-row.tpl}{else}			<tr><td class="key">Git key</td><td colspan="3" data-label="Key"><span class="faint">none: git uses ssh's own</span></td>
 				<td class="actions">{if $data.keys.edits}<a class="btn btn-sm" href="{data.keys.every}">Choose</a>{/if}</td></tr>
 {/if}		</tbody>
 	</table>

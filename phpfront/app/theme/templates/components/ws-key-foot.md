@@ -1,6 +1,7 @@
 # ws-key-foot
 
-Input scope: `data_wsfoot`, the foot of a workspace key's form, from `Task\Key::wsFoot()`.
+Input scope: `data_wsfoot`, the foot of a key dialog form, from
+`Task\Key::wsFoot()`.
 
 | Field    | Type   | What it is                                             |
 |----------|--------|--------------------------------------------------------|
@@ -8,4 +9,7 @@ Input scope: `data_wsfoot`, the foot of a workspace key's form, from `Task\Key::
 | `cancel` | string | Where Cancel goes on a page of its own, with the mount |
 | `label`  | string | What the submit button says                            |
 
-The two forms that add a key to a workspace end in the same row, and each is drawn twice: once on a page of its own and once in the dialog the keys page opens. In the dialog Cancel closes it and goes nowhere, so the link is a button there and an `a` on a page.
+The two dialog forms that add a key to a workspace or user end in this row
+with `btn-sm` Cancel and submit buttons. In a dialog Cancel closes it and goes
+nowhere, so the link is a button there and an `a` on a page. The standalone
+pages `key_generate.tpl` and `key_upload.tpl` draw their own form-foot.

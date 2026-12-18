@@ -33,7 +33,7 @@ A template draws one with the `menu` template and the functions of the same name
 
 `item` and `danger` take an icon of the sprite, a label and pairs of an attribute and its value: `href`, `download`, `note`, `disabled` (its value the note) and any `data-*`, `aria-*` or `title`, the values escaped; an unknown attribute fails the render. `detail` takes a label, a value and `title` or `mono`. `sep` ends a group. `(and $cond (item ...))` leaves an item out while the condition is empty, and a menu with nothing in it draws no button. `menuHTML` in `task-ui.js` draws the same for the rows a script adds. The CSS is in `css/menu.css`.
 
-A keys table has the same columns on every page, the Keys page, the Instance page, a workspace's page, Your SSH keys and a user's edit page: Name, as wide as the names, with the encryption key marked, Algorithm, Size in bits, Public key filling the rest, cut with an ellipsis, with a copy button for the whole line, and the **⋯** menu with the fingerprint, the dates, the purpose and the links in its details.
+A keys table has the same columns on every page, the Keys page, the Instance page, a workspace's page, Your SSH keys and a user's edit page: Name, as wide as the names, with the encryption key marked, Algorithm, Size in bits, SHA256 fingerprint filling the rest, cut with an ellipsis and with a copy button that copies the full public key, and the **⋯** menu with the fingerprint, the dates, the purpose and the links in its details.
 
 ## Lists and actions
 
@@ -57,7 +57,7 @@ A keys table has the same columns on every page, the Keys page, the Instance pag
   `head` takes the title, a note, the empty line or a false value, and buttons made with `item`, `primary` or `danger`, a false value left out. A list a filter empties, runs or artifacts, keeps its table and an empty row.
 - **Copy**: a value to copy is the `copyable` template, `(list value label [shown [fill]])`: the value in code and the copy button right after it, for a public key, an ssh login, a link or a command; `fill` makes it take the width it has, the value cut with an ellipsis and whole in the tooltip. The same value may also have Copy in the row's menu.
 - **One template per entity**: keys list through `keyhead` and `keyrow`, projects through `projecttable`, a user through `user`, a row's menu through `menu`. A page that lists them again uses those.
-- **Forms**: a label above each field, its help in faint text beside the label, Cancel and the primary submit at the bottom right in `form-foot`. A page of two or more forms or lists puts each in a block with a heading: a workspace's Settings, Projects and Keys.
+- **Forms**: a label above each field, its help in faint text beside the label, Cancel and the primary submit left-aligned in `form-foot`; nested and dialog forms use smaller `btn-sm` buttons. A page of two or more forms or lists puts each in a block with a heading: a workspace's Settings, Projects and Keys.
 
 ## Prose
 

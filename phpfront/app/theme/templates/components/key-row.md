@@ -11,7 +11,7 @@ Input scope: `data_key`, from `Task\Key::row()`.
 | `comment`  | string | The comment in the key file, under the name               |
 | `algo`     | string | The algorithm                                             |
 | `size`     | int    | The size in bits                                          |
-| `copy`     | object | The public key, read by [copyable](copyable.md)           |
+| `copy`     | object | The public key to copy, shown as its SHA256 fingerprint, read by [copyable](copyable.md) |
 | `menu`     | object | The row's `[...]`, from `Task\Menu::data()`               |
 
 One key of a keys table, five cells wide, under [key-head](key-head.md).

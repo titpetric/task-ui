@@ -10,13 +10,13 @@ task-ui is also an MCP server: an agent such as Claude Code can see the jobs and
    task-ui passwd claude
    ```
 
-   A new user comes in as a viewer; an admin sets the role on the user's edit page, under **Roles**, or with `task-ui user role claude runner` (see [Running the server](../running.md#users-and-roles)).
+   A new user comes in as a viewer; an admin sets the role on the user's edit page, under **Role**, or with `task-ui user role claude runner` (see [Running the server](../running.md#users-and-roles)).
 
-2. Turn on **MCP agent user** under **Roles** on the user's edit page, as an admin, or with `task-ui user mcp claude on`: the endpoint takes the tokens of such a user alone, and answers `403` "MCP is off for this user" to any other, an admin's too. Turning it off ends the user's MCP token.
+2. Turn on **MCP agent user** under **Flags** on the user's edit page, as an admin, or with `task-ui user mcp claude on`: the endpoint takes the tokens of such a user alone, and answers `403` "MCP is off for this user" to any other, an admin's too. Turning it off ends the user's MCP tokens.
 
-3. Open the user's edit page, **Edit** in Settings, Users or in the **⋯** menu next to their name, and press **Enable MCP** under **MCP access**. task-ui makes a token that lasts 30 days and shows it once, beside the ready `claude mcp add` command; copy both before you leave the page, which keeps only the token's hash. The section shows the token's creation, its expiry, in amber within a week and red once past, and its last use. **Rotate** makes a new token and the old one stops working at once; **Disable** removes it.
+3. Open the user's edit page, **Edit** in Settings, Users or in the **⋯** menu next to their name, and press **New token** under **MCP access**. task-ui makes a token that lasts 30 days and shows it once, beside the ready `claude mcp add` command; copy both before you leave the page, which keeps only the token's hash. The section lists each token's creation, expiry, in amber within a week and red once past, and its last use, with a row Delete; make one per client.
 
-   Enabling takes Allow Edits on Users, `user/edit`, which the admin role holds and a policy can grant (see [Settings](settings.md#permissions)); a user rotates or disables their own token once on, from their own edit page. A token past its expiry gets `401` "the token has expired; rotate it on your profile".
+   Making or deleting a token takes Allow Edits on Users, `user/edit`, which the admin role holds and a policy can grant (see [Settings](settings.md#permissions)); a user makes or deletes their own tokens once MCP agent user is on, from their own edit page. A token past its expiry gets `401` "the token has expired; rotate it on your profile".
 
 4. Add the server to the agent, on the machine the agent runs on. For Claude Code:
 
