@@ -44,7 +44,7 @@ $harnesses = Task\Agent::harnesses();
 echo isset($harnesses["claude"]) ? "claude" : "no-claude", " ", isset($harnesses["opencode"]) ? "opencode" : "no-opencode", " ", isset($harnesses["pi"]) ? "pi" : "no-pi", " ", isset($harnesses["herdr"]) ? "herdr" : "no-herdr", "\n";
 $agents = new Task\User\Agents;
 echo count($agents->combos()), "\n";
-echo "[", Task\Text::plain("<script>alert(1)</script> <b>safe</b>\n", 100), "]\n";
+echo Task\Notice::notice("Model resource added"), " [", Task\Notice::notice("<script>alert(1)</script>"), "] [", Task\Notice::error("not-a-notice"), "]\n";
 ---
 fx-models-r2 fx-models-cloud openrouter -
 fx-models-r1 fx-models-gpu openapi default
@@ -60,4 +60,4 @@ ws-visible count-ok
 OpenAPI
 claude opencode pi herdr
 2
-[safe]
+Model resource added [] []

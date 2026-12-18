@@ -1134,7 +1134,7 @@
     form.dataset.confirm = "Move " + id + " to " + to + "? The checkout, the project and the users' folder access move with it; earlier runs stay under " + id + ". " +
       (left ? "These still point to " + id + " and won't move: " + left + "." : "Nothing else points to " + id + ".");
     form.dataset.confirmOk = "Move";
-    form.dataset.next = workspaceHref(pick.value, "/settings?notice=" + encodeURIComponent("Moved to " + to));
+    form.dataset.next = workspaceHref(pick.value, "/settings?notice=" + encodeURIComponent("Workspace moved"));
   });
 
   // The algorithm of a new key carries its size: the bits field takes

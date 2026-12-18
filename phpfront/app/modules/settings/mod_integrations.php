@@ -168,7 +168,7 @@ class mod_integrations implements Module {
 			"menu" => $menu->data(),
 			"desc" => Task\Host::message($service["description"]),
 			"api" => "/api/integrations/" . $id,
-			"next" => "/settings/integrations?notice=" . $title . "+saved",
+			"next" => "/settings/integrations?notice=Integration+saved",
 			"fields" => $this->fields($service, $everyone),
 			"env" => $gateway ? $this->env($service) : [],
 			"credential" => $service["credential"],

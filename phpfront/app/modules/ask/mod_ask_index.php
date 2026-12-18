@@ -46,21 +46,12 @@ class mod_ask_index implements Module {
 		$stats = Task\Host::indexAsk($folder);
 
 		if ($stats["error"] !== "") {
-			Task\Route::fail($page, "The index did not build: " . $stats["error"]);
+			Task\Route::fail($page, "The index did not build.");
 
 			return;
 		}
 
-		Task\Route::notice($page, self::said($stats));
-	}
-
-	/** said is the line under the heading after a build: what it read, and what it wrote. */
-	static function said($stats) {
-		if ($stats["changed"] === 0) {
-			return "The index is up to date: " . $stats["files"] . " files read, no change.";
-		}
-
-		return "Indexed " . $stats["files"] . " files: " . $stats["changed"] . " changed, " . $stats["chunks"] . " chunks written.";
+		Task\Route::notice($page, $stats["changed"] === 0 ? "Ask index up to date" : "Ask index built");
 	}
 }
 

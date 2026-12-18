@@ -133,6 +133,15 @@ echo "[", str_replace("\n", "|", Task\Chrome::line("what it does\n\nand when")),
 // A workflow with no description draws no line at all, which is what the
 // markup asks: empty, and empty for text that is only space.
 echo "[", Task\Chrome::line(""), "] [", Task\Chrome::line("  \n "), "] [", Task\Chrome::line(null), "]\n";
+
+// Query notices and errors come from the predefined list, and anything else is ignored.
+$_REQUEST["notice"] = "Model resource added";
+$_REQUEST["error"] = "<script>alert(1)</script>";
+$data = $chrome->data();
+echo $data["notice"], " [", $data["error"], "]\n";
+$_REQUEST["notice"] = "not a notice";
+$data = $chrome->data();
+echo "[", $data["notice"], "]\n";
 ---
 fx-chrome/seen,fx-chrome/hidden
 fx-chrome-alpha
@@ -154,3 +163,5 @@ fx-chrome/seen fx-chrome-r1 run fx-c… /runs/fx-chrome-r1
 [&lt;b&gt;html&lt;/b&gt; is text]
 [<p>what it does</p>||<p>and when</p>]
 [] [] []
+Model resource added []
+[]

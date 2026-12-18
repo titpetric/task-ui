@@ -91,7 +91,7 @@ class mod_host_add implements Module {
 		}
 
 		$store->add($name, $address, Task\Inventory\Hosts::MANUAL, $login, $chrome->name());
-		Task\Route::notice(self::PAGE, "Added " . ($name === "" ? $address : $name) . ", which answers as " . $login . ".");
+		Task\Route::notice(self::PAGE, "Host added");
 	}
 }
 

@@ -560,13 +560,25 @@ class Route {
 		echo '<a href="' . $link . '">Moved Permanently</a>.' . "\n\n";
 	}
 
-	/** notice sends the reader to a path with something to report. */
+	/** notice sends the reader to a path with a predefined notice. */
 	static function notice($path, $said) {
+		if (Notice::notice($said) === "") {
+			self::go($path);
+
+			return;
+		}
+
 		self::go($path . "?notice=" . urlencode($said));
 	}
 
-	/** fail sends the reader back with what the form needs. */
+	/** fail sends the reader back with a predefined error. */
 	static function fail($path, $why) {
+		if (Notice::error($why) === "") {
+			self::go($path);
+
+			return;
+		}
+
 		self::go($path . "?error=" . urlencode($why));
 	}
 
