@@ -29,7 +29,7 @@ type Options struct {
 	// Agents keep the agent users' profiles: a run that names one gets its
 	// endpoint and key. Nil adds nothing.
 	Agents *storage.AgentStorage
-	Git          *git.Git
+	Git    *git.Git
 	// Keys are the key folder: a run gets the SSH keys linked to the
 	// role or the name of whoever started it, and its workspace's,
 	// through an ssh agent of its own. Nil serves no key.
