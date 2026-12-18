@@ -173,7 +173,7 @@ class Note {
 		$menu = new Menu("Actions on the " . $what . " of " . $author);
 		$menu->when($run !== "", "terminal", "Open its run", ["href" => Route::href("/runs/" . $run)]);
 		$menu->whenDanger(self::deletes($note, $chrome), "trash", "Delete", [
-			"data-delete" => "/api/notes/" . $id,
+			"data-delete" => "/api/threads/" . $id,
 			"data-confirm" => $reply ? "Delete this reply of " . $author . "?" : "Delete the note of " . $author . " and its replies?",
 			"data-confirm-ok" => "Delete",
 			"data-next" => "reload",

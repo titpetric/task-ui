@@ -223,11 +223,11 @@ func (b *Bridge) connect(ctx context.Context) error {
 
 // backlog sends the open notes that name the user, oldest first.
 func (b *Bridge) backlog(ctx context.Context) error {
-	q := url.Values{"mention": {b.me}, "state": {model.NoteOpen}, "limit": {"50"}}
+	q := url.Values{"kind": {"note"}, "mention": {b.me}, "state": {model.NoteOpen}, "limit": {"50"}}
 	var out struct {
 		Notes []model.Note `json:"notes"`
 	}
-	if err := b.get(ctx, "/api/notes?"+q.Encode(), &out); err != nil {
+	if err := b.get(ctx, "/api/threads?"+q.Encode(), &out); err != nil {
 		return err
 	}
 	for i := len(out.Notes) - 1; i >= 0; i-- {
@@ -262,7 +262,7 @@ func (b *Bridge) consider(note model.Note) {
 		"method":  "notifications/claude/channel",
 		"params": map[string]any{
 			"content": fmt.Sprintf("Note %s from %s: %s\n\nReply with note_comment (state working, then done or failed).", note.ID, note.UserName, note.Body),
-			"meta":    map[string]string{"note_id": note.ID, "author": note.UserName, "url": b.URL + "/notes#note-" + note.ID},
+			"meta":    map[string]string{"note_id": note.ID, "author": note.UserName, "url": b.URL + "/threads#note-" + note.ID},
 		},
 	})
 }

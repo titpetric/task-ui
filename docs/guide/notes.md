@@ -39,7 +39,7 @@ A restart of task-ui fails a note working on a run of its own, as that run ends 
 To change what you asked, click the text of the note, or of your reply, and edit it in place: **Save** or Ctrl+Enter puts it, Esc cancels. An instruction runs again on the edited text, with the thread up to the agent's answer to it, and that answer changes in place: its old text stays, dimmed and marked `working`, until the new one lands. The thread gets no new reply, and the run keeps its ID: the run link opens the latest attempt; the attempt before goes with its recording, summary and artifacts. An edit while the run goes waits for it, then runs again. The agent's own answers change only that way. A plain message just changes; an edited note shows `edited` beside its time.
 
 ```sh
-curl -s -X PUT https://task.example.com/api/notes/$ID \
+curl -s -X PUT https://task.example.com/api/threads/$ID \
   -H "Authorization: Bearer $TOKEN" \
   -d '{"body": "@claude update the weather job, and add Lisbon"}'
 ```

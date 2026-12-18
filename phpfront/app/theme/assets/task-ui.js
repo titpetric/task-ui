@@ -4426,16 +4426,16 @@
     if (!body) return;
     var button = form.querySelector("button[type=submit]");
     var payload = composerPayload(form);
-    var url = "/api/notes";
+    var url = "/api/threads";
     if (mode === "ask") {
       payload.prompt = body;
       url = form.dataset.sendUrl || "/api/prompts";
     } else {
       payload.body = body;
       payload.parent_id = payload.parent || "";
+      if (mode === "note") payload.kind = "note";
       delete payload.agent;
       delete payload.parent;
-      if (mode === "chat") url = "/api/threads";
     }
     if (button) button.disabled = true;
     formError(form, "");
@@ -5918,7 +5918,7 @@
       confirm(btn.dataset.confirm || "Restart from this reply?", btn.dataset.confirmOk || "Restart").then(function (ok) {
         if (!ok) return;
         btn.disabled = true;
-        api("POST", "/api/notes/" + encodeURIComponent(btn.dataset.restart) + "/restart").then(function (res) {
+        api("POST", "/api/threads/" + encodeURIComponent(btn.dataset.restart) + "/restart").then(function (res) {
           btn.disabled = false;
           if (res.status >= 300) {
             fail(btn, res);

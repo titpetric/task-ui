@@ -105,7 +105,7 @@ user with Run instance Claude when mentioned, `@claude` on most
 instances, starts `@claude-note` on the thread as that user. An MCP
 agent user learns of work from the notes that name it, and nowhere
 else: read them with `list_notes`, answer with `note_comment`.
-Page: `/notes`; API: `/api/notes`; MCP: `list_notes`, `note_comment`,
+Page: `/threads`; API: `/api/threads`; MCP: `list_notes`, `note_comment`,
 `post_note`.
 
 ## Prompts (`prompt`)

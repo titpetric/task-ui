@@ -21,19 +21,6 @@ func (h *Handlers) board(w http.ResponseWriter) bool {
 	return true
 }
 
-// listNotes answers the board's threads a filter selects, each with its replies.
-func (h *Handlers) listNotes(w http.ResponseWriter, r *http.Request) {
-	if !h.require(w, r, "note/view") {
-		return
-	}
-	if !h.board(w) {
-		return
-	}
-	q := r.URL.Query()
-	filter := storage.NoteFilter{Channel: model.ChannelNotes, Mention: anyMatch(q.Get("mention")), State: anyMatch(q.Get("state")), Limit: queryInt(r, "limit", 50)}
-	h.writeThreads(w, r, filter)
-}
-
 // anyMatch reads * as no filter.
 func anyMatch(value string) string {
 	if value == "*" {
@@ -66,27 +53,6 @@ func (h *Handlers) writeThreads(w http.ResponseWriter, r *http.Request, filter s
 		views = append(views, NoteView{Note: note, Replies: append(replies[note.ID][:0:0], replies[note.ID]...)})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"notes": views})
-}
-
-// postNote leaves a note or a reply as the user.
-func (h *Handlers) postNote(w http.ResponseWriter, r *http.Request) {
-	if !h.require(w, r, "note/edit") {
-		return
-	}
-	if !h.board(w) {
-		return
-	}
-	var req NoteRequest
-	if err := readJSON(r, &req); err != nil {
-		fail(w, http.StatusBadRequest, err.Error())
-		return
-	}
-	note, err := h.opts.Board.Post(r.Context(), access.UserFrom(r.Context()), req.ParentID, req.Body)
-	if err != nil {
-		failErr(w, err)
-		return
-	}
-	writeJSON(w, http.StatusCreated, note)
 }
 
 // commentNote replies to a note, a run's token in its own thread alone, and moves its instruction.

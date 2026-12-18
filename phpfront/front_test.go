@@ -156,7 +156,7 @@ func TestFront_Guarded(t *testing.T) {
 		}{
 			{"the sign in page is named, not required", base + "/login", http.StatusOK, "attached: the page"},
 			{"a query does not open a path", base + "/login?back=%2Fruns", http.StatusOK, "attached: the page"},
-			{"every other page is required", base + "/notes", http.StatusUnauthorized, "required"},
+			{"every other page is required", base + "/threads", http.StatusUnauthorized, "required"},
 			{"the root is required", base + "/", http.StatusUnauthorized, "required"},
 			{"a path that ends in the public one is not it", base + "/users/login", http.StatusUnauthorized, "required"},
 		} {
@@ -179,7 +179,7 @@ func TestFront_Guarded(t *testing.T) {
 		_, _ = w.Write([]byte("the page"))
 	})
 	w := httptest.NewRecorder()
-	none.Guarded(&testGate{}, drawn).ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/notes", nil))
+	none.Guarded(&testGate{}, drawn).ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/threads", nil))
 	if want := "the page"; w.Body.String() != want {
 		t.Errorf("nil front: want %q, got %q", want, w.Body.String())
 	}

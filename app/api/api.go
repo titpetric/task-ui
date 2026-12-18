@@ -136,12 +136,6 @@ func (h *Handlers) Routes() http.Handler {
 	r.Get("/inventory", h.listHosts)
 	r.Post("/inventory/run", h.runOnHosts)
 
-	r.Get("/notes", h.listNotes)
-	r.Post("/notes", h.postNote)
-	r.Post("/notes/{id}/comments", h.commentNote)
-	r.Delete("/notes/{id}", h.deleteNote)
-	r.Post("/notes/{id}/restart", h.restartNote)
-
 	r.Post("/threads", h.postThread)
 	r.Get("/threads", h.listThreads)
 	r.Get("/threads/{id}", h.getThread)

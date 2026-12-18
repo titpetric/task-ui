@@ -72,7 +72,7 @@ A reply that names the user again opens the note again, and it shows in the next
 `task-ui channel` pushes the notes to an open Claude Code session as they come, with no polling of `list_notes`: a Claude Code [channel](https://code.claude.com/docs/en/channels-reference.md), a research preview, and a stdio MCP server, in the task-ui binary, that the session starts. It holds the instance's notes stream open with the token, connects again with a growing wait when the stream drops, and reads the open notes each time it connects. Every open instruction that names the token's user, from someone else, reaches the session once while it stays open, as:
 
 ```text
-<channel source="task-notes" note_id="01J..." author="black" url="https://task.example.com/notes#note-01J...">
+<channel source="task-notes" note_id="01J..." author="black" url="https://task.example.com/threads#note-01J...">
 Note 01J... from black: @consuela tidy the images
 
 Reply with note_comment (state working, then done or failed).

@@ -10,7 +10,7 @@ The page does not scroll: the header, the sidebar and the rail stay put, and the
 
 The box is one rounded prompt on every page that starts a message: the Threads page, a folder, a run, a workspace and a workflow. Its controls sit inside the border, and the box takes the focus ring as one surface. It names the place it asks in and sets the agent a reply is posted as. The place picker lists the workspaces and projects; a directory inside one is Claude's to choose, or read from the page the prompt came from. The agent is a user with **Agent reply** and **MCP** set; it names who answers, and the thread keeps it for every later question. The run still works as the user who asked, with that user's permissions and token, so picking an agent never grants the agent's rights. The new-thread box takes a recording: the microphone opens the voice window, and its transcript and clip land in the box, the words editable before Send.
 
-Every form marked `data-send` posts one message. An ask posts `/api/prompts` with `folder`, `dir`, `prompt`, `agent` and `origin`; a note posts `/api/notes`; a chat posts `/api/threads`. The page goes to the note the API answers, which is the thread's page. A prompt box lists the last 20 threads of its place, and **Threads in this place** opens the filtered Threads page.
+Every form marked `data-send` posts one message. An ask posts `/api/prompts` with `folder`, `dir`, `prompt`, `agent` and `origin`; a note posts `/api/threads` with `kind: "note"`; a chat posts `/api/threads`. The page goes to the thread the API answers, which is the thread's page. A prompt box lists the last 20 threads of its place, and **Threads in this place** opens the filtered Threads page.
 
 ## Answering a form
 

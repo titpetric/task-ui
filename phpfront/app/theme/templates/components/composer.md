@@ -18,5 +18,5 @@ Input scope: `data_composer`, from `Task\Composer`.
 | `next` | where a page goes once the message is sent |
 
 `form[data-send]` is the one path a message takes. `task-ui.js` reads the
-mode, posts `/api/prompts`, `/api/notes` or `/api/threads`, and goes to
-`data-next` with the note the API answers.
+mode, posts `/api/prompts` or `/api/threads` (with `kind: "note"` for a note),
+and goes to `data-next` with the thread the API answers.

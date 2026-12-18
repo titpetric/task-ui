@@ -215,7 +215,7 @@ func TestGuard_MCPToken(t *testing.T) {
 		want int
 	}{
 		{"/api/mcp", http.StatusNoContent},
-		{"/api/notes", http.StatusForbidden},
+		{"/api/threads", http.StatusForbidden},
 		{"/runs", http.StatusForbidden},
 	} {
 		r := httptest.NewRequest(http.MethodGet, each.path, nil)

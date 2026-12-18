@@ -71,7 +71,7 @@ Reconciliation: note roots become threads, replies become comments, `note_event`
 
 Identity: `workspace.id` and `project.id` become the keys in the new tables. `folder` remains the checkout path. Moving a project updates `project.folder` and `project.workspace_id`, and nothing else points at the old path, so the current "left behind" warning goes away.
 
-API: `GET/POST /api/workspaces/{id}/threads`, `GET /api/threads?workspace=&project=&kind=&q=`, `GET /api/threads/{id}`, `POST /api/threads/{id}/comments`, `POST /api/threads/{id}/turns`, `GET /api/threads/{id}/events`. `/api/notes` and the old `/api/threads` remain aliases until the MCP tools and the thread JavaScript move.
+API: `GET/POST /api/workspaces/{id}/threads`, `GET /api/threads?workspace=&project=&kind=&q=`, `GET /api/threads/{id}`, `POST /api/threads/{id}/comments`, `POST /api/threads/{id}/turns`, `GET /api/threads/{id}/events`. `/api/threads` is the API; `/api/notes` and the old routes are retired.
 
 ## User flows and how each is checked
 
@@ -108,4 +108,4 @@ The rule for new work: every new action gets one phpt fixture or one Go test tha
 - SQLite cannot alter the `note.channel` and `note_event.kind` CHECKs. The new tables avoid a rebuild, but the backfill must map every constraint value or abort.
 - Retention and PHP readers hardcode `note`, `note_event` and `refinement_*`. Writers and readers move in the same phase, or rows are hidden or deleted.
 - Identity is inconsistent today: secrets use `workspace:<folder>`, some key code uses the workspace ID, and migrations wrote folder names. The backfill maps both and aborts on an unmapped row.
-- `/api/notes` and the note JSON shape are read by `integration/mcp/note_tools.go` and `threads.js`. Keep aliases and field names until a versioned cutover.
+- `/api/notes` is gone; MCP tools, `threads.js` and the channel bridge call `/api/threads`.
