@@ -308,7 +308,7 @@ false<?php }?>">
 </option>
 <?php }?><?php if($_v['data_step']['hosts']){?>
 						<option value="internal" data-workspace="internal" data-rel="."<?php if($_v['data_step']['rootSelected']){?>
- selected<?php }?>>internal hosts</option>
+ selected<?php }?>>the root's host jobs</option>
 <?php }?><?php if(!empty($_v['data_step']['flows']))foreach($_v['data_step']['flows'] as $_v['flow']){?>						<option value="workflow:<?php echo htmlspecialchars($_v['flow']['id'], ENT_QUOTES);?>
 " data-workspace="workflow:"<?php if($_v['flow']['selected']){?>
  selected<?php }?>><?php echo htmlspecialchars($_v['flow']['name'], ENT_QUOTES);?>
@@ -580,7 +580,7 @@ false<?php }?>">
 </option>
 <?php }?><?php if($_v['data_step']['hosts']){?>
 						<option value="internal" data-workspace="internal" data-rel="."<?php if($_v['data_step']['rootSelected']){?>
- selected<?php }?>>internal hosts</option>
+ selected<?php }?>>the root's host jobs</option>
 <?php }?><?php if(!empty($_v['data_step']['flows']))foreach($_v['data_step']['flows'] as $_v['flow']){?>						<option value="workflow:<?php echo htmlspecialchars($_v['flow']['id'], ENT_QUOTES);?>
 " data-workspace="workflow:"<?php if($_v['flow']['selected']){?>
  selected<?php }?>><?php echo htmlspecialchars($_v['flow']['name'], ENT_QUOTES);?>
@@ -832,7 +832,7 @@ false<?php }?>">
 </option>
 <?php }?><?php if($_v['data_step']['hosts']){?>
 						<option value="internal" data-workspace="internal" data-rel="."<?php if($_v['data_step']['rootSelected']){?>
- selected<?php }?>>internal hosts</option>
+ selected<?php }?>>the root's host jobs</option>
 <?php }?><?php if(!empty($_v['data_step']['flows']))foreach($_v['data_step']['flows'] as $_v['flow']){?>						<option value="workflow:<?php echo htmlspecialchars($_v['flow']['id'], ENT_QUOTES);?>
 " data-workspace="workflow:"<?php if($_v['flow']['selected']){?>
  selected<?php }?>><?php echo htmlspecialchars($_v['flow']['name'], ENT_QUOTES);?>
@@ -1084,7 +1084,7 @@ false<?php }?>">
 </option>
 <?php }?><?php if($_v['data_step']['hosts']){?>
 						<option value="internal" data-workspace="internal" data-rel="."<?php if($_v['data_step']['rootSelected']){?>
- selected<?php }?>>internal hosts</option>
+ selected<?php }?>>the root's host jobs</option>
 <?php }?><?php if(!empty($_v['data_step']['flows']))foreach($_v['data_step']['flows'] as $_v['flow']){?>						<option value="workflow:<?php echo htmlspecialchars($_v['flow']['id'], ENT_QUOTES);?>
 " data-workspace="workflow:"<?php if($_v['flow']['selected']){?>
  selected<?php }?>><?php echo htmlspecialchars($_v['flow']['name'], ENT_QUOTES);?>
@@ -1335,7 +1335,7 @@ false<?php }?>">
 </option>
 <?php }?><?php if($_v['data_step']['hosts']){?>
 						<option value="internal" data-workspace="internal" data-rel="."<?php if($_v['data_step']['rootSelected']){?>
- selected<?php }?>>internal hosts</option>
+ selected<?php }?>>the root's host jobs</option>
 <?php }?><?php if(!empty($_v['data_step']['flows']))foreach($_v['data_step']['flows'] as $_v['flow']){?>						<option value="workflow:<?php echo htmlspecialchars($_v['flow']['id'], ENT_QUOTES);?>
 " data-workspace="workflow:"<?php if($_v['flow']['selected']){?>
  selected<?php }?>><?php echo htmlspecialchars($_v['flow']['name'], ENT_QUOTES);?>
@@ -1586,7 +1586,7 @@ false<?php }?>">
 </option>
 <?php }?><?php if($_v['data_step']['hosts']){?>
 						<option value="internal" data-workspace="internal" data-rel="."<?php if($_v['data_step']['rootSelected']){?>
- selected<?php }?>>internal hosts</option>
+ selected<?php }?>>the root's host jobs</option>
 <?php }?><?php if(!empty($_v['data_step']['flows']))foreach($_v['data_step']['flows'] as $_v['flow']){?>						<option value="workflow:<?php echo htmlspecialchars($_v['flow']['id'], ENT_QUOTES);?>
 " data-workspace="workflow:"<?php if($_v['flow']['selected']){?>
  selected<?php }?>><?php echo htmlspecialchars($_v['flow']['name'], ENT_QUOTES);?>

@@ -22,11 +22,11 @@ class mod_retention implements Module {
 	/** CHANGES is what the sentence says further to a reader who may not save. */
 	const CHANGES = " An admin changes the rules.";
 
-	/** CLEANUP is the job that applies the rules, of the internal folder. */
+	/** CLEANUP is the job that applies the rules, of the root. */
 	const CLEANUP = "@cleanup";
 
 	/** WHAT titles the run the button starts, as the run list names it. */
-	const WHAT = "internal / cleanup";
+	const WHAT = "the root / cleanup";
 
 	/** STARTS is the hover of the button that starts it now. */
 	const STARTS = "Run @cleanup now, with the saved rules";

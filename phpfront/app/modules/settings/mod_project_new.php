@@ -19,16 +19,13 @@ class mod_project_new implements Module {
 	const TITLE = "Add project";
 
 	/** LEAD is the sentence under the heading, as HTML. */
-	const LEAD = "Clones the repository into a workspace; the internal workspace, internal, is the root. If the clone works, the folder appears. If it fails, you see git's output here and task-ui keeps nothing. task-ui uses the instance SSH keys to reach private repositories.";
+	const LEAD = "Clones the repository into a workspace. If the clone works, the folder appears. If it fails, you see git's output here and task-ui keeps nothing. task-ui uses the instance SSH keys to reach private repositories.";
 
 	/** NOTICE is what the page the form goes to says when the clone worked. */
 	const NOTICE = "?notice=Project+added";
 
 	/** FIELD is the id of the Recursive toggle, which its label names. */
 	const FIELD = "p-recursive";
-
-	/** ROOT is what the option of the default workspace says it is. */
-	const ROOT = "the root";
 
 	function name() {
 		return "settings";
@@ -86,7 +83,7 @@ class mod_project_new implements Module {
 	 * settings list them, each said as its folder and what it is called.
 	 *
 	 * The one the page was opened for stands selected; opened for none, the
-	 * first row does, which is the default workspace while there is one.
+	 * first row does.
 	 */
 	static function options($rows, $chosen) {
 		$out = [];
@@ -94,10 +91,6 @@ class mod_project_new implements Module {
 		foreach ($rows as $at => $row) {
 			$folder = $row->getFolder();
 			$title = $row->getTitle();
-
-			if ($folder === Task\Route::INTERNAL) {
-				$title = self::ROOT;
-			}
 
 			$out[] = [
 				"value" => $folder,

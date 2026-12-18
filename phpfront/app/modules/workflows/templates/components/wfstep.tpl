@@ -18,7 +18,7 @@
 					<select data-step-folder aria-label="Folder or workflow">
 						<option value="" disabled{if $data_step.pickNone} selected{/if}>pick one</option>
 {foreach $data_step.places as $place}						<option value="{place.id}" data-workspace="{place.workspace}" data-rel="{place.rel}"{if $place.selected} selected{/if}>{place.label}</option>
-{/foreach}{if $data_step.hosts}						<option value="internal" data-workspace="internal" data-rel="."{if $data_step.rootSelected} selected{/if}>internal hosts</option>
+{/foreach}{if $data_step.hosts}						<option value="internal" data-workspace="internal" data-rel="."{if $data_step.rootSelected} selected{/if}>the root's host jobs</option>
 {/if}{foreach $data_step.flows as $flow}						<option value="workflow:{flow.id}" data-workspace="workflow:"{if $flow.selected} selected{/if}>{flow.name}</option>
 {/foreach}					</select>
 				</div>

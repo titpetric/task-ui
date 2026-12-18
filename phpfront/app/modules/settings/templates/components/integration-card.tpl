@@ -23,8 +23,8 @@
 							</p>
 {/if}						</details>
 						<div class="form-foot">
-{if $data_card.runs}							<button type="button" class="btn" data-run data-folder="internal" data-job="@forgejo-sync" data-run-args='["--dry-run"]' data-title="internal / forgejo-sync --dry-run" title="Run @forgejo-sync --dry-run: the report alone, nothing changes">Dry run</button>
-							<button type="button" class="btn" data-run data-folder="internal" data-job="@forgejo-sync" data-title="internal / forgejo-sync" title="Run @forgejo-sync now: workspaces, homes, projects and hooks">Sync now</button>
+{if $data_card.runs}							<button type="button" class="btn" data-run data-folder="internal" data-job="@forgejo-sync" data-run-args='["--dry-run"]' data-title="the root / forgejo-sync --dry-run" title="Run @forgejo-sync --dry-run: the report alone, nothing changes">Dry run</button>
+							<button type="button" class="btn" data-run data-folder="internal" data-job="@forgejo-sync" data-title="the root / forgejo-sync" title="Run @forgejo-sync now: workspaces, homes, projects and hooks">Sync now</button>
 {/if}							<button class="btn btn-primary" type="submit" disabled>Save</button>
 						</div>
 					</form>
