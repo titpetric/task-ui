@@ -23,6 +23,7 @@ func TestWorkspaceStorage_Create(t *testing.T) {
 
 	assert.Error(t, workspaces.Create(ctx, &model.Workspace{}), "no folder")
 	assert.Error(t, workspaces.Create(ctx, &model.Workspace{Folder: "malta"}), "duplicate folder")
+	assert.Error(t, workspaces.Create(ctx, &model.Workspace{Folder: model.Default}), "the root is no workspace")
 }
 
 func TestWorkspaceStorage_Get(t *testing.T) {
@@ -105,6 +106,32 @@ func TestWorkspaceStorage_Delete(t *testing.T) {
 	assert.ErrorIs(t, err, storage.ErrNotFound)
 }
 
+// PurgeInternal removes a legacy internal row and its schedules, and reports a second run as nothing to do.
+func TestWorkspaceStorage_PurgeInternal(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	db := newDB(t)
+	workspaces := storage.NewWorkspaceStorage(db)
+	_, err := db.ExecContext(ctx, "INSERT INTO workspace (id, folder, title) VALUES ('legacy', ?, 'Internal')", model.Default)
+	assert.NoError(t, err)
+	_, err = db.ExecContext(ctx, "INSERT INTO schedule (id, folder, job, expression) VALUES ('s1', ?, '@cleanup', '@daily')", model.Default)
+	assert.NoError(t, err)
+
+	removed, err := workspaces.PurgeInternal(ctx)
+	assert.NoError(t, err)
+	assert.True(t, removed, "the legacy row was removed")
+	_, err = workspaces.GetByFolder(ctx, model.Default)
+	assert.ErrorIs(t, err, storage.ErrNotFound)
+	schedules := storage.NewScheduleStorage(db)
+	list, err := schedules.ListByFolder(ctx, model.Default)
+	assert.NoError(t, err)
+	assert.Len(t, list, 0, "its schedule went with it")
+
+	removed, err = workspaces.PurgeInternal(ctx)
+	assert.NoError(t, err)
+	assert.False(t, removed, "a second run finds nothing")
+}
+
 // List returns every workspace by sort, and Folders returns each one's folder.
 func TestWorkspaceStorage_Order(t *testing.T) {
 	t.Parallel()
@@ -153,10 +180,14 @@ func TestWorkspaceStorage_Home(t *testing.T) {
 func TestWorkspaceStorage_Layout(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	workspaces := storage.NewWorkspaceStorage(newDB(t))
-	for _, folder := range []string{"zulu", "acme", model.Default} {
+	db := newDB(t)
+	workspaces := storage.NewWorkspaceStorage(db)
+	for _, folder := range []string{"zulu", "acme"} {
 		assert.NoError(t, workspaces.Create(ctx, &model.Workspace{Folder: folder}))
 	}
+	// The internal row is what an older binary wrote; Create refuses it now.
+	_, err := db.ExecContext(ctx, "INSERT INTO workspace (id, folder, title) VALUES ('legacy', ?, 'Internal')", model.Default)
+	assert.NoError(t, err)
 
 	folders, err := workspaces.LayoutFolders(ctx)
 	assert.NoError(t, err)

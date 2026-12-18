@@ -21,7 +21,6 @@ import (
 	"github.com/titpetric/task-ui/integration/ssh/diskusage"
 	"github.com/titpetric/task-ui/internal/access"
 	"github.com/titpetric/task-ui/internal/folder"
-	"github.com/titpetric/task-ui/internal/migration"
 	"github.com/titpetric/task-ui/phpfront"
 	"github.com/titpetric/task-ui/runner"
 	"github.com/titpetric/task-ui/storage"
@@ -108,7 +107,7 @@ func openStorage(ctx context.Context, cfg *Config) (storage.DB, error) {
 	return db, nil
 }
 
-// prepare reads the users, adds the default workspace and settles what the previous process left.
+// prepare reads the users, makes each workspace's directories and settles what the previous process left.
 func (a *App) prepare(ctx context.Context) error {
 	crashed, err := markRunning(a.Config.RunStateFile())
 	if err != nil {
@@ -120,11 +119,11 @@ func (a *App) prepare(ctx context.Context) error {
 	if err := a.importRoles(ctx); err != nil {
 		return err
 	}
-	if err := a.seedCleanup(ctx); err != nil {
+	if err := a.purgeInternalWorkspace(ctx); err != nil {
 		return err
 	}
-	if err := a.restructure(ctx); err != nil {
-		return fmt.Errorf("restructuring the workspaces: %w", err)
+	if err := a.seedCleanup(ctx); err != nil {
+		return err
 	}
 	if err := a.ensureWorkspaces(ctx); err != nil {
 		return err
@@ -259,15 +258,16 @@ func (a *App) Close() error {
 	return a.Storage.DB.Close()
 }
 
-// restructure moves the data directory to the tree and agent-data layout.
-func (a *App) restructure(ctx context.Context) error {
-	rows, err := a.Storage.Workspaces.List(ctx)
+// purgeInternalWorkspace deletes a legacy internal workspace row and its schedules; the root is not a workspace.
+func (a *App) purgeInternalWorkspace(ctx context.Context) error {
+	removed, err := a.Storage.Workspaces.PurgeInternal(ctx)
 	if err != nil {
-		return err
+		return fmt.Errorf("purging the internal workspace: %w", err)
 	}
-	return migration.Run(ctx, migration.Options{
-		Root: a.Config.Root, Data: a.Config.DataDir, Workspaces: rows, Projects: a.Storage.Projects, Log: slog.Default(),
-	})
+	if removed {
+		slog.Warn("removed an internal workspace row: the root is not a workspace")
+	}
+	return nil
 }
 
 // ensureWorkspaces makes each workspace's context and tree.

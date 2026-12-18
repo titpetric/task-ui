@@ -13,9 +13,12 @@ import (
 	"strings"
 	"testing"
 
+	_ "modernc.org/sqlite"
+
 	"github.com/titpetric/task-ui/app"
 	"github.com/titpetric/task-ui/internal/access"
 	"github.com/titpetric/task-ui/internal/assert"
+	"github.com/titpetric/task-ui/storage"
 )
 
 // TestNew builds a whole instance over a temporary data directory and asks it
@@ -24,6 +27,39 @@ import (
 // Nothing else builds one: wire mounts the front end, the byte streams, the
 // API and the assets on one router, and chi panics on a second Mount of one
 // pattern. A unit test over a handler proves nothing about that.
+// A legacy internal workspace row is deleted at start: the root is not a workspace.
+func TestNewPurgesInternalWorkspace(t *testing.T) {
+	base := t.TempDir()
+	root := filepath.Join(base, "workspaces")
+	assert.NoError(t, os.MkdirAll(root, 0o755))
+	t.Setenv("TASK_UI_DATA", filepath.Join(base, "data"))
+	t.Setenv("TASK_UI_SSH_DIR", filepath.Join(base, "keys"))
+	t.Setenv("TASK_UI_WORKSPACE", root)
+	t.Setenv("TASK_UI_DISCOVER", "false")
+
+	cfg, err := app.NewConfigAt(base, nil)
+	assert.NoError(t, err)
+	assert.NoError(t, os.MkdirAll(cfg.DataDir, 0o755))
+	db, err := storage.OpenAndMigrate(context.Background(), cfg.DB, app.Migrations())
+	assert.NoError(t, err)
+	if db == nil {
+		return
+	}
+	_, err = db.ExecContext(context.Background(), "INSERT INTO workspace (id, folder, title) VALUES ('legacy', 'internal', 'Internal')")
+	assert.NoError(t, err)
+	assert.NoError(t, db.Close())
+
+	instance, err := app.New(context.Background(), cfg, "test")
+	assert.NoError(t, err)
+	if instance == nil {
+		return
+	}
+	defer instance.Close()
+
+	_, err = instance.Storage.Workspaces.GetByFolder(context.Background(), "internal")
+	assert.ErrorIs(t, err, storage.ErrNotFound)
+}
+
 func TestNew(t *testing.T) {
 	base := t.TempDir()
 	root := filepath.Join(base, "workspaces")

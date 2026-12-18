@@ -7,3 +7,11 @@ A workspace is now the data boundary. Rows hold `workspace_id`; the PHP stores s
 The filesystem follows the same line. A workspace is a directory with `agent-data/`, the context and HOME of its runs, and `tree/`, one directory per project. A project has its context in `agent-data/` and its checkout in `tree/`. Source is a means; the durable surface is the context: `AGENTS.md`, the prompts, the memory, the ask index and the wiki. Each context is a git repository, tracked bare as `w<workspace id>.git` and `p<project id>.git` under the data directory, so a workspace's learnings move with its repository.
 
 The consequence is that the workspace owns what a run reads and writes. The runner composes the prompt from the workspace and nearest project context, exports the user's git identity and enables the `gopls` MCP server for a Go checkout. Memory and the ask index live under the context and answer with a backlink to the file and line they came from. The security rule is the same as before: workspaces organise trusted people, and the OS user, the key folder, the database and every checkout stay shared.
+
+## The root is not a workspace
+
+There is no workspace named `internal`: no row, no page, no link. `internal` is the ID of the instance scope, the root itself and a run with no folder. A row came back once, to task.localhost, because an older binary shared `data/` with the current one and seeded it at boot.
+
+Four things hold the line. `storage.WorkspaceStorage.Create` refuses the folder. `app.prepare` runs `PurgeInternal`, deleting a row and its schedules at every start. `rules/internal.yml` refuses a `model.Workspace` literal or a statement that names `model.Default` as its folder. `app/app_integration_test.go` boots an instance over a database holding the row and asserts it is gone, and asserts `/f/internal` and `/w/internal` answer 404.
+
+A row under `internal` is a regression, not a state to migrate.

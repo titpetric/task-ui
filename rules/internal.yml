@@ -1,0 +1,38 @@
+# The root is not a workspace: no row, no page, no URL.
+#
+# A workspace row named internal is created by no current code. One came back
+# to task.localhost from an older binary that shared its data directory, so
+# storage.WorkspaceStorage.Create refuses the folder and app.prepare purges a
+# legacy row at start. This rule refuses the last way to build one in source.
+#
+# The instance scope keeps model.Default as an ID: the root, a run with no
+# folder, the route of an instance page. A workspace row for it is the thing
+# refused here.
+#
+# History:
+#   2026-12-18  Written at zero after the row regressed task.localhost.
+rules:
+  - id: task-ui.find.go-internal-workspace-row
+    languages: [go]
+    severity: ERROR
+    message: >-
+      The root is not a workspace. model.Default names the instance scope; a
+      workspace row for it is purged at boot and Create refuses it. Name a
+      workspace, or use the root with no row.
+    paths:
+      exclude:
+        - "**/*_test.go"
+    pattern: "model.Workspace{..., Folder: model.Default, ...}"
+
+  - id: task-ui.find.go-internal-workspace-insert
+    languages: [go]
+    severity: ERROR
+    message: >-
+      No statement writes a workspace row for the root. Create refuses the
+      folder and prepare purges a legacy row; an insert of internal is the
+      migration this rule stops.
+    paths:
+      exclude:
+        - "**/*_test.go"
+    pattern-regex: >-
+      (?is)INSERT\s+(OR\s+\w+\s+)?INTO\s+workspace\b.*['"]internal['"]

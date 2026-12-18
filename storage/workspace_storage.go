@@ -22,11 +22,13 @@ func NewWorkspaceStorage(db DB) *WorkspaceStorage {
 	return &WorkspaceStorage{db: db}
 }
 
-// Create inserts a workspace. The folder is its identity. One without a
-// sort goes after the others.
+// Create inserts a workspace and refuses the root's folder; one without a sort goes after the others.
 func (s *WorkspaceStorage) Create(ctx context.Context, workspace *model.Workspace) error {
 	if workspace.Folder == "" {
 		return errors.New("a workspace needs a folder")
+	}
+	if model.Canonical(workspace.Folder) == model.Default {
+		return errors.New("the root is no workspace: " + model.Default + " cannot be added")
 	}
 	if workspace.ID == "" {
 		workspace.ID = model.NewID()
@@ -84,8 +86,7 @@ type workspaceHome struct {
 	ProjectID string `db:"home_project_id"`
 }
 
-// HomeProjectIDs is the ID of the home project of each workspace that
-// names one, by folder.
+// HomeProjectIDs returns the home project ID of each workspace that names one, by folder.
 func (s *WorkspaceStorage) HomeProjectIDs(ctx context.Context) (map[string]string, error) {
 	rows, err := client(s.db).Select[workspaceHome](ctx,
 		"SELECT folder, home_project_id FROM workspace WHERE home_project_id <> ''")
@@ -108,4 +109,17 @@ func (s *WorkspaceStorage) Update(ctx context.Context, workspace *model.Workspac
 // Delete removes a workspace by ID, leaving its project rows to the caller.
 func (s *WorkspaceStorage) Delete(ctx context.Context, id string) error {
 	return client(s.db).Exec(ctx, "DELETE FROM workspace WHERE id = ?", id)
+}
+
+// PurgeInternal deletes an internal workspace row and its schedules, reporting whether a row was there.
+func (s *WorkspaceStorage) PurgeInternal(ctx context.Context) (bool, error) {
+	if _, err := s.db.ExecContext(ctx, "DELETE FROM schedule WHERE folder = ?", model.Default); err != nil {
+		return false, err
+	}
+	result, err := s.db.ExecContext(ctx, "DELETE FROM workspace WHERE folder = ?", model.Default)
+	if err != nil {
+		return false, err
+	}
+	n, err := result.RowsAffected()
+	return n > 0, err
 }
