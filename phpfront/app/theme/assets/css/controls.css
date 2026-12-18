@@ -142,7 +142,7 @@ select {
 }
 
 /* input and textarea take the frame, the padding and the font a reader types in. */
-input:is([type="text"], [type="password"]),
+input:is([type="text"], [type="password"], [type="email"], [type="number"], [type="search"], [type="time"], [type="url"]),
 textarea {
   width: 100%;
   padding: 0.5rem 0.65rem;
@@ -159,12 +159,12 @@ textarea {
   font-size: var(--fs-xs);
 }
 
-input:is([type="text"], [type="password"]) {
+input:is([type="text"], [type="password"], [type="email"], [type="number"], [type="search"], [type="time"], [type="url"]) {
   padding-block: 0;
   line-height: normal;
 }
 
-input:is([type="text"], [type="password"]),
+input:is([type="text"], [type="password"], [type="email"], [type="number"], [type="search"], [type="time"], [type="url"]),
 select {
   font-size: var(--fs-field);
   font-weight: 400;

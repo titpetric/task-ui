@@ -170,7 +170,7 @@
 ">
 			<input type="search" id="mr-model" name="model" value="<?php echo htmlspecialchars($_v['data']['model'], ENT_QUOTES);?>
 " list="mr-models" placeholder="Search or type a model ID" spellcheck="false" autocomplete="off">
-			<button type="button" class="btn" data-model-load>Find models</button>
+			<button type="button" class="btn" data-model-load><i class="ic ic-magnifier" aria-hidden="true"></i>Find models</button>
 			<datalist id="mr-models" data-model-list></datalist>
 		</div>
 		<small class="faint" data-model-status>Type a model ID, or fetch the endpoint's models after filling in its provider, base URL and key.</small>
