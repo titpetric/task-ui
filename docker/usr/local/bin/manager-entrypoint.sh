@@ -29,7 +29,7 @@ git config --file /data/gitconfig --replace-all core.pager cat
 cp /data/gitconfig /etc/gitconfig
 
 # The workspace home says what the workspace is: the repository the checkout came from.
-home_dir="$TASK_UI_WORKSPACE/titpetric/home"
+home_dir="$TASK_UI_WORKSPACE/titpetric/agent-data"
 mkdir -p "$home_dir"
 if [ ! -d "$home_dir/.git" ]; then
 	git clone --depth 1 https://github.com/titpetric/task-ui.git "$home_dir" ||
