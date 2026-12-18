@@ -1,0 +1,133 @@
+// Package agentcfg lists the agent harnesses and endpoint providers and maps a
+// resolved endpoint to the environment its run gets.
+package agentcfg
+
+import (
+	"slices"
+)
+
+// The providers a profile or a model resource names. The empty provider on a
+// profile falls back to the instance integrations.
+const (
+	ProviderAnthropic  = "anthropic"
+	ProviderOpenRouter = "openrouter"
+	ProviderOpenAI     = "openai"
+	ProviderOpenAPI    = "openapi"
+)
+
+// Harnesses are the agent CLIs a profile or a combo takes.
+var Harnesses = []string{"claude", "pi", "opencode", "herdr"}
+
+// Providers are the endpoints a profile takes; the empty string is the
+// instance's integrations. A combo's resource adds openapi.
+var Providers = []string{"", ProviderAnthropic, ProviderOpenRouter, ProviderOpenAI}
+
+// ResourceProviders are the providers a model resource takes.
+var ResourceProviders = []string{ProviderAnthropic, ProviderOpenRouter, ProviderOpenAI, ProviderOpenAPI}
+
+// Endpoint is the resolved harness and model endpoint an agent's runs use.
+type Endpoint struct {
+	Harness    string
+	Provider   string
+	BaseURL    string
+	Model      string
+	Key        string
+	ResourceID string
+}
+
+// ValidHarness reports whether name is a known harness.
+func ValidHarness(name string) bool {
+	return slices.Contains(Harnesses, name)
+}
+
+// ValidProvider reports whether name is a known profile provider, empty
+// included.
+func ValidProvider(name string) bool {
+	return slices.Contains(Providers, name)
+}
+
+// ValidResourceProvider reports whether name is a known resource provider.
+func ValidResourceProvider(name string) bool {
+	return slices.Contains(ResourceProviders, name)
+}
+
+// Env returns the environment variables an endpoint adds to a run: Claude
+// reads ANTHROPIC_*, OpenAI-compatible harnesses read OPENAI_*, and both see
+// the model and harness names.
+func Env(e Endpoint) map[string]string {
+	vars := map[string]string{}
+	if e.Harness != "" {
+		vars["TASK_UI_HARNESS"] = e.Harness
+	}
+	if e.Provider == "" {
+		return vars
+	}
+	if e.Model != "" {
+		vars["TASK_UI_MODEL"] = e.Model
+	}
+	claude := e.Harness == "" || e.Harness == "claude"
+	switch e.Provider {
+	case ProviderOpenAI, ProviderOpenAPI:
+		key := e.Key
+		if key == "" {
+			key = "local"
+		}
+		if claude {
+			vars["CLAUDE_CODE_OAUTH_TOKEN"] = ""
+			if e.BaseURL != "" {
+				vars["ANTHROPIC_BASE_URL"] = e.BaseURL
+			}
+			if e.Model != "" {
+				vars["ANTHROPIC_MODEL"] = e.Model
+			}
+			vars["ANTHROPIC_AUTH_TOKEN"] = key
+		}
+		if e.BaseURL != "" {
+			vars["OPENAI_BASE_URL"] = e.BaseURL
+		}
+		if e.Model != "" {
+			vars["OPENAI_MODEL"] = e.Model
+		}
+		vars["OPENAI_API_KEY"] = key
+	case ProviderAnthropic:
+		vars["CLAUDE_CODE_OAUTH_TOKEN"] = ""
+		if e.BaseURL != "" {
+			vars["ANTHROPIC_BASE_URL"] = e.BaseURL
+		}
+		if e.Model != "" {
+			vars["ANTHROPIC_MODEL"] = e.Model
+		}
+		if e.Key != "" {
+			vars["ANTHROPIC_AUTH_TOKEN"] = e.Key
+		}
+	case ProviderOpenRouter:
+		if claude {
+			base := e.BaseURL
+			if base == "" {
+				base = "https://openrouter.ai/api"
+			}
+			vars["CLAUDE_CODE_OAUTH_TOKEN"] = ""
+			vars["ANTHROPIC_BASE_URL"] = base
+			if e.Model != "" {
+				vars["ANTHROPIC_MODEL"] = e.Model
+			}
+			if e.Key != "" {
+				vars["ANTHROPIC_AUTH_TOKEN"] = e.Key
+			}
+		}
+		switch {
+		case e.BaseURL != "":
+			vars["OPENAI_BASE_URL"] = e.BaseURL
+		case !claude:
+			vars["OPENAI_BASE_URL"] = "https://openrouter.ai/api/v1"
+		}
+		if e.Model != "" {
+			vars["OPENAI_MODEL"] = e.Model
+		}
+		if e.Key != "" {
+			vars["OPENAI_API_KEY"] = e.Key
+			vars["OPENROUTER_API_KEY"] = e.Key
+		}
+	}
+	return vars
+}

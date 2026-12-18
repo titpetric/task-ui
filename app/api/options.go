@@ -30,8 +30,10 @@ type Options struct {
 	Users *storage.UserStorage
 	// Agents keep the harness, endpoint and system prompt of an agent user;
 	// nil answers their routes with 404.
-	Agents   *storage.AgentStorage
-	Projects *storage.ProjectStorage
+	Agents         *storage.AgentStorage
+	ModelResources *storage.ModelResourceStorage
+	HarnessModels  *storage.HarnessModelStorage
+	Projects       *storage.ProjectStorage
 	// Workspaces are the directories the projects may clone inside,
 	Workspaces *storage.WorkspaceStorage
 	Runs       RunStore

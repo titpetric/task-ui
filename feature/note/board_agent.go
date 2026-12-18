@@ -18,22 +18,22 @@ func (b *Board) agentEnv(ctx context.Context, name string) []string {
 	if b.Agents == nil {
 		return env
 	}
-	profile, err := b.Agents.Get(ctx, user.ID)
-	if err != nil {
+	profile, endpoint, err := b.Agents.Effective(ctx, user.ID)
+	if err != nil || endpoint == nil {
 		return env
 	}
-	env = append(env, "TASK_UI_AGENT_HARNESS="+profile.Harness)
+	env = append(env, "TASK_UI_AGENT_HARNESS="+endpoint.Harness)
 	if profile.SystemPrompt != "" {
 		env = append(env, "TASK_UI_AGENT_PROMPT="+profile.SystemPrompt)
 	}
-	if profile.Provider != "" {
-		env = append(env, "TASK_UI_AGENT_PROVIDER="+profile.Provider)
+	if endpoint.Provider != "" {
+		env = append(env, "TASK_UI_AGENT_PROVIDER="+endpoint.Provider)
 	}
-	if profile.BaseURL != "" {
-		env = append(env, "TASK_UI_AGENT_BASE_URL="+profile.BaseURL)
+	if endpoint.BaseURL != "" {
+		env = append(env, "TASK_UI_AGENT_BASE_URL="+endpoint.BaseURL)
 	}
-	if profile.Model != "" {
-		env = append(env, "TASK_UI_AGENT_MODEL="+profile.Model)
+	if endpoint.Model != "" {
+		env = append(env, "TASK_UI_AGENT_MODEL="+endpoint.Model)
 	}
 	return env
 }

@@ -21,6 +21,7 @@ Agents reads the user_agent_profile table: one agent user's harness, endpoint an
 | Method          | What it does                                                     |
 |-----------------|------------------------------------------------------------------|
 | `get($userID)`  | get is a user's profile, or null.                                |
+| `combos()`      | combos are the saved harness and model resource pairs, by name.  |
 | `defaultUser()` | defaultUser is the user marked the default agent, or null.       |
 | `defaultName()` | defaultName is the default agent's name, "" when none is marked. |
 

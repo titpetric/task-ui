@@ -20,6 +20,7 @@ class UserAgentProfile {
 		"system_prompt",
 		"created_at",
 		"updated_at",
+		"combo_id",
 	];
 
 	/** primary is the primary key columns. */
@@ -45,6 +46,8 @@ class UserAgentProfile {
 	var $created_at = "";
 	/** Updated At */
 	var $updated_at = "";
+	/** Combo ID */
+	var $combo_id = "";
 
 	function __construct($row = []) {
 		$this->user_id = \Task\Row::text($row, "user_id");
@@ -56,6 +59,7 @@ class UserAgentProfile {
 		$this->system_prompt = \Task\Row::text($row, "system_prompt");
 		$this->created_at = \Task\Row::stamp($row, "created_at");
 		$this->updated_at = \Task\Row::stamp($row, "updated_at");
+		$this->combo_id = \Task\Row::text($row, "combo_id");
 	}
 	/** getUserId is User ID. */
 	function getUserId() {
@@ -153,6 +157,17 @@ class UserAgentProfile {
 	/** setUpdatedAt sets Updated At. */
 	function setUpdatedAt($value) {
 		$this->updated_at = $value;
+
+		return $this;
+	}
+	/** getComboId is Combo ID. */
+	function getComboId() {
+		return $this->combo_id;
+	}
+
+	/** setComboId sets Combo ID. */
+	function setComboId($value) {
+		$this->combo_id = $value;
 
 		return $this;
 	}

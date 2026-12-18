@@ -8,12 +8,14 @@ import (
 type AppStorage struct {
 	DB storage.DB
 
-	Users     *storage.UserStorage
-	Agents    *storage.AgentStorage
-	Emails    *storage.UserEmailStorage
-	Passwords *storage.UserAuthPasswordStorage
-	Sessions  *storage.UserSessionStorage
-	Tokens    *storage.UserAuthTokenStorage
+	Users          *storage.UserStorage
+	Agents         *storage.AgentStorage
+	ModelResources *storage.ModelResourceStorage
+	HarnessModels  *storage.HarnessModelStorage
+	Emails         *storage.UserEmailStorage
+	Passwords      *storage.UserAuthPasswordStorage
+	Sessions       *storage.UserSessionStorage
+	Tokens         *storage.UserAuthTokenStorage
 
 	Runs         *storage.RunStorage
 	RunSummaries *storage.RunSummaryStorage
@@ -46,15 +48,18 @@ type AppStorage struct {
 
 // NewAppStorage returns every storage over db, each constructed once.
 func NewAppStorage(db storage.DB) *AppStorage {
+	agents := storage.NewAgentStorage(db)
 	return &AppStorage{
 		DB: db,
 
-		Users:     storage.NewUserStorage(db),
-		Agents:    storage.NewAgentStorage(db),
-		Emails:    storage.NewUserEmailStorage(db),
-		Passwords: storage.NewUserAuthPasswordStorage(db),
-		Sessions:  storage.NewUserSessionStorage(db),
-		Tokens:    storage.NewUserAuthTokenStorage(db),
+		Users:          storage.NewUserStorage(db),
+		Agents:         agents,
+		ModelResources: agents.Models,
+		HarnessModels:  agents.Combos,
+		Emails:         storage.NewUserEmailStorage(db),
+		Passwords:      storage.NewUserAuthPasswordStorage(db),
+		Sessions:       storage.NewUserSessionStorage(db),
+		Tokens:         storage.NewUserAuthTokenStorage(db),
 
 		Runs:         storage.NewRunStorage(db),
 		RunSummaries: storage.NewRunSummaryStorage(db),

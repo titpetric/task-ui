@@ -39,6 +39,14 @@
 {if !$data.agent.is_agent}	<p>{data.name} is not an agent user. Turn on MCP agent user and Run instance Claude in Roles to set its harness, endpoint and system prompt.</p>
 {elseif $data.agent.edits}	<form class="form" data-api="{data.agent.api}" data-method="PUT" data-next="{data.agent.next}">
 		<div class="field">
+			<label for="a-combo">Combo</label>
+			<select id="a-combo" name="combo_id">
+				<option value=""{if !$data.agent.combo_id} selected{/if}>None (use the fields below)</option>
+{foreach $data.agent.combos as $option}				<option value="{option.value}"{if $option.selected} selected{/if}>{option.label}</option>
+{/foreach}			</select>
+			<small class="faint">A saved harness and model resource pair; when set it replaces the harness and endpoint fields below.</small>
+		</div>
+		<div class="field">
 			<label for="a-harness">Harness</label>
 			<select id="a-harness" name="harness">
 {foreach $data.agent.harnesses as $option}				<option value="{option.value}"{if $option.selected} selected{/if}>{option.label}</option>

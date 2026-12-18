@@ -512,3 +512,27 @@ INSERT OR IGNORE INTO permission_policy (id, subject_kind, subject, path, effect
     (lower(hex(randomblob(13))), 'user', 'claude', 'prompt/view', 'allow', CURRENT_TIMESTAMP),
     (lower(hex(randomblob(13))), 'user', 'claude', 'prompt/edit', 'allow', CURRENT_TIMESTAMP),
     (lower(hex(randomblob(13))), 'user', 'claude', 'run', 'allow', CURRENT_TIMESTAMP);
+
+CREATE TABLE IF NOT EXISTS model_resource (
+    id CHAR(26) PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    provider TEXT NOT NULL CHECK (provider IN ('anthropic', 'openrouter', 'openai', 'openapi')),
+    base_url TEXT NOT NULL DEFAULT '',
+    model TEXT NOT NULL DEFAULT '',
+    default_resource BOOLEAN NOT NULL DEFAULT 0,
+    created_at DATETIME,
+    updated_at DATETIME
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uidx_model_resource_name ON model_resource(name);
+CREATE TABLE IF NOT EXISTS harness_model (
+    id CHAR(26) PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    harness TEXT NOT NULL DEFAULT 'claude' CHECK (harness IN ('claude', 'pi', 'opencode', 'herdr')),
+    model_id CHAR(26) NOT NULL DEFAULT '',
+    default_combo BOOLEAN NOT NULL DEFAULT 0,
+    created_at DATETIME,
+    updated_at DATETIME
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uidx_harness_model_name ON harness_model(name);
+ALTER TABLE user_agent_profile ADD COLUMN combo_id CHAR(26) NOT NULL DEFAULT '';
+CREATE INDEX IF NOT EXISTS idx_user_agent_profile_combo_id ON user_agent_profile(combo_id);

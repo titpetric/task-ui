@@ -16,14 +16,30 @@ import (
 	"github.com/titpetric/task-ui/storage"
 )
 
-// postThread posts a private message, a new thread to a user or a reply in one.
+// postThread posts a private message, a new thread to a user or a reply in one,
+// and with kind=note leaves a note on the board or a reply to one.
 func (h *Handlers) postThread(w http.ResponseWriter, r *http.Request) {
-	if !h.require(w, r, "note/edit") || !h.require(w, r, "note/view") || !h.board(w) {
+	if !h.board(w) {
 		return
 	}
 	var req ThreadRequest
 	if err := readJSON(r, &req); err != nil {
 		fail(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if req.Kind == "note" {
+		if !h.require(w, r, "note/edit") {
+			return
+		}
+		note, err := h.opts.Board.Post(r.Context(), access.UserFrom(r.Context()), req.ParentID, req.Body)
+		if err != nil {
+			failErr(w, err)
+			return
+		}
+		writeJSON(w, http.StatusCreated, note)
+		return
+	}
+	if !h.require(w, r, "note/edit") || !h.require(w, r, "note/view") {
 		return
 	}
 	if !voicePath(req.Audio) {
@@ -41,6 +57,17 @@ func (h *Handlers) postThread(w http.ResponseWriter, r *http.Request) {
 // listThreads returns the user's chats and, with ?threads=1 or ?live=1, the prompt and board feed.
 func (h *Handlers) listThreads(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
+	if q.Get("kind") == "note" {
+		if !h.board(w) {
+			return
+		}
+		if !h.require(w, r, "note/view") {
+			return
+		}
+		filter := storage.NoteFilter{Channel: model.ChannelNotes, Mention: anyMatch(q.Get("mention")), State: anyMatch(q.Get("state")), Limit: queryInt(r, "limit", 50)}
+		h.writeThreads(w, r, filter)
+		return
+	}
 	feed := q.Get("threads") == "1" || q.Get("live") == "1"
 	notes, prompts := h.can(r, "note/view"), h.can(r, "prompt/view")
 	if !h.board(w) {
@@ -318,3 +345,50 @@ func (h *Handlers) endThreadSession(w http.ResponseWriter, r *http.Request) {
 func (h *Handlers) stopThread(w http.ResponseWriter, r *http.Request) { h.endThreadSession(w, r) }
 
 func (h *Handlers) killThread(w http.ResponseWriter, r *http.Request) { h.endThreadSession(w, r) }
+
+// threadEvents lists a thread's stored events, or those after ?after=<id>.
+func (h *Handlers) threadEvents(w http.ResponseWriter, r *http.Request) {
+	if !h.require(w, r, "note/view") || !h.board(w) {
+		return
+	}
+	if h.opts.Board.NoteEvents == nil {
+		fail(w, http.StatusNotFound, "thread events aren't available on this instance")
+		return
+	}
+	id := param(r, "id")
+	thread, err := h.opts.Board.Notes.Get(r.Context(), id)
+	if err != nil {
+		failErr(w, err)
+		return
+	}
+	if thread.Channel == model.ChannelChat {
+		if !h.chatMember(r, thread) {
+			failErr(w, storage.ErrNotFound)
+			return
+		}
+	} else if !h.threadVisible(r, thread) {
+		failErr(w, storage.ErrNotFound)
+		return
+	}
+	var events []model.NoteEvent
+	if after := r.URL.Query().Get("after"); after != "" {
+		events, err = h.opts.Board.NoteEvents.ListSince(r.Context(), id, after, queryInt(r, "limit", 500))
+	} else {
+		events, err = h.opts.Board.NoteEvents.List(r.Context(), id)
+	}
+	if err != nil {
+		failErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"events": events})
+}
+
+// listWorkspaceThreads lists the threads of a workspace folder.
+func (h *Handlers) listWorkspaceThreads(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	if q.Get("folder") == "" {
+		q.Set("folder", param(r, "folder"))
+		r.URL.RawQuery = q.Encode()
+	}
+	h.listThreads(w, r)
+}

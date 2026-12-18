@@ -167,3 +167,38 @@ func TestThreadsAPI(t *testing.T) {
 	assert.NoError(t, json.Unmarshal(rec.Body.Bytes(), &list))
 	assert.Equal(t, int64(0), list.Unread)
 }
+
+// Notes, replies and events are served on the thread routes, and a note is created with kind=note.
+func TestThreadAliasesAPI(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	db, err := storage.OpenAndMigrate(ctx, ":memory:", app.Migrations())
+	assert.NoError(t, err)
+	t.Cleanup(func() { db.Close() })
+	users := storage.NewUserStorage(db)
+	alice := &model.User{Name: "alice", Role: model.RoleRunner, Admin: true}
+	assert.NoError(t, users.Create(ctx, alice))
+	board := &note.Board{Notes: storage.NewNoteStorage(db), NoteEvents: storage.NewNoteEventStorage(db), Chats: storage.NewChatStorage(db), Users: users}
+	routes := api.New(api.Options{Users: users, Board: board, Catalogue: oneFolder{}}).Routes()
+
+	rec := ask(t, alice, routes, http.MethodPost, "/threads", `{"kind":"note","body":"hello @bob"}`)
+	assert.Equal(t, http.StatusCreated, rec.Code)
+	var root model.Note
+	assert.NoError(t, json.Unmarshal(rec.Body.Bytes(), &root))
+
+	rec = ask(t, alice, routes, http.MethodGet, "/threads?kind=note&mention=bob", "")
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, rec.Body.String(), root.ID)
+
+	rec = ask(t, alice, routes, http.MethodPost, "/threads/"+root.ID+"/comments", `{"body":"reply"}`)
+	assert.Equal(t, http.StatusCreated, rec.Code)
+
+	rec = ask(t, alice, routes, http.MethodGet, "/threads/"+root.ID+"/events", "")
+	assert.Equal(t, http.StatusOK, rec.Code)
+
+	rec = ask(t, alice, routes, http.MethodGet, "/workspaces/malta/threads?threads=1", "")
+	assert.Equal(t, http.StatusOK, rec.Code)
+
+	rec = ask(t, alice, routes, http.MethodDelete, "/threads/"+root.ID, "")
+	assert.Equal(t, http.StatusNoContent, rec.Code)
+}

@@ -39,6 +39,14 @@ func AgentScope(userID string) string {
 	return AgentScopePrefix + userID
 }
 
+// ModelScopePrefix starts the scope holding a model resource's endpoint key.
+const ModelScopePrefix = "model:"
+
+// ModelScope returns the secret scope holding a model resource's endpoint key.
+func ModelScope(resourceID string) string {
+	return ModelScopePrefix + resourceID
+}
+
 // ErrUnknown reports an integration or a setting task-ui does not know.
 var ErrUnknown = errors.New("unknown integration")
 
@@ -252,7 +260,7 @@ func (s *Store) rows(ctx context.Context, id string) (map[string]model.Secret, e
 
 // Internal reports a secret's scope as an integration's or a user's, hidden from the secrets page.
 func Internal(scope string) bool {
-	return strings.HasPrefix(scope, ScopePrefix) || strings.HasPrefix(scope, UserScopePrefix) || strings.HasPrefix(scope, AgentScopePrefix)
+	return strings.HasPrefix(scope, ScopePrefix) || strings.HasPrefix(scope, UserScopePrefix) || strings.HasPrefix(scope, AgentScopePrefix) || strings.HasPrefix(scope, ModelScopePrefix)
 }
 
 // Configured reports an integration whose required settings all have a value.

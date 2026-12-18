@@ -15,9 +15,10 @@ func TestAgentRequest(t *testing.T) {
 	plain := &model.User{}
 
 	profile := &model.UserAgentProfile{UserID: "u1"}
-	req := &agentRequest{Harness: " ", Provider: "openrouter", BaseURL: "https://openrouter.ai/api", Model: "m", SystemPrompt: " You triage runs. ", Default: boolp(true)}
+	req := &agentRequest{Harness: " ", Provider: "openrouter", BaseURL: "https://openrouter.ai/api", Model: "m", ComboID: " c1 ", SystemPrompt: " You triage runs. ", Default: boolp(true)}
 	assert.NoError(t, req.apply(profile, agent))
 	assert.Equal(t, "claude", profile.Harness)
+	assert.Equal(t, "c1", profile.ComboID)
 	assert.Equal(t, "You triage runs.", profile.SystemPrompt)
 	assert.Equal(t, true, profile.DefaultAgent)
 

@@ -25,7 +25,7 @@ func TestPostNote(t *testing.T) {
 	t.Parallel()
 	server := mcp.New(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, http.MethodPost, r.Method)
-		assert.Equal(t, "/notes", r.URL.Path)
+		assert.Equal(t, "/threads", r.URL.Path)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
 		_, _ = w.Write([]byte(`{"id":"n1","user_name":"ann","body":"hello","channel":"notes"}`))

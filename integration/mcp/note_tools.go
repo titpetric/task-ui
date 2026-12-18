@@ -45,7 +45,13 @@ func postNote(ctx context.Context, c *client, args json.RawMessage) (string, err
 	if strings.TrimSpace(in.Body) == "" {
 		return "", errors.New("a note needs a body")
 	}
-	data, err := c.call(ctx, http.MethodPost, "/notes", api.NoteRequest{ParentID: in.Parent, Body: in.Body})
+	var data []byte
+	var err error
+	if in.Parent != "" {
+		data, err = c.call(ctx, http.MethodPost, "/threads/"+url.PathEscape(in.Parent)+"/comments", api.CommentRequest{Body: in.Body})
+	} else {
+		data, err = c.call(ctx, http.MethodPost, "/threads", api.ThreadRequest{Kind: "note", Body: in.Body})
+	}
 	if err != nil {
 		return "", err
 	}
@@ -82,11 +88,12 @@ func listNotes(ctx context.Context, c *client, args json.RawMessage) (string, er
 		}
 	}
 	q := url.Values{}
+	q.Set("kind", "note")
 	q.Set("mention", in.Mention)
 	q.Set("state", in.State)
 	q.Set("limit", fmt.Sprint(in.Limit))
 	var out noteList
-	if err := c.get(ctx, "/notes?"+q.Encode(), &out); err != nil {
+	if err := c.get(ctx, "/threads?"+q.Encode(), &out); err != nil {
 		return "", err
 	}
 	if len(out.Notes) == 0 {
@@ -141,7 +148,7 @@ func noteComment(ctx context.Context, c *client, args json.RawMessage) (string, 
 	if strings.TrimSpace(in.Body) == "" && in.State == "" {
 		return "", errors.New("a reply, a state, or both are needed")
 	}
-	if _, err := c.call(ctx, http.MethodPost, "/notes/"+url.PathEscape(in.ID)+"/comments", api.CommentRequest{Body: in.Body, State: in.State}); err != nil {
+	if _, err := c.call(ctx, http.MethodPost, "/threads/"+url.PathEscape(in.ID)+"/comments", api.CommentRequest{Body: in.Body, State: in.State}); err != nil {
 		return "", err
 	}
 	text := "Replied to note " + in.ID

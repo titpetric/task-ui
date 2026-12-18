@@ -24,6 +24,7 @@ type agentRequest struct {
 	Provider     string  `json:"provider"`
 	BaseURL      string  `json:"base_url"`
 	Model        string  `json:"model"`
+	ComboID      string  `json:"combo_id"`
 	SystemPrompt string  `json:"system_prompt"`
 	Default      *bool   `json:"default_agent,omitempty"`
 	APIKey       *string `json:"api_key,omitempty"`
@@ -37,6 +38,7 @@ type agentView struct {
 	Provider     string `json:"provider"`
 	BaseURL      string `json:"base_url"`
 	Model        string `json:"model"`
+	ComboID      string `json:"combo_id"`
 	SystemPrompt string `json:"system_prompt"`
 	DefaultAgent bool   `json:"default_agent"`
 	HasKey       bool   `json:"has_key"`
@@ -51,6 +53,7 @@ func (req *agentRequest) apply(profile *model.UserAgentProfile, user *model.User
 	profile.Provider = strings.TrimSpace(req.Provider)
 	profile.BaseURL = strings.TrimSpace(req.BaseURL)
 	profile.Model = strings.TrimSpace(req.Model)
+	profile.ComboID = strings.TrimSpace(req.ComboID)
 	profile.SystemPrompt = strings.TrimSpace(req.SystemPrompt)
 	if len(profile.SystemPrompt) > agentPromptLimit {
 		return errors.New("the system prompt is too long")
@@ -175,6 +178,7 @@ func (h *Handlers) agentView(ctx context.Context, userID string) (*agentView, er
 		Provider:     profile.Provider,
 		BaseURL:      profile.BaseURL,
 		Model:        profile.Model,
+		ComboID:      profile.ComboID,
 		SystemPrompt: profile.SystemPrompt,
 		DefaultAgent: profile.DefaultAgent,
 		HasKey:       key != nil,

@@ -6,6 +6,7 @@ import (
 
 	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/integration"
+	"github.com/titpetric/task-ui/internal/agentcfg"
 )
 
 // agentEnv returns the endpoint variables of the agent a run answers as: its
@@ -18,31 +19,20 @@ func (m *Manager) agentEnv(ctx context.Context, env []string) map[string]string 
 	if userID == "" {
 		return nil
 	}
-	profile, err := m.opts.Agents.Get(ctx, userID)
+	_, endpoint, err := m.opts.Agents.Effective(ctx, userID)
 	if err != nil {
 		return nil
 	}
-	vars := map[string]string{"TASK_UI_HARNESS": profile.Harness}
-	if profile.Provider == "" {
-		return vars
-	}
-	vars["CLAUDE_CODE_OAUTH_TOKEN"] = ""
-	if profile.BaseURL != "" {
-		vars["ANTHROPIC_BASE_URL"] = profile.BaseURL
-	}
-	if profile.Model != "" {
-		vars["ANTHROPIC_MODEL"] = profile.Model
-	}
-	if m.opts.Secrets != nil {
-		key, err := m.opts.Secrets.Get(ctx, model.Secret{Scope: integration.AgentScope(userID), Name: integration.AgentKeyName})
-		if err == nil && key.Content != "" {
-			vars["ANTHROPIC_AUTH_TOKEN"] = key.Content
+	if m.opts.Secrets != nil && endpoint.Provider != "" {
+		scope := integration.AgentScope(userID)
+		if endpoint.ResourceID != "" {
+			scope = integration.ModelScope(endpoint.ResourceID)
+		}
+		if key, err := m.opts.Secrets.Get(ctx, model.Secret{Scope: scope, Name: integration.AgentKeyName}); err == nil && key.Content != "" {
+			endpoint.Key = key.Content
 		}
 	}
-	if profile.Provider == "openai" && vars["ANTHROPIC_AUTH_TOKEN"] == "" {
-		vars["ANTHROPIC_AUTH_TOKEN"] = "local"
-	}
-	return vars
+	return agentcfg.Env(*endpoint)
 }
 
 // envLast returns the last value of a name in an environment list.

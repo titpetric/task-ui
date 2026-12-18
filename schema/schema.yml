@@ -522,6 +522,55 @@
         - folder
         - path
       unique: true
+- name: harness_model
+  comment: Harness Model
+  columns:
+    - name: id
+      type: text
+      key: PRI
+      comment: ID
+      datatype: char(26)
+    - name: name
+      type: text
+      key: MUL
+      comment: Name
+      datatype: varchar
+    - name: harness
+      type: TEXT
+      comment: Harness
+      datatype: varchar
+      values:
+        - claude
+        - herdr
+        - opencode
+        - pi
+    - name: model_id
+      type: text
+      key: MUL
+      comment: Model ID
+      datatype: char(26)
+    - name: default_combo
+      type: boolean
+      comment: Default Combo
+      datatype: boolean
+    - name: created_at
+      type: timestamp
+      comment: Created At
+      datatype: datetime
+    - name: updated_at
+      type: timestamp
+      comment: Updated At
+      datatype: datetime
+  indexes:
+    - name: sqlite_autoindex_harness_model_1
+      columns:
+        - id
+      primary: true
+      unique: true
+    - name: uidx_harness_model_name
+      columns:
+        - name
+      unique: true
 - name: host
   comment: Host
   columns:
@@ -932,6 +981,58 @@
         - project
         - filename
       primary: true
+      unique: true
+- name: model_resource
+  comment: Model Resource
+  columns:
+    - name: id
+      type: text
+      key: PRI
+      comment: ID
+      datatype: char(26)
+    - name: name
+      type: text
+      key: MUL
+      comment: Name
+      datatype: varchar
+    - name: provider
+      type: TEXT
+      comment: Provider
+      datatype: varchar
+      values:
+        - anthropic
+        - openai
+        - openapi
+        - openrouter
+    - name: base_url
+      type: text
+      comment: Base URL
+      datatype: varchar
+    - name: model
+      type: text
+      comment: Model
+      datatype: varchar
+    - name: default_resource
+      type: boolean
+      comment: Default Resource
+      datatype: boolean
+    - name: created_at
+      type: timestamp
+      comment: Created At
+      datatype: datetime
+    - name: updated_at
+      type: timestamp
+      comment: Updated At
+      datatype: datetime
+  indexes:
+    - name: sqlite_autoindex_model_resource_1
+      columns:
+        - id
+      primary: true
+      unique: true
+    - name: uidx_model_resource_name
+      columns:
+        - name
       unique: true
 - name: module
   comment: Module
@@ -2184,12 +2285,20 @@
       type: timestamp
       comment: Updated At
       datatype: datetime
+    - name: combo_id
+      type: text
+      key: MUL
+      comment: Combo ID
+      datatype: char(26)
   indexes:
     - name: sqlite_autoindex_user_agent_profile_1
       columns:
         - user_id
       primary: true
       unique: true
+    - name: idx_user_agent_profile_combo_id
+      columns:
+        - combo_id
     - name: idx_user_agent_profile_default
       columns:
         - default_agent

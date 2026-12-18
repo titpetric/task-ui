@@ -201,6 +201,18 @@ Administrative privileges (all). <?php }?>Role: <?php echo htmlspecialchars($_v[
 " data-method="PUT" data-next="<?php echo htmlspecialchars($_v['data']['agent']['next'], ENT_QUOTES);?>
 ">
 		<div class="field">
+			<label for="a-combo">Combo</label>
+			<select id="a-combo" name="combo_id">
+				<option value=""<?php if(!$_v['data']['agent']['combo_id']){?>
+ selected<?php }?>>None (use the fields below)</option>
+<?php if(!empty($_v['data']['agent']['combos']))foreach($_v['data']['agent']['combos'] as $_v['option']){?>				<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
+"<?php if($_v['option']['selected']){?>
+ selected<?php }?>><?php echo htmlspecialchars($_v['option']['label'], ENT_QUOTES);?>
+</option>
+<?php }?>			</select>
+			<small class="faint">A saved harness and model resource pair; when set it replaces the harness and endpoint fields below.</small>
+		</div>
+		<div class="field">
 			<label for="a-harness">Harness</label>
 			<select id="a-harness" name="harness">
 <?php if(!empty($_v['data']['agent']['harnesses']))foreach($_v['data']['agent']['harnesses'] as $_v['option']){?>				<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>

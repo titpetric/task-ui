@@ -146,12 +146,15 @@ class mod_user_edit implements Module {
 		$name = $user->getName();
 		$agents = new Task\User\Agents($chrome->db);
 		$profile = $agents->get($id);
+		$combo = $profile === null ? "" : $profile->getComboId();
 
 		return [
 			"edits" => $chrome->allowed("user/edit"),
 			"is_agent" => $user->getAgentReply() && $user->getMcp(),
 			"api" => "/api/users/" . $id . "/agent",
 			"next" => Task\Route::href("/users/" . $name . "/edit?notice=Agent+saved#agent"),
+			"combos" => self::comboOptions($agents->combos(), $combo),
+			"combo_id" => $combo,
 			"harnesses" => self::options(Task\Agent::HARNESSES, $profile === null ? "claude" : $profile->getHarness()),
 			"harness" => $profile === null ? "claude" : $profile->getHarness(),
 			"providers" => self::options(Task\Agent::PROVIDERS, $profile === null ? "" : $profile->getProvider()),
@@ -295,6 +298,23 @@ class mod_user_edit implements Module {
 				"value" => $value,
 				"label" => $label,
 				"selected" => $value === $chosen,
+			];
+		}
+
+		return $out;
+	}
+
+	/** comboOptions are the saved combos as select options, the chosen one marked. */
+	static function comboOptions($combos, $chosen) {
+		$out = [];
+
+		foreach ($combos as $combo) {
+			$id = $combo["id"];
+			$detail = $combo["model_name"] ? $combo["model_name"] : "no resource";
+			$out[] = [
+				"value" => $id,
+				"label" => $combo["name"] . " (" . $combo["harness"] . ", " . $detail . ")",
+				"selected" => $id === $chosen,
 			];
 		}
 

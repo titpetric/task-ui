@@ -113,6 +113,18 @@ func (h *Handlers) Routes() http.Handler {
 	r.Get("/integrations", h.listIntegrations)
 	r.Put("/integrations/{id}", h.saveIntegration)
 	r.Delete("/integrations/{id}", h.deleteIntegration)
+
+	r.Get("/model-resources", h.listModelResources)
+	r.Post("/model-resources", h.createModelResource)
+	r.Get("/model-resources/{id}", h.getModelResource)
+	r.Put("/model-resources/{id}", h.updateModelResource)
+	r.Delete("/model-resources/{id}", h.deleteModelResource)
+	r.Get("/model-resources/{id}/models", h.listModelResourceModels)
+	r.Get("/harness-models", h.listHarnessModels)
+	r.Post("/harness-models", h.createHarnessModel)
+	r.Get("/harness-models/{id}", h.getHarnessModel)
+	r.Put("/harness-models/{id}", h.updateHarnessModel)
+	r.Delete("/harness-models/{id}", h.deleteHarnessModel)
 	r.Post("/voice/transcribe", h.voiceTranscribe)
 	r.Get("/voice/ready", h.voiceReady)
 	r.Post("/voice/note", h.voiceNote)
@@ -132,6 +144,10 @@ func (h *Handlers) Routes() http.Handler {
 	r.Post("/threads", h.postThread)
 	r.Get("/threads", h.listThreads)
 	r.Get("/threads/{id}", h.getThread)
+	r.Delete("/threads/{id}", h.deleteNote)
+	r.Post("/threads/{id}/comments", h.commentNote)
+	r.Get("/threads/{id}/events", h.threadEvents)
+	r.Post("/threads/{id}/restart", h.restartNote)
 	r.Post("/threads/{id}/read", h.readThread)
 	r.Post("/threads/{id}/agent", h.setThreadAgent)
 	r.Post("/threads/{id}/stop", h.stopThread)
@@ -150,6 +166,7 @@ func (h *Handlers) Routes() http.Handler {
 	r.Get("/workspaces/{folder}", h.getWorkspace)
 	r.Put("/workspaces/{folder}", h.updateWorkspace)
 	r.Delete("/workspaces/{folder}", h.deleteWorkspace)
+	r.Get("/workspaces/{folder}/threads", h.listWorkspaceThreads)
 	r.Post("/workspaces/{folder}/prompt", h.promptWorkspace)
 	r.Put("/workspaces/{folder}/home", h.replaceHome)
 	r.Delete("/workspaces/{folder}/home", h.removeHome)
@@ -277,7 +294,7 @@ func statusOf(err error) int {
 		return http.StatusConflict
 	case errors.Is(err, runner.ErrReasonNeeded), errors.Is(err, hours.ErrInvalid), errors.Is(err, note.ErrInvalid), errors.Is(err, integration.ErrUnknown):
 		return http.StatusBadRequest
-	case errors.Is(err, runner.ErrNotInteractive), errors.Is(err, runner.ErrNotRunning), errors.Is(err, runner.ErrNoArgs), errors.Is(err, runner.ErrNoWorkspace), errors.Is(err, storage.ErrInvalidName):
+	case errors.Is(err, runner.ErrNotInteractive), errors.Is(err, runner.ErrNotRunning), errors.Is(err, runner.ErrNoArgs), errors.Is(err, runner.ErrNoWorkspace), errors.Is(err, storage.ErrInvalidName), errors.Is(err, storage.ErrAgentProfile), errors.Is(err, storage.ErrModelResource), errors.Is(err, storage.ErrHarnessModel):
 		return http.StatusBadRequest
 	case errors.Is(err, hostrun.ErrUnknownHost), errors.Is(err, hostrun.ErrNoCommand), errors.Is(err, hostrun.ErrNoHosts):
 		return http.StatusBadRequest

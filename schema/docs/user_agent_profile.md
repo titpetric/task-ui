@@ -13,3 +13,4 @@ User Agent Profile.
 | system_prompt | varchar  |     | System Prompt |
 | created_at    | datetime |     | Created At    |
 | updated_at    | datetime |     | Updated At    |
+| combo_id      | char(26) | MUL | Combo ID      |
