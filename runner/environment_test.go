@@ -13,7 +13,7 @@ import (
 var fakeEnviron = []string{
 	"PATH=/usr/bin", "HOME=/root", "LANG=C.UTF-8", "LC_ALL=C", "TZ=Europe/Ljubljana",
 	"TASK_UI_URL=https://task.example.com", "TASK_UI_WORKSPACE=/data/workspaces",
-	"WORKSPACE_KEY=hunter2", "SECRETSMANAGER_KEY=hunter3", "github_token=hunter4", "DB_PASSWORD=hunter5",
+	"WORKSPACE_KEY=hunter2", "SERVICE_KEY=hunter3", "github_token=hunter4", "DB_PASSWORD=hunter5",
 	"TF_CLI_ARGS_init=-backend-config=x", "GOTOOLCHAIN=auto",
 }
 
@@ -27,14 +27,14 @@ func TestParentEnv(t *testing.T) {
 	assert.Equal(t, append(append([]string{}, base...), "TF_CLI_ARGS_init=-backend-config=x", "GOTOOLCHAIN=auto"), runner.ParentEnv(fakeEnviron, runner.EnvAuto))
 	all := runner.ParentEnv(fakeEnviron, runner.EnvAll)
 	assert.Len(t, all, len(fakeEnviron)-1)
-	assert.Contains(t, all, "SECRETSMANAGER_KEY=hunter3")
+	assert.Contains(t, all, "SERVICE_KEY=hunter3")
 	assert.NotContains(t, all, "TASK_UI_WORKSPACE=/data/workspaces")
 }
 
 // A name with a credential's word, in any case, is sensitive.
 func TestSensitive(t *testing.T) {
 	t.Parallel()
-	for _, name := range []string{"WORKSPACE_KEY", "SECRETSMANAGER_KEY", "github_token", "AWS_SECRET_ACCESS_KEY", "DB_PASSWORD", "PGPASS", "GOOGLE_CREDENTIALS", "PRIVATE_URL"} {
+	for _, name := range []string{"WORKSPACE_KEY", "SERVICE_KEY", "github_token", "AWS_SECRET_ACCESS_KEY", "DB_PASSWORD", "PGPASS", "GOOGLE_CREDENTIALS", "PRIVATE_URL"} {
 		assert.True(t, runner.Sensitive(name), name)
 	}
 	for _, name := range []string{"PATH", "HOME", "SSH_AUTH_SOCK", "TASK_UI_URL", "TZ"} {

@@ -45,7 +45,7 @@ What of the server's own environment a run starts with, one of three:
 - **Auto**, filtered: every variable but the sensitive ones;
 - **All**: every variable, sensitive ones too.
 
-A name is sensitive when it holds `KEY`, `TOKEN`, `SECRET`, `PASS`, `CREDENTIAL` or `PRIVATE`, in any case: `WORKSPACE_KEY`, `SECRETSMANAGER_KEY`, `GITHUB_TOKEN`, `DB_PASSWORD`. Under every choice a run gets what task-ui sets for it, its `TASK_UI_*` facts, its `HOME`, the `SSH_AUTH_SOCK` of its own agent, the secrets of its folder and the integrations' variables, which are grants of their own.
+A name is sensitive when it holds `KEY`, `TOKEN`, `SECRET`, `PASS`, `CREDENTIAL` or `PRIVATE`, in any case: `WORKSPACE_KEY`, `SERVICE_KEY`, `GITHUB_TOKEN`, `DB_PASSWORD`. Under every choice a run gets what task-ui sets for it, its `TASK_UI_*` facts, its `HOME`, the `SSH_AUTH_SOCK` of its own agent, the secrets of its folder and the integrations' variables, which are grants of their own.
 
 Below the choice, an admin sees every variable of the server by name, never its value, whether a run gets it under the choice and a **sensitive** badge on a sensitive name. Picking another choice shows at once what it would pass; **Save** applies it to the next run. An instance that had runs before the setting existed starts on **All**, as runs got the whole environment then; switching to None or Auto is the admin's call, once the scripts read their secrets as [Secrets in scripts](#secrets-in-scripts) shows. The setting lives in the `setting` table as `runs.parent_env`.
 
@@ -214,10 +214,10 @@ A run gets its variables in its environment, secrets and env entries alike. A sc
 GITHUB_TOKEN=$(task-ui get-secret GITHUB_TOKEN) gh release list
 ```
 
-A value the server's environment holds, which [Parent environment](#parent-environment) None or Auto keeps from the runs, belongs in a variable of the workspace that uses it. For secretsmanager, which opens a project's `.secrets.json` with `SECRETSMANAGER_KEY`, save the key as a secret of that workspace and set it for the one command that needs it:
+A value the server's environment holds, which [Parent environment](#parent-environment) None or Auto keeps from the runs, belongs in a variable of the workspace that uses it. Save it as a secret of that workspace and set it for the one command that needs it:
 
 ```bash
-SECRETSMANAGER_KEY=$(task-ui get-secret SECRETSMANAGER_KEY) secretsmanager ...
+SERVICE_KEY=$(task-ui get-secret SERVICE_KEY) command ...
 ```
 
 A Taskfile or an atkins step takes the same line:
@@ -233,9 +233,9 @@ tasks:
 ```yaml
 # atkins.yml
 jobs:
-  decrypt:
+  call:
     steps:
-      - SECRETSMANAGER_KEY=$(task-ui get-secret SECRETSMANAGER_KEY) secretsmanager ...
+      - SERVICE_KEY=$(task-ui get-secret SERVICE_KEY) command ...
 ```
 
 `task-ui get-secret` reads `TASK_UI_API`, the instance's API as the run reaches it, and `TASK_UI_RUN_TOKEN`, a token of the run's own that signs in `GET /api/run/secrets/{name}` alone and stops working when the run ends. It returns the variables that reach the run's folder, secrets and env entries, the set its environment holds, never a variable of the server's environment, and each read lands in the variable's read log under the run. Outside a run of task-ui it fails: neither variable is there.

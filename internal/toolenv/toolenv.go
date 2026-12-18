@@ -72,7 +72,6 @@ var Specs = []Spec{
 	{ID: "atkins", Name: "atkins", Category: CategoryCustom, Description: "YAML task runner", Args: []string{"--version"}},
 	{ID: "task", Name: "task", Category: CategoryCustom, Description: "Taskfile task runner", Args: []string{"--version"}},
 	{ID: "semver", Name: "semver", Category: CategoryCustom, Description: "sorts a repository's tags as semantic versions", Args: []string{"--version"}},
-	{ID: "secretsmanager", Name: "secretsmanager", Category: CategoryCustom, Description: "encrypted secrets in a repository", Args: []string{"--version"}},
 	{ID: "terraform", Name: "terraform", Category: CategoryCustom, Description: "infrastructure as code", Args: []string{"version"}},
 	{ID: "jq", Name: "jq", Category: CategoryCustom, Description: "JSON processor", Args: []string{"--version"}},
 }

@@ -62,7 +62,6 @@ class Toolset {
 			"atkins" => "atkins",
 			"task" => "task",
 			"semver" => "semver",
-			"secretsmanager" => "secretsmanager",
 			"terraform" => "terraform",
 			"jq" => "jq",
 		];
