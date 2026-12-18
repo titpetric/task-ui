@@ -6,6 +6,7 @@ An agent user answers threads with a harness: the agent CLI task-ui starts for i
 
 The **Agent** block of `/users/<name>/edit`, for a user with **MCP agent user** and **Run instance Claude when mentioned** checked in Roles. Anybody else reads the sentence that says which two switches make one.
 
+- **Combo**: a saved harness and model resource pair. When set it replaces the harness and endpoint fields below, and its resource supplies the endpoint and key.
 - **Harness**: Claude Code, PI, opencode or herdr. The profile records it and the run reads it as `TASK_UI_HARNESS`.
 - **Endpoint**: **Instance default** reads the integrations on Settings. **Anthropic**, **OpenRouter** and **OpenAI-compatible** override them for this user's runs.
 - **Base URL** and **Model**: empty takes the provider's own address and default.
@@ -15,6 +16,14 @@ The **Agent** block of `/users/<name>/edit`, for a user with **MCP agent user** 
 ## The default agent
 
 **Default agent**, the checkbox beside **Run instance Claude when mentioned** in Roles, marks the agent a prompt starts as when it names none. One user holds it at a time: checking it clears the other. Without one, the first agent by name is the default. The agent picker on a prompt opens on the default.
+
+## Model resources and combos
+
+A model resource names an endpoint once: `name`, `provider` (`anthropic`, `openrouter`, `openai` or `openapi`), `base_url`, `model` and whether it is the default resource. Its API key is stored encrypted in the secret scope `model:<id>`, set with `api_key` or removed with `clear_key`; the API only reports `has_key`. `GET /api/model-resources/{id}/models` asks a saved resource's endpoint for its models. The Model field on the resource form searches that list: **Find models** posts `{id?, provider, base_url, api_key?, clear_key?}` to `POST /api/model-resources/probe`, where a blank key on an existing resource uses the stored one, and either endpoint answers `{models: [{id, name, context_length, owned_by}]}`.
+
+A combo pairs a `harness` with one `model_id` and can be the default combo. `GET` and `POST /api/model-resources`, `GET`, `PUT` and `DELETE /api/model-resources/{id}`, and the same set under `/api/harness-models` manage them; writes take `integration/edit`, reads take `integration/view`. A resource named by a combo and a combo named by a profile cannot be deleted.
+
+A profile that names a `combo_id` resolves its harness and endpoint from the combo's resource and reads the key from `model:<resource id>`. The Combo field on `/users/<name>/edit` selects one; with no combo the profile's own harness, provider, base URL, model and user key apply.
 
 ## Endpoints
 
@@ -45,6 +54,7 @@ This release executes a thread with Claude Code. The profile records the harness
 - **Claude Code with the instance's token**: harness Claude Code, endpoint Instance default.
 - **OpenRouter for one agent**: harness Claude Code, endpoint OpenRouter, the base URL `https://openrouter.ai/api`, the model, and the key.
 - **A local model for one agent**: harness Claude Code, endpoint OpenAI-compatible, the server's address with its path, such as `http://127.0.0.1:8080/v1`, the model, and no key.
+- **A shared GPU resource**: a model resource for the endpoint, then a combo that pairs it with Claude Code, then select the combo in each agent's profile.
 
 ---
 

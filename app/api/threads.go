@@ -57,6 +57,9 @@ func (h *Handlers) postThread(w http.ResponseWriter, r *http.Request) {
 // listThreads returns the user's chats and, with ?threads=1 or ?live=1, the prompt and board feed.
 func (h *Handlers) listThreads(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
+	workspaceID := h.threadWorkspaceID(r, q.Get("workspace"))
+	projectID := strings.TrimSpace(q.Get("project"))
+	folder := strings.Trim(q.Get("folder"), "/")
 	if q.Get("kind") == "note" {
 		if !h.board(w) {
 			return
@@ -64,7 +67,11 @@ func (h *Handlers) listThreads(w http.ResponseWriter, r *http.Request) {
 		if !h.require(w, r, "note/view") {
 			return
 		}
-		filter := storage.NoteFilter{Channel: model.ChannelNotes, Mention: anyMatch(q.Get("mention")), State: anyMatch(q.Get("state")), Limit: queryInt(r, "limit", 50)}
+		filter := storage.NoteFilter{
+			Channel: model.ChannelNotes, Mention: anyMatch(q.Get("mention")), State: anyMatch(q.Get("state")),
+			UserName: anyMatch(q.Get("user")), WorkspaceID: workspaceID, ProjectID: projectID, Dir: folder,
+			Query: strings.TrimSpace(q.Get("q")), Limit: queryInt(r, "limit", 50),
+		}
 		h.writeThreads(w, r, filter)
 		return
 	}
@@ -82,15 +89,10 @@ func (h *Handlers) listThreads(w http.ResponseWriter, r *http.Request) {
 	}
 	out := map[string]any{"unread": int64(0), "chats": []storage.ChatSummary{}}
 	if feed {
-		workspaceID := q.Get("workspace")
-		if workspaceID != "" && h.opts.Workspaces != nil {
-			if space, err := h.opts.Workspaces.GetByFolder(r.Context(), workspaceID); err == nil {
-				workspaceID = space.ID
-			}
-		}
 		conversations, err := h.opts.Board.Notes.Feed(r.Context(), storage.ConversationFilter{
 			WorkspaceID: workspaceID,
-			Folder:      strings.Trim(q.Get("folder"), "/"),
+			ProjectID:   projectID,
+			Folder:      folder,
 			UserName:    anyMatch(q.Get("user")),
 			State:       anyMatch(q.Get("state")),
 			Query:       strings.TrimSpace(q.Get("q")),
@@ -348,7 +350,7 @@ func (h *Handlers) killThread(w http.ResponseWriter, r *http.Request) { h.endThr
 
 // threadEvents lists a thread's stored events, or those after ?after=<id>.
 func (h *Handlers) threadEvents(w http.ResponseWriter, r *http.Request) {
-	if !h.require(w, r, "note/view") || !h.board(w) {
+	if !h.board(w) {
 		return
 	}
 	if h.opts.Board.NoteEvents == nil {
@@ -386,9 +388,24 @@ func (h *Handlers) threadEvents(w http.ResponseWriter, r *http.Request) {
 // listWorkspaceThreads lists the threads of a workspace folder.
 func (h *Handlers) listWorkspaceThreads(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
+	if q.Get("threads") == "" {
+		q.Set("threads", "1")
+	}
 	if q.Get("folder") == "" {
 		q.Set("folder", param(r, "folder"))
-		r.URL.RawQuery = q.Encode()
 	}
+	r.URL.RawQuery = q.Encode()
 	h.listThreads(w, r)
+}
+
+// threadWorkspaceID resolves a workspace ID or folder to the workspace ID.
+func (h *Handlers) threadWorkspaceID(r *http.Request, value string) string {
+	value = strings.TrimSpace(value)
+	if value == "" || h.opts.Workspaces == nil {
+		return value
+	}
+	if space, err := h.opts.Workspaces.GetByFolder(r.Context(), value); err == nil {
+		return space.ID
+	}
+	return value
 }

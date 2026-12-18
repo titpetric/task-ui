@@ -169,7 +169,20 @@ func (h *Handlers) agentView(ctx context.Context, userID string) (*agentView, er
 	if err != nil {
 		return nil, err
 	}
-	key, err := h.agentKey(ctx, userID)
+	resourceID := ""
+	if profile.ComboID != "" && h.opts.Agents != nil {
+		_, endpoint, err := h.opts.Agents.Effective(ctx, userID)
+		if err != nil {
+			return nil, err
+		}
+		resourceID = endpoint.ResourceID
+	}
+	var key *model.Secret
+	if resourceID != "" {
+		key, err = h.modelResourceKey(ctx, resourceID)
+	} else {
+		key, err = h.agentKey(ctx, userID)
+	}
 	if err != nil {
 		return nil, err
 	}

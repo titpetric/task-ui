@@ -116,6 +116,7 @@ func (h *Handlers) Routes() http.Handler {
 
 	r.Get("/model-resources", h.listModelResources)
 	r.Post("/model-resources", h.createModelResource)
+	r.Post("/model-resources/probe", h.probeModelResources)
 	r.Get("/model-resources/{id}", h.getModelResource)
 	r.Put("/model-resources/{id}", h.updateModelResource)
 	r.Delete("/model-resources/{id}", h.deleteModelResource)

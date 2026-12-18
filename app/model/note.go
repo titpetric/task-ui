@@ -76,6 +76,9 @@ type Note struct {
 	// Workspace ID
 	WorkspaceID string `db:"workspace_id" json:"workspace_id"`
 
+	// Project ID
+	ProjectID string `db:"project_id" json:"project_id"`
+
 	// Dir
 	Dir string `db:"dir" json:"dir"`
 }

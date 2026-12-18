@@ -48,6 +48,22 @@ func checkModelResource(resource *model.ModelResource) error {
 	return nil
 }
 
+// checkModelResourceName refuses a name another model resource holds.
+func checkModelResourceName(ctx context.Context, c conn, name, exceptID string) error {
+	query, args := "SELECT COUNT(*) FROM model_resource WHERE name = ?", []any{name}
+	if exceptID != "" {
+		query, args = "SELECT COUNT(*) FROM model_resource WHERE name = ? AND id <> ?", []any{name, exceptID}
+	}
+	used, err := c.Get[int64](ctx, query, args...)
+	if err != nil {
+		return err
+	}
+	if used != nil && *used > 0 {
+		return fmt.Errorf("%w: a model resource named %q already exists", ErrModelResource, name)
+	}
+	return nil
+}
+
 // Get returns a model resource by ID, ErrNotFound when none has it.
 func (s *ModelResourceStorage) Get(ctx context.Context, id string) (*model.ModelResource, error) {
 	resource, err := client(s.db).Get[model.ModelResource](ctx, "SELECT * FROM model_resource WHERE id = ?", id)
@@ -74,6 +90,9 @@ func (s *ModelResourceStorage) Create(ctx context.Context, resource *model.Model
 	now := stamp()
 	resource.CreatedAt, resource.UpdatedAt = now, now
 	return inTx(ctx, s.db, func(c conn) error {
+		if err := checkModelResourceName(ctx, c, resource.Name, ""); err != nil {
+			return err
+		}
 		if resource.DefaultResource {
 			if err := c.Exec(ctx, "UPDATE model_resource SET default_resource = 0, updated_at = ? WHERE default_resource = 1", now); err != nil {
 				return err
@@ -99,6 +118,9 @@ func (s *ModelResourceStorage) Update(ctx context.Context, resource *model.Model
 	now := stamp()
 	resource.UpdatedAt = now
 	return inTx(ctx, s.db, func(c conn) error {
+		if err := checkModelResourceName(ctx, c, resource.Name, resource.ID); err != nil {
+			return err
+		}
 		if resource.DefaultResource {
 			if err := c.Exec(ctx, "UPDATE model_resource SET default_resource = 0, updated_at = ? WHERE id <> ? AND default_resource = 1", now, resource.ID); err != nil {
 				return err

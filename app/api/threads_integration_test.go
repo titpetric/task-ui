@@ -190,6 +190,13 @@ func TestThreadAliasesAPI(t *testing.T) {
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.Contains(t, rec.Body.String(), root.ID)
 
+	rec = ask(t, alice, routes, http.MethodGet, "/threads?kind=note&q=hello", "")
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, rec.Body.String(), root.ID)
+	rec = ask(t, alice, routes, http.MethodGet, "/threads?kind=note&q=missing", "")
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.NotContains(t, rec.Body.String(), root.ID)
+
 	rec = ask(t, alice, routes, http.MethodPost, "/threads/"+root.ID+"/comments", `{"body":"reply"}`)
 	assert.Equal(t, http.StatusCreated, rec.Code)
 
@@ -201,4 +208,32 @@ func TestThreadAliasesAPI(t *testing.T) {
 
 	rec = ask(t, alice, routes, http.MethodDelete, "/threads/"+root.ID, "")
 	assert.Equal(t, http.StatusNoContent, rec.Code)
+}
+
+// Prompt events need prompt/view alone; board note events still need note/view.
+func TestPromptThreadEventsAPI(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	db, err := storage.OpenAndMigrate(ctx, ":memory:", app.Migrations())
+	assert.NoError(t, err)
+	t.Cleanup(func() { db.Close() })
+	users := storage.NewUserStorage(db)
+	viewer := &model.User{Name: "viewer", Role: model.RoleViewer}
+	assert.NoError(t, users.Create(ctx, viewer))
+	policies := users.Policies()
+	assert.NoError(t, policies.Put(ctx, permission.KindRole, model.RoleViewer, "note/view", permission.Deny))
+	assert.NoError(t, policies.Put(ctx, permission.KindRole, model.RoleViewer, "prompt/view", permission.Allow))
+	notes := storage.NewNoteStorage(db)
+	board := &note.Board{Notes: notes, NoteEvents: storage.NewNoteEventStorage(db), Chats: storage.NewChatStorage(db), Users: users}
+	routes := api.New(api.Options{Users: users, Board: board, Catalogue: oneFolder{}}).Routes()
+
+	prompt := &model.Note{Channel: model.ChannelNotes, UserID: viewer.ID, UserName: viewer.Name, Body: "why", WorkspaceID: "w1", Dir: "malta/infra", State: model.NoteDone}
+	assert.NoError(t, notes.Create(ctx, prompt))
+	rec := ask(t, viewer, routes, http.MethodGet, "/threads/"+prompt.ID+"/events", "")
+	assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+
+	boardNote := &model.Note{Channel: model.ChannelNotes, UserID: viewer.ID, UserName: viewer.Name, Body: "note"}
+	assert.NoError(t, notes.Create(ctx, boardNote))
+	rec = ask(t, viewer, routes, http.MethodGet, "/threads/"+boardNote.ID+"/events", "")
+	assert.Equal(t, http.StatusNotFound, rec.Code)
 }

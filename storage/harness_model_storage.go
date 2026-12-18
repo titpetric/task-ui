@@ -42,6 +42,22 @@ func checkHarnessModel(ctx context.Context, c conn, combo *model.HarnessModel) e
 	return nil
 }
 
+// checkHarnessModelName refuses a name another combo holds.
+func checkHarnessModelName(ctx context.Context, c conn, name, exceptID string) error {
+	query, args := "SELECT COUNT(*) FROM harness_model WHERE name = ?", []any{name}
+	if exceptID != "" {
+		query, args = "SELECT COUNT(*) FROM harness_model WHERE name = ? AND id <> ?", []any{name, exceptID}
+	}
+	used, err := c.Get[int64](ctx, query, args...)
+	if err != nil {
+		return err
+	}
+	if used != nil && *used > 0 {
+		return fmt.Errorf("%w: a combo named %q already exists", ErrHarnessModel, name)
+	}
+	return nil
+}
+
 // Get returns a combo by ID, ErrNotFound when none has it.
 func (s *HarnessModelStorage) Get(ctx context.Context, id string) (*model.HarnessModel, error) {
 	combo, err := client(s.db).Get[model.HarnessModel](ctx, "SELECT * FROM harness_model WHERE id = ?", id)
@@ -68,6 +84,9 @@ func (s *HarnessModelStorage) Create(ctx context.Context, combo *model.HarnessMo
 		if err := checkHarnessModel(ctx, c, combo); err != nil {
 			return err
 		}
+		if err := checkHarnessModelName(ctx, c, combo.Name, ""); err != nil {
+			return err
+		}
 		if combo.DefaultCombo {
 			if err := c.Exec(ctx, "UPDATE harness_model SET default_combo = 0, updated_at = ? WHERE default_combo = 1", now); err != nil {
 				return err
@@ -91,6 +110,9 @@ func (s *HarnessModelStorage) Update(ctx context.Context, combo *model.HarnessMo
 	combo.UpdatedAt = now
 	return inTx(ctx, s.db, func(c conn) error {
 		if err := checkHarnessModel(ctx, c, combo); err != nil {
+			return err
+		}
+		if err := checkHarnessModelName(ctx, c, combo.Name, combo.ID); err != nil {
 			return err
 		}
 		if combo.DefaultCombo {

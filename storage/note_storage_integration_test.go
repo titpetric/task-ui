@@ -86,6 +86,26 @@ func TestNoteStorage(t *testing.T) {
 	}
 }
 
+// Thread filters match the opening comment and project.
+func TestNoteStorage_Filters(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	notes := storage.NewNoteStorage(newDB(t))
+	first := &model.Note{UserName: "ops", Body: "the weather job", ProjectID: "p1"}
+	second := &model.Note{UserName: "ops", Body: "the deploy job", ProjectID: "p2"}
+	assert.NoError(t, notes.Create(ctx, first))
+	assert.NoError(t, notes.Create(ctx, second))
+
+	found, err := notes.List(ctx, storage.NoteFilter{Query: "weather"})
+	assert.NoError(t, err)
+	assert.Len(t, found, 1)
+	assert.Equal(t, first.ID, found[0].ID)
+	found, err = notes.List(ctx, storage.NoteFilter{ProjectID: "p2"})
+	assert.NoError(t, err)
+	assert.Len(t, found, 1)
+	assert.Equal(t, second.ID, found[0].ID)
+}
+
 // A restart drops the reply it names and every comment after it, and leaves the thread and the messages before it.
 func TestNoteStorage_Restart(t *testing.T) {
 	t.Parallel()

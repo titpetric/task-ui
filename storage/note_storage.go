@@ -31,9 +31,10 @@ type NoteFilter struct {
 	// Prompts lists the prompt threads, the notes with a workspace;
 	// false lists the board's notes, which have none.
 	Prompts bool
-	// WorkspaceID and Dir narrow the prompts to a workspace and to the
-	// place they ran, as Note.Dir holds it.
+	// WorkspaceID, ProjectID and Dir narrow the threads to a workspace, a
+	// project and the place they ran, as Note.Dir holds it.
 	WorkspaceID string
+	ProjectID   string
 	Dir         string
 	// AboutRunID narrows the prompts to the threads about a run; without
 	// it, a filter by Dir leaves those out, as the run's page lists them.
@@ -50,6 +51,8 @@ type NoteFilter struct {
 	Area string
 	// UserName narrows to the threads a user started.
 	UserName string
+	// Query narrows to threads whose opening comment holds it.
+	Query string
 	// Limit keeps the newest; zero keeps them all.
 	Limit int
 	// Threads lists every thread, the board's and the prompts alike, and
@@ -83,6 +86,7 @@ const noteColumns = `c.id AS id,
 	c.audio_path AS audio_path,
 	c.spoken AS spoken,
 	t.workspace_id AS workspace_id,
+	t.project_id AS project_id,
 	t.folder AS dir`
 
 // noteFrom joins the comment to its thread, for noteColumns.
@@ -118,7 +122,7 @@ func insertNote(ctx context.Context, c conn, note *model.Note, empty bool) error
 
 	if note.ParentID == "" {
 		thread := &model.Thread{
-			ID: note.ID, WorkspaceID: note.WorkspaceID, Folder: note.Dir, Kind: noteKind(note),
+			ID: note.ID, WorkspaceID: note.WorkspaceID, ProjectID: note.ProjectID, Folder: note.Dir, Kind: noteKind(note),
 			Title: noteTitle(note.Body), UserID: note.UserID, UserName: note.UserName,
 			Agent: note.Agent, State: note.State, RunID: note.RunID, AboutRunID: note.AboutRunID,
 			AboutWorkflowRunID: note.AboutWorkflowRunID, Origin: note.Origin, Area: note.Area,
@@ -210,10 +214,35 @@ func (s *NoteStorage) List(ctx context.Context, filter NoteFilter) ([]model.Note
 		where = append(where, "t.user_name = ?")
 		args = append(args, filter.UserName)
 	}
+	if filter.ProjectID != "" {
+		where = append(where, "t.project_id = ?")
+		args = append(args, filter.ProjectID)
+	}
+	if filter.Query != "" {
+		where = append(where, "c.body LIKE ?")
+		args = append(args, "%"+filter.Query+"%")
+	}
 	switch {
 	case filter.Threads:
+		if filter.WorkspaceID != "" {
+			where = append(where, "t.workspace_id = ?")
+			args = append(args, filter.WorkspaceID)
+		}
+		if filter.Dir != "" {
+			where = append(where, "t.folder = ?")
+			args = append(args, filter.Dir)
+		}
 	case !filter.Prompts:
-		where = append(where, "t.workspace_id = ''")
+		if filter.WorkspaceID != "" {
+			where = append(where, "t.workspace_id = ?")
+			args = append(args, filter.WorkspaceID)
+		} else {
+			where = append(where, "t.workspace_id = ''")
+		}
+		if filter.Dir != "" {
+			where = append(where, "t.folder = ?")
+			args = append(args, filter.Dir)
+		}
 	default:
 		where = append(where, "t.workspace_id <> ''")
 		if filter.WorkspaceID != "" {
@@ -257,6 +286,10 @@ func (s *NoteStorage) Feed(ctx context.Context, filter ConversationFilter) ([]Co
 	if filter.WorkspaceID != "" {
 		where = append(where, "t.workspace_id = ?")
 		args = append(args, filter.WorkspaceID)
+	}
+	if filter.ProjectID != "" {
+		where = append(where, "t.project_id = ?")
+		args = append(args, filter.ProjectID)
 	}
 	if filter.Folder != "" {
 		where = append(where, "(t.folder = ? OR t.folder LIKE ?)")
