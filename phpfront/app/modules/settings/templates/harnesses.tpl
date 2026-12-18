@@ -19,4 +19,3 @@
 	</table>
 	</div>
 {/if}</section>
-{if $data.trail}{eval $data_trail = $data.trail}{include components/setup-trail.tpl}{/if}

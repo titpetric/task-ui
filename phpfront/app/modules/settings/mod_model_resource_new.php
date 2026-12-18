@@ -61,7 +61,6 @@ class mod_model_resource_new implements Module {
 		]);
 
 		$head = new Task\Head(self::TITLE, self::LEAD);
-		$steps = Task\Setup::steps($chrome, Task\Setup::MODELS);
 		$view->page([
 			"head" => $head->data(),
 			"id" => "",
@@ -78,7 +77,6 @@ class mod_model_resource_new implements Module {
 			"submit" => self::SUBMIT,
 			"next" => self::NEXT,
 			"cancel" => Task\Route::href("/settings/models"),
-			"trail" => Task\Setup::trail($steps),
 		], "model_resource_form.tpl");
 	}
 }

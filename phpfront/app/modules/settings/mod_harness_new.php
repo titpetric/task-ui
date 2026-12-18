@@ -55,7 +55,6 @@ class mod_harness_new implements Module {
 		]);
 
 		$head = new Task\Head(self::TITLE, self::LEAD);
-		$steps = Task\Setup::steps($chrome, Task\Setup::HARNESSES);
 		$view->page([
 			"head" => $head->data(),
 			"editing" => false,
@@ -70,7 +69,6 @@ class mod_harness_new implements Module {
 			"submit" => self::SUBMIT,
 			"next" => self::NEXT,
 			"cancel" => Task\Route::href("/settings/harnesses"),
-			"trail" => Task\Setup::trail($steps),
 		], "harness_form.tpl");
 	}
 }

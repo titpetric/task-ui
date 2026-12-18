@@ -79,7 +79,6 @@ class mod_models implements Module {
 		}
 
 		$edits = $chrome->allowed("integration/edit");
-		$steps = Task\Setup::steps($chrome, Task\Setup::MODELS);
 		$head = new Task\Head(Task\Setup::MODELS, self::LEAD);
 		$buttons = new Task\Buttons;
 		$buttons->item("terminal", "Harnesses", ["href" => Task\Route::href("/settings/harnesses")]);
@@ -88,7 +87,6 @@ class mod_models implements Module {
 			"head" => $head->data(),
 			"resources" => $this->resources($resources, $keyed, $edits),
 			"combos" => $this->combos($combos, $byId, $edits, Task\Agent::harnesses($chrome->db)),
-			"trail" => Task\Setup::trail($steps),
 		], "models.tpl");
 	}
 

@@ -67,7 +67,6 @@ class mod_model_combo_edit implements Module {
 		]);
 
 		$head = new Task\Head($title, self::LEAD);
-		$steps = Task\Setup::steps($chrome, Task\Setup::MODELS);
 		$view->page([
 			"head" => $head->data(),
 			"action" => "/api/harness-models/" . Task\Route::pathEscape($row->getId()),
@@ -80,7 +79,6 @@ class mod_model_combo_edit implements Module {
 			"submit" => self::SUBMIT,
 			"next" => self::NEXT,
 			"cancel" => Task\Route::href("/settings/models"),
-			"trail" => Task\Setup::trail($steps),
 		], "model_combo_form.tpl");
 	}
 

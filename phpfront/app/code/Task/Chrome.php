@@ -584,6 +584,9 @@ class Chrome {
 		$workspace = $this->workspace();
 		$sidebar = new Sidebar($this->db, null, $this->user->getId(), $workspace);
 
+		$notice = $this->notice !== "" ? $this->notice : Route::input("notice");
+		$error = $this->error !== "" ? $this->error : Route::input("error");
+
 		return [
 			"base" => Host::base(),
 			"version" => Host::version(),
@@ -593,8 +596,8 @@ class Chrome {
 			"workspace" => $workspace,
 			"path" => $path,
 			"crumbs" => $this->crumbs,
-			"notice" => $this->notice !== "" ? $this->notice : Route::input("notice"),
-			"error" => $this->error !== "" ? $this->error : Route::input("error"),
+			"notice" => Text::plain($notice),
+			"error" => Text::plain($error),
 			"user" => $this->reader(),
 			"can" => $this->access->effective(),
 			"claude" => Host::claude(),

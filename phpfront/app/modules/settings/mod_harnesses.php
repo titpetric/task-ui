@@ -56,7 +56,6 @@ class mod_harnesses implements Module {
 		$store = new Task\Settings\Harnesses($chrome->db);
 		$defs = $store->all();
 		$edits = $chrome->allowed("integration/edit");
-		$steps = Task\Setup::steps($chrome, Task\Setup::HARNESSES);
 		$head = new Task\Head(Task\Setup::HARNESSES, self::LEAD);
 		$buttons = new Task\Buttons;
 
@@ -80,7 +79,6 @@ class mod_harnesses implements Module {
 				"buttons" => [],
 			],
 			"rows" => $rows,
-			"trail" => Task\Setup::trail($steps),
 		], "harnesses.tpl");
 	}
 

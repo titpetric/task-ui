@@ -31,4 +31,3 @@
 		<button class="btn btn-primary" type="submit">{data.submit}</button>
 	</div>
 </form>
-{if $data.trail}{eval $data_trail = $data.trail}{include components/setup-trail.tpl}{/if}

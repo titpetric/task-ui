@@ -40,6 +40,17 @@ class Text {
 		return json_encode($map);
 	}
 
+	/** plain is a notice or error as one line of text, markup stripped and length bounded. */
+	static function plain($text, $limit = 200) {
+		$text = (string)$text;
+		$text = preg_replace('/<(script|style)\b[^>]*>.*?<\/\1>/is', '', $text);
+		$text = preg_replace('/<[^>]*>/', '', $text);
+		$text = preg_replace('/[\x00-\x1F\x7F]+/', ' ', $text);
+		$text = trim(preg_replace('/\s+/', ' ', $text));
+
+		return mb_substr($text, 0, $limit);
+	}
+
 	/** map reads a JSON object of lists, such as a project's allow lists. */
 	static function map($text) {
 		if (!is_string($text) || $text === "") {
