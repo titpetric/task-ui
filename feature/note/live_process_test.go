@@ -28,6 +28,21 @@ func TestLiveRecord(t *testing.T) {
 	assert.Equal(t, "", kind)
 }
 
+// A multi-block assistant event records every text, thinking and tool block, with the tool input.
+func TestLiveRecord_MultiBlock(t *testing.T) {
+	t.Parallel()
+	event := liveEventOf(t, `{"type":"assistant","message":{"id":"m1","content":[{"type":"thinking","thinking":"think"},{"type":"text","text":"working"},{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"go test"}}]}}`)
+	rows := liveRecords(event)
+	assert.Len(t, rows, 3)
+	assert.Equal(t, "thinking", rows[0].kind)
+	assert.Equal(t, "text", rows[1].kind)
+	assert.Equal(t, "working", rows[1].body)
+	assert.Equal(t, "tool_use", rows[2].kind)
+	assert.Equal(t, "t1", rows[2].toolID)
+	assert.Contains(t, rows[2].data, `"name":"Bash"`)
+	assert.Contains(t, rows[2].data, `"command":"go test"`)
+}
+
 // A live turn's result carries the tokens it read and wrote, and what it cost,
 // so its thread reports the same usage a run's transcript does.
 func TestLiveRecord_Usage(t *testing.T) {

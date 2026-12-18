@@ -116,7 +116,7 @@ seed_note($db,[
 $answer = [$notes->get("fx-work-n7")];
 $live = Task\Threads\Conversation::answers($notes->get("fx-work-n1"), $answer, $work);
 $liveTalk = Task\Threads\Talk::messages($notes->get("fx-work-n1"), $answer, $chrome, null, $work, $live);
-echo $liveTalk[1]["working_view"]["label"], " ", $liveTalk[1]["working_view"]["tools"], " ", count($liveTalk[1]["working_view"]["agents"]), " ", var_export(strpos($liveTalk[1]["working_view"]["progress"], "on it") !== false, true), "\n";
+echo $liveTalk[1]["working_view"]["label"], " ", $liveTalk[1]["working_view"]["tools"], " ", count($liveTalk[1]["working_view"]["agents"]), " ", var_export(strpos($liveTalk[1]["working_view"]["progress"], "on it") !== false, true), " ", var_export(strpos($liveTalk[1]["working_view"]["progressHtml"], "on it") !== false, true), "\n";
 $usage = Task\Threads\Work::usage($events);
 echo $usage["tools"], " ", $usage["tokens"], " ", $usage["output"], "\n";
 
@@ -215,7 +215,7 @@ Running Bash tool Bash
 0 0
 2 true true
 [] 0
-Working 2 1 true
+Working 2 1 true true
 2 0 0
 1 false false true
 0 0 1

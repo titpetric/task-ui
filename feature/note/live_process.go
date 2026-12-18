@@ -140,13 +140,14 @@ func (l *LiveSessions) read(r io.Reader, proc *liveProcess) {
 		}
 		proc.mu.Lock()
 		turn := proc.current
-		proc.seq++
-		seq := proc.seq
 		if body, state, tool := liveStatus(event); state != "" {
 			proc.seq++
 			l.keepStatus(proc, body, state, tool, proc.seq)
 		}
-		l.keep(proc, event, seq)
+		for _, record := range liveRecords(event) {
+			proc.seq++
+			l.keep(proc, record, proc.seq)
+		}
 		proc.mu.Unlock()
 		if event.Type == "result" && turn != nil {
 			l.endTurn(proc, turn, event.Result, event.IsError)
@@ -170,19 +171,20 @@ func (l *LiveSessions) read(r io.Reader, proc *liveProcess) {
 	l.forget(proc)
 }
 
+// liveRecordRow is one transcript record read from a Claude event.
+type liveRecordRow struct {
+	kind, body, toolID, data string
+}
+
 // keep records one event of a turn for the thread pane.
-func (l *LiveSessions) keep(proc *liveProcess, event liveEvent, seq int64) {
+func (l *LiveSessions) keep(proc *liveProcess, record liveRecordRow, seq int64) {
 	turn := proc.current
-	if turn == nil || l.board.NoteEvents == nil {
-		return
-	}
-	kind, body, toolID, data := liveRecord(event)
-	if kind == "" {
+	if turn == nil || l.board.NoteEvents == nil || record.kind == "" {
 		return
 	}
 	e := &model.NoteEvent{
 		NoteID: proc.threadID, RunID: proc.runID, QuestionID: turn.QuestionID,
-		Seq: seq, Kind: kind, Body: body, ToolID: toolID, Data: data,
+		Seq: seq, Kind: record.kind, Body: record.body, ToolID: record.toolID, Data: record.data,
 	}
 	if err := l.board.NoteEvents.Append(context.Background(), e); err != nil {
 		return
@@ -218,48 +220,57 @@ func liveStatus(event liveEvent) (body, state, tool string) {
 		for _, content := range event.Message.Content {
 			switch content.Type {
 			case "text":
-				return "Writing", "writing", ""
+				body, state, tool = "Writing", "writing", ""
 			case "thinking":
-				return "Thinking", "thinking", ""
+				body, state, tool = "Thinking", "thinking", ""
 			case "tool_use":
-				return "Running " + content.Name, "tool", content.Name
+				body, state, tool = "Running "+content.Name, "tool", content.Name
 			}
 		}
 	case "result":
 		return "Finished", "done", ""
 	}
-	return "", "", ""
+	return body, state, tool
 }
 
-// liveRecord returns the transcript record of a Claude event, empty when the event is ignored.
-func liveRecord(event liveEvent) (kind, body, toolID, data string) {
+// liveRecords returns the transcript records of every content block in a Claude event.
+func liveRecords(event liveEvent) []liveRecordRow {
+	out := []liveRecordRow{}
 	switch event.Type {
 	case "system":
 		if event.Subtype != "init" {
-			return "", "", "", ""
+			return out
 		}
 		d, _ := json.Marshal(map[string]any{"subtype": event.Subtype, "model": event.Model, "session": event.SessionID})
-		return "system", "", "", string(d)
+		return append(out, liveRecordRow{kind: "system", data: string(d)})
 	case "assistant":
 		for _, content := range event.Message.Content {
 			switch content.Type {
 			case "text":
+				if strings.TrimSpace(content.Text) == "" {
+					continue
+				}
 				d, _ := json.Marshal(map[string]any{"message_id": event.Message.ID})
-				return "text", strings.TrimSpace(content.Text), "", string(d)
+				out = append(out, liveRecordRow{kind: "text", body: strings.TrimSpace(content.Text), data: string(d)})
 			case "tool_use":
-				d, _ := json.Marshal(map[string]any{"name": content.Name})
-				return "tool_use", "", content.ID, string(d)
+				d, _ := json.Marshal(map[string]any{"name": content.Name, "input": content.Input})
+				out = append(out, liveRecordRow{kind: "tool_use", toolID: content.ID, data: string(d)})
 			case "thinking":
-				return "thinking", content.Thinking, "", "{}"
+				if strings.TrimSpace(content.Thinking) == "" {
+					continue
+				}
+				out = append(out, liveRecordRow{kind: "thinking", body: content.Thinking, data: "{}"})
 			}
 		}
+		return out
 	case "user":
 		for _, content := range event.Message.Content {
 			if content.Type == "tool_result" {
 				d, _ := json.Marshal(map[string]any{"is_error": content.IsError})
-				return "tool_result", string(content.Content), content.ToolUseID, string(d)
+				out = append(out, liveRecordRow{kind: "tool_result", body: string(content.Content), toolID: content.ToolUseID, data: string(d)})
 			}
 		}
+		return out
 	case "result":
 		input, output, cached, created, cost := liveUsageOf(event)
 		d, _ := json.Marshal(map[string]any{
@@ -269,9 +280,19 @@ func liveRecord(event liveEvent) (kind, body, toolID, data string) {
 			"cache_read_input_tokens": cached, "cache_creation_input_tokens": created,
 			"cost_usd": cost,
 		})
-		return "result", event.Result, "", string(d)
+		return append(out, liveRecordRow{kind: "result", body: event.Result, data: string(d)})
 	}
-	return "", "", "", ""
+	return out
+}
+
+// liveRecord returns the first transcript record of Claude event, empty when the event is ignored.
+func liveRecord(event liveEvent) (kind, body, toolID, data string) {
+	rows := liveRecords(event)
+	if len(rows) == 0 {
+		return "", "", "", ""
+	}
+	row := rows[0]
+	return row.kind, row.body, row.toolID, row.data
 }
 
 // endTurn answers a turn, finishes its run and settles the thread.
