@@ -6288,7 +6288,7 @@
   (function openFromHash() {
     var match = /^#run=([0-9a-z]+)$/.exec(location.hash);
     if (match && dialog && window.Terminal) attach(match[1]);
-    var start_ = /^#start=([^/]+)\/(.+)$/.exec(location.hash);
+    var start_ = /^#start=(.+)\/([^/]+)$/.exec(location.hash);
     if (start_ && dialog && window.Terminal) {
       history.replaceState(null, "", location.pathname + location.search);
       start({ folder: start_[1], job: start_[2], title: start_[1] + " / " + start_[2] });

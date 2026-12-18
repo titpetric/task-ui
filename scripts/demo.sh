@@ -79,8 +79,8 @@ for user in admin ops guest; do
   TASK_UI_WORKSPACE="$work/demo" TASK_UI_DATA="$work/data" "$work/task-ui" passwd "$user" demo >/dev/null
 done
 
-# The infra folder comes from a git repository, so the Projects page has
-# a checkout to show and every run of it pulls first.
+# The projects are git repositories, so each has a checkout to show and
+# every run of it pulls first.
 git() { command git -c user.name=demo -c user.email=demo@example -c init.defaultBranch=main "$@"; }
 # repo commits $work/repos/<name> and serves it bare beside it.
 repo() {
@@ -93,10 +93,17 @@ mkdir -p "$work/repos"
 mv "$work/demo/src/infra" "$work/repos/infra"
 printf '.env\n' >"$work/repos/infra/.gitignore"
 repo infra "Provisioning and deploy jobs"
+mv "$work/demo/src/backups" "$work/repos/backups"
+mv "$work/demo/src/tools" "$work/repos/tools"
+mv "$work/demo/src/website" "$work/repos/website"
+repo backups "Nightly database dumps and offsite sync"
+repo tools "Tooling scripts and builds"
+repo website "The static site"
+rm -rf "$work/demo/src" "$work/demo/home"
 
-# The acme workspace's home repository and its two projects are
-# repositories of their own: the home cloned into acme/home, the
-# projects side by side in acme/src.
+# The acme workspace's context repository and its two projects are
+# repositories of their own: the context cloned into acme/agent-data, the
+# projects under acme/tree.
 mv "$work/demo/acme" "$work/repos/acme"
 mv "$work/repos/acme/api" "$work/repos/acme-api"
 mv "$work/repos/acme/web" "$work/repos/acme-web"
@@ -161,54 +168,62 @@ api() {
     || { echo "api ${method} ${path} failed:" >&2; cat "$work/api.out" >&2; exit 1; }
 }
 
-# Add the infra project from its repository: the clone is the test. Then
-# say who may run it.
-api POST /projects -d "{\"url\":\"file://$work/repos/infra.git\",\"id\":\"infra\"}"
-api PUT /projects/infra -d '{"allow":["ops"],"job_allow":{"rotate-certs":["admin"]}}'
-# The website folder runs in office hours only. The admin instance's
-# clock is pinned to a Friday night, so a run of it asks for a reason.
-api PUT /projects/website -d '{"hours":"mon-fri 9-17\nfri 9-13"}'
+# A workspace for the instance's own projects, then the projects from
+# their repositories: the clone is the test.
+api POST /workspaces -d '{"folder":"core","title":"Core","description":"Infrastructure, tooling and websites."}'
+mkdir -p "$work/demo/core/tree/infra" "$work/demo/core/tree/backups" "$work/demo/core/tree/tools" "$work/demo/core/tree/website"
+api POST /projects -d "{\"url\":\"file://$work/repos/infra.git\",\"id\":\"infra\",\"workspace\":\"core\"}"
+api POST /projects -d "{\"url\":\"file://$work/repos/backups.git\",\"id\":\"backups\",\"workspace\":\"core\"}"
+api POST /projects -d "{\"url\":\"file://$work/repos/tools.git\",\"id\":\"tools\",\"workspace\":\"core\"}"
+api POST /projects -d "{\"url\":\"file://$work/repos/website.git\",\"id\":\"website\",\"workspace\":\"core\"}"
+# Say who may run the infra project's jobs.
+api PUT /projects/core/infra -d '{"allow":["ops"],"job_allow":{"rotate-certs":["admin"]}}'
 # The tools folder reads its Makefile alone by default; its sources name
 # the package scripts and the scripts folder too.
-api PUT /projects/tools -d '{"sources":["make","npm","script"]}'
+api PUT /projects/core/tools -d '{"sources":["make","npm","script"]}'
 
 # An SSH key for the keys page, which git pulls with; the instance's
 # encryption key encrypts the variables. Then one for every workspace,
-# three for internal, one a plain env entry, so the runs and the page
-# have both kinds.
+# three for core, one a plain env entry, so the runs and the page have
+# both kinds.
 api POST /keys/generate -d '{"name":"deploy","type":"ed25519","comment":"task-ui","git":true}'
 api POST /secrets -d '{"scope":"all","name":"CDN_PURGE_URL","content":"https://cdn.example/purge"}'
-api POST /secrets -d '{"scope":"workspace:internal","name":"REGION","content":"eu-central-1"}'
-api POST /secrets -d '{"scope":"workspace:internal","name":"DEPLOY_TOKEN","content":"s3cret"}'
-api POST /secrets -d '{"scope":"workspace:internal","name":"RELEASE","content":"v1.42.0","is_secret":false}'
+api POST /secrets -d '{"scope":"workspace:core","name":"REGION","content":"eu-central-1"}'
+api POST /secrets -d '{"scope":"workspace:core","name":"DEPLOY_TOKEN","content":"s3cret"}'
+api POST /secrets -d '{"scope":"workspace:core","name":"RELEASE","content":"v1.42.0","is_secret":false}'
 
 # Two schedules, one of them off.
-api POST /schedules -d '{"folder":"backups","job":"verify","expression":"0 3 * * *"}'
-api POST /schedules -d '{"folder":"infra","job":"plan","expression":"@hourly","enabled":false}'
+api POST /schedules -d '{"folder":"core/backups","job":"verify","expression":"0 3 * * *"}'
+api POST /schedules -d '{"folder":"core/infra","job":"plan","expression":"@hourly","enabled":false}'
 
 # Two workflows: a release chain, and one that runs it as a step, asks
 # Claude about the build and ends with a summary, which the editor shows.
-api POST /workflows -d '{"name":"release","steps":[{"folder":"infra","job":"plan"},{"folder":"infra","job":"deploy"},{"folder":"tools","job":"make:build"}]}'
+api POST /workflows -d '{"name":"release","steps":[{"folder":"core/infra","job":"plan"},{"folder":"core/infra","job":"deploy"},{"folder":"core/tools","job":"make:build"}]}'
 release="$(grep -o '"id":"[a-z0-9]*"' "$work/api.out" | head -1 | cut -d'"' -f4)"
-api POST /workflows -d "{\"name\":\"ship\",\"description\":\"Tests the tools, releases them, and says how it went.\",\"steps\":[{\"kind\":\"job\",\"folder\":\"tools\",\"job\":\"make:test\"},{\"kind\":\"workflow\",\"workflow\":\"${release}\"},{\"kind\":\"prompt\",\"folder\":\"tools\",\"prompt\":\"List the images the build pushed, with their tags.\"},{\"kind\":\"summary\",\"folder\":\"_\"}]}"
+api POST /workflows -d "{\"name\":\"ship\",\"description\":\"Tests the tools, releases them, and says how it went.\",\"steps\":[{\"kind\":\"job\",\"folder\":\"core/tools\",\"job\":\"make:test\"},{\"kind\":\"workflow\",\"workflow\":\"${release}\"},{\"kind\":\"prompt\",\"folder\":\"core/tools\",\"prompt\":\"List the images the build pushed, with their tags.\"},{\"kind\":\"summary\",\"folder\":\"core/tools\"}]}"
 ship="$(grep -o '"id":"[a-z0-9]*"' "$work/api.out" | head -1 | cut -d'"' -f4)"
 # The ship workflow on a schedule, for the Schedule block of its edit page.
 api POST /schedules -d "{\"workflow\":\"${ship}\",\"expression\":\"0 7 * * 1-5\"}"
 
 # Real runs, so the history has something to show: a forced run that kills
 # the one before it, a plain one, a failure, and runs in the other folders.
-scripts/run.sh infra deploy >/dev/null 2>&1 &
+scripts/run.sh core/infra deploy >/dev/null 2>&1 &
 first=$!
 sleep 1.5
-scripts/run.sh infra deploy force >/dev/null 2>&1
-scripts/run.sh infra plan >/dev/null 2>&1
-scripts/run.sh infra rotate-certs >/dev/null 2>&1 || true
-scripts/run.sh backups verify >/dev/null 2>&1
-scripts/run.sh tools make:test >/dev/null 2>&1
-scripts/run.sh tools script:cleanup >/dev/null 2>&1
-scripts/run.sh tools script:report >/dev/null 2>&1
-scripts/run.sh website lint >/dev/null 2>&1 || true
-scripts/run.sh website lint force "customer waiting on the fix" >/dev/null 2>&1 || true
+scripts/run.sh core/infra deploy force >/dev/null 2>&1
+scripts/run.sh core/infra plan >/dev/null 2>&1
+scripts/run.sh core/infra rotate-certs >/dev/null 2>&1 || true
+scripts/run.sh core/backups verify >/dev/null 2>&1
+scripts/run.sh core/tools make:test >/dev/null 2>&1
+scripts/run.sh core/tools script:cleanup >/dev/null 2>&1
+scripts/run.sh core/tools script:report >/dev/null 2>&1
+# The core workspace runs in office hours only while the website runs:
+# the admin instance's clock is pinned to a Friday night, so a run of it
+# asks for a reason.
+api PUT /workspaces/core -d '{"title":"Core","description":"Infrastructure, tooling and websites.","hours":"mon-fri 9-17\nfri 9-13"}'
+scripts/run.sh core/website lint >/dev/null 2>&1 || true
+scripts/run.sh core/website lint force "customer waiting on the fix" >/dev/null 2>&1 || true
+api PUT /workspaces/core -d '{"title":"Core","description":"Infrastructure, tooling and websites.","hours":""}'
 wait "$first" || true
 
 # A run of the release workflow, so its page has one to show.
@@ -219,7 +234,7 @@ for _ in $(seq 1 200); do
 done
 
 # The newest deploy run, for the run page and the dialog.
-run="$(curl -fsS -b "$work/jar-admin" "${TASK_UI_BASE}/api/runs?folder=infra&job=deploy&limit=1" | grep -o '"id":"[a-z0-9]*"' | head -1 | cut -d'"' -f4)"
+run="$(curl -fsS -b "$work/jar-admin" "${TASK_UI_BASE}/api/runs?folder=core/infra&job=deploy&limit=1" | grep -o '"id":"[a-z0-9]*"' | head -1 | cut -d'"' -f4)"
 
 export TASK_UI_SHOTS="$work"
 shots=()
@@ -234,9 +249,9 @@ shot() {
 
 # Runs in progress for the dashboard: an interactive shell that waits for
 # input, and a deploy that is part way through.
-scripts/run.sh infra shell >/dev/null 2>&1 &
+scripts/run.sh core/infra shell >/dev/null 2>&1 &
 pids+=("$!")
-scripts/run.sh infra deploy >/dev/null 2>&1 &
+scripts/run.sh core/infra deploy >/dev/null 2>&1 &
 pids+=("$!")
 sleep 1.5
 
@@ -245,16 +260,16 @@ for theme in dark light; do
 done
 # More runs than a page holds, so the runs shot shows Next under the
 # table, in a window tall enough for it.
-for _ in 1 2 3; do scripts/run.sh backups verify >/dev/null 2>&1; done
+for _ in 1 2 3; do scripts/run.sh core/backups verify >/dev/null 2>&1; done
 shot runs-dark /runs dark 1440x1500
-scripts/run.sh tools make:build >/dev/null 2>&1
+scripts/run.sh core/tools make:build >/dev/null 2>&1
 
 for theme in dark light; do
-  shot "folder-${theme}" /f/internal/infra "$theme"
-  shot "job-${theme}" /f/internal/infra/deploy "$theme"
+  shot "folder-${theme}" /f/core/infra "$theme"
+  shot "job-${theme}" /f/core/infra/deploy "$theme"
   shot "run-${theme}" "/runs/${run}#run=${run}" "$theme" 1440x900 2500
 done
-shot tools-dark /f/internal/tools dark 1440x1000
+shot tools-dark /f/core/tools dark 1440x1000
 shot run-page-dark "/runs/${run}" dark
 shot artifacts-dark /artifacts dark
 shot schedules-dark /schedules dark
@@ -267,20 +282,20 @@ shot retention-dark /settings/retention dark 1440x1300
 shot retention-light /settings/retention light 1440x1300
 shot telemetry-dark /settings/telemetry dark 1440x1600
 shot telemetry-light /settings/telemetry light 1440x1600
-shot sidebar-settings-dark /settings/sidebar dark 1440x1100
-shot sidebar-settings-light /settings/sidebar light 1440x1100
+shot sidebar-settings-dark "/users/admin/settings#sidebar" dark 1440x1100
+shot sidebar-settings-light "/users/admin/settings#sidebar" light 1440x1100
 # The module: a plugin written in PHP, rendered into the instance's
 # layout. The demo instance extracts the modules it ships into its data
 # folder on start, so the link is there without any setup.
 shot module-refinement-dark /m/titpetric/refinement dark
 shot module-refinement-light /m/titpetric/refinement light
 shot instance-dark /settings/instance dark 1440x2400
-shot projects-dark /settings/projects dark
-shot project-new-dark /settings/projects/new dark
-shot project-edit-dark /settings/projects/infra dark
+shot projects-dark /settings/workspaces dark
+shot project-new-dark /w/core/settings/projects/new dark
+shot project-edit-dark /w/core/settings/projects/infra dark
 shot keys-generate-dark /settings/keys/generate dark
 shot keys-upload-dark /settings/keys/upload dark
-shot secret-new-dark "/settings/secrets/new?scope=workspace:internal" dark
+shot secret-new-dark "/settings/secrets/new?scope=workspace:core" dark
 shot users-dark /settings/users dark
 # The roles' permissions, the admin's profile, with the activity of the
 # runs above, and the edit page of ops, with a policy of its own over
@@ -293,14 +308,15 @@ for theme in dark light; do
 done
 shot user-new-dark /settings/users/new dark
 api PUT /integrations/forgejo -d '{"values":{"url":"https://git.example","token":"demo"}}'
-shot notes-dark /notes dark
-shot out-of-hours-dark "/f/internal/website#start=website/lint" dark 1440x900 2000
+shot notes-dark /threads dark
+api PUT /workspaces/core -d '{"title":"Core","description":"Infrastructure, tooling and websites.","hours":"mon-fri 9-17\nfri 9-13"}'
+shot out-of-hours-dark "/f/core/website/lint#start=core/website/lint" dark 1440x900 2000
 shot mobile-dashboard-dark / dark 390x844
-shot mobile-menu-dark "/f/internal/infra#menu" dark 390x844
-shot mobile-folder-dark /f/internal/infra dark 390x1100
+shot mobile-menu-dark "/f/core/infra#menu" dark 390x844
+shot mobile-folder-dark /f/core/infra dark 390x1100
 
 # The viewer's instance over the same database: its own session attaches read only.
-TASK_UI_BASE="http://127.0.0.1:${viewer}" TASK_UI_COOKIE="$guest_cookie" shot viewer-job-dark /f/internal/infra/deploy dark
+TASK_UI_BASE="http://127.0.0.1:${viewer}" TASK_UI_COOKIE="$guest_cookie" shot viewer-job-dark /f/core/infra/deploy dark
 
 # The instance nobody is signed in to, for the sign in screen.
 for theme in dark light; do
@@ -309,16 +325,16 @@ done
 
 # The workspace comes last, so the shots above keep a sidebar without
 # one: the acme directory with an empty home, its two projects cloned
-# into its src, and a Claude token for the admin, which the Prompt box
+# into its tree, and a Claude token for the admin, which the Prompt box
 # needs: open on the workspace's page, folded on every other. The prompt
 # instance asks one prompt there, so the box shows a question and its
 # answer. The home repository comes after the prompt: while the home is
 # empty, its .profile puts a claude stand-in first in the PATH of the
 # runs, which prints the answer in markdown; the clone replaces it.
 api POST /workspaces -d '{"folder":"acme","title":"Acme","description":"The tooling every Acme project shares"}'
-mkdir -p "$work/demo/acme/home/bin"
-printf 'PATH="$HOME/bin:$PATH"\n' >"$work/demo/acme/home/.profile"
-cat >"$work/demo/acme/home/bin/claude" <<'ANSWER'
+mkdir -p "$work/demo/acme/agent-data/bin"
+printf 'PATH="$HOME/bin:$PATH"\n' >"$work/demo/acme/agent-data/.profile"
+cat >"$work/demo/acme/agent-data/bin/claude" <<'ANSWER'
 #!/bin/sh
 cat <<'MD'
 The tooling every Acme project shares:
@@ -328,7 +344,8 @@ The tooling every Acme project shares:
 - **Projects**: `api` and `web`, each with a `release` job of its own.
 MD
 ANSWER
-chmod +x "$work/demo/acme/home/bin/claude"
+chmod +x "$work/demo/acme/agent-data/bin/claude"
+mkdir -p "$work/demo/acme/tree/api" "$work/demo/acme/tree/web"
 api POST /projects -d "{\"url\":\"file://$work/repos/acme-api.git\",\"id\":\"api\",\"workspace\":\"acme\"}"
 api POST /projects -d "{\"url\":\"file://$work/repos/acme-web.git\",\"id\":\"web\",\"workspace\":\"acme\"}"
 api PUT /integrations/claude -d '{"values":{"token":"sk-ant-oat01-demo","who":"admin,runner"}}'
@@ -339,13 +356,13 @@ for theme in dark light; do
   shot "integrations-${theme}" /settings/integrations "$theme" 1440x1600
 done
 # The workspace's own: two variables of acme, an SSH key every run in
-# acme gets and one only the admins' runs get, and a local .env in the
-# api checkout, which its Files panel lists sealed.
+# acme gets and one more, and a local .env in the api checkout, which its
+# Files panel lists sealed.
 api POST /secrets -d '{"scope":"workspace:acme","name":"REGISTRY_URL","content":"registry.acme.example"}'
 api POST /secrets -d '{"scope":"workspace:acme","name":"DATABASE_URL","content":"postgres://api@db/api"}'
 api POST /workspaces/acme/keys/generate -d '{"type":"ed25519","name":"git","comment":"acme git"}'
-api POST /workspaces/acme/keys/generate -d '{"type":"ed25519","name":"deploy","comment":"acme deploy","policies":["admin"]}'
-printf 'DATABASE_URL=postgres://localhost/api\n' >"$work/demo/acme/src/api/.env"
+api POST /workspaces/acme/keys/generate -d '{"type":"ed25519","name":"deploy","comment":"acme deploy"}'
+printf 'DATABASE_URL=postgres://localhost/api\n' >"$work/demo/acme/tree/api/tree/.env"
 
 TASK_UI_BASE="http://127.0.0.1:${prompter}" api POST /workspaces/acme/prompt -d '{"prompt":"what does this workspace hold, in a few lines"}'
 for _ in $(seq 1 100); do
@@ -369,15 +386,15 @@ shot workflows-light /workflows light 1440x1500
 # runs, where atkins finds the skills of the actions bar: the clone
 # replaces the empty home with the stand-in.
 api PUT /workspaces/acme/home -d "{\"url\":\"file://$work/repos/acme.git\"}"
-# A directory beside the projects in src with nothing to run, which the
+# A directory beside the projects in tree with nothing to run, which the
 # sidebar lists under acme all the same; the home it leaves out.
-mkdir -p "$work/demo/acme/src/design"
-printf '# Design\n\nMockups and the style guide.\n' >"$work/demo/acme/src/design/README.md"
+mkdir -p "$work/demo/acme/tree/design"
+printf '# Design\n\nMockups and the style guide.\n' >"$work/demo/acme/tree/design/README.md"
 
 shot workspaces-dark /settings/workspaces dark 1440x1000
-shot workspace-edit-dark /settings/workspaces/acme dark 1440x1500
-shot workspace-edit-light /settings/workspaces/acme light 1440x1500
-shot mobile-workspace-edit-dark /settings/workspaces/acme dark 390x1600
+shot workspace-edit-dark /w/acme/settings dark 1440x1500
+shot workspace-edit-light /w/acme/settings light 1440x1500
+shot mobile-workspace-edit-dark /w/acme/settings dark 390x1600
 # The workspaces list after the projects at the root: a window tall
 # enough for the sidebar to reach acme and its projects.
 shot sidebar-workspace-dark /f/acme/api dark 1440x1900
@@ -387,11 +404,11 @@ shot workspace-prompt-dark /f/acme dark
 # secrets page filtered to what reaches it.
 shot workspace-menu-dark "/f/acme#actions=head" dark
 shot workspace-home-dark /f/acme dark 1440x1700
-shot workspace-keys-dark /settings/workspaces/acme/keys dark
-shot workspace-secrets-dark "/settings/secrets?workspace=acme" dark
-# The default workspace's page as a dashboard of the root: each project
-# in its Files list.
-shot folder-dashboard-dark /f/internal dark 1440x800
+shot workspace-keys-dark /w/acme/settings dark 1440x2000
+shot workspace-secrets-dark "/w/acme/settings/secrets" dark
+# The core workspace's page as a dashboard of the root: each project in
+# its Files list.
+shot folder-dashboard-dark /f/core dark 1440x800
 # The api project's Files: .git and .env sealed, ./serve marked to run,
 # and its README in the preview window.
 shot files-dark /f/acme/api dark
@@ -421,7 +438,7 @@ shot secrets-light /settings/secrets light 1440x1300
 # on a phone, a sheet along the bottom.
 for theme in dark light; do
   shot "keys-menu-${theme}" "/settings/keys#actions=1" "$theme" 1440x1500
-  shot "job-menu-${theme}" "/f/internal/infra/deploy#actions=1" "$theme" 1440x1400
+  shot "job-menu-${theme}" "/f/core/infra/deploy#actions=1" "$theme" 1440x1400
 done
 shot mobile-actions-dark "/settings/users#actions=2" dark 390x844
 
