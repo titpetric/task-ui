@@ -398,7 +398,15 @@
 	<a class="btn" href="<?php echo htmlspecialchars($_v['data']['secrets']['href'], ENT_QUOTES);?>
 ">Open secrets</a>
 </section>
-<?php if($_v['data']['keys']){ $_v['keys'] = $_v['data']['keys'];?>
+<?php if($_v['data']['models']){?>
+
+<section class="block" id="models">
+	<h3>Agent models <small>instance-wide</small></h3>
+	<p class="dim">Model resources and harness combos are shared by every workspace; agents choose a combo on their user profile.</p>
+	<a class="btn" href="<?php echo htmlspecialchars($_v['data']['models'], ENT_QUOTES);?>
+">Open models</a>
+</section>
+<?php } if($_v['data']['keys']){ $_v['keys'] = $_v['data']['keys'];?>
 
 <section class="block workspace-keys" id="keys">
 <?php $_v['data_block'] = $_v['keys']['block'];?>

@@ -147,14 +147,16 @@ class mod_user_edit implements Module {
 		$agents = new Task\User\Agents($chrome->db);
 		$profile = $agents->get($id);
 		$combo = $profile === null ? "" : $profile->getComboId();
+		$combos = $agents->combos();
 
 		return [
 			"edits" => $chrome->allowed("user/edit"),
 			"is_agent" => $user->getAgentReply() && $user->getMcp(),
 			"api" => "/api/users/" . $id . "/agent",
 			"next" => Task\Route::href("/users/" . $name . "/edit?notice=Agent+saved#agent"),
-			"combos" => self::comboOptions($agents->combos(), $combo),
+			"combos" => self::comboOptions($combos, $combo),
 			"combo_id" => $combo,
+			"models_href" => $chrome->allowed("integration/view") ? Task\Route::href("/settings/models") : "",
 			"harnesses" => self::options(Task\Agent::HARNESSES, $profile === null ? "claude" : $profile->getHarness()),
 			"harness" => $profile === null ? "claude" : $profile->getHarness(),
 			"providers" => self::options(Task\Agent::PROVIDERS, $profile === null ? "" : $profile->getProvider()),

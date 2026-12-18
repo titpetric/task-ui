@@ -142,6 +142,7 @@ class mod_workspace_settings implements Module {
 			"table" => Task\Project::table($chrome, $inside, $spaces, self::RELOAD, true),
 			"keys" => $dir === "" ? [] : $this->keys($chrome, $keys, $here, $folder, $edit && $dir !== ""),
 			"secrets" => ["href" => Task\Workspace::secretsHref($folder), "count" => $found],
+			"models" => $chrome->allowed("integration/view") ? Task\Route::href("/settings/models") : "",
 			"dialogs" => $edit && $dir !== "" ? Task\Key::wsDialogs($folder, $dir, $here) : [],
 			"export" => $dir === "" ? "" : $folder,
 		], "workspace_settings.tpl");

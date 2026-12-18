@@ -63,6 +63,13 @@
 	<p class="dim">Variables that reach the runs of {data.settings.dir}: the workspace's own, its folders' and the ones every run gets. {data.secrets.count} reach it now.</p>
 	<a class="btn" href="{data.secrets.href}">Open secrets</a>
 </section>
+{if $data.models}
+<section class="block" id="models">
+	<h3>Agent models <small>instance-wide</small></h3>
+	<p class="dim">Model resources and harness combos are shared by every workspace; agents choose a combo on their user profile.</p>
+	<a class="btn" href="{data.models}">Open models</a>
+</section>
+{/if}
 {if $data.keys}{eval $keys = $data.keys}
 <section class="block workspace-keys" id="keys">
 {eval $data_block = $keys.block}{include components/block-head.tpl}{if $keys.rows}	<p class="dim">A key goes to every run in the workspace, through the run's ssh agent.</p>
