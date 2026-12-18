@@ -40,7 +40,31 @@
   }
 
   header.top {
+    gap: 0.5rem;
     padding: 0.55rem 0.8rem;
+  }
+
+  .workspace-picker {
+    max-width: 9rem;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .workspace-pick {
+    flex: 1 1 auto;
+    padding: 0.3rem 0.45rem;
+  }
+
+  .workspace-pick-meta {
+    display: none;
+  }
+
+  .workspace-options {
+    position: fixed;
+    top: 3.6rem;
+    inset-inline: 0.8rem;
+    width: auto;
+    max-width: none;
   }
 
   .grid-2,

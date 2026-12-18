@@ -311,7 +311,7 @@ class mod_ask implements Module {
 		return $composer;
 	}
 
-	/** fragment is what the header's input swaps in as a reader types: the best sources, the way to all of them and the line for none. */
+	/** fragment is the source list a live Ask request returns: the best sources, the way to all of them and the line for none. */
 	static function fragment($folder, $text, $hits, $none) {
 		$out = [];
 

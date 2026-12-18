@@ -5,30 +5,65 @@
 " data-prompt-label="<?php echo htmlspecialchars($_v['data']['prompt']['label'], ENT_QUOTES);?>
 " data-prompt-href="<?php echo htmlspecialchars($_v['data']['prompt']['href'], ENT_QUOTES);?>
 ">
-		<button type="button" class="btn-icon menu-toggle" id="menu-toggle" aria-label="Menu" aria-controls="side" aria-expanded="false"><i class="ic ic-menu" aria-hidden="true"></i></button>
-		<h1><a href="<?php echo htmlspecialchars($_v['data']['base'], ENT_QUOTES);?>
-/"><span>TaskUI</span><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="3"/><path class="prompt" d="M8 10l6 6-6 6"/><path class="cursor" d="M16 23h8"/></svg>
-</a></h1>
-		<span class="spacer"></span>
 <?php }else{?>
 	<header class="top">
-		<button type="button" class="btn-icon menu-toggle" id="menu-toggle" aria-label="Menu" aria-controls="side" aria-expanded="false"><i class="ic ic-menu" aria-hidden="true"></i></button>
+<?php }?>		<button type="button" class="btn-icon menu-toggle" id="menu-toggle" aria-label="Menu" aria-controls="side" aria-expanded="false"><i class="ic ic-menu" aria-hidden="true"></i></button>
 		<h1><a href="<?php echo htmlspecialchars($_v['data']['base'], ENT_QUOTES);?>
 /"><span>TaskUI</span><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="3"/><path class="prompt" d="M8 10l6 6-6 6"/><path class="cursor" d="M16 23h8"/></svg>
 </a></h1>
-		<span class="spacer"></span>
-<?php }?>		<?php if($_v['data']['workspace'] && $_v['data']['can']['workspace/view']){?>
+<?php if($_v['data']['workspacePicker']){ $_v['data_chrome'] = $_v['data']; $_v['data'] = $_v['data_chrome']['workspacePicker']; if($_v['data']['spaces']){?>
 
-		<form class="askbar" method="get" action="<?php echo htmlspecialchars($_v['data']['base'], ENT_QUOTES);?>
-/w/<?php echo htmlspecialchars($_v['data']['workspace'], ENT_QUOTES);?>
-/ask" role="search">
-			<input id="askbar-q" class="askbar-input" type="search" name="q" placeholder="Ask this workspace" aria-label="Ask this workspace" aria-controls="askbar-results" autocomplete="off" hx-get="<?php echo htmlspecialchars($_v['data']['base'], ENT_QUOTES);?>
-/w/<?php echo htmlspecialchars($_v['data']['workspace'], ENT_QUOTES);?>
-/ask" hx-trigger="input changed delay:250ms, search" hx-target="#askbar-results" hx-swap="innerHTML" hx-sync="this:replace">
-			<div id="askbar-results" class="askbar-results" aria-live="polite"></div>
-		</form>
+		<div class="workspace-picker" data-workspace-picker>
+<?php if($_v['data']['selected']){?>
+
+			<a class="workspace-pick workspace-home" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES); echo htmlspecialchars($_v['data']['selected']['href'], ENT_QUOTES);?>
+" title="<?php echo htmlspecialchars($_v['data']['selected']['title'], ENT_QUOTES);?>
+ dashboard">
+				<i class="ic ic-<?php echo htmlspecialchars($_v['data']['selected']['icon'], ENT_QUOTES);?>
+" aria-hidden="true"></i>
+				<span class="workspace-pick-text">
+					<span class="workspace-pick-title" data-workspace-title><?php echo htmlspecialchars($_v['data']['selected']['title'], ENT_QUOTES);?>
+</span>
+					<span class="workspace-pick-meta"><span data-workspace-projects><?php echo htmlspecialchars($_v['data']['selected']['projectsLabel'], ENT_QUOTES);?>
+</span>, <span data-workspace-folders><?php echo htmlspecialchars($_v['data']['selected']['foldersLabel'], ENT_QUOTES);?>
+</span></span>
+				</span>
+			</a>
+<?php }else{?>
+
+			<span class="workspace-pick workspace-pick-none" title="<?php echo htmlspecialchars($_v['data']['countLabel'], ENT_QUOTES);?>
+">
+				<i class="ic ic-folder" aria-hidden="true"></i>
+				<span class="workspace-pick-text">
+					<span class="workspace-pick-title" data-workspace-title><?php echo htmlspecialchars($_v['data']['countLabel'], ENT_QUOTES);?>
+</span>
+				</span>
+			</span>
 <?php }?>
-
+			<details class="workspace-switch">
+				<summary class="workspace-toggle" title="Switch workspace" aria-label="Switch workspace" aria-haspopup="menu"><i class="ic ic-chev chev" aria-hidden="true"></i></summary>
+				<div class="workspace-options" role="menu">
+<?php if(!empty($_v['data']['spaces']))foreach($_v['data']['spaces'] as $_v['space']){?>
+					<a class="workspace-option<?php if($_v['space']['id'] == $_v['data']['current']){?>
+ selected<?php }?>" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES); echo htmlspecialchars($_v['space']['href'], ENT_QUOTES);?>
+" role="menuitem"<?php if($_v['space']['id'] == $_v['data']['current']){?>
+ aria-current="true"<?php }?>>
+						<i class="ic ic-<?php echo htmlspecialchars($_v['space']['icon'], ENT_QUOTES);?>
+" aria-hidden="true"></i>
+						<span class="workspace-pick-text">
+							<span class="workspace-pick-title"><?php echo htmlspecialchars($_v['space']['title'], ENT_QUOTES);?>
+</span>
+							<span class="workspace-pick-meta"><?php echo htmlspecialchars($_v['space']['projectsLabel'], ENT_QUOTES);?>
+, <?php echo htmlspecialchars($_v['space']['foldersLabel'], ENT_QUOTES);?>
+</span>
+						</span>
+					</a>
+<?php }?>
+				</div>
+			</details>
+		</div>
+<?php } $_v['data'] = $_v['data_chrome']; }?>
+		<span class="spacer"></span>
 		<?php if($_v['chrome']['can']['note/view']){?>
 <details class="notes-bell" id="notes-bell" data-notes-bell>
 	<summary class="btn-icon bell-icon" aria-label="Chats" aria-haspopup="menu" title="Chats"><i class="ic ic-bell" aria-hidden="true"></i><span class="bell-count" id="notes-bell-count" hidden></span></summary>

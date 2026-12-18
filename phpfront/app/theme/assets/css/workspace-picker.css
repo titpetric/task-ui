@@ -1,14 +1,61 @@
-/* .workspace-picker is the workspace switch at the top of the sidebar. */
+/* .workspace-picker is the workspace switch in the header: the name links home, the arrow opens the list. */
 .workspace-picker {
   position: relative;
-  margin: 0 0.55rem 0.7rem;
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  min-width: 0;
+  max-width: min(24rem, 40vw);
 }
 
 .workspace-pick {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.45rem 0.55rem;
+  min-width: 0;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ink-2);
+  color: var(--text);
+  list-style: none;
+
+  & > .ic:first-child {
+    width: 1.05rem;
+    height: 1.05rem;
+    color: var(--signal);
+  }
+
+  & .ic.chev {
+    margin-inline-start: 0.1rem;
+  }
+}
+
+a.workspace-pick {
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--line-2);
+    background: var(--ink-3);
+    text-decoration: none;
+  }
+}
+
+.workspace-pick-none {
+  color: var(--text-dim);
+}
+
+.workspace-switch {
+  display: flex;
+  flex: none;
+}
+
+.workspace-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--ink-2);
@@ -21,27 +68,13 @@
     display: none;
   }
 
-  & > .ic:first-child {
-    width: 1.05rem;
-    height: 1.05rem;
-    color: var(--signal);
-  }
-
-  & .ic.chev {
-    margin-inline-start: 0.1rem;
-  }
-
   &:hover {
     border-color: var(--line-2);
     background: var(--ink-3);
   }
 }
 
-.workspace-pick.single {
-  cursor: default;
-}
-
-.workspace-switch[open] > .workspace-pick {
+.workspace-switch[open] > .workspace-toggle {
   border-color: var(--signal);
 }
 
@@ -72,8 +105,11 @@
 .workspace-options {
   position: absolute;
   z-index: 50;
-  inset-inline: 0;
+  inset-inline-start: 0;
   top: calc(100% + 0.3rem);
+  width: max-content;
+  min-width: 15rem;
+  max-width: min(22rem, 90vw);
   max-height: min(24rem, 60vh);
   overflow-y: auto;
   padding: 0.25rem;
@@ -83,12 +119,12 @@
   box-shadow: var(--shadow-pop);
 }
 
-/* .workspace-views is the selected workspace's own pages, under its picker. */
+/* .workspace-views is the selected workspace's own pages, under the sidebar menu. */
 .workspace-views {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.15rem;
-  margin-top: 0.4rem;
+  margin: 0 0.55rem;
 }
 
 .workspace-view {
@@ -113,9 +149,9 @@
   }
 }
 
-/* .workspace-flows is the selected workspace's workflows, under its picker. */
+/* .workspace-flows is the selected workspace's workflows, under its views. */
 .workspace-flows {
-  margin-top: 0.35rem;
+  margin: 0.35rem 0.55rem 0.7rem;
   border-top: 1px solid var(--line);
 }
 

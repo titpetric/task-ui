@@ -1,6 +1,6 @@
 # Dashboard
 
-The first item in the sidebar, and where the name in the header goes. It shows every run in progress.
+The first item in the sidebar. The TaskUI logo in the header goes to the instance root, `/`, and the workspace name in the header goes to that workspace's dashboard, `/w/<workspace>`. It shows every run in progress.
 
 ![The dashboard](https://cdn.si/titpetric/task-ui/docs/assets/dashboard-dark.png)
 

@@ -11,7 +11,7 @@
 		<div class="menu-backdrop" id="menu-backdrop"></div>
 		<aside class="side" id="side">
 {eval $data = $chrome.workspacePicker}
-{include components/sidebar-workspace-picker.tpl}
+{include components/sidebar-workspace-views.tpl}
 {eval $data = $chrome.sidebar}
 {include components/sidebar-menu.tpl}
 {eval $data = $chrome.folders}

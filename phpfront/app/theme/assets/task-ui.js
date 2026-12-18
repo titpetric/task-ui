@@ -134,6 +134,47 @@
     });
   });
 
+  // The workspace switch's arrow opens and closes its list; a click elsewhere
+  // or Escape closes it, and the arrow keys move through its options.
+  var workspaceSwitch = document.querySelector(".workspace-switch");
+  if (workspaceSwitch) {
+    var workspaceToggle = workspaceSwitch.querySelector("summary");
+    var syncWorkspaceSwitch = function () {
+      if (workspaceToggle) workspaceToggle.setAttribute("aria-expanded", workspaceSwitch.open ? "true" : "false");
+    };
+    syncWorkspaceSwitch();
+    workspaceSwitch.addEventListener("toggle", syncWorkspaceSwitch);
+    document.addEventListener("click", function (event) {
+      if (workspaceSwitch.open && !workspaceSwitch.contains(event.target)) workspaceSwitch.removeAttribute("open");
+    });
+    workspaceSwitch.addEventListener("keydown", function (event) {
+      var options = Array.prototype.slice.call(workspaceSwitch.querySelectorAll(".workspace-option"));
+      if (!options.length) return;
+      if (!workspaceSwitch.open && (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Home" || event.key === "End")) {
+        workspaceSwitch.open = true;
+        syncWorkspaceSwitch();
+      }
+      var at = options.indexOf(document.activeElement);
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        options[(at + 1) % options.length].focus();
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        options[(at <= 0 ? options.length : at) - 1].focus();
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        options[0].focus();
+      } else if (event.key === "End") {
+        event.preventDefault();
+        options[options.length - 1].focus();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        workspaceSwitch.removeAttribute("open");
+        if (workspaceToggle) workspaceToggle.focus();
+      }
+    });
+  }
+
   // folderHref returns the path of a folder's page, as Page.Href does: /f
   // for the root and /f/<id> for every folder under it.
   function folderHref(id) {

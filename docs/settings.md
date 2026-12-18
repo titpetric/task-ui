@@ -19,7 +19,7 @@ The URL names the workspace **folder** (`malta`). Workspace IDs stay internal: t
 | User settings | `/users/<name>/settings` |
 | User profile, edit | `/users/<name>`, `/users/<name>/edit` |
 
-The root's four lists are the workspace-scoped pages of the instance and carry no prefix; a named workspace's are under `/w/<workspace>/`. There is no `/w/internal` copy. `/` is the instance dashboard and names no workspace. It shows the workspace picker as a count, with no workspace or project selected. `/w/<workspace>` is the same dashboard for a named workspace. The current workspace is the folder a `/w/` path names or the folder a `/f/` page belongs to, and none on the instance. The picker in the header writes the reader's choice with `PUT /api/me/settings` as `user_setting('workspace')`; a page load never writes it.
+The root's four lists are the workspace-scoped pages of the instance and carry no prefix; a named workspace's are under `/w/<workspace>/`. There is no `/w/internal` copy. `/` is the instance dashboard and names no workspace. It shows the workspace picker as a count, with no workspace or project selected. `/w/<workspace>` is the same dashboard for a named workspace. The current workspace is the folder a `/w/` path names or the folder a `/f/` page belongs to, and none on the instance. The workspace name in the header picker links to its dashboard; the arrow beside it opens the list of workspaces to switch to. Choosing one writes the reader's choice with `PUT /api/me/settings` as `user_setting('workspace')`; a page load never writes it.
 
 ## The three scopes
 

@@ -1,8 +1,8 @@
-name: ask bar
+name: ask results
 description: >
-  The fragment the header's input swaps in carries each source's file and
-  first line, escapes the text, links to the full answer, and stays empty for
-  an empty question; the header draws the input only with a workspace.
+  The fragment a live Ask request returns carries each source's file and first
+  line, escapes the text, links to the full answer, and stays empty for an
+  empty question.
 ---
 <?php
 
@@ -38,18 +38,8 @@ echo "empty=", trim($out) != "" ? "bad" : "ok", " ";
 
 $none = mod_ask::fragment("fx-wp-alpha", "zzz", [], mod_ask::NONE);
 echo strpos($view->partial("ask_results.tpl", ["data" => $none]), "supports that question") !== false ? "none" : "bad", "\n";
-
-// The header draws the input on a workspace page and nothing on the index.
-$here = ["base" => "", "workspace" => "fx-wp-alpha", "can" => ["workspace/view" => true]];
-$html = $view->partial("components/askbar.tpl", ["data" => $here]);
-
-echo strpos($html, "askbar-input") !== false && strpos($html, "hx-get=\"/w/fx-wp-alpha/ask\"") !== false ? "header" : "bad", " ";
-
-$here["workspace"] = "";
-echo trim($view->partial("components/askbar.tpl", ["data" => $here])) === "" ? "index" : "leak", "\n";
 ---
 path snippet one-line
 all query
 escaped
 empty=ok none
-header index
