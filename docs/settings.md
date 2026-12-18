@@ -2,7 +2,7 @@
 
 A setting belongs to one of three scopes, and each scope has a URL of its own: the instance at `/settings`, a workspace at `/w/<workspace>/settings`, a user at `/users/<name>/settings`. The main pages live where their workspace puts them: the root's carry no prefix, `/inventory`, `/workflows`, `/threads`, `/artifacts` and `/schedules`, and a named workspace groups its own under `/w/<workspace>/`. A link names its workspace. A page can be bookmarked or shared without losing it.
 
-The URL names the workspace **folder** (`malta`, `internal`). Workspace IDs stay internal: they are the keys of `secret.workspace_id`, `project.workspace_id` and `key_info.scope`.
+The URL names the workspace **folder** (`malta`). Workspace IDs stay internal: they are the keys of `secret.workspace_id`, `project.workspace_id` and `key_info.scope`.
 
 ## Routes
 
@@ -12,20 +12,20 @@ The URL names the workspace **folder** (`malta`, `internal`). Workspace IDs stay
 | Inventory, workflows, threads, artifacts, schedules | `/<page>` at the root and `/w/<workspace>/<page>` in a named workspace, and their sub-pages |
 | Instance settings | `/settings` and its steps |
 | Instance keys, secrets | `/settings/keys`, `/settings/secrets` |
-| Workspaces list, add, and the root's projects | `/settings/workspaces`, `/settings/workspaces/new` |
+| Workspaces list and add, and add a project | `/settings/workspaces`, `/settings/workspaces/new`, `/settings/workspaces/projects/new` |
 | Workspace settings | `/w/<workspace>/settings` |
 | Workspace secrets | `/w/<workspace>/settings/secrets` |
 | Add a project, edit a project | `/w/<workspace>/settings/projects/new`, `/w/<workspace>/settings/projects/<rest...>`; at the root `/settings/workspaces/projects/new`, `/settings/workspaces/projects/<rest...>` |
 | User settings | `/users/<name>/settings` |
 | User profile, edit | `/users/<name>`, `/users/<name>/edit` |
 
-The root's four lists are the default workspace's pages and carry no prefix; a named workspace's are under `/w/<workspace>/`. There is no `/w/internal` copy. `/` is the instance dashboard and names no workspace. It shows the workspace picker as a count, with no workspace or project selected. `/w/<workspace>` is the same dashboard for a named workspace. The current workspace is the folder a `/w/` path names or the folder a `/f/` page belongs to, and none on the instance. The picker in the header writes the reader's choice with `PUT /api/me/settings` as `user_setting('workspace')`; a page load never writes it.
+The root's four lists are the workspace-scoped pages of the instance and carry no prefix; a named workspace's are under `/w/<workspace>/`. There is no `/w/internal` copy. `/` is the instance dashboard and names no workspace. It shows the workspace picker as a count, with no workspace or project selected. `/w/<workspace>` is the same dashboard for a named workspace. The current workspace is the folder a `/w/` path names or the folder a `/f/` page belongs to, and none on the instance. The picker in the header writes the reader's choice with `PUT /api/me/settings` as `user_setting('workspace')`; a page load never writes it.
 
 ## The three scopes
 
 **Instance**, `/settings`: what the server runs with, data retention, telemetry, the instance's keys, secrets, integrations, users, permissions, and the list of workspaces.
 
-**Workspace**, `/w/<workspace>/settings`: title, description, hours, home repository, projects, the workspace's SSH keys, and a link to the variables that reach it. Projects are added, edited and removed here and nowhere else. The root is the instance's own workspace and has no `/w/` page: its settings are the Workspaces step, `/settings/workspaces`, which lists the root's projects above the named workspaces.
+**Workspace**, `/w/<workspace>/settings`: title, description, hours, home repository, projects, the workspace's SSH keys, and a link to the variables that reach it. Projects are added, edited and removed here and nowhere else. The root is not a workspace: it has no `/w/` page and no row. The Workspaces step, `/settings/workspaces`, lists the named workspaces and adds one.
 
 **User**, `/users/<name>/settings`: the workspace the pages open on, the agent and folder a prompt starts from, the sidebar's order and visibility, the user's own SSH keys, and the instance keys granted by role or name. An admin edits another user's page with `user/edit`; the user's own page takes no permission beyond the session.
 

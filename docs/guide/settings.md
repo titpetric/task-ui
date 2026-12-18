@@ -204,7 +204,7 @@ Below the table, **Integration environment** lists what the integrations compute
 
 The instance's encryption key encrypts every variable, the workspaces' and the integrations': one encryption key per instance, which [Rotate key](#rotate-key) rotates, re-encrypting them all. Runs see no change.
 
-The scopes keep a workspace's variables out of the environment of another workspace's runs; on disk, those runs can still reach them (see [What a workspace keeps apart](workspaces.md#what-a-workspace-keeps-apart)). A folder's workspace is its first segment when that's a named workspace, else `internal`, while the instance has the default workspace. Removing a workspace waits for its variables to go first and takes its SSH keys. The integrations' settings aren't in the table: the [Integrations](#integrations) page holds them, and the computed environment below shows their effect.
+The scopes keep a workspace's variables out of the environment of another workspace's runs; on disk, those runs can still reach them (see [What a workspace keeps apart](workspaces.md#what-a-workspace-keeps-apart)). A folder's workspace is its first segment when that's a named workspace, else `internal`, the root. Removing a workspace waits for its variables to go first and takes its SSH keys. The integrations' settings aren't in the table: the [Integrations](#integrations) page holds them, and the computed environment below shows their effect.
 
 ### Secrets in scripts
 
