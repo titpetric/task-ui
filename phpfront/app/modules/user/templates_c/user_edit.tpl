@@ -169,10 +169,15 @@
 			<p>Role: <?php echo htmlspecialchars($_v['data']['roles']['role'], ENT_QUOTES);?>
 .</p>
 <?php }?>		</section>
-<?php if($_v['data']['roles']['edits'] || $_v['data']['roles']['reply'] || $_v['data']['roles']['default']){?>
+<?php if($_v['data']['roles']['edits'] || $_v['data']['mcp']['agent'] || $_v['data']['roles']['reply'] || $_v['data']['roles']['default']){?>
 		<section class="block" id="flags">
 			<h3>Flags</h3>
 <?php if($_v['data']['roles']['edits']){?>
+			<div class="field">
+				<label class="check"><input type="checkbox" name="mcp"<?php if($_v['data']['mcp']['agent']){?>
+ checked<?php }?>> MCP agent user</label>
+				<small class="faint">Allows this user to hold MCP tokens and to answer mentions as an agent.</small>
+			</div>
 			<div class="field">
 				<label class="check"><input type="checkbox" name="agent_reply"<?php if($_v['data']['roles']['reply']){?>
  checked<?php }?>> Respond to mentions as an agent</label>
@@ -186,8 +191,9 @@
 .</small>
 			</div>
 <?php }else{?>
-			<p><?php if($_v['data']['roles']['reply']){?>
-Answers mentions as an agent.<?php }?><?php if($_v['data']['roles']['default']){?>
+			<p><?php if($_v['data']['mcp']['agent']){?>
+MCP agent user.<?php }?><?php if($_v['data']['roles']['reply']){?>
+ Answers mentions as an agent.<?php }?><?php if($_v['data']['roles']['default']){?>
  Default agent.<?php }?></p>
 <?php }?>		</section>
 <?php }?><?php if($_v['data']['edits']){?>
@@ -203,31 +209,33 @@ Answers mentions as an agent.<?php }?><?php if($_v['data']['roles']['default']){
  runs</small></h3>
 <?php if(!$_v['data']['agent']['is_agent']){?>
 			<p><?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
- is not an agent user. Enable MCP agent user under MCP access and Respond to mentions as an agent to set their harness, model and system prompt.</p>
+ is not an agent user. Enable MCP agent user and Respond to mentions as an agent under Flags to set their harness, model and system prompt.</p>
 <?php }elseif($_v['data']['agent']['edits']){?>
-			<div class="field">
-				<label for="a-harness">Harness</label>
-				<select id="a-harness" name="harness">
-<?php if(!empty($_v['data']['agent']['harnesses']))foreach($_v['data']['agent']['harnesses'] as $_v['option']){?>					<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
+			<div class="grid-2 user-edit-pair">
+				<div class="field">
+					<label for="a-harness">Harness</label>
+					<select id="a-harness" name="harness">
+<?php if(!empty($_v['data']['agent']['harnesses']))foreach($_v['data']['agent']['harnesses'] as $_v['option']){?>						<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
 "<?php if($_v['option']['selected']){?>
  selected<?php }?>><?php echo htmlspecialchars($_v['option']['label'], ENT_QUOTES);?>
 </option>
-<?php }?>				</select>
-				<small class="faint">The agent CLI the user's threads run.<?php if($_v['data']['agent']['harnesses_href']){?>
+<?php }?>					</select>
+					<small class="faint">The agent CLI the user's threads run.<?php if($_v['data']['agent']['harnesses_href']){?>
  <a href="<?php echo htmlspecialchars($_v['data']['agent']['harnesses_href'], ENT_QUOTES);?>
 ">Manage harnesses</a>.<?php }?></small>
-			</div>
-			<div class="field">
-				<label for="a-model">Model</label>
-				<select id="a-model" name="model_id">
-<?php if(!empty($_v['data']['agent']['models']))foreach($_v['data']['agent']['models'] as $_v['option']){?>					<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
+				</div>
+				<div class="field">
+					<label for="a-model">Model</label>
+					<select id="a-model" name="model_id">
+<?php if(!empty($_v['data']['agent']['models']))foreach($_v['data']['agent']['models'] as $_v['option']){?>						<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
 "<?php if($_v['option']['selected']){?>
  selected<?php }?>><?php echo htmlspecialchars($_v['option']['label'], ENT_QUOTES);?>
 </option>
-<?php }?>				</select>
-				<small class="faint">The model resource supplies the endpoint, base URL, model and key.<?php if($_v['data']['agent']['models_href']){?>
+<?php }?>					</select>
+					<small class="faint">The model resource supplies the endpoint, base URL, model and key.<?php if($_v['data']['agent']['models_href']){?>
  <a href="<?php echo htmlspecialchars($_v['data']['agent']['models_href'], ENT_QUOTES);?>
 ">Manage models</a>.<?php }?></small>
+				</div>
 			</div>
 			<div class="field">
 				<label for="a-prompt">System prompt</label>
@@ -594,27 +602,11 @@ _&lt;name&gt;_&lt;algorithm&gt;</span>.</p>
 <?php }?>	</section>
 <?php }?>	<?php $_v['data_mcp'] = $_v['data']['mcp'];?>
 <section class="block mcp-access" id="mcp">
-	<h3>MCP access <small>MCP agent user and tokens</small></h3>
-<?php if($_v['data_mcp']['edits']){?>
-	<form class="form mcp-switch" data-api="<?php echo htmlspecialchars($_v['data_mcp']['user_api'], ENT_QUOTES);?>
-" data-method="PUT" data-next="<?php echo htmlspecialchars($_v['data_mcp']['next'], ENT_QUOTES);?>
-">
-		<div class="field">
-			<label class="check"><input type="checkbox" name="mcp"<?php if($_v['data_mcp']['agent']){?>
- checked<?php }?>> MCP agent user</label>
-			<small class="faint">Allows this user to hold MCP tokens and to answer mentions as an agent.</small>
-		</div>
-		<div class="form-foot">
-			<button class="btn btn-primary btn-sm" type="submit">Save</button>
-		</div>
-	</form>
-<?php }else{?>
-	<p><?php if($_v['data_mcp']['agent']){?>
-MCP agent user is enabled.<?php }else{?>
-MCP agent user is disabled.<?php }?></p>
-<?php }?>	<div class="mcp-tokens">
+	<h3>MCP access <small>tokens for <?php echo htmlspecialchars($_v['data_mcp']['name'], ENT_QUOTES);?>
+</small></h3>
+	<div class="mcp-tokens">
 <?php if(!$_v['data_mcp']['agent']){?>
-		<p class="faint">Tokens need MCP agent user, enabled above.</p>
+		<p class="faint">Tokens need MCP agent user, enabled under Flags.</p>
 <?php }elseif($_v['data_mcp']['manage']){?>
 		<div class="mcp-token-tools" data-before-reveal>
 			<form class="inline" data-api="<?php echo htmlspecialchars($_v['data_mcp']['api'], ENT_QUOTES);?>

@@ -372,9 +372,10 @@ A user's name opens their **profile**, at `/users/<name>`: the name, when they j
 The **edit page**, at `/users/<name>/edit`, from **Edit** on the profile or in a user's row's **⋯** menu, holds what the user is and may do, with **View profile** top right and **Cancel** under a form back to the profile. It opens as the profile does; each form saves through the API, which takes Allow Edits on Users, and shows its values as text to anyone else. Its sections, in order:
 
 - **Role**: **Admin**, **Runner** or **Viewer**. Admin may do everything; the last admin keeps that role.
-- **Agent**: **Respond to mentions as an agent** starts the user's harness when a thread mentions them; it needs MCP agent user. **Default agent** marks the user a thread or prompt runs as when it names no agent; one user holds it at a time. An agent user also picks the harness, model resource and system prompt, see [Harnesses](harnesses.md). A user who is not an agent reads the sentence that says which switches make one.
+- **Flags**: **MCP agent user** allows the user to hold MCP tokens and answer mentions as an agent. **Respond to mentions as an agent** starts the user's harness when a thread mentions them; it needs MCP agent user. **Default agent** marks the user a thread or prompt runs as when it names no agent; one user holds it at a time.
+- **Agent**: the harness, model resource and system prompt of an agent user, see [Harnesses](harnesses.md). A user who is not an agent reads the sentence that says which switches make one.
 - **SSH keys**: **User keys** added for the user, with **Generate key** and **Upload key**, and **System keys**, the instance SSH keys granted to the user by role or name. Keys can be edited, rotated or removed according to the reader's permissions (see [Keys](#keys)).
-- **MCP access**: **MCP agent user** turns on the user's ability to hold MCP tokens and answer mentions as an agent. **New token** makes one for an MCP client that lasts 30 days and shows it once, with the `claude mcp add` command filled in; the section lists each token's dates, the expiry in amber within a week and red once past, with Delete. See [MCP](mcp.md).
+- **MCP access**: **New token** makes one for an MCP client that lasts 30 days and shows it once, with the `claude mcp add` command filled in; the section lists each token's dates, the expiry in amber within a week and red once past, with Delete. See [MCP](mcp.md).
 
 `/settings/users/<id>` opens the edit page too.
 

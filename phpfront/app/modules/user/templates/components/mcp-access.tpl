@@ -1,17 +1,7 @@
 <section class="block mcp-access" id="mcp">
-	<h3>MCP access <small>MCP agent user and tokens</small></h3>
-{if $data_mcp.edits}	<form class="form mcp-switch" data-api="{data_mcp.user_api}" data-method="PUT" data-next="{data_mcp.next}">
-		<div class="field">
-			<label class="check"><input type="checkbox" name="mcp"{if $data_mcp.agent} checked{/if}> MCP agent user</label>
-			<small class="faint">Allows this user to hold MCP tokens and to answer mentions as an agent.</small>
-		</div>
-		<div class="form-foot">
-			<button class="btn btn-primary btn-sm" type="submit">Save</button>
-		</div>
-	</form>
-{else}	<p>{if $data_mcp.agent}MCP agent user is enabled.{else}MCP agent user is disabled.{/if}</p>
-{/if}	<div class="mcp-tokens">
-{if !$data_mcp.agent}		<p class="faint">Tokens need MCP agent user, enabled above.</p>
+	<h3>MCP access <small>tokens for {data_mcp.name}</small></h3>
+	<div class="mcp-tokens">
+{if !$data_mcp.agent}		<p class="faint">Tokens need MCP agent user, enabled under Flags.</p>
 {elseif $data_mcp.manage}		<div class="mcp-token-tools" data-before-reveal>
 			<form class="inline" data-api="{data_mcp.api}" data-method="POST" data-reveal="#mcp-token"><button class="btn btn-primary btn-sm" type="submit"><i class="ic ic-plus" aria-hidden="true"></i>New token</button></form>
 			<span class="faint">One token per client; each lasts 30 days and is shown once.</span>

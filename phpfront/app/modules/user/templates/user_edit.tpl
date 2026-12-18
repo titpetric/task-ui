@@ -8,9 +8,13 @@
 {if $data.roles.edits}			{eval $data_role = $data.roles.picker}{include components/role-picker.tpl}
 {else}			<p>Role: {data.roles.role}.</p>
 {/if}		</section>
-{if $data.roles.edits || $data.roles.reply || $data.roles.default}		<section class="block" id="flags">
+{if $data.roles.edits || $data.mcp.agent || $data.roles.reply || $data.roles.default}		<section class="block" id="flags">
 			<h3>Flags</h3>
 {if $data.roles.edits}			<div class="field">
+				<label class="check"><input type="checkbox" name="mcp"{if $data.mcp.agent} checked{/if}> MCP agent user</label>
+				<small class="faint">Allows this user to hold MCP tokens and to answer mentions as an agent.</small>
+			</div>
+			<div class="field">
 				<label class="check"><input type="checkbox" name="agent_reply"{if $data.roles.reply} checked{/if}> Respond to mentions as an agent</label>
 				<small class="faint">A thread that mentions {data.name} starts this user's harness to answer. Requires MCP agent user.</small>
 			</div>
@@ -18,7 +22,7 @@
 				<label class="check"><input type="checkbox" name="default_agent"{if $data.roles.default} checked{/if}> Default agent</label>
 				<small class="faint">A thread or prompt that names no agent runs as {data.name}.</small>
 			</div>
-{else}			<p>{if $data.roles.reply}Answers mentions as an agent.{/if}{if $data.roles.default} Default agent.{/if}</p>
+{else}			<p>{if $data.mcp.agent}MCP agent user.{/if}{if $data.roles.reply} Answers mentions as an agent.{/if}{if $data.roles.default} Default agent.{/if}</p>
 {/if}		</section>
 {/if}{if $data.edits}		<div class="form-foot">
 			<a class="btn" href="{data.view}">Cancel</a>
@@ -28,20 +32,22 @@
 	<div class="user-edit-right">
 		<section class="block" id="agent">
 			<h3>Agent <small>the harness and model {data.name} runs</small></h3>
-{if !$data.agent.is_agent}			<p>{data.name} is not an agent user. Enable MCP agent user under MCP access and Respond to mentions as an agent to set their harness, model and system prompt.</p>
-{elseif $data.agent.edits}			<div class="field">
-				<label for="a-harness">Harness</label>
-				<select id="a-harness" name="harness">
-{foreach $data.agent.harnesses as $option}					<option value="{option.value}"{if $option.selected} selected{/if}>{option.label}</option>
-{/foreach}				</select>
-				<small class="faint">The agent CLI the user's threads run.{if $data.agent.harnesses_href} <a href="{data.agent.harnesses_href}">Manage harnesses</a>.{/if}</small>
-			</div>
-			<div class="field">
-				<label for="a-model">Model</label>
-				<select id="a-model" name="model_id">
-{foreach $data.agent.models as $option}					<option value="{option.value}"{if $option.selected} selected{/if}>{option.label}</option>
-{/foreach}				</select>
-				<small class="faint">The model resource supplies the endpoint, base URL, model and key.{if $data.agent.models_href} <a href="{data.agent.models_href}">Manage models</a>.{/if}</small>
+{if !$data.agent.is_agent}			<p>{data.name} is not an agent user. Enable MCP agent user and Respond to mentions as an agent under Flags to set their harness, model and system prompt.</p>
+{elseif $data.agent.edits}			<div class="grid-2 user-edit-pair">
+				<div class="field">
+					<label for="a-harness">Harness</label>
+					<select id="a-harness" name="harness">
+{foreach $data.agent.harnesses as $option}						<option value="{option.value}"{if $option.selected} selected{/if}>{option.label}</option>
+{/foreach}					</select>
+					<small class="faint">The agent CLI the user's threads run.{if $data.agent.harnesses_href} <a href="{data.agent.harnesses_href}">Manage harnesses</a>.{/if}</small>
+				</div>
+				<div class="field">
+					<label for="a-model">Model</label>
+					<select id="a-model" name="model_id">
+{foreach $data.agent.models as $option}						<option value="{option.value}"{if $option.selected} selected{/if}>{option.label}</option>
+{/foreach}					</select>
+					<small class="faint">The model resource supplies the endpoint, base URL, model and key.{if $data.agent.models_href} <a href="{data.agent.models_href}">Manage models</a>.{/if}</small>
+				</div>
 			</div>
 			<div class="field">
 				<label for="a-prompt">System prompt</label>

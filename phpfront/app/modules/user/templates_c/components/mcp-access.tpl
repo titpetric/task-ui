@@ -1,26 +1,10 @@
 <?php $_v=&$this->vars;?>
 <section class="block mcp-access" id="mcp">
-	<h3>MCP access <small>MCP agent user and tokens</small></h3>
-<?php if($_v['data_mcp']['edits']){?>
-	<form class="form mcp-switch" data-api="<?php echo htmlspecialchars($_v['data_mcp']['user_api'], ENT_QUOTES);?>
-" data-method="PUT" data-next="<?php echo htmlspecialchars($_v['data_mcp']['next'], ENT_QUOTES);?>
-">
-		<div class="field">
-			<label class="check"><input type="checkbox" name="mcp"<?php if($_v['data_mcp']['agent']){?>
- checked<?php }?>> MCP agent user</label>
-			<small class="faint">Allows this user to hold MCP tokens and to answer mentions as an agent.</small>
-		</div>
-		<div class="form-foot">
-			<button class="btn btn-primary btn-sm" type="submit">Save</button>
-		</div>
-	</form>
-<?php }else{?>
-	<p><?php if($_v['data_mcp']['agent']){?>
-MCP agent user is enabled.<?php }else{?>
-MCP agent user is disabled.<?php }?></p>
-<?php }?>	<div class="mcp-tokens">
+	<h3>MCP access <small>tokens for <?php echo htmlspecialchars($_v['data_mcp']['name'], ENT_QUOTES);?>
+</small></h3>
+	<div class="mcp-tokens">
 <?php if(!$_v['data_mcp']['agent']){?>
-		<p class="faint">Tokens need MCP agent user, enabled above.</p>
+		<p class="faint">Tokens need MCP agent user, enabled under Flags.</p>
 <?php }elseif($_v['data_mcp']['manage']){?>
 		<div class="mcp-token-tools" data-before-reveal>
 			<form class="inline" data-api="<?php echo htmlspecialchars($_v['data_mcp']['api'], ENT_QUOTES);?>
