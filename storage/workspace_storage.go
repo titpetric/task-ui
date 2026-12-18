@@ -7,12 +7,9 @@ import (
 	"github.com/titpetric/task-ui/app/model"
 )
 
-// WorkspaceStorage keeps the workspaces: directories under the root
-// whose folder is the namespace of the projects cloned into their src,
-// each with a home, the checkout of its home repository or an empty
-// directory, that its runs get as HOME. The default workspace, internal, is
-// the root itself, made on the first start and deleted like any other:
-// an instance with named workspaces alone runs without it.
+// WorkspaceStorage keeps the named workspaces: each a directory under the
+// root with agent-data, the HOME of its runs, and tree, its projects. The
+// root is the instance scope, not a workspace, and holds no row.
 type WorkspaceStorage struct {
 	db DB
 }
@@ -73,31 +70,6 @@ func (s *WorkspaceStorage) Folders(ctx context.Context) ([]string, error) {
 		folders = append(folders, workspace.Folder)
 	}
 	return folders, nil
-}
-
-// LayoutFolders is every workspace's folder, as task-ui migrate-layout lays them out.
-func (s *WorkspaceStorage) LayoutFolders(ctx context.Context) ([]string, error) {
-	return client(s.db).Select[string](ctx, "SELECT folder FROM workspace ORDER BY folder")
-}
-
-// workspaceHome is a workspace's folder and home project, a missing column reading as no home.
-type workspaceHome struct {
-	Folder    string `db:"folder"`
-	ProjectID string `db:"home_project_id"`
-}
-
-// HomeProjectIDs returns the home project ID of each workspace that names one, by folder.
-func (s *WorkspaceStorage) HomeProjectIDs(ctx context.Context) (map[string]string, error) {
-	rows, err := client(s.db).Select[workspaceHome](ctx,
-		"SELECT folder, home_project_id FROM workspace WHERE home_project_id <> ''")
-	if err != nil {
-		return nil, err
-	}
-	homes := map[string]string{}
-	for _, row := range rows {
-		homes[row.Folder] = row.ProjectID
-	}
-	return homes, nil
 }
 
 // Update writes a workspace back, by ID.

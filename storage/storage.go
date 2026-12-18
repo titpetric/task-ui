@@ -15,11 +15,6 @@
 // driver's RowsAffected. Keep and MoveFolder are written that way; inTx
 // is for the methods that genuinely write across tables.
 //
-// A method that names its columns is one task-ui migrate-layout calls. It
-// runs against a database from before the migration it is part of, whose
-// tables hold other columns than this package's models do, and SELECT *
-// would scan them.
-//
 // No method wraps a driver error. A caller comparing against sql.ErrNoRows
 // or reading a message gets the driver's own; ErrNotFound is the one
 // translation, and notFound makes it.
@@ -154,8 +149,7 @@ func utc(t *time.Time) *time.Time {
 	return &at
 }
 
-// Vacuum rebuilds the database to free the space of deleted rows,
-// while the server runs, and folds the write-ahead log into the file.
+// Vacuum rebuilds the database to free deleted rows and folds the write-ahead log into the file.
 func Vacuum(ctx context.Context, db DB) error {
 	if _, err := db.ExecContext(ctx, "VACUUM"); err != nil {
 		return err

@@ -173,45 +173,6 @@ func TestWorkspaceStorage_Home(t *testing.T) {
 	assert.Equal(t, "", got.HomeBranch)
 }
 
-// The two reads task-ui migrate-layout makes: the folders in the order
-// it lays them out, and the home project each workspace names. Both name
-// their columns, so a database from before the migration answers them
-// where SELECT * would not.
-func TestWorkspaceStorage_Layout(t *testing.T) {
-	t.Parallel()
-	ctx := context.Background()
-	db := newDB(t)
-	workspaces := storage.NewWorkspaceStorage(db)
-	for _, folder := range []string{"zulu", "acme"} {
-		assert.NoError(t, workspaces.Create(ctx, &model.Workspace{Folder: folder}))
-	}
-	// The internal row is what an older binary wrote; Create refuses it now.
-	_, err := db.ExecContext(ctx, "INSERT INTO workspace (id, folder, title) VALUES ('legacy', ?, 'Internal')", model.Default)
-	assert.NoError(t, err)
-
-	folders, err := workspaces.LayoutFolders(ctx)
-	assert.NoError(t, err)
-	assert.Equal(t, []string{"acme", model.Default, "zulu"}, folders)
-
-	homes, err := workspaces.HomeProjectIDs(ctx)
-	assert.NoError(t, err)
-	assert.Len(t, homes, 0, "a workspace names no home project")
-
-	acme, err := workspaces.GetByFolder(ctx, "acme")
-	assert.NoError(t, err)
-	acme.HomeProjectID = "p1"
-	assert.NoError(t, workspaces.Update(ctx, acme))
-	homes, err = workspaces.HomeProjectIDs(ctx)
-	assert.NoError(t, err)
-	assert.Equal(t, map[string]string{"acme": "p1"}, homes)
-
-	gone := storage.NewWorkspaceStorage(brokenDB(t, model.WorkspaceTable))
-	_, err = gone.LayoutFolders(ctx)
-	assert.ErrorContains(t, err, errNoTable)
-	_, err = gone.HomeProjectIDs(ctx)
-	assert.ErrorContains(t, err, errNoTable)
-}
-
 // Every method returns the driver's error. Create reads the next sort
 // before it inserts, so a workspace whose sort is unset stops at that read.
 func TestWorkspaceStorage_Closed(t *testing.T) {
