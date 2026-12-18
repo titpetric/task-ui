@@ -34,11 +34,11 @@ _&lt;name&gt;_&lt;algorithm&gt;</span>.</p>
 <?php $_v['data_wsfoot'] = $_v['data_wsgen']['foot'];?>
 	<div class="form-foot">
 <?php if($_v['data_wsfoot']['dialog']){?>
-		<button type="button" class="btn" data-dialog-close>Cancel</button>
+		<button type="button" class="btn btn-sm" data-dialog-close>Cancel</button>
 <?php }else{?>
-		<a class="btn" href="<?php echo htmlspecialchars($_v['data_wsfoot']['cancel'], ENT_QUOTES);?>
+		<a class="btn btn-sm" href="<?php echo htmlspecialchars($_v['data_wsfoot']['cancel'], ENT_QUOTES);?>
 ">Cancel</a>
-<?php }?>		<button class="btn btn-primary" type="submit"><?php echo htmlspecialchars($_v['data_wsfoot']['label'], ENT_QUOTES);?>
+<?php }?>		<button class="btn btn-primary btn-sm" type="submit"><?php echo htmlspecialchars($_v['data_wsfoot']['label'], ENT_QUOTES);?>
 </button>
 	</div>
 </form>

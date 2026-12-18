@@ -4,7 +4,8 @@ Input scope: `data_keys`, from `Task\Key::rows()`.
 
 A list of [key-row](key-row.md) scopes, in the order the key folder answered
 them. No keys draws nothing at all, not an empty table: the page above says
-there are none, in its block head.
+there are none, in its block head. Each row shows its SHA256 fingerprint, and
+its copy button copies the public key.
 
 This is the table of the pages that list keys and nothing else — the Keys page,
 Your SSH keys, a profile's Keys block and a workspace's keys. The Instance page

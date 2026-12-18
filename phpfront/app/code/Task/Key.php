@@ -368,7 +368,7 @@ class Key {
 		$owned = $workspace !== "" || is_array($user);
 		$edit = self::editHref($name, $next);
 		$menu = self::menu($chrome, $key, $next, $workspace, $user);
-		$copy = Copy::of($key["public_key"], "the public key of " . $name, null, true);
+		$copy = Copy::of($key["public_key"], "the public key of " . $name, $key["fingerprint"]);
 
 		return [
 			"name" => $name,

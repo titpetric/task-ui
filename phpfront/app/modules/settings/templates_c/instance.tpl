@@ -349,7 +349,7 @@ every version<?php }?></td><td class="var" data-label="Variable"><code>TASK_UI_A
 	<div class="table-wrap fit">
 	<table class="table instance-keys key-table cards">
 		<colgroup><col class="c-name"><col class="c-algo"><col class="c-size"><col class="c-pub"><col class="c-actions"></colgroup>
-		<thead><tr><th>Name</th><th class="hide-narrow">Algorithm</th><th class="hide-narrow">Size</th><th>Public key</th><th class="actions" aria-label="Actions"></th></tr></thead>
+		<thead><tr><th>Name</th><th class="hide-narrow">Algorithm</th><th class="hide-narrow">Size</th><th>SHA256 fingerprint</th><th class="actions" aria-label="Actions"></th></tr></thead>
 
 		<tbody>
 <?php if($_v['data']['keys']['encrypt']){ $_v['data_key'] = $_v['data']['keys']['encrypt'];?>
@@ -370,7 +370,7 @@ every version<?php }?></td><td class="var" data-label="Variable"><code>TASK_UI_A
 </td>
 				<td class="mono nowrap hide-narrow" data-label="Size"><?php echo htmlspecialchars($_v['data_key']['size'], ENT_QUOTES);?>
  bits</td>
-				<td class="pubkey" data-label="Public key"><?php $_v['data_copy'] = $_v['data_key']['copy'];?>
+				<td class="pubkey" data-label="SHA256 fingerprint"><?php $_v['data_copy'] = $_v['data_key']['copy'];?>
 <span class="copyable<?php if($_v['data_copy']['fill']){?>
  fill<?php }?>"><code<?php if($_v['data_copy']['fill'] || $_v['data_copy']['shown'] !== $_v['data_copy']['value']){?>
  title="<?php echo htmlspecialchars($_v['data_copy']['value'], ENT_QUOTES);?>
@@ -448,7 +448,7 @@ every version<?php }?></td><td class="var" data-label="Variable"><code>TASK_UI_A
 </td>
 				<td class="mono nowrap hide-narrow" data-label="Size"><?php echo htmlspecialchars($_v['data_key']['size'], ENT_QUOTES);?>
  bits</td>
-				<td class="pubkey" data-label="Public key"><?php $_v['data_copy'] = $_v['data_key']['copy'];?>
+				<td class="pubkey" data-label="SHA256 fingerprint"><?php $_v['data_copy'] = $_v['data_key']['copy'];?>
 <span class="copyable<?php if($_v['data_copy']['fill']){?>
  fill<?php }?>"><code<?php if($_v['data_copy']['fill'] || $_v['data_copy']['shown'] !== $_v['data_copy']['value']){?>
  title="<?php echo htmlspecialchars($_v['data_copy']['value'], ENT_QUOTES);?>

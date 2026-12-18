@@ -51,6 +51,32 @@
     flex-wrap: wrap;
   }
 
+  & .mcp-switch {
+    margin-bottom: 0.85rem;
+
+    & .field {
+      margin-bottom: 0.35rem;
+    }
+  }
+
+  & .mcp-tokens {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+
+  & .mcp-token-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.75rem;
+    margin-bottom: 0.6rem;
+
+    & form.inline {
+      display: inline-flex;
+      margin: 0;
+    }
+  }
+
   & .table-wrap {
     margin-bottom: 0.75rem;
   }

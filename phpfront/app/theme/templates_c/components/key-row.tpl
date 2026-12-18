@@ -16,7 +16,7 @@
 </td>
 				<td class="mono nowrap hide-narrow" data-label="Size"><?php echo htmlspecialchars($_v['data_key']['size'], ENT_QUOTES);?>
  bits</td>
-				<td class="pubkey" data-label="Public key"><?php $_v['data_copy'] = $_v['data_key']['copy'];?>
+				<td class="pubkey" data-label="SHA256 fingerprint"><?php $_v['data_copy'] = $_v['data_key']['copy'];?>
 <span class="copyable<?php if($_v['data_copy']['fill']){?>
  fill<?php }?>"><code<?php if($_v['data_copy']['fill'] || $_v['data_copy']['shown'] !== $_v['data_copy']['value']){?>
  title="<?php echo htmlspecialchars($_v['data_copy']['value'], ENT_QUOTES);?>
