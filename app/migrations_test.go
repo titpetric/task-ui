@@ -10,136 +10,18 @@ import (
 )
 
 // migrations is every migration of the instance, in the order a run applies
-// them, which is the order and the spelling every existing instance has
-// already recorded in its migrations table.
+// them. Each owner keeps one baseline, so an instance records one name per
+// owner and every statement is CREATE ... IF NOT EXISTS: a database that
+// applied the old names still takes the baseline without a second table.
 //
 // A rename here re-runs a migration on every instance that already applied it.
 // A file's recorded name is its name in this list: moving a migration between
 // owners changes nothing, while renaming its file, or letting two owners
-// collide on one base name, makes an instance apply it a second time. The
-// second CREATE TABLE is conditional and survives; the second ALTER TABLE of a
-// column that is already there fails.
-//
-// A change to this list is therefore an edit of every name in it, which a review sees.
+// collide on one base name, makes an instance apply it a second time.
 var migrations = []string{
-	"artifact.up.sql",
-	"artifact_commit.up.sql",
-	"artifact_user.up.sql",
-	"comment.up.sql",
-	"comment_event.up.sql",
-	"env_file.up.sql",
-	"host.up.sql",
-	"key_info.up.sql",
-	"key_info_backup.up.sql",
-	"key_read.up.sql",
-	"key_role.up.sql",
-	"key_user.up.sql",
-	"live_session.up.sql",
-	"live_turn.up.sql",
-	"module.up.sql",
-	"note.up.sql",
-	"note_about_run.up.sql",
-	"note_about_workflow_run.up.sql",
-	"note_agent.up.sql",
-	"note_area.up.sql",
-	"note_edited.up.sql",
-	"note_event.up.sql",
-	"note_event_id.up.sql",
-	"note_fork.up.sql",
-	"note_origin.up.sql",
-	"note_participant.up.sql",
-	"note_thread.up.sql",
-	"note_workspace.up.sql",
-	"permission_policy.up.sql",
-	"permission_policy_runner_artifact.up.sql",
-	"project.up.sql",
-	"project_hours_drop.up.sql",
-	"project_root_only.up.sql",
-	"project_root_only_shallow.up.sql",
-	"project_sidebar.up.sql",
-	"run.up.sql",
-	"run_dir_args.up.sql",
-	"run_summary.up.sql",
-	"run_target.up.sql",
-	"run_target_host_job.up.sql",
-	"run_target_queued.up.sql",
-	"run_title.up.sql",
-	"run_with_parent.up.sql",
-	"run_with_parent_claude_session.up.sql",
-	"schedule.up.sql",
-	"schedule_ci.up.sql",
-	"schedule_target.up.sql",
-	"schedule_target_host_job.up.sql",
-	"schedule_triage.up.sql",
-	"schedule_utc.up.sql",
-	"schedule_workflow.up.sql",
-	"search.up.sql",
-	"secret.up.sql",
-	"secret_is_secret.up.sql",
-	"secret_read.up.sql",
-	"setting.up.sql",
-	"setting_parent_env.up.sql",
-	"sidebar.up.sql",
-	"sidebar_threads.up.sql",
-	"ssh_key_policy.up.sql",
-	"ssh_key_user.up.sql",
-	"thread.up.sql",
-	"thread_artifact.up.sql",
-	"thread_participant.up.sql",
-	"tool.up.sql",
-	"user.up.sql",
-	"user_agent_profile.up.sql",
-	"user_auth_password.up.sql",
-	"user_auth_token.up.sql",
-	"user_auth_token_expiry.up.sql",
-	"user_auth_token_kind.up.sql",
-	"user_email.up.sql",
-	"user_flags.up.sql",
-	"user_session.up.sql",
-	"user_setting.up.sql",
-	"user_sidebar.up.sql",
-	"workflow.up.sql",
-	"workflow_description.up.sql",
-	"workflow_prompt.up.sql",
-	"workflow_run.up.sql",
-	"workflow_run_answer.up.sql",
-	"workflow_run_as.up.sql",
-	"workflow_run_step.up.sql",
-	"workflow_runs_over.up.sql",
-	"workflow_sidebar.up.sql",
-	"workflow_step.up.sql",
-	"workflow_step_enabled.up.sql",
-	"workflow_step_prompt.up.sql",
-	"workflow_step_ref.up.sql",
-	"workflow_step_target.up.sql",
-	"workflow_step_target_host_job.up.sql",
-	"workflow_step_with_kind.up.sql",
-	"workflow_step_with_kind_check.up.sql",
-	"workflow_step_workspace_none.up.sql",
-	"workspace.up.sql",
-	"workspace_home_project.up.sql",
-	"workspace_home_url.up.sql",
-	"workspace_hours.up.sql",
-	"workspace_key_grant.up.sql",
-	"workspace_note.up.sql",
-	"workspace_project.up.sql",
-	"workspace_secret.up.sql",
-	"workspace_shallow.up.sql",
-	"workspace_sidebar_limit.up.sql",
-	"workspace_sort.up.sql",
-	"workspaces_default_internal.up.sql",
-	"workspaces_internal_title.up.sql",
-	"zz_comment_event_import.up.sql",
-	"zz_comment_import.up.sql",
-	"zz_run_workspace.up.sql",
-	"zz_schedule_workspace.up.sql",
-	"zz_thread_import.up.sql",
-	"zz_thread_participant_import.up.sql",
-	"zz_workflow_owner.up.sql",
-	"zz_workflow_run_workspace.up.sql",
-	"zzz_artifact_workspace.up.sql",
-	"zzz_remove_internal_workspace.up.sql",
-	"zzz_thread_drop_note.up.sql",
+	"000_keystore.up.sql",
+	"000_schema.up.sql",
+	"000_search.up.sql",
 }
 
 // The merged set is exactly what the owners embed, flat and in order, and the
@@ -153,8 +35,8 @@ func TestMigrations(t *testing.T) {
 	assert.Equal(t, migrations, files)
 }
 
-// Nothing but migrations reaches the merged set: a module's schema/ may hold
-// another file, and mig would try to execute it.
+// Nothing but migrations reaches the merged set: mig would try to execute any
+// other file it found there.
 func TestMigrationsCarryNothingElse(t *testing.T) {
 	t.Parallel()
 	entries, err := fs.ReadDir(app.Migrations(), ".")
@@ -167,15 +49,11 @@ func TestMigrationsCarryNothingElse(t *testing.T) {
 
 // Every owner is represented, which catches a //go:embed that stopped
 // matching: the merge is one filesystem, so a missing owner reads as a missing
-// table and not as a missing file.
+// table and not as a missing file. ask is not merged: its tables live in the
+// index database, which OpenAsk migrates from ask.Migrations.
 func TestMigrationsCoverEveryOwner(t *testing.T) {
 	t.Parallel()
-	for _, name := range []string{
-		"note.up.sql",     // phpfront, a module's pages
-		"key_info.up.sql", // keystore
-		"user_session.up.sql",
-		"module.up.sql", // phpscript, the module registry
-	} {
+	for _, name := range migrations {
 		data, err := fs.ReadFile(app.Migrations(), name)
 		assert.NoError(t, err, name)
 		assert.Contains(t, string(data), "CREATE TABLE IF NOT EXISTS", name)

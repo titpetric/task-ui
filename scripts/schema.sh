@@ -7,12 +7,11 @@
 # writes schema/docs, schema/schema.yml, the Go types under app/model/ and the
 # front end's models.
 #
-# The migrations live with the code that owns each table - a module's pages, the
-# key store, the Guard, the module registry - so --recursive reads the path as a
-# directory name to find rather than one place, and merges every schema/ of the
-# tree flat, keyed by base name. That is the same merge app.Migrations hands the
-# binary, and the base names are the order a migration reading another one's
-# table needs.
+# Each owner keeps one flattened baseline - the front end and its modules, the
+# key store, the search index, the ask index - so --recursive reads the path as
+# a directory name to find rather than one place, and merges every schema/ of
+# the tree flat, keyed by base name. That is the same merge app.Migrations hands
+# the binary.
 #
 # Needs mig >= v0.6.6: go install github.com/go-bridget/mig@latest
 set -euo pipefail

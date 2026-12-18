@@ -155,7 +155,7 @@ A module cannot reach the host's `/tmp`: the filesystem boundary roots every pat
 
 A module's tables are task-ui's tables, in task-ui's database, read through `new Database("task-ui")`. There is one connection and every module shares it: the pool is sqlite on one connection, so a module's work belongs in a statement and not in a long transaction.
 
-A module declares no migrations. Every table of the instance is applied once at start, by `mig`, under the one project name, out of the trees `app.Migrations` merges — and a table a module's pages own gets its `*.up.sql` under `phpfront/app/modules/<name>/schema/`, where the binary embeds it. [schema/schema.go](../schema/schema.go) is the contract, and it says why the merged set is flat.
+A module declares no migrations and carries no schema beside its code. Every table of the instance is applied once at start, by `mig`, under the one project name, out of the trees `app.Migrations` merges. The front end's tables, every module's included, are the one baseline in `phpfront/schema/000_schema.up.sql`, which the binary embeds. [schema/schema.go](../schema/schema.go) is the contract, and it says why the merged set is flat.
 
 So a module dropped in at runtime, from outside the binary, cannot create a table. It reads the ones that are there.
 

@@ -34,7 +34,6 @@ A module directory holds:
 |------------------------------------------|--------------------------------------------------------------------------|
 | `modinfo.php`                            | `@startup`: the module's name, title, icon, sidebar row, permission rules and section getters |
 | `mod_<name>.php`                         | one per view: its `@route` lines, its class, its dispatch                |
-| `schema/`                                | the `*.up.sql` of each table this module's pages own                     |
 | `storage/`                               | the SQL of a data model the module owns; neither, where it owns no table |
 | `templates/index.tpl`                    | the module's body; more templates beside it                              |
 | `templates_c/`                           | the same compiled, written by `tools/precompile.php` and shipped         |
@@ -45,7 +44,7 @@ A module directory holds:
 
 `modinfo.php` is the directory stating its own shape, the same file and the same `Task\Module` a plugin under `data/modules/` registers with. It runs on a runtime of its own, never on a request's, and nothing serves it: a feature of the interface is drawn by the theme's router and is not a plugin. `Front.Mount` runs every `@startup` file of the tree at boot, so a `modinfo.php` that throws keeps the instance from starting; the registration validates the name and records nothing, because the module table is the Manager's and holds a checkout's plugins. `Front.Modules` runs all eleven again under `TestFront_Modules`, which reads what they declared against the directories. A name other than `taskui/<dir>`, a missing title or icon fails there. `phpfront/app/.ruleslint.conf` is the rest of the shape, and `atkins lint` runs it at zero findings.
 
-`schema/` is where a table's migration lives, with the pages that own it, and `//go:embed all:app` is what ships it. `phpfront.Migrations()` answers the module registry and `app.Migrations` merges it with the other two owners, `keystore/schema/` and the module tree, into one flat filesystem keyed by base name, which the instance applies at start. Flat is load-bearing: the `migrations` table records the name of a file relative to the root it was applied from, so a file that gains a directory is a file nobody ran, and the second `ALTER TABLE` of a column that is already there takes the database with it. [schema/schema.go](../schema/schema.go) carries the whole argument, and `atkins schema` is what regenerates the data model after adding one.
+The modules carry no `schema/`: the front end's tables, every module's included, are the one baseline at `phpfront/schema/000_schema.up.sql`, embedded by `//go:embed schema/*.up.sql`. `phpfront.Migrations()` answers the module registry, `phpfront.ModuleMigrations()` answers that baseline, and `app.Migrations` merges them with `keystore/schema/` and `feature/search/schema/` into one flat filesystem keyed by base name, which the instance applies at start. Every statement is `CREATE ... IF NOT EXISTS`, so an instance that recorded the older names still takes the baseline once. [schema/schema.go](../schema/schema.go) carries the whole argument, and `atkins schema` is what regenerates the data model after a change.
 
 Ownership is a decision and not a read set. `user` and `run` are each read by seven modules; what decides is which pages' writes the table exists for. The 12 tables no page queries sit with the Go package that owns them.
 
@@ -102,9 +101,9 @@ if (PHP_SAPI === "http") {
 
 `Module` names four methods and an interface here inherits nothing, so each one is written out.
 
-**`modinfo.php` describes the module and is the source of truth for its shape.** It carries the name, title, description, icon and version, the sidebar row, and the permission rules and section getters the module owns. The tables it owns are the ones its `schema/` creates. The runtime reads it at boot.
+**`modinfo.php` describes the module and is the source of truth for its shape.** It carries the name, title, description, icon and version, the sidebar row, and the permission rules and section getters the module owns. The tables it owns are the ones the baseline creates under its prefix. The runtime reads it at boot.
 
-A table a module owns carries the module's prefix: `user`, `user_agent_profile`, `user_auth_token`; `run`, `run_summary`; `workflow`, `workflow_run`. A new table is named for its module from the first migration, and the migration file carries the same name. A table several modules read keeps the prefix of the module whose pages write it.
+A table a module owns carries the module's prefix: `user`, `user_agent_profile`, `user_auth_token`; `run`, `run_summary`; `workflow`, `workflow_run`. A table several modules read keeps the prefix of the module whose pages write it.
 
 A module's permission rules are named `<module>:<action>`: `user:read`, `user:write`, `user:delete`. The module declares them in `modinfo.php`, with the section they belong to and the title the permission matrix shows, and `config/permissions.yml` mirrors them for the matrix until the loader reads the declaration. A rule no module declares is the instance's own, such as `run`, `shell` or `hosts`.
 
