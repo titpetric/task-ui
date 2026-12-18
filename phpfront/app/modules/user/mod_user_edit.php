@@ -60,14 +60,17 @@ class mod_user_edit implements Module {
 		}
 
 		$chrome->heading("Edit " . $name, $this->crumbs($chrome, $name));
-
+		$roles = $this->roles($chrome, $user);
+		$agent = $this->agent($chrome, $user);
 		$view->page([
 			"head" => $this->head($name),
 			"name" => $name,
 			"api" => "/api/users/" . $user->getId(),
+			"next" => Task\Route::href("/users/" . $name . "/edit?notice=User+saved#agent"),
 			"view" => Task\Route::href("/users/" . $name),
-			"roles" => $this->roles($chrome, $user),
-			"agent" => $this->agent($chrome, $user),
+			"edits" => $roles["edits"] || ($agent["edits"] && $agent["is_agent"]),
+			"roles" => $roles,
+			"agent" => $agent,
 			"keys" => $this->keys($chrome, $user, $own),
 			"mcp" => $this->mcp($chrome, $user, $own),
 		], "user_edit.tpl");

@@ -24,6 +24,16 @@ type UserRequest struct {
 	MCP          *bool  `json:"mcp,omitempty"`
 	AgentReply   *bool  `json:"agent_reply,omitempty"`
 	DefaultAgent *bool  `json:"default_agent,omitempty"`
+	// Harness, ModelID and SystemPrompt update the agent profile in the same
+	// request as the user flags.
+	Harness      *string `json:"harness,omitempty"`
+	ModelID      *string `json:"model_id,omitempty"`
+	SystemPrompt *string `json:"system_prompt,omitempty"`
+}
+
+// profileFields reports whether the request carries agent profile fields.
+func (req *UserRequest) profileFields() bool {
+	return req.Harness != nil || req.ModelID != nil || req.SystemPrompt != nil
 }
 
 // flags reports whether the request changes what the user is.
@@ -131,7 +141,36 @@ func (h *Handlers) updateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if req.flags() {
-		h.setFlags(w, r, user, &req)
+		if !h.applyFlags(w, r, user, &req) {
+			return
+		}
+	}
+	if req.profileFields() {
+		if h.opts.Agents == nil {
+			fail(w, http.StatusNotFound, "agent profiles aren't available on this instance")
+			return
+		}
+		profile, err := h.agentProfile(r.Context(), user.ID)
+		if err != nil {
+			failErr(w, err)
+			return
+		}
+		agent := &agentRequest{
+			Harness:      valueOf(req.Harness, profile.Harness),
+			ModelID:      valueOf(req.ModelID, profile.ModelID),
+			SystemPrompt: valueOf(req.SystemPrompt, profile.SystemPrompt),
+		}
+		if err := agent.apply(profile, user); err != nil {
+			fail(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		if err := h.opts.Agents.Set(r.Context(), profile); err != nil {
+			fail(w, http.StatusBadRequest, err.Error())
+			return
+		}
+	}
+	if req.flags() || req.profileFields() {
+		writeJSON(w, http.StatusOK, h.userView(r.Context(), user))
 		return
 	}
 	user.Folders = model.EncodeList(req.Folders)
@@ -140,6 +179,14 @@ func (h *Handlers) updateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, h.userView(r.Context(), user))
+}
+
+// valueOf returns a request pointer's value or the fallback.
+func valueOf(value *string, fallback string) string {
+	if value == nil {
+		return fallback
+	}
+	return *value
 }
 
 // deleteUser removes a user from the password file and storage, with
@@ -173,11 +220,11 @@ func (h *Handlers) deleteUser(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// setFlags changes what a user is, for an admin.
-func (h *Handlers) setFlags(w http.ResponseWriter, r *http.Request, user *model.User, req *UserRequest) {
+// applyFlags changes what a user is, for an admin, and reports whether it succeeded.
+func (h *Handlers) applyFlags(w http.ResponseWriter, r *http.Request, user *model.User, req *UserRequest) bool {
 	if !access.UserFrom(r.Context()).CanAdmin() {
-		fail(w, http.StatusForbidden, "only an admin changes the admin flag, the role and MCP")
-		return
+		fail(w, http.StatusForbidden, "only an admin changes the role, MCP and mention replies")
+		return false
 	}
 	admin, role, mcp, reply := user.Admin, user.Role, user.Mcp, user.AgentReply
 	if req.Admin != nil {
@@ -194,7 +241,7 @@ func (h *Handlers) setFlags(w http.ResponseWriter, r *http.Request, user *model.
 			}
 		default:
 			fail(w, http.StatusBadRequest, "a role is admin, runner or viewer")
-			return
+			return false
 		}
 	}
 	if req.MCP != nil {
@@ -208,24 +255,24 @@ func (h *Handlers) setFlags(w http.ResponseWriter, r *http.Request, user *model.
 	}
 	if req.DefaultAgent != nil && *req.DefaultAgent && !(mcp && reply) {
 		fail(w, http.StatusBadRequest, "only a user who answers mentions as an agent can be the default agent")
-		return
+		return false
 	}
 	switch err := h.opts.Users.SetFlags(r.Context(), user, admin, role, mcp, reply, false); {
 	case errors.Is(err, storage.ErrLastAdmin):
 		fail(w, http.StatusConflict, "the last admin keeps the admin flag")
-		return
+		return false
 	case err != nil:
 		fail(w, http.StatusBadRequest, err.Error())
-		return
+		return false
 	}
 	if h.opts.Agents != nil {
 		on := req.DefaultAgent != nil && *req.DefaultAgent
 		if req.DefaultAgent != nil || !(user.AgentReply && user.Mcp) {
 			if err := h.setAgentDefault(r.Context(), user.ID, on); err != nil {
 				failErr(w, err)
-				return
+				return false
 			}
 		}
 	}
-	writeJSON(w, http.StatusOK, h.userView(r.Context(), user))
+	return true
 }

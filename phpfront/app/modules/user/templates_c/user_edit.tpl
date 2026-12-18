@@ -138,14 +138,13 @@
 <?php }?></div>
 
 
-<section class="block" id="roles">
-	<h3>Roles <small>what <?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
- is</small></h3>
-<?php if($_v['data']['roles']['edits']){?>
-	<form class="form" data-api="<?php echo htmlspecialchars($_v['data']['api'], ENT_QUOTES);?>
-" data-method="PUT" data-next="<?php echo htmlspecialchars($_v['data']['roles']['next'], ENT_QUOTES);?>
+<?php if($_v['data']['edits']){?>
+<form class="form" data-api="<?php echo htmlspecialchars($_v['data']['api'], ENT_QUOTES);?>
+" data-method="PUT" data-next="<?php echo htmlspecialchars($_v['data']['next'], ENT_QUOTES);?>
 ">
-		<?php $_v['data_role'] = $_v['data']['roles']['picker'];?>
+<?php }?><section class="block" id="roles">
+<?php if($_v['data']['roles']['edits']){?>
+	<?php $_v['data_role'] = $_v['data']['roles']['picker'];?>
 <div class="field">
 	<label for="<?php echo htmlspecialchars($_v['data_role']['id'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['data_role']['label'], ENT_QUOTES);?>
@@ -164,69 +163,63 @@
 </small>
 <?php }?></div>
 
-		<div class="field">
-			<label class="check"><input type="checkbox" name="agent_reply"<?php if($_v['data']['roles']['reply']){?>
- checked<?php }?>> Respond to mentions as an agent</label>
-			<small class="faint">A thread that mentions <?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
- starts this user's harness to answer. Requires MCP agent user.</small>
-		</div>
-		<div class="field">
-			<label class="check"><input type="checkbox" name="default_agent"<?php if($_v['data']['roles']['default']){?>
- checked<?php }?>> Default agent</label>
-			<small class="faint">A thread or prompt that names no agent runs as <?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
-.</small>
-		</div>
-		<div class="form-foot">
-			<a class="btn" href="<?php echo htmlspecialchars($_v['data']['view'], ENT_QUOTES);?>
-">Cancel</a>
-			<button class="btn btn-primary" type="submit">Save</button>
-		</div>
-	</form>
 <?php }else{?>
 	<p>Role: <?php echo htmlspecialchars($_v['data']['roles']['role'], ENT_QUOTES);?>
-.<?php if($_v['data']['roles']['reply']){?>
- Answers mentions as an agent.<?php }?><?php if($_v['data']['roles']['default']){?>
- Default agent.<?php }?></p>
+.</p>
 <?php }?></section>
 
 <section class="block" id="agent">
 	<h3>Agent <small>the harness and model <?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
  runs</small></h3>
-<?php if(!$_v['data']['agent']['is_agent']){?>
+<?php if($_v['data']['roles']['edits']){?>
+	<div class="field">
+		<label class="check"><input type="checkbox" name="agent_reply"<?php if($_v['data']['roles']['reply']){?>
+ checked<?php }?>> Respond to mentions as an agent</label>
+		<small class="faint">A thread that mentions <?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
+ starts this user's harness to answer. Requires MCP agent user.</small>
+	</div>
+	<div class="field">
+		<label class="check"><input type="checkbox" name="default_agent"<?php if($_v['data']['roles']['default']){?>
+ checked<?php }?>> Default agent</label>
+		<small class="faint">A thread or prompt that names no agent runs as <?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
+.</small>
+	</div>
+<?php }elseif($_v['data']['roles']['reply'] || $_v['data']['roles']['default']){?>
+	<p><?php if($_v['data']['roles']['reply']){?>
+Answers mentions as an agent.<?php }?><?php if($_v['data']['roles']['default']){?>
+ Default agent.<?php }?></p>
+<?php }?><?php if(!$_v['data']['agent']['is_agent']){?>
 	<p><?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
- is not an agent user. Enable MCP agent user under MCP access and Respond to mentions as an agent under Roles to set their harness, model and system prompt.</p>
+ is not an agent user. Enable MCP agent user under MCP access and Respond to mentions as an agent to set their harness, model and system prompt.</p>
 <?php }elseif($_v['data']['agent']['edits']){?>
-	<form class="form" data-api="<?php echo htmlspecialchars($_v['data']['agent']['api'], ENT_QUOTES);?>
-" data-method="PUT" data-next="<?php echo htmlspecialchars($_v['data']['agent']['next'], ENT_QUOTES);?>
-">
-		<div class="field">
-			<label for="a-harness">Harness</label>
-			<select id="a-harness" name="harness">
-<?php if(!empty($_v['data']['agent']['harnesses']))foreach($_v['data']['agent']['harnesses'] as $_v['option']){?>				<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
+	<div class="field">
+		<label for="a-harness">Harness</label>
+		<select id="a-harness" name="harness">
+<?php if(!empty($_v['data']['agent']['harnesses']))foreach($_v['data']['agent']['harnesses'] as $_v['option']){?>			<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
 "<?php if($_v['option']['selected']){?>
  selected<?php }?>><?php echo htmlspecialchars($_v['option']['label'], ENT_QUOTES);?>
 </option>
-<?php }?>			</select>
-			<small class="faint">The agent CLI the user's threads run.<?php if($_v['data']['agent']['harnesses_href']){?>
+<?php }?>		</select>
+		<small class="faint">The agent CLI the user's threads run.<?php if($_v['data']['agent']['harnesses_href']){?>
  <a href="<?php echo htmlspecialchars($_v['data']['agent']['harnesses_href'], ENT_QUOTES);?>
 ">Manage harnesses</a>.<?php }?></small>
-		</div>
-		<div class="field">
-			<label for="a-model">Model</label>
-			<select id="a-model" name="model_id">
-<?php if(!empty($_v['data']['agent']['models']))foreach($_v['data']['agent']['models'] as $_v['option']){?>				<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
+	</div>
+	<div class="field">
+		<label for="a-model">Model</label>
+		<select id="a-model" name="model_id">
+<?php if(!empty($_v['data']['agent']['models']))foreach($_v['data']['agent']['models'] as $_v['option']){?>			<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
 "<?php if($_v['option']['selected']){?>
  selected<?php }?>><?php echo htmlspecialchars($_v['option']['label'], ENT_QUOTES);?>
 </option>
-<?php }?>			</select>
-			<small class="faint">The model resource supplies the endpoint, base URL, model and key.<?php if($_v['data']['agent']['models_href']){?>
+<?php }?>		</select>
+		<small class="faint">The model resource supplies the endpoint, base URL, model and key.<?php if($_v['data']['agent']['models_href']){?>
  <a href="<?php echo htmlspecialchars($_v['data']['agent']['models_href'], ENT_QUOTES);?>
 ">Manage models</a>.<?php }?></small>
-		</div>
-		<div class="field">
-			<label for="a-prompt">System prompt</label>
-			<small class="faint">The agent's area of responsibility, its purpose and how it reads a request.</small>
-			<?php $_v['data_markdown'] = $_v['data']['agent']['markdown'];?>
+	</div>
+	<div class="field">
+		<label for="a-prompt">System prompt</label>
+		<small class="faint">The agent's area of responsibility, its purpose and how it reads a request.</small>
+		<?php $_v['data_markdown'] = $_v['data']['agent']['markdown'];?>
 <textarea name="<?php echo htmlspecialchars($_v['data_markdown']['name'], ENT_QUOTES);?>
 " rows="<?php echo htmlspecialchars($_v['data_markdown']['rows'], ENT_QUOTES);?>
 " spellcheck="false" data-markdown data-toolbar="<?php echo htmlspecialchars($_v['data_markdown']['toolbar'], ENT_QUOTES);?>
@@ -236,20 +229,21 @@
 "<?php }?> aria-label="<?php echo htmlspecialchars($_v['data_markdown']['label'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['data_markdown']['value'], ENT_QUOTES);?>
 </textarea>
-		</div>
-		<div class="form-foot">
-			<a class="btn" href="<?php echo htmlspecialchars($_v['data']['view'], ENT_QUOTES);?>
-">Cancel</a>
-			<button class="btn btn-primary" type="submit">Save</button>
-		</div>
-	</form>
+	</div>
 <?php }else{?>
 	<p>Harness: <?php echo htmlspecialchars($_v['data']['agent']['harness'], ENT_QUOTES);?>
 . Model: <?php echo htmlspecialchars($_v['data']['agent']['model_name'], ENT_QUOTES);?>
 .<?php if($_v['data']['agent']['has_prompt']){?>
  A system prompt is set.<?php }?></p>
 <?php }?></section>
-<?php if($_v['data']['keys']){?>
+<?php if($_v['data']['edits']){?>
+	<div class="form-foot">
+		<a class="btn" href="<?php echo htmlspecialchars($_v['data']['view'], ENT_QUOTES);?>
+">Cancel</a>
+		<button class="btn btn-primary" type="submit">Save</button>
+	</div>
+</form>
+<?php }?><?php if($_v['data']['keys']){?>
 
 <section class="block user-ssh" id="keys">
 	<?php $_v['data_block'] = $_v['data']['keys']['personal']['block'];?>

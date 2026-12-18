@@ -4,7 +4,7 @@ An agent user answers threads with a harness: the agent CLI task-ui starts for i
 
 ## The profile
 
-The **Agent** block of `/users/<name>/edit`, for a user with **MCP agent user** under MCP access and **Respond to mentions as an agent** under Roles. Anybody else reads the sentence that says which switches make one.
+The **Agent** block of `/users/<name>/edit`, for a user with **MCP agent user** under MCP access and **Respond to mentions as an agent** in Agent. Anybody else reads the sentence that says which switches make one.
 
 - **Harness**: the agent CLI the user's threads run, from Settings → Harnesses.
 - **Model**: the model resource the user's runs talk to, from Settings → Models. Its resource supplies the endpoint, base URL, model and key; **Instance default** runs Claude with the instance integrations.
@@ -12,7 +12,7 @@ The **Agent** block of `/users/<name>/edit`, for a user with **MCP agent user** 
 
 ## The default agent
 
-**Default agent**, the checkbox beside **Respond to mentions as an agent** in Roles, marks the agent that runs when a thread or prompt names none. One user holds it at a time: checking it clears the other. Without one, the first agent by name is the default. The agent picker on a prompt opens on the default.
+**Default agent**, the checkbox beside **Respond to mentions as an agent** in Agent, marks the agent that runs when a thread or prompt names none. One user holds it at a time: checking it clears the other. Without one, the first agent by name is the default. The agent picker on a prompt opens on the default.
 
 ## Model resources
 

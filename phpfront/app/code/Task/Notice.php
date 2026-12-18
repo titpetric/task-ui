@@ -13,6 +13,7 @@ class Notice {
 		"Folders saved" => "Folders saved",
 		"MCP token made" => "MCP token made",
 		"User added" => "User added",
+		"User saved" => "User saved",
 		"User deleted" => "User deleted",
 		"MCP access saved" => "MCP access saved",
 		"Harness added" => "Harness added",
