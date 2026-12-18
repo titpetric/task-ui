@@ -9,13 +9,13 @@ require "ext/autoload.php";
 // would leave.
 
 // mod_users is who may sign in: a row per user with the role they act with,
-// their flags, the folders they see and when they were added.
+// their flags and when they were added.
 //
 // The page reads and does not write. Add user opens the form, and Delete in a
 // row's menu puts to the API, which gates the change again.
 class mod_users implements Module {
 	/** LEAD is the sentence under the heading, as HTML: it emphasises a menu item. */
-	const LEAD = "Who can sign in, their role and folders. A name opens the user's profile; <b>Edit</b> in the row's menu opens their roles, folders, permissions, keys and MCP access.";
+	const LEAD = "Who can sign in, their role and flags. A name opens the user's profile; <b>Edit</b> in the row's menu opens their role, agent, SSH keys and MCP access.";
 
 	/** DROPS is what deleting a user costs, which the confirmation says. */
 	const DROPS = "? This removes them from the password file and ends their sessions and tokens right away. Their runs, notes and history keep the name.";
@@ -83,18 +83,8 @@ class mod_users implements Module {
 	function row($chrome, $user, $adds) {
 		$name = $user->getName();
 		$role = Task\User::role($user);
-		$folders = Task\User::folders($user);
 		$created = $user->getCreatedAt();
 		$menu = $this->menu($chrome, $user, $adds);
-		$workspaces = $chrome->workspaces();
-		$folderLinks = [];
-
-		foreach ($folders as $folder) {
-			$folderLinks[] = [
-				"id" => $folder,
-				"href" => Task\Route::href(Task\Route::folderHref($folder, $workspaces)),
-			];
-		}
 
 		return [
 			"name" => $name,
@@ -105,8 +95,6 @@ class mod_users implements Module {
 			"roleHref" => Task\Route::href("/settings/permissions#role-" . $role),
 			"mcp" => $user->getMcp(),
 			"reply" => $user->getAgentReply(),
-			"folders" => implode(", ", $folders),
-			"folderLinks" => $folderLinks,
 			"ago" => Task\Clock::ago($created),
 			"at" => Task\Clock::read($created),
 			"menu" => $menu->data(),

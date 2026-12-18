@@ -359,7 +359,7 @@ Troubleshooting: a hook whose delivery Forgejo shows as `401` has a secret other
 
 ## Users
 
-Who may sign in comes from the password file on the server. **Create user** adds one to it, with a name and a password of at least 8 characters, and they can sign in at once; `task-ui passwd <user>` on the server adds or resets one too. **Delete**, in a user's row's **⋯** menu or on the profile, removes one who is no admin and not you: their line leaves the file, and their sessions, tokens and policy end at once, while runs, notes and history keep their name. Deleting takes Allow Deletes on Users, `user/delete`. Removing the line on the server does the same, and task-ui reads the file again whenever it changes. A new user comes in as a viewer, the lowest role; the first users of an empty database come in as admins (see [Running the server](../running.md#users-and-roles)). The **Flags** column shows `mcp` for an MCP agent user and `agent` for one whose mentions run instance Claude.
+Who may sign in comes from the password file on the server. **Create user** adds one to it, with a name, a password of at least 8 characters and a role, and they can sign in at once; `task-ui passwd <user>` on the server adds or resets one too. **Delete**, in a user's row's **⋯** menu or on the profile, removes one who is no admin and not you: their line leaves the file, and their sessions, tokens and policy end at once, while runs, notes and history keep their name. Deleting takes Allow Deletes on Users, `user/delete`. Removing the line on the server does the same, and task-ui reads the file again whenever it changes. A new user comes in as a viewer unless the form picks another role; the first users of an empty database come in as admins (see [Running the server](../running.md#users-and-roles)). The **Flags** column shows `mcp` for an MCP agent user and `agent` for one that answers mentions as an agent.
 
 What a role may do comes from permission policies on the rules of `config/permissions.yml`, which [Permissions](#permissions) sets. An admin may do everything. A runner runs jobs, reads and writes notes, workflows, schedules and the artifact tree, and reads the inventory; a viewer does the same without running and without writing the artifact tree. A user's own allow or deny decides for that user; where the user has none, the role's rules decide, and a deny there denies the action even where another rule allows it. [Permissions](#permissions) lists what each role starts with.
 
@@ -372,20 +372,16 @@ A user's name opens their **profile**, at `/users/<name>`: the name, when they j
 The **edit page**, at `/users/<name>/edit`, from **Edit** on the profile or in a user's row's **⋯** menu, holds what the user is and may do, with **View profile** top right and **Cancel** under a form back to the profile. It opens as the profile does; each form saves through the API, which takes Allow Edits on Users, and shows its values as text to anyone else. Its sections, in order:
 
 - **Roles**, which an admin sets:
-  - **Administrative privileges (all)**: every permission, for any role. The last admin keeps it: unchecking it answers "the last admin".
-  - **Role**: runner or viewer, what the user's permissions start from without the flag.
-  - **MCP agent user**: the user's token reaches the MCP endpoint, and an agent learns of work from the notes that name the user. Off, it ends the user's MCP token.
-  - **Run instance Claude when mentioned**: a note naming the user starts the Notes agent as them. It needs MCP agent user.
-  - **Default agent**: a prompt that names no agent starts as this user. One user holds it at a time; it needs MCP agent user and Run instance Claude.
-- **Agent**: the harness, endpoint, key and system prompt of an agent user, see [Harnesses](harnesses.md). A user who is not an agent reads the sentence that says which two switches make one.
-- **Folders**: which folders the user sees, **All folders**, or **Custom** and the folders checked.
-- **Permissions**: the user's own rules, on top of the role's (see [Permissions](#permissions)).
-- **Keys**: the SSH keys linked to the user, with **Generate key** (see [Keys](#keys)).
-- **MCP access**: **Enable MCP** makes a token for an MCP client that lasts 30 days and shows it once, with the `claude mcp add` command filled in. Once on, the section shows its dates, the expiry in amber within a week and red once past, with **Rotate** and **Disable**. Enabling takes Allow Edits on Users; you rotate or disable your own from your own edit page. See [MCP](mcp.md).
+  - **Role**: **Admin**, **Runner** or **Viewer**. Admin may do everything; the last admin keeps that role.
+  - **Respond to mentions as an agent**: a thread that mentions the user starts their harness to answer. It needs MCP agent user.
+  - **Default agent**: a thread or prompt that names no agent runs as this user. One user holds it at a time; it needs MCP agent user and Respond to mentions as an agent.
+- **Agent**: the harness, model resource and system prompt of an agent user, see [Harnesses](harnesses.md). A user who is not an agent reads the sentence that says which switches make one.
+- **SSH keys**: **User keys** added for the user, with **Generate key** and **Upload key**, and **System keys**, the instance SSH keys granted to the user by role or name. Keys can be edited, rotated or removed according to the reader's permissions (see [Keys](#keys)).
+- **MCP access**: **MCP agent user** turns on the user's ability to hold MCP tokens and answer mentions as an agent. **New token** makes one for an MCP client that lasts 30 days and shows it once, with the `claude mcp add` command filled in; the section lists each token's dates, the expiry in amber within a week and red once past, with Delete. See [MCP](mcp.md).
 
 `/settings/users/<id>` opens the edit page too.
 
-![The edit page of a user: Roles first, then Folders, Permissions, Keys and MCP access](https://cdn.si/titpetric/task-ui/docs/assets/user-edit-dark.png)
+![The edit page of a user: Roles, Agent, SSH keys and MCP access](https://cdn.si/titpetric/task-ui/docs/assets/user-edit-dark.png)
 
 Next to a user's name, on every page that shows one, a **⋯** button opens a menu: **Profile**, **Runs by this user**, which opens Runs filtered to them, and **Edit** with Allow Edits on Users. A name that no user holds, such as the agent a note names, has no profile.
 
@@ -401,7 +397,7 @@ What each role may do, rule by rule, over `config/permissions.yml`: each section
 
 A cell inherits, empty, allows, a green ✓, or denies, a red ✕; a click moves it to the next, and **Save permissions** keeps the cells that changed. **Allow All** sets every rule of its section; where it and a rule set on its own disagree, task-ui applies the deny. The admin role shows every cell allowed and none changes: an admin may do everything. The page opens with Allow View on Users and changes with Allow Edits on Users; your own role's matrix changes only when your role grants Allow Edits on Users.
 
-A user's edit page has the same matrix under **Permissions**, for their own policy on top of their role's, with the result after each cell: a muted ✓ where the user may do it, ✕ where not. The user's own allow or deny decides for that user; an empty cell inherits the role's rules, where a deny denies the action even where another rule allows it; what neither allows, the user may not do. An admin's matrix shows everything allowed and does not change, and your own changes only with Allow Edits on Users through your role. No one grants themselves more.
+The role's own allow or deny decides for that user; the role's rules are managed here. No one grants themselves more.
 
 ![A user's permissions on their edit page: shell denied, the secrets readable](https://cdn.si/titpetric/task-ui/docs/assets/user-edit-light.png)
 

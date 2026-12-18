@@ -22,11 +22,11 @@ func TestAgentStorage(t *testing.T) {
 	_, err = agents.Default(ctx)
 	assert.ErrorIs(t, err, storage.ErrNotFound)
 
-	first := &model.UserAgentProfile{UserID: "u1", Harness: "claude", Provider: "openrouter", BaseURL: "https://openrouter.ai/api", Model: "m", SystemPrompt: "You triage runs.", DefaultAgent: true}
+	first := &model.UserAgentProfile{UserID: "u1", Harness: "claude", SystemPrompt: "You triage runs.", DefaultAgent: true}
 	assert.NoError(t, agents.Set(ctx, first))
 	got, err := agents.Get(ctx, "u1")
 	assert.NoError(t, err)
-	assert.Equal(t, "openrouter", got.Provider)
+	assert.Equal(t, "claude", got.Harness)
 	assert.Equal(t, "You triage runs.", got.SystemPrompt)
 	assert.NotNil(t, got.CreatedAt)
 
@@ -52,7 +52,7 @@ func TestAgentStorage(t *testing.T) {
 	assert.Len(t, list, 2)
 
 	assert.ErrorIs(t, agents.Set(ctx, &model.UserAgentProfile{UserID: "u3", Harness: "nope"}), storage.ErrAgentProfile)
-	assert.ErrorIs(t, agents.Set(ctx, &model.UserAgentProfile{UserID: "u3", Harness: "claude", Provider: "nope"}), storage.ErrAgentProfile)
+	assert.ErrorIs(t, agents.Set(ctx, &model.UserAgentProfile{UserID: "u3", Harness: "claude", ModelID: "missing"}), storage.ErrAgentProfile)
 	assert.ErrorIs(t, agents.Set(ctx, &model.UserAgentProfile{Harness: "claude"}), storage.ErrAgentProfile)
 
 	assert.NoError(t, agents.Delete(ctx, "u1"))

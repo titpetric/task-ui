@@ -139,14 +139,14 @@
 
 
 <div class="alert">
-	Users come from the password file; <b>Add user</b> or <code>task-ui passwd &lt;user&gt;</code> adds one or resets a password. A new user starts as a viewer. An admin sets the admin flag, the role and MCP on the user's edit page, or with <code>task-ui user</code>.
+	Users come from the password file; <b>Add user</b> or <code>task-ui passwd &lt;user&gt;</code> adds one or resets a password. An admin sets the role, agent and MCP flags on the user's edit page, or with <code>task-ui user</code>.
 </div>
 
 <section class="block">
 	<h3>Users</h3>
 	<div class="table-wrap">
 	<table class="table cards">
-		<thead><tr><th>User</th><th>Role</th><th>Flags</th><th>Folders</th><th>Since</th><th></th></tr></thead>
+		<thead><tr><th>User</th><th>Role</th><th>Flags</th><th>Since</th><th></th></tr></thead>
 		<tbody>
 <?php if(!empty($_v['data']['rows']))foreach($_v['data']['rows'] as $_v['row']){?>			<tr class="row-link" data-href="<?php echo htmlspecialchars($_v['row']['href'], ENT_QUOTES);?>
 ">
@@ -164,13 +164,8 @@
 </a></td>
 				<td class="nowrap" data-label="Flags"><?php if($_v['row']['mcp']){?>
 <span class="badge" title="MCP agent user">mcp</span><?php }?><?php if($_v['row']['reply']){?>
- <span class="badge" title="Runs instance Claude when mentioned">agent</span><?php }?><?php if(!$_v['row']['mcp']){?>
+ <span class="badge" title="Answers mentions as an agent">agent</span><?php }?><?php if(!$_v['row']['mcp']){?>
 <span class="faint">none</span><?php }?></td>
-				<td class="desc" data-label="Folders"><?php if($_v['row']['folderLinks']){ if(!empty($_v['row']['folderLinks']))foreach($_v['row']['folderLinks'] as $_v['i'] => $_v['folder']){?><?php if($_v['i']){?>
-, <?php }?><a href="<?php echo htmlspecialchars($_v['folder']['href'], ENT_QUOTES);?>
-"><?php echo htmlspecialchars($_v['folder']['id'], ENT_QUOTES);?>
-</a><?php }?><?php }else{?>
-<span class="faint">all</span><?php }?></td>
 				<td class="nowrap" data-label="Since" title="<?php echo htmlspecialchars($_v['row']['at'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['row']['ago'], ENT_QUOTES);?>
 </td>
@@ -219,7 +214,7 @@
 </td>
 			</tr>
 <?php }?><?php if(!$_v['data']['rows']){?>
-			<tr class="empty"><td colspan="6">No users yet. Add one with <code>task-ui passwd &lt;user&gt;</code> and it appears here.</td></tr>
+			<tr class="empty"><td colspan="5">No users yet. Add one with <code>task-ui passwd &lt;user&gt;</code> and it appears here.</td></tr>
 <?php }?>		</tbody>
 	</table>
 	</div>

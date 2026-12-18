@@ -13,14 +13,11 @@ class UserAgentProfile {
 	public static $fields = [
 		"user_id",
 		"harness",
-		"provider",
-		"base_url",
-		"model",
+		"model_id",
 		"default_agent",
 		"system_prompt",
 		"created_at",
 		"updated_at",
-		"combo_id",
 	];
 
 	/** primary is the primary key columns. */
@@ -32,12 +29,8 @@ class UserAgentProfile {
 	var $user_id = "";
 	/** Harness */
 	var $harness = "";
-	/** Provider */
-	var $provider = "";
-	/** Base URL */
-	var $base_url = "";
-	/** Model */
-	var $model = "";
+	/** Model ID */
+	var $model_id = "";
 	/** Default Agent */
 	var $default_agent = false;
 	/** System Prompt */
@@ -46,20 +39,15 @@ class UserAgentProfile {
 	var $created_at = "";
 	/** Updated At */
 	var $updated_at = "";
-	/** Combo ID */
-	var $combo_id = "";
 
 	function __construct($row = []) {
 		$this->user_id = \Task\Row::text($row, "user_id");
 		$this->harness = \Task\Row::text($row, "harness");
-		$this->provider = \Task\Row::text($row, "provider");
-		$this->base_url = \Task\Row::text($row, "base_url");
-		$this->model = \Task\Row::text($row, "model");
+		$this->model_id = \Task\Row::text($row, "model_id");
 		$this->default_agent = \Task\Row::flag($row, "default_agent");
 		$this->system_prompt = \Task\Row::text($row, "system_prompt");
 		$this->created_at = \Task\Row::stamp($row, "created_at");
 		$this->updated_at = \Task\Row::stamp($row, "updated_at");
-		$this->combo_id = \Task\Row::text($row, "combo_id");
 	}
 	/** getUserId is User ID. */
 	function getUserId() {
@@ -83,36 +71,14 @@ class UserAgentProfile {
 
 		return $this;
 	}
-	/** getProvider is Provider. */
-	function getProvider() {
-		return $this->provider;
+	/** getModelId is Model ID. */
+	function getModelId() {
+		return $this->model_id;
 	}
 
-	/** setProvider sets Provider. */
-	function setProvider($value) {
-		$this->provider = $value;
-
-		return $this;
-	}
-	/** getBaseUrl is Base URL. */
-	function getBaseUrl() {
-		return $this->base_url;
-	}
-
-	/** setBaseUrl sets Base URL. */
-	function setBaseUrl($value) {
-		$this->base_url = $value;
-
-		return $this;
-	}
-	/** getModel is Model. */
-	function getModel() {
-		return $this->model;
-	}
-
-	/** setModel sets Model. */
-	function setModel($value) {
-		$this->model = $value;
+	/** setModelId sets Model ID. */
+	function setModelId($value) {
+		$this->model_id = $value;
 
 		return $this;
 	}
@@ -157,17 +123,6 @@ class UserAgentProfile {
 	/** setUpdatedAt sets Updated At. */
 	function setUpdatedAt($value) {
 		$this->updated_at = $value;
-
-		return $this;
-	}
-	/** getComboId is Combo ID. */
-	function getComboId() {
-		return $this->combo_id;
-	}
-
-	/** setComboId sets Combo ID. */
-	function setComboId($value) {
-		$this->combo_id = $value;
 
 		return $this;
 	}

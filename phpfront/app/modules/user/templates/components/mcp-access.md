@@ -6,6 +6,9 @@ Input scope: `data_mcp`, from `mod_user_edit`.
 |------------|--------|---------------------------------------------------------------|
 | `name`     | string | The user the block speaks about, which the confirms name      |
 | `api`      | string | Where New token posts, and the stem each row's Delete extends |
+| `user_api` | string | Where the MCP agent user switch saves                         |
+| `next`     | string | The page the switch returns to, at the MCP section            |
+| `edits`    | bool   | Whether the reader may change MCP agent user                  |
 | `done`     | string | The page Done returns to, with the notice that says it worked |
 | `on`       | bool   | Whether the user holds a token at all                         |
 | `agent`    | bool   | Whether the user's row allows MCP at all                      |
@@ -40,4 +43,4 @@ A token is shown once. The POST answers with it, task-ui.js reveals `#mcp-token`
 
 Done is a navigation and not this page's own anchor: the reader is already at `#mcp`, so a link there scrolls nowhere and leaves the revealed token standing over a table that was never read again.
 
-The three states are tokens, none with the row allowing one, and none with the row not. The last says where the switch is rather than offering it, because the switch is Roles above and belongs to an admin.
+The three states are tokens, none with the row allowing one, and none with the row not. The MCP agent user switch sits in this block with the tokens it enables; without it the block says so instead of offering a token.

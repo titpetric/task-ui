@@ -3,13 +3,10 @@ package api
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
-	"net/url"
 	"strings"
 
 	"github.com/titpetric/task-ui/app/model"
-	"github.com/titpetric/task-ui/integration"
 	"github.com/titpetric/task-ui/internal/access"
 	"github.com/titpetric/task-ui/storage"
 )
@@ -17,28 +14,18 @@ import (
 // agentPromptLimit bounds the system prompt, in bytes.
 const agentPromptLimit = 32768
 
-// agentRequest changes an agent user's profile: the harness, the endpoint
-// it talks to and the system prompt, and the key the endpoint takes.
+// agentRequest changes an agent user's profile: the harness, model resource and system prompt.
 type agentRequest struct {
-	Harness      string  `json:"harness"`
-	Provider     string  `json:"provider"`
-	BaseURL      string  `json:"base_url"`
-	Model        string  `json:"model"`
-	ComboID      string  `json:"combo_id"`
-	SystemPrompt string  `json:"system_prompt"`
-	Default      *bool   `json:"default_agent,omitempty"`
-	APIKey       *string `json:"api_key,omitempty"`
-	ClearKey     bool    `json:"clear_key,omitempty"`
+	Harness      string `json:"harness"`
+	ModelID      string `json:"model_id"`
+	SystemPrompt string `json:"system_prompt"`
+	Default      *bool  `json:"default_agent,omitempty"`
 }
 
-// agentView is a profile as a page reads it: the key is set or not, never
-// its value.
+// agentView is a profile as a page reads it: the key is set or not, never its value.
 type agentView struct {
 	Harness      string `json:"harness"`
-	Provider     string `json:"provider"`
-	BaseURL      string `json:"base_url"`
-	Model        string `json:"model"`
-	ComboID      string `json:"combo_id"`
+	ModelID      string `json:"model_id"`
 	SystemPrompt string `json:"system_prompt"`
 	DefaultAgent bool   `json:"default_agent"`
 	HasKey       bool   `json:"has_key"`
@@ -50,19 +37,10 @@ func (req *agentRequest) apply(profile *model.UserAgentProfile, user *model.User
 	if profile.Harness == "" {
 		profile.Harness = "claude"
 	}
-	profile.Provider = strings.TrimSpace(req.Provider)
-	profile.BaseURL = strings.TrimSpace(req.BaseURL)
-	profile.Model = strings.TrimSpace(req.Model)
-	profile.ComboID = strings.TrimSpace(req.ComboID)
+	profile.ModelID = strings.TrimSpace(req.ModelID)
 	profile.SystemPrompt = strings.TrimSpace(req.SystemPrompt)
 	if len(profile.SystemPrompt) > agentPromptLimit {
 		return errors.New("the system prompt is too long")
-	}
-	if profile.Provider != "" && profile.BaseURL != "" {
-		u, err := url.Parse(profile.BaseURL)
-		if err != nil || u.Scheme == "" || u.Host == "" {
-			return errors.New("the base URL needs a scheme and a host")
-		}
 	}
 	if req.Default != nil {
 		if *req.Default && !(user.AgentReply && user.Mcp) {
@@ -134,18 +112,6 @@ func (h *Handlers) putAgent(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	switch {
-	case req.ClearKey:
-		if err := h.setAgentKey(r.Context(), user.ID, ""); err != nil {
-			failErr(w, err)
-			return
-		}
-	case req.APIKey != nil && strings.TrimSpace(*req.APIKey) != "":
-		if err := h.setAgentKey(r.Context(), user.ID, *req.APIKey); err != nil {
-			failErr(w, err)
-			return
-		}
-	}
 	view, err := h.agentView(r.Context(), user.ID)
 	if err != nil {
 		failErr(w, err)
@@ -163,35 +129,24 @@ func (h *Handlers) agentProfile(ctx context.Context, userID string) (*model.User
 	return profile, err
 }
 
-// agentView reads a profile and whether its key is set.
+// agentView reads a profile and whether its model resource key is set.
 func (h *Handlers) agentView(ctx context.Context, userID string) (*agentView, error) {
 	profile, err := h.agentProfile(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
-	resourceID := ""
-	if profile.ComboID != "" && h.opts.Agents != nil {
-		_, endpoint, err := h.opts.Agents.Effective(ctx, userID)
-		if err != nil {
-			return nil, err
-		}
-		resourceID = endpoint.ResourceID
-	}
 	var key *model.Secret
-	if resourceID != "" {
-		key, err = h.modelResourceKey(ctx, resourceID)
+	if profile.ModelID != "" {
+		key, err = h.modelResourceKey(ctx, profile.ModelID)
 	} else {
-		key, err = h.agentKey(ctx, userID)
+		key, err = nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
 	return &agentView{
 		Harness:      profile.Harness,
-		Provider:     profile.Provider,
-		BaseURL:      profile.BaseURL,
-		Model:        profile.Model,
-		ComboID:      profile.ComboID,
+		ModelID:      profile.ModelID,
 		SystemPrompt: profile.SystemPrompt,
 		DefaultAgent: profile.DefaultAgent,
 		HasKey:       key != nil,
@@ -215,35 +170,4 @@ func (h *Handlers) setAgentDefault(ctx context.Context, userID string, on bool) 
 	}
 	profile.DefaultAgent = on
 	return h.opts.Agents.Set(ctx, profile)
-}
-
-// agentKey returns the user's endpoint key, nil when none is set.
-func (h *Handlers) agentKey(ctx context.Context, userID string) (*model.Secret, error) {
-	if h.opts.Secrets == nil {
-		return nil, nil
-	}
-	key, err := h.opts.Secrets.Get(ctx, model.Secret{Scope: integration.AgentScope(userID), Name: integration.AgentKeyName})
-	if errors.Is(err, storage.ErrNotFound) {
-		return nil, nil
-	}
-	return key, err
-}
-
-// setAgentKey writes the user's endpoint key, or removes it when empty.
-func (h *Handlers) setAgentKey(ctx context.Context, userID, key string) error {
-	if h.opts.Secrets == nil {
-		return fmt.Errorf("secrets aren't available on this instance")
-	}
-	key = strings.TrimSpace(key)
-	existing, err := h.agentKey(ctx, userID)
-	if err != nil {
-		return err
-	}
-	if key == "" {
-		if existing != nil {
-			return h.opts.Secrets.Delete(ctx, existing.ID)
-		}
-		return nil
-	}
-	return h.opts.Secrets.Set(ctx, &model.Secret{Scope: integration.AgentScope(userID), Name: integration.AgentKeyName, Content: key})
 }

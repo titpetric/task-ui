@@ -9,13 +9,13 @@ require "ext/autoload.php";
 // would leave.
 
 // mod_user_new is the form that adds a user to the password file: their name,
-// their first password and the folders they see.
+// their first password and their role.
 //
 // The page reads and does not write. The form puts to the API, which gates the
 // change again and hashes the password.
 class mod_user_new implements Module {
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "Adds a user to the password file. They can sign in right away. They start as a viewer, the lowest role; an admin sets the role and the flags on their profile.";
+	const LEAD = "Adds a user to the password file. They can sign in right away.";
 
 	/**
 	 * NAME is what a user name may be, as the Name field's pattern.
@@ -68,16 +68,11 @@ class mod_user_new implements Module {
 
 		$head = new Task\Head("Add user", self::LEAD);
 		$steps = Task\Setup::steps($chrome, Task\Setup::USERS);
-		$choices = Task\Folders::choices($chrome->all(), []);
 		$view->page([
 			"head" => $head->data(),
 			"pattern" => self::NAME,
 			"cancel" => Task\Route::href("/settings/users"),
-			"pick" => [
-				"all" => true,
-				"label" => true,
-				"choices" => $choices,
-			],
+			"role" => Task\RolePicker::field(Task\User::VIEWER),
 			"trail" => Task\Setup::trail($steps),
 		], "user_form.tpl");
 	}

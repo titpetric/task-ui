@@ -11,16 +11,14 @@ import (
 )
 
 // UserRequest makes a user, with a name and a password the password file
-// takes, or changes the folders a user sees, and, by an admin, the admin
-// flag, the role, MCP agent user and Run instance Claude when mentioned.
+// takes, or changes what the user is: the role, MCP agent user and mention replies.
 type UserRequest struct {
 	// Name and Password make a new user; an edit takes the rest.
 	Name     string   `json:"name,omitempty"`
 	Password string   `json:"password,omitempty"`
 	Folders  []string `json:"folders"`
-	// Admin, Role, MCP and AgentReply change what the user is; absent
-	// keeps the value. Role is runner or viewer. DefaultAgent marks the
-	// agent a prompt starts as when it names none.
+	// Role is admin, runner or viewer. Admin and Role change what the user is;
+	// absent keeps the value. MCP and AgentReply are the agent switches.
 	Admin        *bool  `json:"admin,omitempty"`
 	Role         string `json:"role,omitempty"`
 	MCP          *bool  `json:"mcp,omitempty"`
@@ -91,6 +89,24 @@ func (h *Handlers) createUser(w http.ResponseWriter, r *http.Request) {
 		if err := h.opts.Users.Update(r.Context(), user); err != nil {
 			failErr(w, err)
 			return
+		}
+	}
+	role := strings.TrimSpace(req.Role)
+	if role != "" {
+		if role == model.RoleAdmin && !access.UserFrom(r.Context()).CanAdmin() {
+			fail(w, http.StatusForbidden, "only an admin makes another admin")
+			return
+		}
+		admin := role == model.RoleAdmin
+		base := role
+		if admin {
+			base = model.RoleRunner
+		}
+		if base != model.RoleViewer {
+			if err := h.opts.Users.SetFlags(r.Context(), user, admin, base, user.Mcp, user.AgentReply, true); err != nil {
+				fail(w, http.StatusBadRequest, err.Error())
+				return
+			}
 		}
 	}
 	writeJSON(w, http.StatusCreated, h.userView(r.Context(), user))
@@ -168,7 +184,18 @@ func (h *Handlers) setFlags(w http.ResponseWriter, r *http.Request, user *model.
 		admin = *req.Admin
 	}
 	if req.Role != "" {
-		role = req.Role
+		switch req.Role {
+		case model.RoleAdmin:
+			admin, role = true, model.RoleRunner
+		case model.RoleRunner, model.RoleViewer:
+			role = req.Role
+			if req.Admin == nil {
+				admin = false
+			}
+		default:
+			fail(w, http.StatusBadRequest, "a role is admin, runner or viewer")
+			return
+		}
 	}
 	if req.MCP != nil {
 		mcp = *req.MCP
@@ -180,7 +207,7 @@ func (h *Handlers) setFlags(w http.ResponseWriter, r *http.Request, user *model.
 		reply = false
 	}
 	if req.DefaultAgent != nil && *req.DefaultAgent && !(mcp && reply) {
-		fail(w, http.StatusBadRequest, "only an agent user is the default agent")
+		fail(w, http.StatusBadRequest, "only a user who answers mentions as an agent can be the default agent")
 		return
 	}
 	switch err := h.opts.Users.SetFlags(r.Context(), user, admin, role, mcp, reply, false); {

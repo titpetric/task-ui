@@ -66,7 +66,7 @@
 {if $data.models}
 <section class="block" id="models">
 	<h3>Agent models <small>instance-wide</small></h3>
-	<p class="dim">Model resources and harness combos are shared by every workspace; agents choose a combo on their user profile.</p>
+	<p class="dim">Model resources and harnesses are shared by every workspace; each user profile picks a harness and model resource.</p>
 	<a class="btn" href="{data.models}">Open models</a>
 </section>
 {/if}

@@ -11,7 +11,6 @@ type AppStorage struct {
 	Users          *storage.UserStorage
 	Agents         *storage.AgentStorage
 	ModelResources *storage.ModelResourceStorage
-	HarnessModels  *storage.HarnessModelStorage
 	Harnesses      *storage.HarnessStorage
 	Emails         *storage.UserEmailStorage
 	Passwords      *storage.UserAuthPasswordStorage
@@ -56,7 +55,6 @@ func NewAppStorage(db storage.DB) *AppStorage {
 		Users:          storage.NewUserStorage(db),
 		Agents:         agents,
 		ModelResources: agents.Models,
-		HarnessModels:  agents.Combos,
 		Harnesses:      agents.Harnesses,
 		Emails:         storage.NewUserEmailStorage(db),
 		Passwords:      storage.NewUserAuthPasswordStorage(db),

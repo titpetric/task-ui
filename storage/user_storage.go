@@ -100,8 +100,8 @@ func normalize(user *model.User) error {
 	return nil
 }
 
-// ErrAgentReply reports agent reply on a user without MCP.
-var ErrAgentReply = errors.New("run instance Claude when mentioned needs MCP agent user")
+// ErrAgentReply reports mention replies on a user without MCP.
+var ErrAgentReply = errors.New("answering mentions as an agent needs MCP agent user")
 
 // ErrLastAdmin reports a change that would leave no admin.
 var ErrLastAdmin = errors.New("the last admin keeps the admin flag")
@@ -123,8 +123,11 @@ func (s *UserStorage) SetFlags(ctx context.Context, user *model.User, admin bool
 	if err != nil {
 		return err
 	}
+	if role == model.RoleAdmin {
+		admin, role = true, model.RoleRunner
+	}
 	if role != model.RoleRunner && role != model.RoleViewer {
-		return errors.New("a role is runner or viewer; admin is the flag")
+		return errors.New("a role is admin, runner or viewer")
 	}
 	if current.Admin && !admin && !force {
 		n, err := s.Admins(ctx)

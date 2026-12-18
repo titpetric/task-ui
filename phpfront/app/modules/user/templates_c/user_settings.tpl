@@ -296,7 +296,7 @@ true<?php }?>"<?php if(!$_v['row']['hidden']){?>
 </form>
 <?php }?><?php if($_v['data']['keys']){ $_v['keys'] = $_v['data']['keys'];?>
 
-<section class="block" id="keys">
+<section class="block user-ssh" id="keys">
 <?php $_v['data_block'] = $_v['keys']['block'];?>
 <div class="block-head<?php if($_v['data_block']['empty']){?>
  is-empty<?php }?>">
@@ -423,7 +423,7 @@ true<?php }?>"<?php if(!$_v['row']['hidden']){?>
 <?php }?>
 
 </section>
-<section class="block" id="granted">
+<section class="block user-ssh" id="granted">
 <?php $_v['data_block'] = $_v['keys']['linked'];?>
 <div class="block-head<?php if($_v['data_block']['empty']){?>
  is-empty<?php }?>">

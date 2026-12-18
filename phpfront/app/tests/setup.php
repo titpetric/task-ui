@@ -183,7 +183,7 @@ $db->replace("artifact", ["id" => "scope-art-b", "run_id" => "", "folder" => "fx
 $db->replace("run", ["id" => "scope-run-a", "folder" => "fx-scope-a/x", "job" => "build", "workspace_id" => "scope-ws-a"]);
 $db->replace("run", ["id" => "scope-run-b", "folder" => "fx-scope-b/x", "job" => "build", "workspace_id" => "scope-ws-b"]);
 
-// Model resources, combos and internal-scope secrets, for models.phpt.
+// Model resources and internal-scope secrets, for models.phpt.
 $modelsNow = Task\Clock::stamp();
 $db->replace("model_resource", [
 	"id" => "fx-models-r1",
@@ -201,24 +201,6 @@ $db->replace("model_resource", [
 	"provider" => "openrouter",
 	"model" => "deepseek/deepseek-v4.1-flash-1017",
 	"default_resource" => 0,
-	"created_at" => $modelsNow,
-	"updated_at" => $modelsNow,
-]);
-$db->replace("harness_model", [
-	"id" => "fx-models-c1",
-	"name" => "fx-models-qwen",
-	"harness" => "claude",
-	"model_id" => "fx-models-r1",
-	"default_combo" => 1,
-	"created_at" => $modelsNow,
-	"updated_at" => $modelsNow,
-]);
-$db->replace("harness_model", [
-	"id" => "fx-models-c2",
-	"name" => "fx-models-cloud",
-	"harness" => "pi",
-	"model_id" => "fx-models-r2",
-	"default_combo" => 0,
 	"created_at" => $modelsNow,
 	"updated_at" => $modelsNow,
 ]);

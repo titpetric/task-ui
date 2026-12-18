@@ -180,7 +180,7 @@ func (h *Handlers) updateHarness(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, harnessRead(def))
 }
 
-// deleteHarness removes a harness definition no combo uses. Takes integration/edit.
+// deleteHarness removes a harness definition no profile uses. Takes integration/edit.
 func (h *Handlers) deleteHarness(w http.ResponseWriter, r *http.Request) {
 	if !h.require(w, r, "integration/edit") {
 		return

@@ -124,7 +124,7 @@ class mod_harnesses implements Module {
 
 		$menu->whenDanger($edits, "trash", "Delete", [
 			"data-delete" => "/api/harnesses/" . Task\Route::pathEscape($id),
-			"data-confirm" => "Delete the harness " . $name . "? Combos that name it must be removed first.",
+			"data-confirm" => "Delete the harness " . $name . "? Profiles that name it must choose another first.",
 			"data-confirm-ok" => "Delete",
 			"data-next" => "/settings/harnesses?notice=Harness+deleted",
 		]);

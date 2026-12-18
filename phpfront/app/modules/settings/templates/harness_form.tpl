@@ -5,7 +5,7 @@
 	<div class="field">
 		<label for="h-id">ID</label>
 		<input type="text" id="h-id" name="id" value="{data.id}" pattern="[a-z0-9][a-z0-9-]{0,31}" spellcheck="false" autocomplete="off" required{if $data.editing} readonly{/if}>
-		<small class="faint">Lowercase letters, digits and dashes; a combo and an agent profile name the harness by it.</small>
+		<small class="faint">Lowercase letters, digits and dashes; an agent profile names the harness by it.</small>
 	</div>
 	<div class="field">
 		<label for="h-name">Name</label>

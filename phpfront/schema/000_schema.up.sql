@@ -574,3 +574,25 @@ UPDATE harness_def SET args = '["\u002d\u002ddangerously-skip-permissions"]', st
 UPDATE harness_def SET args = '["run", "\u002d\u002dauto", "\u002d\u002dformat", "json", "{prompt}"]', start_args = '["\u002d\u002dtitle", "{thread}"]', resume_args = '["\u002d\u002dsession", "{session}"]' WHERE id = 'opencode' AND args = '["run", "{prompt}"]' AND start_args = '[]' AND resume_args = '[]';
 UPDATE harness_def SET args = '["-p", "\u002d\u002dapprove", "{prompt}"]', start_args = '["\u002d\u002dsession-id", "{session}"]', resume_args = '["\u002d\u002dsession-id", "{session}"]' WHERE id = 'pi' AND args = '["-p", "{prompt}"]' AND start_args = '[]' AND resume_args = '[]';
 UPDATE harness_def SET args = '["\u002d\u002dallow-all-unsafe", "{prompt}"]', start_args = '["\u002d\u002dsession", "{session}"]', resume_args = '["\u002d\u002dsession", "{session}"]' WHERE id = 'herdr' AND args = '["{prompt}"]' AND start_args = '[]' AND resume_args = '[]';
+
+CREATE TABLE user_agent_profile_next (
+    user_id CHAR(26) PRIMARY KEY NOT NULL,
+    harness TEXT NOT NULL DEFAULT 'claude',
+    model_id CHAR(26) NOT NULL DEFAULT '',
+    default_agent BOOLEAN NOT NULL DEFAULT 0,
+    system_prompt TEXT NOT NULL DEFAULT '',
+    created_at DATETIME,
+    updated_at DATETIME
+);
+INSERT INTO user_agent_profile_next (user_id, harness, model_id, default_agent, system_prompt, created_at, updated_at)
+    SELECT p.user_id,
+           CASE WHEN h.id IS NOT NULL THEN h.harness ELSE p.harness END,
+           CASE WHEN h.id IS NOT NULL THEN h.model_id ELSE '' END,
+           p.default_agent, p.system_prompt, p.created_at, p.updated_at
+    FROM user_agent_profile p
+    LEFT JOIN harness_model h ON h.id = p.combo_id;
+DROP TABLE user_agent_profile;
+ALTER TABLE user_agent_profile_next RENAME TO user_agent_profile;
+CREATE INDEX IF NOT EXISTS idx_user_agent_profile_default ON user_agent_profile(default_agent);
+CREATE INDEX IF NOT EXISTS idx_user_agent_profile_model_id ON user_agent_profile(model_id);
+DROP TABLE IF EXISTS harness_model;

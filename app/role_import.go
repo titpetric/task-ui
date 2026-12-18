@@ -47,7 +47,7 @@ func (a *App) importRoles(ctx context.Context) error {
 		return err
 	}
 	if _, ok := os.LookupEnv("TASK_UI_AGENT_JOB"); ok {
-		slog.Warn("TASK_UI_AGENT_JOB is not read: a note naming a user with Run instance Claude when mentioned runs the Notes agent as them")
+		slog.Warn("TASK_UI_AGENT_JOB is not read: a thread mentioning a user with Respond to mentions as an agent runs their harness as them")
 	}
 	lists := a.Config.Import
 	users, err := a.Storage.Users.List(ctx)

@@ -8,21 +8,20 @@ require "ext/autoload.php";
 // an alias and leaves the import behind, so a file writes what the formatter
 // would leave.
 
-// mod_user_edit holds the forms of one user: the roles they act with, the
-// folders they see, their own permissions, the keys their runs get and their
-// MCP access.
+// mod_user_edit holds the forms of one user: the role they act with, their
+// agent harness, model and prompt, their SSH keys and their MCP access.
 //
 // It opens as the profile does, for your own page or with user/view, and then
-// each block decides for itself what the reader may change: the roles are an
-// admin's to set, the folders take user/edit, the permissions take user/edit
-// through a role, and the MCP token is the user's own once it is on.
+// each block decides for itself what the reader may change: the role and MCP
+// switch are an admin's to set, the agent profile and keys take user/edit, and
+// a user's own MCP tokens are theirs once MCP is on.
 //
 // Nothing here writes. Every form puts to the API, which gates the change
 // again, so a block drawn to a reader who may not change it is a block the API
 // would refuse.
 class mod_user_edit implements Module {
 	/** LEAD is the sentence under the heading, which names the blocks. */
-	const LEAD = "The roles, agent, folders, permissions, keys, MCP access and linked accounts of %s.";
+	const LEAD = "The role, agent, SSH keys and MCP access of %s.";
 
 	/** NOBODY is what a name no row holds answers. */
 	const NOBODY = "No user by that name.";
@@ -69,9 +68,7 @@ class mod_user_edit implements Module {
 			"view" => Task\Route::href("/users/" . $name),
 			"roles" => $this->roles($chrome, $user),
 			"agent" => $this->agent($chrome, $user),
-			"folders" => $this->folders($chrome, $user),
-			"permissions" => $this->permissions($chrome, $users, $user, $own),
-			"keys" => $this->keys($chrome, $name, $own),
+			"keys" => $this->keys($chrome, $user, $own),
 			"mcp" => $this->mcp($chrome, $user, $own),
 		], "user_edit.tpl");
 	}
@@ -108,8 +105,8 @@ class mod_user_edit implements Module {
 	}
 
 	/**
-	 * roles is the Roles block: the admin flag, the role without it, and the
-	 * two switches that let an agent act as the user.
+	 * roles is the Role block: the admin, runner or viewer role and the two
+	 * switches that let an agent act as the user.
 	 *
 	 * The form is an admin's alone, because what it sets is who may administer
 	 * the instance; everybody else reads the same facts as a sentence.
@@ -124,34 +121,34 @@ class mod_user_edit implements Module {
 		return [
 			"edits" => $edits,
 			"next" => Task\Route::href($next),
-			"options" => Task\User::ASSIGNABLE,
-			"role" => $user->getRole(),
-			"admin" => $user->getAdmin(),
-			"mcp" => $user->getMcp(),
+			"picker" => Task\RolePicker::field(Task\User::role($user)),
+			"role" => Task\User::role($user),
 			"reply" => $user->getAgentReply(),
 			"default" => $profile !== null && $profile->getDefaultAgent(),
 		];
 	}
 
 	/**
-	 * agent is the Agent block: the saved combo the user's threads run with
-	 * and the system prompt that says what the user is for.
+	 * agent is the Agent block: the harness and model resource the user's
+	 * threads run with and the system prompt that says what the user is for.
 	 *
 	 * Only an agent user has one; anybody else reads the sentence that says
-	 * which two switches in Roles make one.
+	 * which switches make one.
 	 */
 	function agent($chrome, $user) {
 		$id = $user->getId();
 		$name = $user->getName();
 		$agents = new Task\User\Agents($chrome->db);
 		$profile = $agents->get($id);
-		$combo = $profile === null ? "" : $profile->getComboId();
-		$combos = $agents->combos();
-		$chosen = "";
+		$harness = $profile === null ? "claude" : $profile->getHarness();
+		$modelID = $profile === null ? "" : $profile->getModelId();
+		$resources = new Task\Settings\Models($chrome->db);
+		$models = self::modelOptions($resources->resources(), $modelID);
+		$modelName = "Instance default";
 
-		foreach ($combos as $row) {
-			if ($row["id"] === $combo) {
-				$chosen = self::comboLabel($row);
+		foreach ($models as $option) {
+			if ($option["selected"]) {
+				$modelName = $option["label"];
 			}
 		}
 
@@ -160,16 +157,18 @@ class mod_user_edit implements Module {
 			"is_agent" => $user->getAgentReply() && $user->getMcp(),
 			"api" => "/api/users/" . $id . "/agent",
 			"next" => Task\Route::href("/users/" . $name . "/edit?notice=Agent+saved#agent"),
-			"combos" => self::comboOptions($combos, $combo),
-			"combo_id" => $combo,
-			"combo" => $chosen,
+			"harnesses" => Task\Agent::choices(Task\Agent::harnesses($chrome->db), $harness),
+			"harness" => $harness,
+			"models" => $models,
+			"model_id" => $modelID,
+			"model_name" => $modelName,
 			"models_href" => $chrome->allowed("integration/view") ? Task\Route::href("/settings/models") : "",
 			"harnesses_href" => $chrome->allowed("integration/view") ? Task\Route::href("/settings/harnesses") : "",
 			"has_prompt" => $profile !== null && $profile->getSystemPrompt() !== "",
 			"markdown" => Task\Composer::field([
 				"name" => "system_prompt",
 				"value" => $profile === null ? "" : $profile->getSystemPrompt(),
-				"rows" => 8,
+				"rows" => 20,
 				"label" => "System prompt",
 				"placeholder" => "You own the release pipeline. Read a request as an instruction to ...",
 				"mentions" => false,
@@ -179,81 +178,54 @@ class mod_user_edit implements Module {
 	}
 
 	/**
-	 * folders is the Folders block: All folders, or a box per folder of the
-	 * catalogue.
-	 *
-	 * The catalogue is the whole of it and not the reader's own: what the form
-	 * sets is what the user sees, and a folder the reader does not see is still
-	 * a folder the user may be given.
+	 * keys is the SSH block: the user's own SSH keys and the system SSH keys
+	 * their role or name grants, with the actions the reader may take.
 	 */
-	function folders($chrome, $user) {
-		$name = $user->getName();
-		$seen = Task\User::folders($user);
-		$next = "/users/" . $name . "/edit?notice=Folders+saved#folders";
-		$all = count($seen) === 0;
-		$pick = [
-			"all" => $all,
-			"label" => false,
-			"choices" => Task\Folders::choices($chrome->all(), $seen),
-		];
-
-		return [
-			"edits" => $chrome->allowed("user/edit"),
-			"next" => Task\Route::href($next),
-			"pick" => $pick,
-			"list" => $seen,
-		];
-	}
-
-	/**
-	 * permissions is the Permissions block: the user's own rules, which decide
-	 * the ones the role's rules would otherwise.
-	 *
-	 * An admin holds every rule, so the block is the sentence that says so and
-	 * no table. Your own changes only where user/edit comes with your role: a
-	 * rule of your own that granted it would let you keep granting yourself
-	 * more, which the API refuses too.
-	 */
-	function permissions($chrome, $users, $user, $own) {
-		$fixed = Task\User::admin($user);
-		$block = [
-			"links" => $chrome->allowed("user/view"),
-			"role" => Task\User::role($user),
-			"fixed" => $fixed,
-			"matrix" => null,
-		];
-
-		if ($fixed) {
-			return $block;
-		}
-
-		$access = $users->access($user);
-		$matrix = new Task\Matrix($access->own, $access->effective(), false);
-
-		$matrix->api = "/api/permissions/users/" . $user->getName();
-		$matrix->effective = true;
-		$matrix->editable = $chrome->allowed("user/edit") && (!$own || self::editsByRole($chrome));
-		$block["matrix"] = $matrix->data();
-
-		return $block;
-	}
-
-	/**
-	 * keys is the Keys block, for your own page and for a reader with
-	 * key/view, and null for anybody else.
-	 *
-	 * A change made here returns here, so the table's $next is this page and
-	 * not the profile's.
-	 */
-	function keys($chrome, $name, $own) {
-		if (!$own && !$chrome->allowed("key/view")) {
+	function keys($chrome, $user, $own) {
+		if (!$own && !$chrome->allowed("key/view") && !$chrome->allowed("user/edit")) {
 			return null;
 		}
 
 		$folder = Task\Key::folder();
-		$linked = Task\Key::linked($folder["keys"], $name);
+		$dir = Task\Row::text($folder, "dir");
+		$id = $user->getId();
+		$name = $user->getName();
+		$next = "/users/" . $name . "/edit";
+		$personal = Task\Key::ofUserScope($folder["keys"], $id);
+		$system = Task\Key::mine($folder["keys"], $user);
+		$adds = $dir !== "" && ($own || $chrome->allowed("user/edit"));
+		$buttons = new Task\Buttons(true);
 
-		return Task\Key::ofUser($chrome, $name, $linked, "/users/" . $name . "/edit");
+		if ($adds) {
+			$buttons->item("key", "Generate key", ["data-dialog-open" => "key-generate-dialog"]);
+			$buttons->item("upload", "Upload key", ["data-dialog-open" => "key-upload-dialog"]);
+		}
+
+		return [
+			"personal" => [
+				"block" => [
+					"title" => "User keys",
+					"note" => "added for " . $name . ", in the agent of their runs",
+					"empty" => count($personal) === 0 ? "No user key added for " . $name . " yet." : "",
+					"buttons" => $buttons->data(),
+				],
+				"rows" => Task\Key::rows($chrome, $personal, $next, "", [
+					"id" => $id,
+					"name" => $name,
+					"own" => $own,
+				]),
+			],
+			"system" => [
+				"block" => [
+					"title" => "System keys",
+					"note" => "instance SSH keys granted to " . $name . " by role or name",
+					"empty" => count($system) === 0 ? "No system key granted to " . $name . " yet." : "",
+					"buttons" => [],
+				],
+				"rows" => Task\Key::rows($chrome, $system, $next),
+			],
+			"dialogs" => $adds ? Task\Key::userDialogs($id, $name, $dir, $next) : [],
+		];
 	}
 
 	/**
@@ -279,6 +251,9 @@ class mod_user_edit implements Module {
 		return [
 			"name" => $name,
 			"api" => $api,
+			"user_api" => "/api/users/" . $id,
+			"next" => Task\Route::href("/users/" . $name . "/edit?notice=MCP+access+saved#mcp"),
+			"edits" => Task\User::admin($chrome->user),
 			"done" => "/users/" . $name . "/edit?notice=MCP+token+made#mcp",
 			"on" => count($rows) > 0,
 			"agent" => $agent,
@@ -293,23 +268,23 @@ class mod_user_edit implements Module {
 		];
 	}
 
-	/** comboLabel is the select label of a saved combo. */
-	static function comboLabel($combo) {
-		$detail = $combo["model_name"] ? $combo["model_name"] : "no resource";
+	/** modelOptions are the model resources as select options, with the instance default first. */
+	static function modelOptions($resources, $chosen) {
+		$out = [
+			[
+				"value" => "",
+				"label" => "Instance default",
+				"selected" => $chosen === "",
+			],
+		];
 
-		return $combo["name"] . " (" . $combo["harness"] . ", " . $detail . ")";
-	}
-
-	/** comboOptions are the saved combos as select options, the chosen one marked. */
-	static function comboOptions($combos, $chosen) {
-		$out = [];
-
-		foreach ($combos as $combo) {
-			$id = $combo["id"];
+		foreach ($resources as $resource) {
+			$provider = $resource->getProvider();
+			$model = $resource->getModel();
 			$out[] = [
-				"value" => $id,
-				"label" => self::comboLabel($combo),
-				"selected" => $id === $chosen,
+				"value" => $resource->getId(),
+				"label" => $resource->getName() . " (" . $provider . ($model === "" ? "" : ", " . $model) . ")",
+				"selected" => $resource->getId() === $chosen,
 			];
 		}
 
@@ -340,18 +315,6 @@ class mod_user_edit implements Module {
 		}
 
 		return $out;
-	}
-
-	/**
-	 * editsByRole reports whether the reader holds user/edit through the role
-	 * they act with, which a rule of their own alone does not.
-	 */
-	static function editsByRole($chrome) {
-		if (Task\User::admin($chrome->user)) {
-			return true;
-		}
-
-		return $chrome->access->role->effect("user/edit") === Task\Policy::ALLOW;
 	}
 }
 

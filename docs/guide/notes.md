@@ -22,11 +22,11 @@ A note or a reply may name several users at once to split one request: each of t
 
 Each agent replies the moment its own run ends. The note stays **working** until the last of the runs ends, and then reads **done** where every one of them ended well and **failed** where any ended badly: a failure beside a success reads failed, because a done hides it. Each agent's answer is its own to rewrite, by its question running again, and no reader rewrites one in place.
 
-The user a note names sets that state, and so do the note's author and an admin; anyone who may post replies. A note may name any user. One with **MCP agent user** on, such as `@consuela`, an agent on another machine, picks the note up over [MCP](mcp.md#an-agent-elsewhere): an agent learns of work from the notes that name it, and nowhere else. task-ui runs the Notes agent itself only for a user with **Run instance Claude when mentioned** on; a note naming anyone else waits for them, their agent or the person.
+The user a note names sets that state, and so do the note's author and an admin; anyone who may post replies. A note may name any user. One with **MCP agent user** on, such as `@consuela`, an agent on another machine, picks the note up over [MCP](mcp.md#an-agent-elsewhere): an agent learns of work from the notes that name it, and nowhere else. task-ui starts the user's harness itself only for a user with **Respond to mentions as an agent** on; a note naming anyone else waits for them, their agent or the person.
 
 ## Instructions to the agent
 
-A note naming a user with **Run instance Claude when mentioned**, `@claude` on most instances, starts the Notes agent on it.
+A note naming a user with **Respond to mentions as an agent**, `@claude` on most instances, starts their harness on it.
 
 - task-ui starts `@claude-note`, the Notes agent in the root, as that user the moment the note or the reply appears, with the whole thread in its environment: `TASK_UI_NOTE`, every message of the thread under its author, `TASK_UI_NOTE_ID`, `TASK_UI_NOTE_AUTHOR` and `TASK_UI_NOTE_AGENT`, the user the run answers as. The note links the run for the users who see it. The job writes its answer to the file `TASK_UI_NOTE_REPLY` names, and when the run ends, the agent replies with that answer alone, with a link to the run for the output. A job that writes no answer replies with how the run ended and the end of its output. Each instruction gets a run of its own, side by side with the runs of others.
 - The agent may decline an instruction: its reply says why, and the note ends there.
@@ -50,7 +50,7 @@ Every field here is the markdown editor: the heading, the bold and the list draw
 
 ## The agent
 
-An admin makes a user an agent on the user's profile, under **Roles**: **MCP agent user**, then **Run instance Claude when mentioned**, which needs the first; `task-ui user agent <name> on` sets both (see [Running the server](../running.md#users-and-roles)). The agent's user has to exist in the password file, and its role decides what its runs may reach. The Claude Code integration under [Settings](settings.md#integrations) holds its token.
+An admin makes a user an agent on the user's edit page: **MCP agent user** under MCP access, then **Respond to mentions as an agent** under Roles, which needs the first; `task-ui user agent <name> on` sets both (see [Running the server](../running.md#users-and-roles)). The agent's user has to exist in the password file, and its role decides what its runs may reach. Its harness and model resource live on the Agent block; the instance's Claude integration under [Settings](settings.md#integrations) holds the token when the Model is Instance default.
 
 ### The Claude jobs
 

@@ -38,11 +38,9 @@ func (h *Handlers) agentEndpoint(r *http.Request) (*agentcfg.Endpoint, string, e
 	var key *model.Secret
 	if endpoint.ResourceID != "" {
 		key, err = h.modelResourceKey(r.Context(), endpoint.ResourceID)
-	} else {
-		key, err = h.agentKey(r.Context(), user.ID)
-	}
-	if err != nil && !errors.Is(err, storage.ErrNotFound) {
-		return nil, "", err
+		if err != nil && !errors.Is(err, storage.ErrNotFound) {
+			return nil, "", err
+		}
 	}
 	content := ""
 	if key != nil {

@@ -577,50 +577,6 @@
         - id
       primary: true
       unique: true
-- name: harness_model
-  comment: Harness Model
-  columns:
-    - name: id
-      type: text
-      key: PRI
-      comment: ID
-      datatype: char(26)
-    - name: name
-      type: text
-      key: MUL
-      comment: Name
-      datatype: varchar
-    - name: harness
-      type: text
-      comment: Harness
-      datatype: varchar
-    - name: model_id
-      type: text
-      key: MUL
-      comment: Model ID
-      datatype: char(26)
-    - name: default_combo
-      type: boolean
-      comment: Default Combo
-      datatype: boolean
-    - name: created_at
-      type: timestamp
-      comment: Created At
-      datatype: datetime
-    - name: updated_at
-      type: timestamp
-      comment: Updated At
-      datatype: datetime
-  indexes:
-    - name: sqlite_autoindex_harness_model_1
-      columns:
-        - id
-      primary: true
-      unique: true
-    - name: uidx_harness_model_name
-      columns:
-        - name
-      unique: true
 - name: host
   comment: Host
   columns:
@@ -2293,31 +2249,14 @@
       comment: User ID
       datatype: char(26)
     - name: harness
-      type: TEXT
+      type: text
       comment: Harness
       datatype: varchar
-      values:
-        - claude
-        - herdr
-        - opencode
-        - pi
-    - name: provider
-      type: TEXT
-      comment: Provider
-      datatype: varchar
-      values:
-        - ""
-        - anthropic
-        - openai
-        - openrouter
-    - name: base_url
+    - name: model_id
       type: text
-      comment: Base URL
-      datatype: varchar
-    - name: model
-      type: text
-      comment: Model
-      datatype: varchar
+      key: MUL
+      comment: Model ID
+      datatype: char(26)
     - name: default_agent
       type: boolean
       key: MUL
@@ -2335,23 +2274,18 @@
       type: timestamp
       comment: Updated At
       datatype: datetime
-    - name: combo_id
-      type: text
-      key: MUL
-      comment: Combo ID
-      datatype: char(26)
   indexes:
     - name: sqlite_autoindex_user_agent_profile_1
       columns:
         - user_id
       primary: true
       unique: true
-    - name: idx_user_agent_profile_combo_id
-      columns:
-        - combo_id
     - name: idx_user_agent_profile_default
       columns:
         - default_agent
+    - name: idx_user_agent_profile_model_id
+      columns:
+        - model_id
 - name: user_auth_password
   comment: User Auth Password
   columns:

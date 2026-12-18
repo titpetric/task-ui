@@ -148,7 +148,7 @@
 " pattern="[a-z0-9][a-z0-9-]<?php echo htmlspecialchars($_v['0'],31, ENT_QUOTES);?>
 " spellcheck="false" autocomplete="off" required<?php if($_v['data']['editing']){?>
  readonly<?php }?>>
-		<small class="faint">Lowercase letters, digits and dashes; a combo and an agent profile name the harness by it.</small>
+		<small class="faint">Lowercase letters, digits and dashes; an agent profile names the harness by it.</small>
 	</div>
 	<div class="field">
 		<label for="h-name">Name</label>

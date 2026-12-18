@@ -1,5 +1,5 @@
 name: models
-description: Model resource and combo reads, key presence, and internal secret scopes stay off the settings secrets list.
+description: Model resource reads, key presence, and internal secret scopes stay off the settings secrets list.
 ---
 <?php
 
@@ -9,15 +9,11 @@ foreach ($store->resources() as $resource) {
 	echo $resource->getId(), " ", $resource->getName(), " ", $resource->getProvider(), " ", $resource->getDefaultResource() ? "default" : "-", "\n";
 }
 
-foreach ($store->combos() as $combo) {
-	echo $combo->getId(), " ", $combo->getName(), " ", $combo->getHarness(), " ", $combo->getModelId(), " ", $combo->getDefaultCombo() ? "default" : "-", "\n";
-}
-
 $one = $store->resource("fx-models-r1");
-$combo = $store->combo("fx-models-c1");
+$two = $store->resource("fx-models-r2");
 echo $one === null ? "missing" : $one->getName(), "\n";
-echo $combo === null ? "missing" : $combo->getName(), "\n";
-echo $store->resource("fx-models-nope") === null ? "no-resource" : "found", " ", $store->combo("fx-models-nope") === null ? "no-combo" : "found", "\n";
+echo $two === null ? "missing" : $two->getName(), "\n";
+echo $store->resource("fx-models-nope") === null ? "no-resource" : "found", "\n";
 
 $keyed = $store->keyed();
 echo isset($keyed["fx-models-r1"]) ? "r1-key" : "r1-no-key", " ", isset($keyed["fx-models-r2"]) ? "r2-key" : "r2-no-key", "\n";
@@ -46,16 +42,14 @@ $storeH = new Task\Settings\Harnesses;
 $claude = $storeH->row("claude");
 echo implode(" ", json_decode($claude->getArgs(), true)), " ", implode(" ", json_decode($claude->getStartArgs(), true)), " ", implode(" ", json_decode($claude->getResumeArgs(), true)), "\n";
 $agents = new Task\User\Agents;
-echo count($agents->combos()), "\n";
+echo $agents->get("fx-none") === null ? "no-profile" : "profile", "\n";
 echo Task\Notice::notice("Model resource added"), " [", Task\Notice::notice("<script>alert(1)</script>"), "] [", Task\Notice::error("not-a-notice"), "]\n";
 ---
 fx-models-r2 fx-models-cloud openrouter -
 fx-models-r1 fx-models-gpu openapi default
-fx-models-c2 fx-models-cloud pi fx-models-r2 -
-fx-models-c1 fx-models-qwen claude fx-models-r1 default
 fx-models-gpu
-fx-models-qwen
-no-resource no-combo
+fx-models-cloud
+no-resource
 r1-key r2-no-key
 workspace-present 0
 model-hidden agent-hidden
@@ -63,5 +57,5 @@ ws-visible count-ok
 OpenAPI
 claude opencode pi herdr
 --dangerously-skip-permissions --session-id {session} --resume {session}
-2
+no-profile
 Model resource added [] []

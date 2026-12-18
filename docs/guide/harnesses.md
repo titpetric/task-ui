@@ -1,25 +1,26 @@
 # Harnesses
 
-An agent user answers threads with a harness: the agent CLI task-ui starts for its runs. Each agent user has a profile with a saved combo and a system prompt that says what the user is for.
+An agent user answers threads with a harness: the agent CLI task-ui starts for its runs. Each agent user has a profile with a harness, a model resource and a system prompt that says what the user is for.
 
 ## The profile
 
-The **Agent** block of `/users/<name>/edit`, for a user with **MCP agent user** and **Run instance Claude when mentioned** checked in Roles. Anybody else reads the sentence that says which two switches make one.
+The **Agent** block of `/users/<name>/edit`, for a user with **MCP agent user** under MCP access and **Respond to mentions as an agent** under Roles. Anybody else reads the sentence that says which switches make one.
 
-- **Combo**: the saved harness and model resource pair the user runs with. Its resource supplies the harness, endpoint, base URL, model and key. **Manage models and combos** opens Settings → Models.
+- **Harness**: the agent CLI the user's threads run, from Settings → Harnesses.
+- **Model**: the model resource the user's runs talk to, from Settings → Models. Its resource supplies the endpoint, base URL, model and key; **Instance default** runs Claude with the instance integrations.
 - **System prompt**: a markdown field, drawn with the same editor as a prompt. It is appended to the system prompt of every run the agent answers, after the instance's instructions. Write the area of responsibility, the purpose, and how the agent reads a request: what it owns, what it should do on its own, and what it should ask about.
 
 ## The default agent
 
-**Default agent**, the checkbox beside **Run instance Claude when mentioned** in Roles, marks the agent a prompt starts as when it names none. One user holds it at a time: checking it clears the other. Without one, the first agent by name is the default. The agent picker on a prompt opens on the default.
+**Default agent**, the checkbox beside **Respond to mentions as an agent** in Roles, marks the agent that runs when a thread or prompt names none. One user holds it at a time: checking it clears the other. Without one, the first agent by name is the default. The agent picker on a prompt opens on the default.
 
-## Model resources and combos
+## Model resources
 
 A model resource names an endpoint once: `name`, `provider` (`anthropic`, `openrouter`, `openai` or `openapi`), `base_url`, `model` and whether it is the default resource. Its API key is stored encrypted in the secret scope `model:<id>`, set with `api_key` or removed with `clear_key`; the API only reports `has_key`. `GET /api/model-resources/{id}/models` asks a saved resource's endpoint for its models. The Model field on the resource form searches that list: **Find models** posts `{id?, provider, base_url, api_key?, clear_key?}` to `POST /api/model-resources/probe`, where a blank key on an existing resource uses the stored one, and either endpoint answers `{models: [{id, name, context_length, owned_by}]}`.
 
-A combo pairs a `harness` with one `model_id` and can be the default combo. `GET` and `POST /api/model-resources`, `GET`, `PUT` and `DELETE /api/model-resources/{id}`, and the same set under `/api/harness-models` manage them; writes take `integration/edit`, reads take `integration/view`. A resource named by a combo and a combo named by a profile cannot be deleted.
+`GET` and `POST /api/model-resources`, `GET`, `PUT` and `DELETE /api/model-resources/{id}` manage them; writes take `integration/edit`, reads take `integration/view`. A resource named by a user profile cannot be deleted.
 
-A profile that names a `combo_id` resolves its harness and endpoint from the combo's resource and reads the key from `model:<resource id>`. The Combo field on `/users/<name>/edit` selects one; empty runs Claude with the instance integrations. Profiles created through the API without a combo keep their own harness, provider, base URL, model and user key.
+A profile that names a `model_id` resolves its endpoint from that resource and reads the key from `model:<resource id>`. The Model field on `/users/<name>/edit` selects it; Instance default leaves `model_id` empty and runs Claude with the instance integrations.
 
 ## Harness definitions
 
@@ -34,7 +35,7 @@ Claude live threads use Claude Code's stream-json protocol and keep one process 
 
 ## The proxy
 
-When a user profile has a model resource or endpoint configured, task-ui keeps the remote key out of the harness. Claude gets `ANTHROPIC_BASE_URL` and OpenAI-compatible harnesses get `OPENAI_BASE_URL` pointing at the task-ui agent proxy, with the run token as their API key.
+When a user profile has a model resource configured, task-ui keeps the remote key out of the harness. Claude gets `ANTHROPIC_BASE_URL` and OpenAI-compatible harnesses get `OPENAI_BASE_URL` pointing at the task-ui agent proxy, with the run token as their API key.
 
 - `POST /api/agent/anthropic/v1/messages` proxies Anthropic-format requests.
 - `POST /api/agent/openai/v1/chat/completions` proxies OpenAI-compatible requests.
@@ -44,16 +45,16 @@ The proxy accepts the agent's MCP or run token, resolves the user's configured `
 
 ## Endpoints
 
-A profile with a provider overrides the instance integrations for that user's runs. Through the proxy the configured base URL, model and key stay server-side; the run only sees the task-ui proxy address and the run token. An **OpenAI-compatible** endpoint without a key gets `local`, which a server that takes none accepts.
+A model resource overrides the instance integrations for that user's runs. Through the proxy the configured base URL, model and key stay server-side; the run only sees the task-ui proxy address and the run token. An **OpenAI-compatible** endpoint without a key gets `local`, which a server that takes none accepts.
 
 The instance-wide **Local model** integration on Settings does the same for every run, and is the one to set up when the whole instance talks to a model on this machine or the LAN. A per-user profile decides for that user.
 
 ## Choosing
 
-- **Claude Code with the instance's token**: leave the profile's Combo as Instance default.
-- **OpenRouter for one agent**: add a model resource with provider OpenRouter, your key and the model found with **Find models**; add a combo pairing Claude Code (or opencode, PI, herdr) with it; select the combo on the agent user's profile.
-- **A local model for one agent**: add a model resource with provider OpenAI-compatible or OpenAPI, the server's address with its path, such as `http://127.0.0.1:8080/v1`, the model, and no key.
-- **A shared GPU resource**: add the model resource for the endpoint, add a combo for each harness you want to pair with it, then select the combo in each agent's profile.
+- **Claude Code with the instance's token**: leave the profile's Model as Instance default.
+- **OpenRouter for one agent**: add a model resource with provider OpenRouter, your key and the model found with **Find models**; pick Claude Code (or opencode, PI, herdr) and that resource in the agent user's profile.
+- **A local model for one agent**: add a model resource with provider OpenAI-compatible or OpenAPI, the server's address with its path, such as `http://127.0.0.1:8080/v1`, the model, and no key; pick it in the agent user's profile.
+- **A shared GPU resource**: add the model resource for the endpoint, then pick it with the harness the user runs in each agent's profile.
 
 ---
 

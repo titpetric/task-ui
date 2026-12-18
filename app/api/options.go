@@ -32,7 +32,6 @@ type Options struct {
 	// nil answers their routes with 404.
 	Agents         *storage.AgentStorage
 	ModelResources *storage.ModelResourceStorage
-	HarnessModels  *storage.HarnessModelStorage
 	Harnesses      *storage.HarnessStorage
 	Projects       *storage.ProjectStorage
 	// Workspaces are the directories the projects may clone inside,

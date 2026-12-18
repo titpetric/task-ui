@@ -11,7 +11,8 @@
 		<label for="u-password">Password <span class="faint">at least 8 characters</span></label>
 		<input type="password" id="u-password" name="password" required minlength="8" autocomplete="new-password">
 		<small class="faint">Stored as a bcrypt hash.</small>
-	</div>{eval $data_pick = $data.pick}{include components/folder-pick.tpl}
+	</div>
+	{eval $data_role = $data.role}{include components/role-picker.tpl}
 	<div class="form-foot">
 		<a class="btn" href="{data.cancel}">Cancel</a>
 		<button class="btn btn-primary" type="submit">Add user</button>

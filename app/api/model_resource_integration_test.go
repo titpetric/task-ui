@@ -28,7 +28,6 @@ type modelResourceEnv struct {
 	users     *storage.UserStorage
 	agents    *storage.AgentStorage
 	resources *storage.ModelResourceStorage
-	combos    *storage.HarnessModelStorage
 	secrets   *secret.Store
 	keys      *keystore.Local
 	admin     *model.User
@@ -56,10 +55,10 @@ func newModelResourceEnv(t *testing.T, withSecrets, withKey bool) *modelResource
 		secrets = secret.New(storage.NewSecretStorage(db), secret.NewVault(keys.Vault(storage.ScopeInstance)))
 	}
 	handler := api.New(api.Options{
-		Users: users, Agents: agents, ModelResources: agents.Models, HarnessModels: agents.Combos, Harnesses: agents.Harnesses, Secrets: secrets,
+		Users: users, Agents: agents, ModelResources: agents.Models, Harnesses: agents.Harnesses, Secrets: secrets,
 	}).Routes()
 	return &modelResourceEnv{
-		handler: handler, users: users, agents: agents, resources: agents.Models, combos: agents.Combos,
+		handler: handler, users: users, agents: agents, resources: agents.Models,
 		secrets: secrets, keys: keys, admin: admin,
 	}
 }
@@ -78,12 +77,11 @@ func modelResourceCall(t *testing.T, env *modelResourceEnv, method, path, body s
 	return rec
 }
 
-// modelResourceReply is a resource or combo view, decoded.
+// modelResourceReply is a resource view, decoded.
 type modelResourceReply struct {
-	ID      string `json:"id"`
-	Name    string `json:"name"`
-	ModelID string `json:"model_id"`
-	HasKey  bool   `json:"has_key"`
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	HasKey bool   `json:"has_key"`
 }
 
 // modelResourceDecode decodes a JSON reply into out.
@@ -92,7 +90,7 @@ func modelResourceDecode(t *testing.T, rec *httptest.ResponseRecorder, out any) 
 	assert.NoError(t, json.Unmarshal(rec.Body.Bytes(), out))
 }
 
-// Model resources and combos validate names, store endpoint keys, and refuse deletes while referenced.
+// Model resources validate names, store endpoint keys, and refuse deletes while a profile names them.
 func TestModelResourceAPI(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
@@ -116,20 +114,14 @@ func TestModelResourceAPI(t *testing.T) {
 	rec = modelResourceCall(t, env, http.MethodPut, "/model-resources/"+resource.ID, `{"name":"GPU Qwen","provider":"openapi","base_url":"http://gpu:8080/v1","model":"qwen3-max"}`)
 	assert.Equal(t, http.StatusOK, rec.Code)
 
-	rec = modelResourceCall(t, env, http.MethodPost, "/harness-models", `{"name":"GPU Claude","harness":"claude","model_id":"`+resource.ID+`"}`)
-	assert.Equal(t, http.StatusCreated, rec.Code)
-	var combo modelResourceReply
-	modelResourceDecode(t, rec, &combo)
-	assert.Equal(t, resource.ID, combo.ModelID)
-
-	rec = modelResourceCall(t, env, http.MethodPost, "/harness-models", `{"name":"GPU Claude","harness":"claude","model_id":"`+resource.ID+`"}`)
-	assert.Equal(t, http.StatusBadRequest, rec.Code)
+	agent := &model.User{ID: "u-resource", Name: "resource", Role: model.RoleViewer, AgentReply: true, Mcp: true}
+	assert.NoError(t, env.users.Create(ctx, agent))
+	assert.NoError(t, env.agents.Set(ctx, &model.UserAgentProfile{UserID: agent.ID, Harness: "claude", ModelID: resource.ID}))
 
 	rec = modelResourceCall(t, env, http.MethodDelete, "/model-resources/"+resource.ID, "")
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
 
-	rec = modelResourceCall(t, env, http.MethodDelete, "/harness-models/"+combo.ID, "")
-	assert.Equal(t, http.StatusNoContent, rec.Code)
+	assert.NoError(t, env.agents.Delete(ctx, agent.ID))
 	rec = modelResourceCall(t, env, http.MethodDelete, "/model-resources/"+resource.ID, "")
 	assert.Equal(t, http.StatusNoContent, rec.Code)
 	_, err = env.secrets.Get(ctx, model.Secret{Scope: integration.ModelScope(resource.ID), Name: integration.AgentKeyName})
@@ -227,9 +219,10 @@ func TestModelResourceProbe(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
 }
 
-// Harnesses are added, installed, edited and deleted, and a harness a combo names stays.
+// Harnesses are added, installed, edited and deleted, and a harness a profile names stays.
 func TestHarnessAPI(t *testing.T) {
 	t.Parallel()
+	ctx := context.Background()
 	env := newModelResourceEnv(t, false, false)
 	rec := modelResourceCall(t, env, http.MethodPost, "/harnesses", `{"id":"test-cli","name":"Test CLI","command":"test-cli","args":["run","{prompt}"],"start_args":["--session-id","{session}"],"resume_args":["--resume","{session}"],"install":"true"}`)
 	assert.Equal(t, http.StatusCreated, rec.Code)
@@ -254,15 +247,17 @@ func TestHarnessAPI(t *testing.T) {
 	assert.Equal(t, http.StatusCreated, rec.Code)
 	var resource modelResourceReply
 	modelResourceDecode(t, rec, &resource)
-	rec = modelResourceCall(t, env, http.MethodPost, "/harness-models", `{"name":"Test combo","harness":"test-cli","model_id":"`+resource.ID+`"}`)
-	assert.Equal(t, http.StatusCreated, rec.Code)
-	var combo modelResourceReply
-	modelResourceDecode(t, rec, &combo)
+	agent := &model.User{ID: "u-harness", Name: "harness", Role: model.RoleViewer, AgentReply: true, Mcp: true}
+	assert.NoError(t, env.users.Create(ctx, agent))
+	assert.NoError(t, env.agents.Set(ctx, &model.UserAgentProfile{UserID: agent.ID, Harness: "test-cli", ModelID: resource.ID}))
 	rec = modelResourceCall(t, env, http.MethodDelete, "/harnesses/test-cli", "")
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
-	rec = modelResourceCall(t, env, http.MethodDelete, "/harness-models/"+combo.ID, "")
-	assert.Equal(t, http.StatusNoContent, rec.Code)
+	rec = modelResourceCall(t, env, http.MethodDelete, "/model-resources/"+resource.ID, "")
+	assert.Equal(t, http.StatusBadRequest, rec.Code)
+	assert.NoError(t, env.agents.Delete(ctx, agent.ID))
 	rec = modelResourceCall(t, env, http.MethodDelete, "/harnesses/test-cli", "")
+	assert.Equal(t, http.StatusNoContent, rec.Code)
+	rec = modelResourceCall(t, env, http.MethodDelete, "/model-resources/"+resource.ID, "")
 	assert.Equal(t, http.StatusNoContent, rec.Code)
 }
 
@@ -287,13 +282,9 @@ func TestAgentProxy(t *testing.T) {
 	assert.Equal(t, http.StatusCreated, rec.Code)
 	var resource modelResourceReply
 	modelResourceDecode(t, rec, &resource)
-	rec = modelResourceCall(t, env, http.MethodPost, "/harness-models", `{"name":"Proxy combo","harness":"claude","model_id":"`+resource.ID+`"}`)
-	assert.Equal(t, http.StatusCreated, rec.Code)
-	var combo modelResourceReply
-	modelResourceDecode(t, rec, &combo)
 	agentUser := &model.User{ID: "u-proxy", Name: "proxy", Role: model.RoleViewer, AgentReply: true, Mcp: true}
 	assert.NoError(t, env.users.Create(ctx, agentUser))
-	assert.NoError(t, env.agents.Set(ctx, &model.UserAgentProfile{UserID: agentUser.ID, Harness: "claude", ComboID: combo.ID}))
+	assert.NoError(t, env.agents.Set(ctx, &model.UserAgentProfile{UserID: agentUser.ID, Harness: "claude", ModelID: resource.ID}))
 
 	route := asUser(agentUser, env.handler)
 	request := func(method, path, body string) *httptest.ResponseRecorder {
@@ -318,8 +309,8 @@ func TestAgentProxy(t *testing.T) {
 	assert.Equal(t, 1, calls)
 }
 
-// The agent view reports the key of the resource its combo names.
-func TestAgentViewComboKey(t *testing.T) {
+// The agent view reports the key of the model resource its profile names.
+func TestAgentViewModelKey(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	env := newModelResourceEnv(t, true, true)
@@ -330,22 +321,18 @@ func TestAgentViewComboKey(t *testing.T) {
 	assert.Equal(t, http.StatusCreated, rec.Code)
 	var resource modelResourceReply
 	modelResourceDecode(t, rec, &resource)
-	rec = modelResourceCall(t, env, http.MethodPost, "/harness-models", `{"name":"Combo","harness":"claude","model_id":"`+resource.ID+`"}`)
-	assert.Equal(t, http.StatusCreated, rec.Code)
-	var combo modelResourceReply
-	modelResourceDecode(t, rec, &combo)
-	assert.NoError(t, env.agents.Set(ctx, &model.UserAgentProfile{UserID: agentUser.ID, Harness: "claude", ComboID: combo.ID}))
+	assert.NoError(t, env.agents.Set(ctx, &model.UserAgentProfile{UserID: agentUser.ID, Harness: "claude", ModelID: resource.ID}))
 
 	rec = modelResourceCall(t, env, http.MethodGet, "/users/"+agentUser.ID+"/agent", "")
 	assert.Equal(t, http.StatusOK, rec.Code)
 	var view struct {
-		ComboID string `json:"combo_id"`
+		ModelID string `json:"model_id"`
 		HasKey  bool   `json:"has_key"`
 	}
 	modelResourceDecode(t, rec, &view)
-	assert.Equal(t, combo.ID, view.ComboID)
+	assert.Equal(t, resource.ID, view.ModelID)
 	assert.True(t, view.HasKey)
 
-	rec = modelResourceCall(t, env, http.MethodDelete, "/harness-models/"+combo.ID, "")
+	rec = modelResourceCall(t, env, http.MethodDelete, "/model-resources/"+resource.ID, "")
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
 }

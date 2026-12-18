@@ -107,19 +107,19 @@ func (s *HarnessStorage) Update(ctx context.Context, def *model.HarnessDef) erro
 	return client(s.db).Update(ctx, model.HarnessDefTable, def, "id")
 }
 
-// Delete removes a harness definition no combo references.
+// Delete removes a harness definition no profile references.
 func (s *HarnessStorage) Delete(ctx context.Context, id string) error {
-	used, err := client(s.db).Get[int64](ctx, "SELECT COUNT(*) FROM harness_model WHERE harness = ?", id)
+	used, err := client(s.db).Get[int64](ctx, "SELECT COUNT(*) FROM user_agent_profile WHERE harness = ?", id)
 	if err != nil {
 		return err
 	}
 	if used != nil && *used > 0 {
-		return fmt.Errorf("%w: in use by %d combos", ErrHarness, *used)
+		return fmt.Errorf("%w: in use by %d profiles", ErrHarness, *used)
 	}
 	return client(s.db).Exec(ctx, "DELETE FROM harness_def WHERE id = ?", id)
 }
 
-// harnessKnown reports whether name is a defined harness, for profile and combo validation.
+// harnessKnown reports whether name is a defined harness, for profile validation.
 func harnessKnown(ctx context.Context, c conn, name string) bool {
 	used, err := c.Get[int64](ctx, "SELECT COUNT(*) FROM harness_def WHERE id = ?", name)
 	return err == nil && used != nil && *used > 0

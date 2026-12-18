@@ -9,27 +9,21 @@ import (
 	"github.com/titpetric/task-ui/internal/agentcfg"
 )
 
-// AgentStorage keeps the agent profiles: the harness, endpoint and system
-// prompt an agent user runs with, and the model resources and combos they
-// point at.
+// AgentStorage keeps the agent profiles: the harness, model and system prompt
+// an agent user runs with.
 type AgentStorage struct {
 	db        DB
 	Models    *ModelResourceStorage
-	Combos    *HarnessModelStorage
 	Harnesses *HarnessStorage
 }
 
 // NewAgentStorage returns the storage for db, sharing the pool with every other storage.
 func NewAgentStorage(db DB) *AgentStorage {
-	return &AgentStorage{db: db, Models: NewModelResourceStorage(db), Combos: NewHarnessModelStorage(db), Harnesses: NewHarnessStorage(db)}
+	return &AgentStorage{db: db, Models: NewModelResourceStorage(db), Harnesses: NewHarnessStorage(db)}
 }
 
 // Harnesses are the agent CLIs a profile takes.
 var Harnesses = agentcfg.Harnesses
-
-// Providers are the endpoints a profile takes; the empty string is the
-// instance's integrations.
-var Providers = agentcfg.Providers
 
 // ErrAgentProfile reports a profile task-ui does not take.
 var ErrAgentProfile = errors.New("invalid agent profile")
@@ -59,12 +53,9 @@ func (s *AgentStorage) Set(ctx context.Context, profile *model.UserAgentProfile)
 	if !harnessKnown(ctx, client(s.db), profile.Harness) {
 		return fmt.Errorf("%w: harness %q", ErrAgentProfile, profile.Harness)
 	}
-	if !agentcfg.ValidProvider(profile.Provider) {
-		return fmt.Errorf("%w: provider %q", ErrAgentProfile, profile.Provider)
-	}
-	if profile.ComboID != "" {
-		if _, err := s.Combos.Get(ctx, profile.ComboID); err != nil {
-			return fmt.Errorf("%w: no combo %s", ErrAgentProfile, profile.ComboID)
+	if profile.ModelID != "" {
+		if _, err := s.Models.Get(ctx, profile.ModelID); err != nil {
+			return fmt.Errorf("%w: no model resource %s", ErrAgentProfile, profile.ModelID)
 		}
 	}
 	now := stamp()
@@ -74,34 +65,24 @@ func (s *AgentStorage) Set(ctx context.Context, profile *model.UserAgentProfile)
 				return err
 			}
 		}
-		return c.Exec(ctx, `INSERT INTO user_agent_profile (user_id, harness, provider, base_url, model, combo_id, default_agent, system_prompt, created_at, updated_at)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-			ON CONFLICT(user_id) DO UPDATE SET harness = excluded.harness, provider = excluded.provider, base_url = excluded.base_url, model = excluded.model, combo_id = excluded.combo_id, default_agent = excluded.default_agent, system_prompt = excluded.system_prompt, updated_at = excluded.updated_at`,
-			profile.UserID, profile.Harness, profile.Provider, profile.BaseURL, profile.Model, profile.ComboID, profile.DefaultAgent, profile.SystemPrompt, now, now)
+		return c.Exec(ctx, `INSERT INTO user_agent_profile (user_id, harness, model_id, default_agent, system_prompt, created_at, updated_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?)
+			ON CONFLICT(user_id) DO UPDATE SET harness = excluded.harness, model_id = excluded.model_id, default_agent = excluded.default_agent, system_prompt = excluded.system_prompt, updated_at = excluded.updated_at`,
+			profile.UserID, profile.Harness, profile.ModelID, profile.DefaultAgent, profile.SystemPrompt, now, now)
 	})
 }
 
-// Effective returns a profile and the harness and endpoint it resolves to: its
-// combo and model resource when it names one, its inline fields otherwise.
+// Effective returns a profile and the harness and endpoint it resolves to from its model resource.
 func (s *AgentStorage) Effective(ctx context.Context, userID string) (*model.UserAgentProfile, *agentcfg.Endpoint, error) {
 	profile, err := s.Get(ctx, userID)
 	if err != nil {
 		return nil, nil, err
 	}
-	endpoint := &agentcfg.Endpoint{Harness: profile.Harness, Provider: profile.Provider, BaseURL: profile.BaseURL, Model: profile.Model}
-	if profile.ComboID == "" {
+	endpoint := &agentcfg.Endpoint{Harness: profile.Harness}
+	if profile.ModelID == "" {
 		return profile, endpoint, nil
 	}
-	combo, err := s.Combos.Get(ctx, profile.ComboID)
-	if err != nil {
-		return profile, nil, err
-	}
-	endpoint.Harness = combo.Harness
-	if combo.ModelID == "" {
-		endpoint.Provider, endpoint.BaseURL, endpoint.Model, endpoint.ResourceID = "", "", "", ""
-		return profile, endpoint, nil
-	}
-	resource, err := s.Models.Get(ctx, combo.ModelID)
+	resource, err := s.Models.Get(ctx, profile.ModelID)
 	if err != nil {
 		return profile, nil, err
 	}

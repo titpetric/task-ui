@@ -5,7 +5,7 @@
 	<div class="field">
 		<label for="mr-name">Name</label>
 		<input type="text" id="mr-name" name="name" value="{data.name}" required spellcheck="false" autocomplete="off" autofocus>
-		<small class="faint">The name combos and agent pickers show for this endpoint.</small>
+		<small class="faint">The name user profiles show for this endpoint.</small>
 	</div>
 	<div class="field">
 		<label for="mr-provider">Provider</label>

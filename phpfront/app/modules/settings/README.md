@@ -19,8 +19,6 @@ The page reads and does not write. It is the one step that is not a step itself,
 | `GET`  | `/settings/keys/generate`                    | [`mod_key_generate.php`](mod_key_generate.php)               |
 | `GET`  | `/settings/keys/upload`                      | [`mod_key_upload.php`](mod_key_upload.php)                   |
 | `GET`  | `/settings/keys`                             | [`mod_keys.php`](mod_keys.php)                               |
-| `GET`  | `/settings/models/combos/{id}`               | [`mod_model_combo_edit.php`](mod_model_combo_edit.php)       |
-| `GET`  | `/settings/models/combos/new`                | [`mod_model_combo_new.php`](mod_model_combo_new.php)         |
 | `GET`  | `/settings/models/resources/{id}`            | [`mod_model_resource_edit.php`](mod_model_resource_edit.php) |
 | `GET`  | `/settings/models/resources/new`             | [`mod_model_resource_new.php`](mod_model_resource_new.php)   |
 | `GET`  | `/settings/models`                           | [`mod_models.php`](mod_models.php)                           |
@@ -69,14 +67,12 @@ Keys reads the key tables: the instance SSH keys, and the two tables that say wh
 
 ### `Models`
 
-Models reads the model_resource and harness_model tables, and the model resource keys kept in secret rows.
+Models reads the model_resource table and the model resource keys kept in secret rows.
 
 | Method          | What it does                                                                                                                              |
 |-----------------|-------------------------------------------------------------------------------------------------------------------------------------------|
 | `resources()`   | resources is every model resource by name.                                                                                                |
-| `combos()`      | combos is every harness and model resource pair by name.                                                                                  |
 | `resource($id)` | resource is one model resource by ID, or null.                                                                                            |
-| `combo($id)`    | combo is one combo by ID, or null.                                                                                                        |
 | `keyed()`       | keyed is the ID of every model resource with a stored API key, by ID. integration/store.go stores the key in scope model:<id> as api_key. |
 
 ### `Policies`

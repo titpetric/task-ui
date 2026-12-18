@@ -20,6 +20,19 @@
   }
 }
 
+/* .user-ssh keeps the user's SSH key sections and their buttons left aligned. */
+.user-ssh {
+  & .block-head {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  & .block-head .actions {
+    justify-content: flex-start;
+  }
+}
+
 /* .key-purposes styles what a key is allowed to be used for. */
 .key-purposes {
   & td {

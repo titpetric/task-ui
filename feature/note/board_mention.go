@@ -64,7 +64,7 @@ func (b *Board) known(ctx context.Context, name string) bool {
 }
 
 // agents returns the users of the names whose mentions run the Notes
-// agent, Run instance Claude when mentioned on.
+// agent, Respond to mentions as an agent on.
 func (b *Board) agents(ctx context.Context, names []string) []*model.User {
 	if b.Users == nil {
 		return nil

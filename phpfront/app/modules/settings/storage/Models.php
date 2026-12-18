@@ -2,8 +2,8 @@
 
 namespace Task\Settings;
 
-// Models reads the model_resource and harness_model tables, and the model
-// resource keys kept in secret rows.
+// Models reads the model_resource table and the model resource keys kept in
+// secret rows.
 class Models {
 	var $db;
 
@@ -16,11 +16,6 @@ class Models {
 		return \Task\Model\ModelResource::rows($this->db->get_all("SELECT * FROM model_resource ORDER BY name, id"));
 	}
 
-	/** combos is every harness and model resource pair by name. */
-	function combos() {
-		return \Task\Model\HarnessModel::rows($this->db->get_all("SELECT * FROM harness_model ORDER BY name, id"));
-	}
-
 	/** resource is one model resource by ID, or null. */
 	function resource($id) {
 		$row = $this->db->get("SELECT * FROM model_resource WHERE id = ?", $id);
@@ -30,17 +25,6 @@ class Models {
 		}
 
 		return new \Task\Model\ModelResource($row);
-	}
-
-	/** combo is one combo by ID, or null. */
-	function combo($id) {
-		$row = $this->db->get("SELECT * FROM harness_model WHERE id = ?", $id);
-
-		if (!is_array($row)) {
-			return null;
-		}
-
-		return new \Task\Model\HarnessModel($row);
 	}
 
 	/**

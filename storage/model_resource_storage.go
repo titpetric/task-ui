@@ -11,7 +11,7 @@ import (
 	"github.com/titpetric/task-ui/internal/agentcfg"
 )
 
-// ModelResourceStorage keeps the named model endpoints a harness combo points at.
+// ModelResourceStorage keeps the named model endpoints a user profile points at.
 type ModelResourceStorage struct {
 	db DB
 }
@@ -130,14 +130,14 @@ func (s *ModelResourceStorage) Update(ctx context.Context, resource *model.Model
 	})
 }
 
-// Delete removes a resource by ID and refuses one a combo still names.
+// Delete removes a resource by ID and refuses one a profile still names.
 func (s *ModelResourceStorage) Delete(ctx context.Context, id string) error {
-	used, err := client(s.db).Get[int64](ctx, "SELECT COUNT(*) FROM harness_model WHERE model_id = ?", id)
+	used, err := client(s.db).Get[int64](ctx, "SELECT COUNT(*) FROM user_agent_profile WHERE model_id = ?", id)
 	if err != nil {
 		return err
 	}
 	if used != nil && *used > 0 {
-		return fmt.Errorf("%w: in use by %d combos", ErrModelResource, *used)
+		return fmt.Errorf("%w: in use by %d profiles", ErrModelResource, *used)
 	}
 	return client(s.db).Exec(ctx, "DELETE FROM model_resource WHERE id = ?", id)
 }

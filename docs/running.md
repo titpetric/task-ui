@@ -118,7 +118,7 @@ task-ui user list                            # every user with the role and the 
 task-ui user admin alice on                  # the admin flag; off for the last admin needs --force
 task-ui user role alice viewer               # runner or viewer, the role without the flag
 task-ui user mcp alice on                    # MCP agent user; off ends alice's MCP token
-task-ui user agent alice on                  # Run instance Claude when mentioned, with MCP
+task-ui user agent alice on                  # Respond to mentions as an agent, with MCP
 task-ui channel --url https://task.example.com --token-file task.token  # pushes alice's notes into a Claude Code session
 task-ui cleanup --dry-run                    # what the Data retention rules would remove; without the flag, removes it
 task-ui forgejo-sync --dry-run               # the Forgejo integration's plan, workspaces, homes, projects and hooks; without the flag, applies it; --no-color
@@ -136,7 +136,7 @@ The database holds what each user is: the admin flag, **Administrative privilege
 - A file of one user makes that user an admin while no user is one.
 - A name new to a database with users comes in as a viewer, the lowest role, with no flags.
 
-After that an admin sets the flags on the user's profile, or with `task-ui user`, which works on the database without the server and keeps the flag on the last admin unless `--force`. Two more flags make a user an agent: **MCP agent user** lets the user's token reach the MCP endpoint, and **Run instance Claude when mentioned** has a note naming the user start the Notes agent as them (see [Notes](guide/notes.md)).
+After that an admin sets the flags on the user's profile, or with `task-ui user`, which works on the database without the server and keeps the flag on the last admin unless `--force`. Two more flags make a user an agent: **MCP agent user** lets the user's token reach the MCP endpoint, and **Respond to mentions as an agent** has a thread naming the user start their harness to answer (see [Notes](guide/notes.md)).
 
 An instance set up before the database held the roles had them in `TASK_UI_ADMINS`, `TASK_UI_VIEWERS` and `TASK_UI_AGENT`. The first start over its database applies them once: the admins get the flag, the viewers the role, and the agent user both agent flags. It logs the import and records it, and reads the variables no more; remove them from the environment after. `TASK_UI_AGENT_JOB` is no setting: a note naming an agent user runs the Notes agent, `@claude-note`.
 

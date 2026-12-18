@@ -86,11 +86,11 @@
 </section>
 </form>
 {/if}{if $data.keys}{eval $keys = $data.keys}
-<section class="block" id="keys">
+<section class="block user-ssh" id="keys">
 {eval $data_block = $keys.block}{include components/block-head.tpl}
 {eval $data_keys = $keys.rows}{include components/key-table.tpl}
 </section>
-<section class="block" id="granted">
+<section class="block user-ssh" id="granted">
 {eval $data_block = $keys.linked}{include components/block-head.tpl}
 {eval $data_keys = $keys.granted}{include components/key-table.tpl}
 </section>

@@ -376,7 +376,7 @@
 <?php }?>	</ul>
 <?php }?></section>
 <?php if($_v['data']['keys']){ $_v['data_user_keys'] = $_v['data']['keys'];?>
-<section class="block" id="keys">
+<section class="block user-ssh" id="keys">
 <?php $_v['data_block'] = $_v['data_user_keys']['block'];?>
 <div class="block-head<?php if($_v['data_block']['empty']){?>
  is-empty<?php }?>">

@@ -164,7 +164,7 @@ func TestUserStorage_SetFlags(t *testing.T) {
 	assert.Equal(t, int64(1), n)
 
 	assert.ErrorIs(t, users.SetFlags(ctx, root, false, model.RoleRunner, false, false, false), storage.ErrLastAdmin)
-	assert.Error(t, users.SetFlags(ctx, ops, false, model.RoleAdmin, false, false, false), "admin is the flag")
+	assert.Error(t, users.SetFlags(ctx, ops, false, "nope", false, false, false), "unknown role")
 	assert.ErrorIs(t, users.SetFlags(ctx, ops, false, model.RoleRunner, false, true, false), storage.ErrAgentReply)
 
 	assert.NoError(t, users.SetFlags(ctx, ops, true, model.RoleViewer, true, true, false))

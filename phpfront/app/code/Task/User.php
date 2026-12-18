@@ -30,11 +30,8 @@ class User {
 	 */
 	const ROLES = ["admin", "runner", "viewer"];
 
-	/**
-	 * ASSIGNABLE is the roles a select offers: every role but admin, which is
-	 * the flag beside it and not a choice of the list.
-	 */
-	const ASSIGNABLE = ["runner", "viewer"];
+	/** ASSIGNABLE is the roles the role picker offers. */
+	const ASSIGNABLE = ["admin", "runner", "viewer"];
 
 	var $db;
 

@@ -149,25 +149,25 @@
 		<label for="u-password">Password <span class="faint">at least 8 characters</span></label>
 		<input type="password" id="u-password" name="password" required minlength="8" autocomplete="new-password">
 		<small class="faint">Stored as a bcrypt hash.</small>
-	</div><?php $_v['data_pick'] = $_v['data']['pick'];?>
-	<div class="field" data-folder-pick<?php if($_v['data_pick']['label']){?>
- role="group" aria-labelledby="folders-label"<?php }?>>
-<?php if($_v['data_pick']['label']){?>
-		<span class="label" id="folders-label">Folders</span>
-<?php }?>		<label class="check"><input type="radio" name="scope" value="all"<?php if($_v['data_pick']['all']){?>
- checked<?php }?>> All folders</label>
-		<label class="check"><input type="radio" name="scope" value="custom"<?php if(!$_v['data_pick']['all']){?>
- checked<?php }?>> Custom</label>
-		<div class="folder-choices">
-<?php if(!empty($_v['data_pick']['choices']))foreach($_v['data_pick']['choices'] as $_v['choice']){?>			<label class="check"><input type="checkbox" name="folders" value="<?php echo htmlspecialchars($_v['choice']['id'], ENT_QUOTES);?>
-" data-type="set"<?php if($_v['choice']['checked']){?>
- checked<?php }?><?php if($_v['data_pick']['all']){?>
- disabled<?php }?>> <span class="mono"><?php echo htmlspecialchars($_v['choice']['id'], ENT_QUOTES);?>
-</span></label>
-<?php }?><?php if(!$_v['data_pick']['choices']){?>
-			<span class="faint">No folders yet.</span>
-<?php }?>		</div>
 	</div>
+	<?php $_v['data_role'] = $_v['data']['role'];?>
+<div class="field">
+	<label for="<?php echo htmlspecialchars($_v['data_role']['id'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['data_role']['label'], ENT_QUOTES);?>
+</label>
+	<select id="<?php echo htmlspecialchars($_v['data_role']['id'], ENT_QUOTES);?>
+" name="<?php echo htmlspecialchars($_v['data_role']['name'], ENT_QUOTES);?>
+"<?php if($_v['data_role']['disabled']){?>
+ disabled<?php }?>>
+<?php if(!empty($_v['data_role']['options']))foreach($_v['data_role']['options'] as $_v['option']){?>		<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
+"<?php if($_v['option']['selected']){?>
+ selected<?php }?>><?php echo htmlspecialchars($_v['option']['label'], ENT_QUOTES);?>
+</option>
+<?php }?>	</select>
+<?php if($_v['data_role']['help']){?>
+	<small class="faint"><?php echo htmlspecialchars($_v['data_role']['help'], ENT_QUOTES);?>
+</small>
+<?php }?></div>
 
 	<div class="form-foot">
 		<a class="btn" href="<?php echo htmlspecialchars($_v['data']['cancel'], ENT_QUOTES);?>

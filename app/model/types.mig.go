@@ -1044,83 +1044,6 @@ var HarnessDefFields = []string{"id", "name", "command", "args", "install", "des
 // HarnessDefPrimaryFields are the primary key fields in the DB table.
 var HarnessDefPrimaryFields = []string{"id"}
 
-// HarnessModel generated for db table `harness_model`.
-//
-// Harness Model.
-type HarnessModel struct {
-	// ID
-	ID string `db:"id" json:"id"`
-
-	// Name
-	Name string `db:"name" json:"name"`
-
-	// Harness
-	Harness string `db:"harness" json:"harness"`
-
-	// Model ID
-	ModelID string `db:"model_id" json:"model_id"`
-
-	// Default Combo
-	DefaultCombo bool `db:"default_combo" json:"default_combo"`
-
-	// Created At
-	CreatedAt *time.Time `db:"created_at" json:"created_at"`
-
-	// Updated At
-	UpdatedAt *time.Time `db:"updated_at" json:"updated_at"`
-}
-
-// GetID will return the value of ID.
-func (h *HarnessModel) GetID() string { return h.ID }
-
-// SetID sets ID to the provided value.
-func (h *HarnessModel) SetID(val string) { h.ID = val }
-
-// GetName will return the value of Name.
-func (h *HarnessModel) GetName() string { return h.Name }
-
-// SetName sets Name to the provided value.
-func (h *HarnessModel) SetName(val string) { h.Name = val }
-
-// GetHarness will return the value of Harness.
-func (h *HarnessModel) GetHarness() string { return h.Harness }
-
-// SetHarness sets Harness to the provided value.
-func (h *HarnessModel) SetHarness(val string) { h.Harness = val }
-
-// GetModelID will return the value of ModelID.
-func (h *HarnessModel) GetModelID() string { return h.ModelID }
-
-// SetModelID sets ModelID to the provided value.
-func (h *HarnessModel) SetModelID(val string) { h.ModelID = val }
-
-// GetDefaultCombo will return the value of DefaultCombo.
-func (h *HarnessModel) GetDefaultCombo() bool { return h.DefaultCombo }
-
-// SetDefaultCombo sets DefaultCombo to the provided value.
-func (h *HarnessModel) SetDefaultCombo(val bool) { h.DefaultCombo = val }
-
-// GetCreatedAt will return the value of CreatedAt.
-func (h *HarnessModel) GetCreatedAt() *time.Time { return h.CreatedAt }
-
-// SetCreatedAt sets CreatedAt to the provided value.
-func (h *HarnessModel) SetCreatedAt(stamp time.Time) { h.CreatedAt = &stamp }
-
-// GetUpdatedAt will return the value of UpdatedAt.
-func (h *HarnessModel) GetUpdatedAt() *time.Time { return h.UpdatedAt }
-
-// SetUpdatedAt sets UpdatedAt to the provided value.
-func (h *HarnessModel) SetUpdatedAt(stamp time.Time) { h.UpdatedAt = &stamp }
-
-// HarnessModelTable is the name of the table in the DB.
-const HarnessModelTable = "`harness_model`"
-
-// HarnessModelFields is a list of all columns in the DB table.
-var HarnessModelFields = []string{"id", "name", "harness", "model_id", "default_combo", "created_at", "updated_at"}
-
-// HarnessModelPrimaryFields are the primary key fields in the DB table.
-var HarnessModelPrimaryFields = []string{"id"}
-
 // Host generated for db table `host`.
 type Host struct {
 	// ID
@@ -3844,14 +3767,8 @@ type UserAgentProfile struct {
 	// Harness
 	Harness string `db:"harness" json:"harness"`
 
-	// Provider
-	Provider string `db:"provider" json:"provider"`
-
-	// Base URL
-	BaseURL string `db:"base_url" json:"base_url"`
-
-	// Model
-	Model string `db:"model" json:"model"`
+	// Model ID
+	ModelID string `db:"model_id" json:"model_id"`
 
 	// Default Agent
 	DefaultAgent bool `db:"default_agent" json:"default_agent"`
@@ -3864,9 +3781,6 @@ type UserAgentProfile struct {
 
 	// Updated At
 	UpdatedAt *time.Time `db:"updated_at" json:"updated_at"`
-
-	// Combo ID
-	ComboID string `db:"combo_id" json:"combo_id"`
 }
 
 // GetUserID will return the value of UserID.
@@ -3881,23 +3795,11 @@ func (u *UserAgentProfile) GetHarness() string { return u.Harness }
 // SetHarness sets Harness to the provided value.
 func (u *UserAgentProfile) SetHarness(val string) { u.Harness = val }
 
-// GetProvider will return the value of Provider.
-func (u *UserAgentProfile) GetProvider() string { return u.Provider }
+// GetModelID will return the value of ModelID.
+func (u *UserAgentProfile) GetModelID() string { return u.ModelID }
 
-// SetProvider sets Provider to the provided value.
-func (u *UserAgentProfile) SetProvider(val string) { u.Provider = val }
-
-// GetBaseURL will return the value of BaseURL.
-func (u *UserAgentProfile) GetBaseURL() string { return u.BaseURL }
-
-// SetBaseURL sets BaseURL to the provided value.
-func (u *UserAgentProfile) SetBaseURL(val string) { u.BaseURL = val }
-
-// GetModel will return the value of Model.
-func (u *UserAgentProfile) GetModel() string { return u.Model }
-
-// SetModel sets Model to the provided value.
-func (u *UserAgentProfile) SetModel(val string) { u.Model = val }
+// SetModelID sets ModelID to the provided value.
+func (u *UserAgentProfile) SetModelID(val string) { u.ModelID = val }
 
 // GetDefaultAgent will return the value of DefaultAgent.
 func (u *UserAgentProfile) GetDefaultAgent() bool { return u.DefaultAgent }
@@ -3923,17 +3825,11 @@ func (u *UserAgentProfile) GetUpdatedAt() *time.Time { return u.UpdatedAt }
 // SetUpdatedAt sets UpdatedAt to the provided value.
 func (u *UserAgentProfile) SetUpdatedAt(stamp time.Time) { u.UpdatedAt = &stamp }
 
-// GetComboID will return the value of ComboID.
-func (u *UserAgentProfile) GetComboID() string { return u.ComboID }
-
-// SetComboID sets ComboID to the provided value.
-func (u *UserAgentProfile) SetComboID(val string) { u.ComboID = val }
-
 // UserAgentProfileTable is the name of the table in the DB.
 const UserAgentProfileTable = "`user_agent_profile`"
 
 // UserAgentProfileFields is a list of all columns in the DB table.
-var UserAgentProfileFields = []string{"user_id", "harness", "provider", "base_url", "model", "default_agent", "system_prompt", "created_at", "updated_at", "combo_id"}
+var UserAgentProfileFields = []string{"user_id", "harness", "model_id", "default_agent", "system_prompt", "created_at", "updated_at"}
 
 // UserAgentProfilePrimaryFields are the primary key fields in the DB table.
 var UserAgentProfilePrimaryFields = []string{"user_id"}
@@ -5844,67 +5740,6 @@ func (h *HarnessDef) Update(opts ...QueryOption) string {
 // Delete starts building a DELETE query.
 func (h *HarnessDef) Delete(opts ...QueryOption) string {
 	cfg := (&QueryConfig{Table: HarnessDefTable}).Apply(opts...)
-	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
-	if cfg.Where != "" {
-		query += " WHERE " + cfg.Where
-	}
-	return query
-}
-
-// Insert starts building an INSERT INTO query.
-func (h *HarnessModel) Insert(opts ...QueryOption) string {
-	cfg := (&QueryConfig{Table: HarnessModelTable, Statement: "INSERT INTO"}).Apply(opts...)
-	cols := HarnessModelFields
-	if len(cfg.Columns) > 0 {
-		cols = cfg.Columns
-	}
-	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
-}
-
-// Select starts building a SELECT query.
-func (h *HarnessModel) Select(opts ...QueryOption) string {
-	cfg := (&QueryConfig{Table: HarnessModelTable}).Apply(opts...)
-	cols := "*"
-	if len(cfg.Columns) > 0 {
-		cols = strings.Join(cfg.Columns, ", ")
-	}
-	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
-	if cfg.Where != "" {
-		query += " WHERE " + cfg.Where
-	}
-	if cfg.OrderBy != "" {
-		query += " ORDER BY " + cfg.OrderBy
-	}
-	if cfg.LimitOffset > 0 {
-		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
-	}
-	return query
-}
-
-// Update starts building a UPDATE query.
-func (h *HarnessModel) Update(opts ...QueryOption) string {
-	cfg := (&QueryConfig{Table: HarnessModelTable}).Apply(opts...)
-	cols := HarnessModelFields
-	if len(cfg.Columns) > 0 {
-		cols = cfg.Columns
-	}
-	setClause := ""
-	for i, col := range cols {
-		if i > 0 {
-			setClause += ", "
-		}
-		setClause += col + "=:" + col
-	}
-	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
-	if cfg.Where != "" {
-		query += " WHERE " + cfg.Where
-	}
-	return query
-}
-
-// Delete starts building a DELETE query.
-func (h *HarnessModel) Delete(opts ...QueryOption) string {
-	cfg := (&QueryConfig{Table: HarnessModelTable}).Apply(opts...)
 	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
 	if cfg.Where != "" {
 		query += " WHERE " + cfg.Where

@@ -121,11 +121,6 @@ func (h *Handlers) Routes() http.Handler {
 	r.Put("/model-resources/{id}", h.updateModelResource)
 	r.Delete("/model-resources/{id}", h.deleteModelResource)
 	r.Get("/model-resources/{id}/models", h.listModelResourceModels)
-	r.Get("/harness-models", h.listHarnessModels)
-	r.Post("/harness-models", h.createHarnessModel)
-	r.Get("/harness-models/{id}", h.getHarnessModel)
-	r.Put("/harness-models/{id}", h.updateHarnessModel)
-	r.Delete("/harness-models/{id}", h.deleteHarnessModel)
 	r.Get("/harnesses", h.listHarnesses)
 	r.Post("/harnesses", h.createHarness)
 	r.Get("/harnesses/{id}", h.getHarness)
@@ -297,7 +292,7 @@ func statusOf(err error) int {
 		return http.StatusConflict
 	case errors.Is(err, runner.ErrReasonNeeded), errors.Is(err, hours.ErrInvalid), errors.Is(err, note.ErrInvalid), errors.Is(err, integration.ErrUnknown):
 		return http.StatusBadRequest
-	case errors.Is(err, runner.ErrNotInteractive), errors.Is(err, runner.ErrNotRunning), errors.Is(err, runner.ErrNoArgs), errors.Is(err, runner.ErrNoWorkspace), errors.Is(err, storage.ErrInvalidName), errors.Is(err, storage.ErrAgentProfile), errors.Is(err, storage.ErrModelResource), errors.Is(err, storage.ErrHarnessModel):
+	case errors.Is(err, runner.ErrNotInteractive), errors.Is(err, runner.ErrNotRunning), errors.Is(err, runner.ErrNoArgs), errors.Is(err, runner.ErrNoWorkspace), errors.Is(err, storage.ErrInvalidName), errors.Is(err, storage.ErrAgentProfile), errors.Is(err, storage.ErrModelResource):
 		return http.StatusBadRequest
 	case errors.Is(err, hostrun.ErrUnknownHost), errors.Is(err, hostrun.ErrNoCommand), errors.Is(err, hostrun.ErrNoHosts):
 		return http.StatusBadRequest

@@ -120,7 +120,7 @@
     grid-row: span 3;
     grid-template-rows: subgrid;
     gap: 0 0.5rem;
-    justify-content: end;
+    justify-content: start;
     margin: 0 0 var(--field-gap);
 
     & > * {
@@ -254,10 +254,10 @@
   text-transform: none;
 }
 
-/* .form-foot puts a form's buttons at its end. */
+/* .form-foot puts a form's buttons at its start. */
 .form-foot {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 0.5rem;
   margin-top: 0.4rem;
 }

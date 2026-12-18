@@ -6,11 +6,8 @@ User Agent Profile.
 |---------------|----------|-----|---------------|
 | user_id       | char(26) | PRI | User ID       |
 | harness       | varchar  |     | Harness       |
-| provider      | varchar  |     | Provider      |
-| base_url      | varchar  |     | Base URL      |
-| model         | varchar  |     | Model         |
+| model_id      | char(26) | MUL | Model ID      |
 | default_agent | boolean  | MUL | Default Agent |
 | system_prompt | varchar  |     | System Prompt |
 | created_at    | datetime |     | Created At    |
 | updated_at    | datetime |     | Updated At    |
-| combo_id      | char(26) | MUL | Combo ID      |
