@@ -189,7 +189,7 @@ func TestSessions_Revoke(t *testing.T) {
 	assert.NoError(t, err)
 }
 
-// An MCP token signs in /api/mcp alone: every other page and API route refuses it.
+// An MCP token signs in /api/mcp and the agent model proxy alone: every other page and API route refuses it.
 func TestGuard_MCPToken(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
@@ -215,6 +215,7 @@ func TestGuard_MCPToken(t *testing.T) {
 		want int
 	}{
 		{"/api/mcp", http.StatusNoContent},
+		{"/api/agent/openai/v1/models", http.StatusNoContent},
 		{"/api/threads", http.StatusForbidden},
 		{"/runs", http.StatusForbidden},
 	} {

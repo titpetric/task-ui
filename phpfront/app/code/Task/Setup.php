@@ -23,6 +23,8 @@ class Setup {
 
 	const INTEGRATIONS = "Integrations";
 
+	const HARNESSES = "Harnesses";
+
 	const MODELS = "Models";
 
 	const USERS = "Users";
@@ -91,6 +93,13 @@ class Setup {
 				"href" => "/settings/integrations",
 				"icon" => "plug",
 				"desc" => "Claude Code, OpenRouter, Forgejo and Beszel, and their tokens.",
+				"rule" => "integration/view",
+			],
+			[
+				"name" => self::HARNESSES,
+				"href" => "/settings/harnesses",
+				"icon" => "terminal",
+				"desc" => "Agent CLIs task-ui runs, how each task is invoked and how a missing one is installed.",
 				"rule" => "integration/view",
 			],
 			[

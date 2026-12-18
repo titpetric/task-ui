@@ -27,8 +27,23 @@ func (m *Manager) Prepare(ctx context.Context, req Request) (*exec.Cmd, func(), 
 			keys.Close()
 		}
 	}
+	env, revoke, err := m.runToken(session)
+	if err != nil {
+		closeKeys()
+		return nil, nil, err
+	}
+	session.env = append(session.env, env...)
+	proxyEnv, revokeProxy, err := m.tokenEnv(session.env)
+	if err != nil {
+		revoke()
+		closeKeys()
+		return nil, nil, err
+	}
+	session.env = append(session.env, proxyEnv...)
 	cmd, err := m.command(ctx, session)
 	if err != nil {
+		revokeProxy()
+		revoke()
 		closeKeys()
 		return nil, nil, err
 	}
@@ -37,11 +52,5 @@ func (m *Manager) Prepare(ctx context.Context, req Request) (*exec.Cmd, func(), 
 		socket = keys.Socket
 	}
 	cmd.Env = append(cmd.Env, "SSH_AUTH_SOCK="+socket)
-	env, revoke, err := m.runToken(session)
-	if err != nil {
-		closeKeys()
-		return nil, nil, err
-	}
-	cmd.Env = append(cmd.Env, env...)
-	return cmd, func() { revoke(); closeKeys() }, nil
+	return cmd, func() { revokeProxy(); revoke(); closeKeys() }, nil
 }

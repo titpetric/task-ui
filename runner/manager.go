@@ -116,7 +116,9 @@ func (m *Manager) List() []*Session {
 	m.mu.Lock()
 	result := make([]*Session, 0, len(m.byKey))
 	for _, session := range m.byKey {
-		result = append(result, session)
+		if session != nil {
+			result = append(result, session)
+		}
 	}
 	m.mu.Unlock()
 	sort.Slice(result, func(i, j int) bool { return result[i].Run.ID < result[j].Run.ID })
@@ -356,6 +358,18 @@ func (m *Manager) execute(ctx context.Context, session *Session) Status {
 		return failed(session, err.Error())
 	}
 	defer keys.Close()
+	env, revoke, err := m.runToken(session)
+	if err != nil {
+		return failed(session, err.Error())
+	}
+	defer revoke()
+	session.env = append(session.env, env...)
+	proxyEnv, revokeProxy, err := m.tokenEnv(session.env)
+	if err != nil {
+		return failed(session, err.Error())
+	}
+	defer revokeProxy()
+	session.env = append(session.env, proxyEnv...)
 	cmd, err := m.command(ctx, session)
 	if err != nil {
 		return failed(session, err.Error())
@@ -366,12 +380,6 @@ func (m *Manager) execute(ctx context.Context, session *Session) Status {
 		socket = keys.Socket
 	}
 	cmd.Env = append(cmd.Env, "SSH_AUTH_SOCK="+socket)
-	env, revoke, err := m.runToken(session)
-	if err != nil {
-		return failed(session, err.Error())
-	}
-	defer revoke()
-	cmd.Env = append(cmd.Env, env...)
 	proc, err := StartProcess(cmd, int(run.TermCols), int(run.TermRows))
 	if err != nil {
 		return failed(session, "cannot start: "+err.Error())

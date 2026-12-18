@@ -49,9 +49,10 @@ func (g *Guard) User(r *http.Request) *model.User {
 func (g *Guard) resolve(w http.ResponseWriter, r *http.Request) (*model.User, string, error) {
 	if token := BearerToken(r); token != "" {
 		user, id, kind, err := g.bearer(r.Context(), token)
-		// An MCP token signs in /api/mcp alone: the session of an MCP client
-		// reaches no page of task-ui nor an API route a page calls.
-		if kind == model.TokenMCP && !strings.HasPrefix(r.URL.Path, "/api/mcp") {
+		// An MCP token signs in /api/mcp and the agent model proxy alone: the
+		// session of an MCP client reaches no page of task-ui nor an API route
+		// a page calls.
+		if kind == model.TokenMCP && !strings.HasPrefix(r.URL.Path, "/api/mcp") && !strings.HasPrefix(r.URL.Path, "/api/agent/") {
 			return nil, "", ErrMCPOnly
 		}
 		return user, id, err

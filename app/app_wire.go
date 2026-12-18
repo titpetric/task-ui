@@ -69,6 +69,7 @@ func (a *App) wire(version string) error {
 	// skill chips come from, so one atkins answers both.
 	detector.UseProber(a.Catalogue.Skills)
 	a.Search = newSearchIndexer(cfg, store, a.Catalogue)
+	runTokens := access.NewRunTokens()
 	a.Runner = runner.New(runner.Options{
 		HostPaths: svc.mounts, HostData: svc.hostData, ClaudeDir: cfg.ClaudeDir(),
 		Keys:             svc.Keystore,
@@ -95,6 +96,7 @@ func (a *App) wire(version string) error {
 		Backlog:          &runner.Backlog{Settings: store.Settings},
 		Environment:      &runner.Environment{Settings: store.Settings},
 		APIURL:           func() string { return strings.TrimSuffix(MCPURL(a.Addr()), "/mcp") },
+		IssueToken:       runTokens.Issue,
 		Tooling:          toolSummary(store.Tools),
 	})
 	hostRuns := &hostrun.Starter{Catalogue: a.Catalogue, Hosts: svc.Hosts, SSH: svc.SSH, Runner: a.Runner, Held: store.Hosts.Names}
@@ -111,7 +113,7 @@ func (a *App) wire(version string) error {
 		access.SessionPolicy{TTL: cfg.SessionTTL, Max: cfg.SessionMax}))
 	a.Guard.Tokens = store.Tokens
 	a.Guard.Now = cfg.Clock()
-	a.Guard.RunTokens = access.NewRunTokens()
+	a.Guard.RunTokens = runTokens
 	a.Board = &note.Board{
 		Notes: store.Notes, NoteEvents: store.NoteEvents, Chats: store.Chats, Users: store.Users, Agents: store.Agents, Runs: store.Runs, WorkflowRuns: store.WorkflowRuns, RunSummaries: store.RunSummaries, Catalogue: a.Catalogue, Runner: a.Runner,
 		Recordings: svc.Recordings, Events: svc.Events, Root: cfg.Root, ClaudeDir: cfg.ClaudeDir(), Workspaces: store.Workspaces, Artifacts: svc.Artifacts,
@@ -212,7 +214,7 @@ func (a *App) wire(version string) error {
 	}
 	apiHandlers := api.New(api.Options{
 		STT:   svc.STT,
-		Users: store.Users, Agents: store.Agents, ModelResources: store.ModelResources, HarnessModels: store.HarnessModels, Projects: store.Projects, Workspaces: store.Workspaces, Runs: store.Runs, Artifacts: store.Artifacts, ArtifactStore: svc.Artifacts, Schedules: store.Schedules, Secrets: svc.Secrets, SecretReads: store.SecretReads,
+		Users: store.Users, Agents: store.Agents, ModelResources: store.ModelResources, HarnessModels: store.HarnessModels, Harnesses: store.Harnesses, Projects: store.Projects, Workspaces: store.Workspaces, Runs: store.Runs, Artifacts: store.Artifacts, ArtifactStore: svc.Artifacts, Schedules: store.Schedules, Secrets: svc.Secrets, SecretReads: store.SecretReads,
 		FolderRefs: store.FolderRefs,
 		Workflows:  store.Workflows, WorkflowRuns: store.WorkflowRuns, Flows: a.Workflows, Events: svc.Events,
 		Runner: a.Runner, Catalogue: a.Catalogue, Steps: a.Catalogue.Steps(), Git: svc.Git, Keys: svc.Keystore, Env: svc.Env, Recordings: svc.Recordings, Root: cfg.Root, Data: cfg.DataDir, Board: a.Board,

@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -55,7 +56,7 @@ func newModelResourceEnv(t *testing.T, withSecrets, withKey bool) *modelResource
 		secrets = secret.New(storage.NewSecretStorage(db), secret.NewVault(keys.Vault(storage.ScopeInstance)))
 	}
 	handler := api.New(api.Options{
-		Users: users, Agents: agents, ModelResources: agents.Models, HarnessModels: agents.Combos, Secrets: secrets,
+		Users: users, Agents: agents, ModelResources: agents.Models, HarnessModels: agents.Combos, Harnesses: agents.Harnesses, Secrets: secrets,
 	}).Routes()
 	return &modelResourceEnv{
 		handler: handler, users: users, agents: agents, resources: agents.Models, combos: agents.Combos,
@@ -224,6 +225,93 @@ func TestModelResourceProbe(t *testing.T) {
 
 	rec = modelResourceCall(t, env, http.MethodPost, "/model-resources/probe", `{"provider":"nope","base_url":"http://127.0.0.1:1"}`)
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
+}
+
+// Harnesses are added, installed, edited and deleted, and a harness a combo names stays.
+func TestHarnessAPI(t *testing.T) {
+	t.Parallel()
+	env := newModelResourceEnv(t, false, false)
+	rec := modelResourceCall(t, env, http.MethodPost, "/harnesses", `{"id":"test-cli","name":"Test CLI","command":"test-cli","args":["run","{prompt}"],"install":"true"}`)
+	assert.Equal(t, http.StatusCreated, rec.Code)
+	var view struct {
+		ID   string   `json:"id"`
+		Args []string `json:"args"`
+	}
+	modelResourceDecode(t, rec, &view)
+	assert.Equal(t, "test-cli", view.ID)
+	assert.Equal(t, []string{"run", "{prompt}"}, view.Args)
+
+	rec = modelResourceCall(t, env, http.MethodPost, "/harnesses/test-cli/install", "")
+	assert.Equal(t, http.StatusOK, rec.Code)
+	rec = modelResourceCall(t, env, http.MethodPut, "/harnesses/test-cli", `{"name":"Test CLI 2","command":"test-cli","args":["{prompt}"],"install":""}`)
+	assert.Equal(t, http.StatusOK, rec.Code)
+
+	rec = modelResourceCall(t, env, http.MethodPost, "/model-resources", `{"name":"Local","provider":"openai","base_url":"http://127.0.0.1:1/v1"}`)
+	assert.Equal(t, http.StatusCreated, rec.Code)
+	var resource modelResourceReply
+	modelResourceDecode(t, rec, &resource)
+	rec = modelResourceCall(t, env, http.MethodPost, "/harness-models", `{"name":"Test combo","harness":"test-cli","model_id":"`+resource.ID+`"}`)
+	assert.Equal(t, http.StatusCreated, rec.Code)
+	var combo modelResourceReply
+	modelResourceDecode(t, rec, &combo)
+	rec = modelResourceCall(t, env, http.MethodDelete, "/harnesses/test-cli", "")
+	assert.Equal(t, http.StatusBadRequest, rec.Code)
+	rec = modelResourceCall(t, env, http.MethodDelete, "/harness-models/"+combo.ID, "")
+	assert.Equal(t, http.StatusNoContent, rec.Code)
+	rec = modelResourceCall(t, env, http.MethodDelete, "/harnesses/test-cli", "")
+	assert.Equal(t, http.StatusNoContent, rec.Code)
+}
+
+// The agent proxy injects the stored key, forces the configured model and refuses another model.
+func TestAgentProxy(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	env := newModelResourceEnv(t, true, true)
+	var calls int
+	var gotAuth, gotPath, gotBody string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		gotAuth, gotPath = r.Header.Get("Authorization"), r.URL.Path
+		data, _ := io.ReadAll(r.Body)
+		gotBody = string(data)
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"ok":true}`))
+	}))
+	defer server.Close()
+
+	rec := modelResourceCall(t, env, http.MethodPost, "/model-resources", `{"name":"Proxy resource","provider":"openai","base_url":"`+server.URL+`","model":"allowed-model","api_key":"sk-real"}`)
+	assert.Equal(t, http.StatusCreated, rec.Code)
+	var resource modelResourceReply
+	modelResourceDecode(t, rec, &resource)
+	rec = modelResourceCall(t, env, http.MethodPost, "/harness-models", `{"name":"Proxy combo","harness":"claude","model_id":"`+resource.ID+`"}`)
+	assert.Equal(t, http.StatusCreated, rec.Code)
+	var combo modelResourceReply
+	modelResourceDecode(t, rec, &combo)
+	agentUser := &model.User{ID: "u-proxy", Name: "proxy", Role: model.RoleViewer, AgentReply: true, Mcp: true}
+	assert.NoError(t, env.users.Create(ctx, agentUser))
+	assert.NoError(t, env.agents.Set(ctx, &model.UserAgentProfile{UserID: agentUser.ID, Harness: "claude", ComboID: combo.ID}))
+
+	route := asUser(agentUser, env.handler)
+	request := func(method, path, body string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		route.ServeHTTP(rec, httptest.NewRequest(method, path, strings.NewReader(body)))
+		return rec
+	}
+	rec = request(http.MethodPost, "/agent/openai/v1/chat/completions", `{"model":"expensive-model","messages":[]}`)
+	assert.Equal(t, http.StatusForbidden, rec.Code)
+	assert.Equal(t, 0, calls)
+
+	rec = request(http.MethodPost, "/agent/openai/v1/chat/completions", `{"messages":[]}`)
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Equal(t, 1, calls)
+	assert.Equal(t, "Bearer sk-real", gotAuth)
+	assert.Equal(t, "/v1/chat/completions", gotPath)
+	assert.Contains(t, gotBody, `"model":"allowed-model"`)
+
+	rec = request(http.MethodGet, "/agent/openai/v1/models", "")
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, rec.Body.String(), `"id":"allowed-model"`)
+	assert.Equal(t, 1, calls)
 }
 
 // The agent view reports the key of the resource its combo names.

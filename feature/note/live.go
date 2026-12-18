@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"syscall"
@@ -18,6 +19,17 @@ import (
 
 // liveIdle is how long a session waits for the next turn before stopping.
 const liveIdle = 10 * time.Minute
+
+// localEnv returns the last value of a name in an environment list.
+func localEnv(env []string, name string) string {
+	value := ""
+	for _, entry := range env {
+		if key, found, ok := strings.Cut(entry, "="); ok && key == name {
+			value = found
+		}
+	}
+	return value
+}
 
 // liveCheck is how often the idle time of a session is read.
 const liveCheck = 30 * time.Second
@@ -50,6 +62,9 @@ func (l *LiveSessions) grace() time.Duration {
 // Dispatch queues a turn for a thread's session, starting the process when it is not up.
 func (l *LiveSessions) Dispatch(thread, question *model.Note, req runner.Request, again *model.Note) bool {
 	if l == nil || l.closing.Load() || l.store == nil || l.board == nil || thread == nil || again == nil || req.User == nil {
+		return false
+	}
+	if harness := localEnv(req.Env, "TASK_UI_AGENT_HARNESS"); harness != "" && harness != "claude" {
 		return false
 	}
 	proc := l.process(thread.ID)

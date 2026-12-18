@@ -522,6 +522,53 @@
         - folder
         - path
       unique: true
+- name: harness_def
+  comment: Harness Def
+  columns:
+    - name: id
+      type: text
+      key: PRI
+      comment: ID
+      datatype: varchar
+    - name: name
+      type: text
+      comment: Name
+      datatype: varchar
+    - name: command
+      type: text
+      comment: Command
+      datatype: varchar
+    - name: args
+      type: text
+      comment: Args
+      datatype: varchar
+    - name: install
+      type: text
+      comment: Install
+      datatype: varchar
+    - name: description
+      type: text
+      comment: Description
+      datatype: varchar
+    - name: sort
+      type: integer
+      comment: Sort
+      datatype: bigint
+      size: 8
+    - name: created_at
+      type: timestamp
+      comment: Created At
+      datatype: datetime
+    - name: updated_at
+      type: timestamp
+      comment: Updated At
+      datatype: datetime
+  indexes:
+    - name: sqlite_autoindex_harness_def_1
+      columns:
+        - id
+      primary: true
+      unique: true
 - name: harness_model
   comment: Harness Model
   columns:
@@ -536,14 +583,9 @@
       comment: Name
       datatype: varchar
     - name: harness
-      type: TEXT
+      type: text
       comment: Harness
       datatype: varchar
-      values:
-        - claude
-        - herdr
-        - opencode
-        - pi
     - name: model_id
       type: text
       key: MUL

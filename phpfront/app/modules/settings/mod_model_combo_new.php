@@ -75,7 +75,7 @@ class mod_model_combo_new implements Module {
 			"action" => "/api/harness-models",
 			"method" => "POST",
 			"name" => "",
-			"harnesses" => Task\Agent::choices(Task\Agent::HARNESSES, self::HARNESS),
+			"harnesses" => Task\Agent::choices(Task\Agent::harnesses($chrome->db), self::HARNESS),
 			"models" => self::models($resources, ""),
 			"model_id" => "",
 			"default_combo" => false,

@@ -23,6 +23,9 @@ func (a *Agent) Live(ctx context.Context) error {
 	if dir == "" {
 		return errors.New("TASK_UI_LIVE_DIR or TASK_UI_WORKSPACE_DIR: this job runs in a folder or a workspace")
 	}
+	if a.harness() != "claude" {
+		return errNoHarness
+	}
 	if !a.signedIn() {
 		return errNoToken
 	}

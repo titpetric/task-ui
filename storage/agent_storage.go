@@ -13,14 +13,15 @@ import (
 // prompt an agent user runs with, and the model resources and combos they
 // point at.
 type AgentStorage struct {
-	db     DB
-	Models *ModelResourceStorage
-	Combos *HarnessModelStorage
+	db        DB
+	Models    *ModelResourceStorage
+	Combos    *HarnessModelStorage
+	Harnesses *HarnessStorage
 }
 
 // NewAgentStorage returns the storage for db, sharing the pool with every other storage.
 func NewAgentStorage(db DB) *AgentStorage {
-	return &AgentStorage{db: db, Models: NewModelResourceStorage(db), Combos: NewHarnessModelStorage(db)}
+	return &AgentStorage{db: db, Models: NewModelResourceStorage(db), Combos: NewHarnessModelStorage(db), Harnesses: NewHarnessStorage(db)}
 }
 
 // Harnesses are the agent CLIs a profile takes.
@@ -55,7 +56,7 @@ func (s *AgentStorage) Set(ctx context.Context, profile *model.UserAgentProfile)
 	if profile.UserID == "" {
 		return fmt.Errorf("%w: a profile needs a user", ErrAgentProfile)
 	}
-	if !agentcfg.ValidHarness(profile.Harness) {
+	if !harnessKnown(ctx, client(s.db), profile.Harness) {
 		return fmt.Errorf("%w: harness %q", ErrAgentProfile, profile.Harness)
 	}
 	if !agentcfg.ValidProvider(profile.Provider) {

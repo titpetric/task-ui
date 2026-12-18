@@ -81,10 +81,13 @@ class mod_models implements Module {
 		$edits = $chrome->allowed("integration/edit");
 		$steps = Task\Setup::steps($chrome, Task\Setup::MODELS);
 		$head = new Task\Head(Task\Setup::MODELS, self::LEAD);
+		$buttons = new Task\Buttons;
+		$buttons->item("terminal", "Harnesses", ["href" => Task\Route::href("/settings/harnesses")]);
+		$head->buttons($buttons->data());
 		$view->page([
 			"head" => $head->data(),
 			"resources" => $this->resources($resources, $keyed, $edits),
-			"combos" => $this->combos($combos, $byId, $edits),
+			"combos" => $this->combos($combos, $byId, $edits, Task\Agent::harnesses($chrome->db)),
 			"trail" => Task\Setup::trail($steps),
 		], "models.tpl");
 	}
@@ -154,7 +157,7 @@ class mod_models implements Module {
 	}
 
 	/** combos is the combos block and its rows. */
-	function combos($combos, $byId, $edits) {
+	function combos($combos, $byId, $edits, $harnesses) {
 		$buttons = new Task\Buttons(true);
 
 		if ($edits && count($byId) > 0) {
@@ -166,7 +169,7 @@ class mod_models implements Module {
 		$rows = [];
 
 		foreach ($combos as $combo) {
-			$rows[] = $this->comboRow($combo, $byId, $edits);
+			$rows[] = $this->comboRow($combo, $byId, $edits, $harnesses);
 		}
 
 		return [
@@ -181,7 +184,7 @@ class mod_models implements Module {
 	}
 
 	/** comboRow is one combo and the resource it names. */
-	function comboRow($combo, $byId, $edits) {
+	function comboRow($combo, $byId, $edits, $harnesses) {
 		$id = $combo->getId();
 		$name = $combo->getName();
 		$harness = $combo->getHarness();
@@ -205,7 +208,7 @@ class mod_models implements Module {
 			"name" => $name,
 			"href" => $edits ? Task\Route::href("/settings/models/combos/" . Task\Route::pathEscape($id)) : "",
 			"default" => $combo->getDefaultCombo(),
-			"harness" => self::label(Task\Agent::HARNESSES, $harness),
+			"harness" => self::label($harnesses, $harness),
 			"resource" => $resourceName === "" ? ($modelID === "" ? "none" : "missing resource") : $resourceName,
 			"resourceHref" => $resourceHref,
 			"provider" => $provider,

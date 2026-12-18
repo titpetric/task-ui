@@ -73,7 +73,7 @@ class mod_model_combo_edit implements Module {
 			"action" => "/api/harness-models/" . Task\Route::pathEscape($row->getId()),
 			"method" => "PUT",
 			"name" => $name,
-			"harnesses" => Task\Agent::choices(Task\Agent::HARNESSES, $row->getHarness()),
+			"harnesses" => Task\Agent::choices(Task\Agent::harnesses($chrome->db), $row->getHarness()),
 			"models" => self::models($resources, $row->getModelId()),
 			"model_id" => $row->getModelId(),
 			"default_combo" => $row->getDefaultCombo(),

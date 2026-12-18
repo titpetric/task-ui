@@ -931,6 +931,101 @@ var EnvFileFields = []string{"id", "folder", "path", "content", "created_at", "u
 // EnvFilePrimaryFields are the primary key fields in the DB table.
 var EnvFilePrimaryFields = []string{"id"}
 
+// HarnessDef generated for db table `harness_def`.
+//
+// Harness Def.
+type HarnessDef struct {
+	// ID
+	ID string `db:"id" json:"id"`
+
+	// Name
+	Name string `db:"name" json:"name"`
+
+	// Command
+	Command string `db:"command" json:"command"`
+
+	// Args
+	Args string `db:"args" json:"args"`
+
+	// Install
+	Install string `db:"install" json:"install"`
+
+	// Description
+	Description string `db:"description" json:"description"`
+
+	// Sort
+	Sort int64 `db:"sort" json:"sort"`
+
+	// Created At
+	CreatedAt *time.Time `db:"created_at" json:"created_at"`
+
+	// Updated At
+	UpdatedAt *time.Time `db:"updated_at" json:"updated_at"`
+}
+
+// GetID will return the value of ID.
+func (h *HarnessDef) GetID() string { return h.ID }
+
+// SetID sets ID to the provided value.
+func (h *HarnessDef) SetID(val string) { h.ID = val }
+
+// GetName will return the value of Name.
+func (h *HarnessDef) GetName() string { return h.Name }
+
+// SetName sets Name to the provided value.
+func (h *HarnessDef) SetName(val string) { h.Name = val }
+
+// GetCommand will return the value of Command.
+func (h *HarnessDef) GetCommand() string { return h.Command }
+
+// SetCommand sets Command to the provided value.
+func (h *HarnessDef) SetCommand(val string) { h.Command = val }
+
+// GetArgs will return the value of Args.
+func (h *HarnessDef) GetArgs() string { return h.Args }
+
+// SetArgs sets Args to the provided value.
+func (h *HarnessDef) SetArgs(val string) { h.Args = val }
+
+// GetInstall will return the value of Install.
+func (h *HarnessDef) GetInstall() string { return h.Install }
+
+// SetInstall sets Install to the provided value.
+func (h *HarnessDef) SetInstall(val string) { h.Install = val }
+
+// GetDescription will return the value of Description.
+func (h *HarnessDef) GetDescription() string { return h.Description }
+
+// SetDescription sets Description to the provided value.
+func (h *HarnessDef) SetDescription(val string) { h.Description = val }
+
+// GetSort will return the value of Sort.
+func (h *HarnessDef) GetSort() int64 { return h.Sort }
+
+// SetSort sets Sort to the provided value.
+func (h *HarnessDef) SetSort(val int64) { h.Sort = val }
+
+// GetCreatedAt will return the value of CreatedAt.
+func (h *HarnessDef) GetCreatedAt() *time.Time { return h.CreatedAt }
+
+// SetCreatedAt sets CreatedAt to the provided value.
+func (h *HarnessDef) SetCreatedAt(stamp time.Time) { h.CreatedAt = &stamp }
+
+// GetUpdatedAt will return the value of UpdatedAt.
+func (h *HarnessDef) GetUpdatedAt() *time.Time { return h.UpdatedAt }
+
+// SetUpdatedAt sets UpdatedAt to the provided value.
+func (h *HarnessDef) SetUpdatedAt(stamp time.Time) { h.UpdatedAt = &stamp }
+
+// HarnessDefTable is the name of the table in the DB.
+const HarnessDefTable = "`harness_def`"
+
+// HarnessDefFields is a list of all columns in the DB table.
+var HarnessDefFields = []string{"id", "name", "command", "args", "install", "description", "sort", "created_at", "updated_at"}
+
+// HarnessDefPrimaryFields are the primary key fields in the DB table.
+var HarnessDefPrimaryFields = []string{"id"}
+
 // HarnessModel generated for db table `harness_model`.
 //
 // Harness Model.
@@ -5670,6 +5765,67 @@ func (e *EnvFile) Update(opts ...QueryOption) string {
 // Delete starts building a DELETE query.
 func (e *EnvFile) Delete(opts ...QueryOption) string {
 	cfg := (&QueryConfig{Table: EnvFileTable}).Apply(opts...)
+	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Insert starts building an INSERT INTO query.
+func (h *HarnessDef) Insert(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: HarnessDefTable, Statement: "INSERT INTO"}).Apply(opts...)
+	cols := HarnessDefFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	return fmt.Sprintf("%s %s (%s) VALUES (:%s)", cfg.Statement, cfg.Table, strings.Join(cols, ", "), strings.Join(cols, ", :"))
+}
+
+// Select starts building a SELECT query.
+func (h *HarnessDef) Select(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: HarnessDefTable}).Apply(opts...)
+	cols := "*"
+	if len(cfg.Columns) > 0 {
+		cols = strings.Join(cfg.Columns, ", ")
+	}
+	query := fmt.Sprintf("SELECT %s FROM %s", cols, cfg.Table)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	if cfg.OrderBy != "" {
+		query += " ORDER BY " + cfg.OrderBy
+	}
+	if cfg.LimitOffset > 0 {
+		query += fmt.Sprintf(" LIMIT %d, %d", cfg.LimitStart, cfg.LimitOffset)
+	}
+	return query
+}
+
+// Update starts building a UPDATE query.
+func (h *HarnessDef) Update(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: HarnessDefTable}).Apply(opts...)
+	cols := HarnessDefFields
+	if len(cfg.Columns) > 0 {
+		cols = cfg.Columns
+	}
+	setClause := ""
+	for i, col := range cols {
+		if i > 0 {
+			setClause += ", "
+		}
+		setClause += col + "=:" + col
+	}
+	query := fmt.Sprintf("UPDATE %s SET %s", cfg.Table, setClause)
+	if cfg.Where != "" {
+		query += " WHERE " + cfg.Where
+	}
+	return query
+}
+
+// Delete starts building a DELETE query.
+func (h *HarnessDef) Delete(opts ...QueryOption) string {
+	cfg := (&QueryConfig{Table: HarnessDefTable}).Apply(opts...)
 	query := fmt.Sprintf("DELETE FROM %s", cfg.Table)
 	if cfg.Where != "" {
 		query += " WHERE " + cfg.Where

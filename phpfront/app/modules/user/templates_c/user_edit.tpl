@@ -212,7 +212,9 @@ Administrative privileges (all). <?php }?>Role: <?php echo htmlspecialchars($_v[
 <?php }?>			</select>
 			<small class="faint">A saved harness and model resource pair; when set it replaces the harness and endpoint fields below.<?php if($_v['data']['agent']['models_href']){?>
  <a href="<?php echo htmlspecialchars($_v['data']['agent']['models_href'], ENT_QUOTES);?>
-">Manage models and combos</a>.<?php }?></small>
+">Manage models and combos</a>.<?php }?><?php if($_v['data']['agent']['harnesses_href']){?>
+ <a href="<?php echo htmlspecialchars($_v['data']['agent']['harnesses_href'], ENT_QUOTES);?>
+">Manage harnesses</a>.<?php }?></small>
 		</div>
 		<div class="field">
 			<label for="a-harness">Harness</label>

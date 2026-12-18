@@ -5,9 +5,12 @@ import (
 	"syscall"
 )
 
-// Shell replaces the process with Claude Code in the working directory, with args, the run context in --append-system-prompt and TASK_UI_HOME in --add-dir.
-// Claude owns the pty. It returns errNoToken when no token is set.
+// Shell replaces the process with Claude Code, or the configured harness CLI, in the working directory.
+// Claude owns the pty and gets the run context in --append-system-prompt and TASK_UI_HOME in --add-dir. It returns errNoToken when no token is set.
 func (a *Agent) Shell(args []string) error {
+	if a.harness() != "claude" {
+		return a.shellHarness(args)
+	}
 	if !a.signedIn() {
 		return errNoToken
 	}

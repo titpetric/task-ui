@@ -4,6 +4,7 @@ package agentcfg
 
 import (
 	"slices"
+	"strings"
 )
 
 // The providers a profile or a model resource names. The empty provider on a
@@ -49,6 +50,34 @@ func ValidProvider(name string) bool {
 // ValidResourceProvider reports whether name is a known resource provider.
 func ValidResourceProvider(name string) bool {
 	return slices.Contains(ResourceProviders, name)
+}
+
+// ProxyEnv maps an endpoint to the task-ui model proxy, authenticating with the run token instead of the remote key.
+func ProxyEnv(e Endpoint, apiURL, token string) map[string]string {
+	base := strings.TrimRight(apiURL, "/")
+	vars := map[string]string{}
+	if e.Harness != "" {
+		vars["TASK_UI_HARNESS"] = e.Harness
+	}
+	if e.Model != "" {
+		vars["TASK_UI_MODEL"] = e.Model
+	}
+	claude := e.Harness == "" || e.Harness == "claude"
+	if claude {
+		vars["CLAUDE_CODE_OAUTH_TOKEN"] = ""
+		vars["ANTHROPIC_BASE_URL"] = base + "/api/agent/anthropic"
+		vars["ANTHROPIC_AUTH_TOKEN"] = token
+		if e.Model != "" {
+			vars["ANTHROPIC_MODEL"] = e.Model
+		}
+		return vars
+	}
+	vars["OPENAI_BASE_URL"] = base + "/api/agent/openai/v1"
+	vars["OPENAI_API_KEY"] = token
+	if e.Model != "" {
+		vars["OPENAI_MODEL"] = e.Model
+	}
+	return vars
 }
 
 // Env returns the environment variables an endpoint adds to a run: Claude

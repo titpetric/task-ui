@@ -25,36 +25,38 @@ A combo pairs a `harness` with one `model_id` and can be the default combo. `GET
 
 A profile that names a `combo_id` resolves its harness and endpoint from the combo's resource and reads the key from `model:<resource id>`. The Combo field on `/users/<name>/edit` selects one; with no combo the profile's own harness, provider, base URL, model and user key apply.
 
+## Harness definitions
+
+**Settings → Harnesses** manages the CLIs task-ui can run. A definition has an ID (`claude`, `opencode`, `pi`, `herdr` or a new slug), display name, executable command, argument template and optional install command.
+
+- **Command** is looked up on the run's `PATH`.
+- **Arguments** are a comma-separated list. Placeholders: `{prompt}` for the task, `{system}` for system instructions, `{model}` for the configured model, `{dir}` for the working directory. Without `{prompt}`, the task is sent to stdin.
+- **Install** is an optional shell command run by the **Install** action on the Harnesses page, as the task-ui process. **Add harness** defines a new CLI and **Edit** changes its command, arguments or install step.
+
+Claude live threads use Claude Code's stream-json protocol; other harnesses run a one-shot turn for a prompt or note and return stdout as the answer.
+
+## The proxy
+
+When a user profile has a model resource or endpoint configured, task-ui keeps the remote key out of the harness. Claude gets `ANTHROPIC_BASE_URL` and OpenAI-compatible harnesses get `OPENAI_BASE_URL` pointing at the task-ui agent proxy, with the run token as their API key.
+
+- `POST /api/agent/anthropic/v1/messages` proxies Anthropic-format requests.
+- `POST /api/agent/openai/v1/chat/completions` proxies OpenAI-compatible requests.
+- `GET /api/agent/openai/v1/models` and `GET /api/agent/anthropic/v1/models` return only the configured model.
+
+The proxy accepts the agent's MCP or run token, resolves the user's configured `[harness, model]` profile, injects the true stored remote key and forces the configured model. A request naming another model is rejected with `403`, so a harness cannot switch to a different endpoint or a more expensive model.
+
 ## Endpoints
 
-A profile with a provider overrides the instance integrations for that user's runs:
-
-- **Base URL** reaches the run as `ANTHROPIC_BASE_URL`.
-- **Model** reaches it as `ANTHROPIC_MODEL`.
-- **API key** reaches it as `ANTHROPIC_AUTH_TOKEN`, and the Claude Code OAuth token is cleared, so the two sign-ins never compete.
-- An **OpenAI-compatible** endpoint without a key gets `local`, which a server that takes none accepts.
+A profile with a provider overrides the instance integrations for that user's runs. Through the proxy the configured base URL, model and key stay server-side; the run only sees the task-ui proxy address and the run token. An **OpenAI-compatible** endpoint without a key gets `local`, which a server that takes none accepts.
 
 The instance-wide **Local model** integration on Settings does the same for every run, and is the one to set up when the whole instance talks to a model on this machine or the LAN. A per-user profile decides for that user.
-
-## The harnesses
-
-| Harness     | Binary     | Status                                                                 |
-|-------------|------------|------------------------------------------------------------------------|
-| Claude Code | `claude`   | Installed in the image; the one this release executes.                 |
-| PI          | `pi`       | Install from its upstream project; put the binary on `PATH`.           |
-| opencode    | `opencode` | Install from its upstream project; put the binary on `PATH`.           |
-| herdr       | `herdr`    | Install from its upstream project; put the binary on `PATH`.           |
-
-task-ui does not download a harness, and it does not bundle one but Claude Code. Install the harness from its upstream project into the image or on the host, so the task-ui process finds it on `PATH`.
-
-This release executes a thread with Claude Code. The profile records the harness an agent user runs and passes it to the run as `TASK_UI_HARNESS`; the adapter that starts PI, opencode or herdr is not part of this release. A run whose harness is not Claude Code still starts Claude Code today.
 
 ## Choosing
 
 - **Claude Code with the instance's token**: harness Claude Code, endpoint Instance default.
-- **OpenRouter for one agent**: harness Claude Code, endpoint OpenRouter, the base URL `https://openrouter.ai/api`, the model, and the key.
-- **A local model for one agent**: harness Claude Code, endpoint OpenAI-compatible, the server's address with its path, such as `http://127.0.0.1:8080/v1`, the model, and no key.
-- **A shared GPU resource**: a model resource for the endpoint, then a combo that pairs it with Claude Code, then select the combo in each agent's profile.
+- **OpenRouter for one agent**: add a model resource with provider OpenRouter, your key and the model found with **Find models**; add a combo pairing Claude Code (or opencode, PI, herdr) with it; select the combo on the agent user's profile.
+- **A local model for one agent**: add a model resource with provider OpenAI-compatible or OpenAPI, the server's address with its path, such as `http://127.0.0.1:8080/v1`, the model, and no key.
+- **A shared GPU resource**: add the model resource for the endpoint, add a combo for each harness you want to pair with it, then select the combo in each agent's profile.
 
 ---
 

@@ -128,8 +128,11 @@ func goMCPConfig(dir string) (string, func()) {
 	return filepath.Join(root, "mcp.json"), cleanup
 }
 
-// ask runs claude -p on prompt in dir, streams its work to a.Stdout and writes the final answer to out.
+// ask runs the configured harness on prompt in dir, streams its work to a.Stdout and writes the final answer to out.
 func (a *Agent) ask(ctx context.Context, dir, prompt, system string, out io.Writer) error {
+	if a.harness() != "claude" {
+		return a.askHarness(ctx, dir, prompt, system, out)
+	}
 	if !a.signedIn() {
 		return errNoToken
 	}

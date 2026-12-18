@@ -10,6 +10,9 @@ The page reads and does not write. It is the one step that is not a step itself,
 
 | Method | Path                                         | Answered by                                                  |
 |--------|----------------------------------------------|--------------------------------------------------------------|
+| `GET`  | `/settings/harnesses/{id}`                   | [`mod_harness_edit.php`](mod_harness_edit.php)               |
+| `GET`  | `/settings/harnesses/new`                    | [`mod_harness_new.php`](mod_harness_new.php)                 |
+| `GET`  | `/settings/harnesses`                        | [`mod_harnesses.php`](mod_harnesses.php)                     |
 | `GET`  | `/settings/instance`                         | [`mod_instance.php`](mod_instance.php)                       |
 | `GET`  | `/settings/integrations`                     | [`mod_integrations.php`](mod_integrations.php)               |
 | `GET`  | `/settings/keys/{name}`                      | [`mod_key_edit.php`](mod_key_edit.php)                       |
@@ -42,6 +45,16 @@ The page reads and does not write. It is the one step that is not a step itself,
 | `GET`  | `/settings/workspaces`                       | [`mod_workspaces.php`](mod_workspaces.php)                   |
 
 ## Operations
+
+### `Harnesses`
+
+Harnesses reads the harness_def table: the CLI definitions an agent profile runs.
+
+| Method     | What it does                                      |
+|------------|---------------------------------------------------|
+| `all()`    | all is every harness definition in display order. |
+| `row($id)` | row is one harness definition by ID, or null.     |
+| `names()`  | names are the definition names keyed by ID.       |
 
 ### `Keys`
 

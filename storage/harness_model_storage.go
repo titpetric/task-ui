@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/titpetric/task-ui/app/model"
-	"github.com/titpetric/task-ui/internal/agentcfg"
 )
 
 // HarnessModelStorage keeps the saved harness and model resource pairs.
@@ -30,7 +29,7 @@ func checkHarnessModel(ctx context.Context, c conn, combo *model.HarnessModel) e
 	if combo.Name == "" {
 		return fmt.Errorf("%w: a combo needs a name", ErrHarnessModel)
 	}
-	if !agentcfg.ValidHarness(combo.Harness) {
+	if !harnessKnown(ctx, c, combo.Harness) {
 		return fmt.Errorf("%w: harness %q", ErrHarnessModel, combo.Harness)
 	}
 	if combo.ModelID == "" {

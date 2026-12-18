@@ -82,6 +82,10 @@ type Options struct {
 	// one, each run gets a token of its own in TASK_UI_RUN_TOKEN and the
 	// link in TASK_UI_API, for task-ui get-secret. Nil sets neither.
 	APIURL func() string
+	// IssueToken mints an access token for an agent user's model proxy,
+	// returning the token and the revoke that ends it. Nil proxies no
+	// endpoint with the task-ui token.
+	IssueToken func(userID, thread string) (string, func(), error)
 	// Tooling returns the tools of the environment as TASK_UI_TOOLING,
 	// one a line, which a run's Claude context reads; empty sets
 	// nothing. Nil sets nothing either.

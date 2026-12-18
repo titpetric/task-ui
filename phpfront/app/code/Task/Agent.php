@@ -29,6 +29,13 @@ class Agent {
 		"openapi" => "OpenAPI",
 	];
 
+	/** harnesses are the defined harnesses by ID, in display order. */
+	static function harnesses($db = null) {
+		$store = new Settings\Harnesses($db);
+
+		return $store->names();
+	}
+
 	/** defaultName is the default agent's name, "" when none is marked. */
 	static function defaultName($db = null) {
 		$agents = new User\Agents($db);

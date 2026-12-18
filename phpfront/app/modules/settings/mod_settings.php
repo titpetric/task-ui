@@ -79,6 +79,8 @@ class mod_settings implements Module {
 		}
 
 		if ($chrome->allowed("integration/view")) {
+			$harnesses = new Task\Settings\Harnesses;
+			$out[Task\Setup::HARNESSES] = Task\Setup::says(count($harnesses->all()), "harness", "harnesses");
 			$models = new Task\Settings\Models;
 			$out[Task\Setup::MODELS] = Task\Setup::says(count($models->resources()), "model resource", "model resources") . ", " . Task\Setup::says(count($models->combos()), "combo", "combos");
 		}

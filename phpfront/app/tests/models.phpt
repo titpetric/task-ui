@@ -40,6 +40,8 @@ echo in_array("MODEL_FIXTURE", $names, true) ? "workspace-present" : "workspace-
 echo $secrets->byId("fx-models-s-model") === null ? "model-hidden" : "model-leaked", " ", $secrets->byId("fx-models-s-agent") === null ? "agent-hidden" : "agent-leaked", "\n";
 echo $secrets->byId("fx-models-s-ws") === null ? "ws-missing" : "ws-visible", " ", $secrets->count() === count($secrets->all()) ? "count-ok" : "count-diff", "\n";
 echo Task\Agent::RESOURCE_PROVIDERS["openapi"], "\n";
+$harnesses = Task\Agent::harnesses();
+echo isset($harnesses["claude"]) ? "claude" : "no-claude", " ", isset($harnesses["opencode"]) ? "opencode" : "no-opencode", " ", isset($harnesses["pi"]) ? "pi" : "no-pi", " ", isset($harnesses["herdr"]) ? "herdr" : "no-herdr", "\n";
 ---
 fx-models-r2 fx-models-cloud openrouter -
 fx-models-r1 fx-models-gpu openapi default
@@ -53,3 +55,4 @@ workspace-present 0
 model-hidden agent-hidden
 ws-visible count-ok
 OpenAPI
+claude opencode pi herdr

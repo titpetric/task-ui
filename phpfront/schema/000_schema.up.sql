@@ -536,3 +536,35 @@ CREATE TABLE IF NOT EXISTS harness_model (
 CREATE UNIQUE INDEX IF NOT EXISTS uidx_harness_model_name ON harness_model(name);
 ALTER TABLE user_agent_profile ADD COLUMN combo_id CHAR(26) NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS idx_user_agent_profile_combo_id ON user_agent_profile(combo_id);
+
+CREATE TABLE harness_model_next (
+    id CHAR(26) PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    harness TEXT NOT NULL DEFAULT 'claude',
+    model_id CHAR(26) NOT NULL DEFAULT '',
+    default_combo BOOLEAN NOT NULL DEFAULT 0,
+    created_at DATETIME,
+    updated_at DATETIME
+);
+INSERT INTO harness_model_next (id, name, harness, model_id, default_combo, created_at, updated_at)
+    SELECT id, name, harness, model_id, default_combo, created_at, updated_at FROM harness_model;
+DROP TABLE harness_model;
+ALTER TABLE harness_model_next RENAME TO harness_model;
+CREATE UNIQUE INDEX IF NOT EXISTS uidx_harness_model_name ON harness_model(name);
+
+CREATE TABLE IF NOT EXISTS harness_def (
+    id TEXT PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    command TEXT NOT NULL DEFAULT '',
+    args TEXT NOT NULL DEFAULT '[]',
+    install TEXT NOT NULL DEFAULT '',
+    description TEXT NOT NULL DEFAULT '',
+    sort INTEGER NOT NULL DEFAULT 0,
+    created_at DATETIME,
+    updated_at DATETIME
+);
+INSERT OR IGNORE INTO harness_def (id, name, command, args, install, description, sort, created_at, updated_at) VALUES
+    ('claude', 'Claude Code', 'claude', '[]', 'npm install -g @anthropic-ai/claude-code', 'Anthropic Claude Code CLI', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('opencode', 'opencode', 'opencode', '["run", "{prompt}"]', 'npm install -g opencode-ai', 'opencode CLI', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('pi', 'PI', 'pi', '["-p", "{prompt}"]', 'npm install -g @mariozechner/pi-coding-agent', 'PI coding agent CLI', 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('herdr', 'herdr', 'herdr', '["{prompt}"]', '', 'herdr CLI; set its install and run definition here', 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
