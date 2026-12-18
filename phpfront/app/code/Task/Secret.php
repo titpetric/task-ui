@@ -25,6 +25,18 @@ class Secret {
 	 */
 	const PERSONAL = "user:%";
 
+	/**
+	 * AGENT starts the scope of an agent user's endpoint key, as
+	 * integration/store.go spells it. The settings leave it out as OWNED.
+	 */
+	const AGENT = "agent:%";
+
+	/**
+	 * MODEL starts the scope of a model resource's API key, as
+	 * integration/store.go spells it. The settings leave it out as OWNED.
+	 */
+	const MODEL = "model:%";
+
 	/** PAGE is the Secrets step of the settings, which a variable's pages hang under. */
 	const PAGE = "/settings/secrets";
 
@@ -50,7 +62,7 @@ class Secret {
 		$this->store = new Settings\Secrets($db);
 	}
 
-	/** count is how many variables the settings list, the integrations' apart. */
+	/** count is how many variables the settings list, the internal scopes apart. */
 	function count() {
 		return $this->store->count();
 	}
@@ -139,9 +151,9 @@ class Secret {
 	 * byId is the variable an ID names, null where none does.
 	 *
 	 * The row carries its encrypted content, which no reader here opens: the
-	 * pages that read a variable by ID read its name and its scope. An
-	 * integration's own setting is no variable of the settings, so an ID that
-	 * names one answers as an ID that names nothing, which is what the scan in
+	 * pages that read a variable by ID read its name and its scope. A row in
+	 * an internal scope is no variable of the settings, so an ID that names
+	 * one answers as an ID that names nothing, which is what the scan in
 	 * frontend/secret.go does with the list it filtered.
 	 */
 	function byId($id) {

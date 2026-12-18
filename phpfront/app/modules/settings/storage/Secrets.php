@@ -16,9 +16,9 @@ class Secrets {
 		$this->db = $db === null ? \Task\DB::reader() : $db;
 	}
 
-	/** count is how many variables the settings list, the integrations' apart. */
+	/** count is how many variables the settings list, the internal scopes apart. */
 	function count() {
-		$row = $this->db->get("SELECT COUNT(*) AS found FROM secret WHERE scope NOT LIKE ? AND scope NOT LIKE ?", \Task\Secret::OWNED, \Task\Secret::PERSONAL);
+		$row = $this->db->get("SELECT COUNT(*) AS found FROM secret WHERE scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ?", \Task\Secret::OWNED, \Task\Secret::PERSONAL, \Task\Secret::AGENT, \Task\Secret::MODEL);
 
 		return \Task\Row::number($row, "found");
 	}
@@ -30,7 +30,7 @@ class Secrets {
 	function scopes() {
 		$out = [];
 
-		foreach ($this->db->get_all("SELECT scope FROM secret WHERE scope NOT LIKE ? AND scope NOT LIKE ?", \Task\Secret::OWNED, \Task\Secret::PERSONAL) as $row) {
+		foreach ($this->db->get_all("SELECT scope FROM secret WHERE scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ?", \Task\Secret::OWNED, \Task\Secret::PERSONAL, \Task\Secret::AGENT, \Task\Secret::MODEL) as $row) {
 			$out[] = \Task\Row::text($row, "scope");
 		}
 
@@ -43,9 +43,9 @@ class Secrets {
 	 * folder's, and by name inside each. storage/secret_storage.go:81.
 	 */
 	function all() {
-		$sql = "SELECT * FROM secret WHERE scope NOT LIKE ? AND scope NOT LIKE ? ORDER BY CASE WHEN scope = ? THEN 0 WHEN scope LIKE ? THEN 1 ELSE 2 END, scope, name";
+		$sql = "SELECT * FROM secret WHERE scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ? ORDER BY CASE WHEN scope = ? THEN 0 WHEN scope LIKE ? THEN 1 ELSE 2 END, scope, name";
 
-		return \Task\Model\Secret::rows($this->db->get_all($sql, \Task\Secret::OWNED, \Task\Secret::PERSONAL, \Task\Workspace::EVERY, \Task\Workspace::SCOPE . "%"));
+		return \Task\Model\Secret::rows($this->db->get_all($sql, \Task\Secret::OWNED, \Task\Secret::PERSONAL, \Task\Secret::AGENT, \Task\Secret::MODEL, \Task\Workspace::EVERY, \Task\Workspace::SCOPE . "%"));
 	}
 
 	/** counts is how many runs got each variable, by its ID. */
@@ -79,11 +79,11 @@ class Secrets {
 	/**
 	 * byId is one variable the settings list, or null.
 	 *
-	 * An integration's own setting is no variable of the settings, so an ID
+	 * An internal scope's setting is no variable of the settings, so an ID
 	 * that names one answers as an ID that names nothing.
 	 */
 	function byId($id) {
-		$row = $this->db->get("SELECT * FROM secret WHERE id = ? AND scope NOT LIKE ? AND scope NOT LIKE ?", $id, \Task\Secret::OWNED, \Task\Secret::PERSONAL);
+		$row = $this->db->get("SELECT * FROM secret WHERE id = ? AND scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ?", $id, \Task\Secret::OWNED, \Task\Secret::PERSONAL, \Task\Secret::AGENT, \Task\Secret::MODEL);
 
 		if (!is_array($row)) {
 			return null;

@@ -8,33 +8,38 @@ The page reads and does not write. It is the one step that is not a step itself,
 
 ## Pages
 
-| Method | Path                                         | Answered by                                                |
-|--------|----------------------------------------------|------------------------------------------------------------|
-| `GET`  | `/settings/instance`                         | [`mod_instance.php`](mod_instance.php)                     |
-| `GET`  | `/settings/integrations`                     | [`mod_integrations.php`](mod_integrations.php)             |
-| `GET`  | `/settings/keys/{name}`                      | [`mod_key_edit.php`](mod_key_edit.php)                     |
-| `GET`  | `/settings/keys/generate`                    | [`mod_key_generate.php`](mod_key_generate.php)             |
-| `GET`  | `/settings/keys/upload`                      | [`mod_key_upload.php`](mod_key_upload.php)                 |
-| `GET`  | `/settings/keys`                             | [`mod_keys.php`](mod_keys.php)                             |
-| `GET`  | `/settings/permissions`                      | [`mod_permissions.php`](mod_permissions.php)               |
-| `GET`  | `/w/{workspace}/settings/projects/{rest...}` | [`mod_project_edit.php`](mod_project_edit.php)             |
-| `GET`  | `/settings/workspaces/projects/{rest...}`    | [`mod_project_edit.php`](mod_project_edit.php)             |
-| `GET`  | `/w/{workspace}/settings/projects/new`       | [`mod_project_new.php`](mod_project_new.php)               |
-| `GET`  | `/settings/workspaces/projects/new`          | [`mod_project_new.php`](mod_project_new.php)               |
-| `GET`  | `/settings/retention`                        | [`mod_retention.php`](mod_retention.php)                   |
-| `GET`  | `/settings/secrets/edit`                     | [`mod_secret_edit.php`](mod_secret_edit.php)               |
-| `GET`  | `/settings/secrets/new`                      | [`mod_secret_new.php`](mod_secret_new.php)                 |
-| `GET`  | `/settings/secrets/{id}/reads`               | [`mod_secret_reads.php`](mod_secret_reads.php)             |
-| `GET`  | `/settings/secrets`                          | [`mod_secrets.php`](mod_secrets.php)                       |
-| `GET`  | `/w/{workspace}/settings/secrets`            | [`mod_secrets.php`](mod_secrets.php)                       |
-| `GET`  | `/settings`                                  | [`mod_settings.php`](mod_settings.php)                     |
-| `GET`  | `/settings/telemetry`                        | [`mod_telemetry.php`](mod_telemetry.php)                   |
-| `GET`  | `/settings/users/{id}`                       | [`mod_user_by_id.php`](mod_user_by_id.php)                 |
-| `GET`  | `/settings/users/new`                        | [`mod_user_new.php`](mod_user_new.php)                     |
-| `GET`  | `/settings/users`                            | [`mod_users.php`](mod_users.php)                           |
-| `GET`  | `/settings/workspaces/new`                   | [`mod_workspace_new.php`](mod_workspace_new.php)           |
-| `GET`  | `/w/{workspace}/settings`                    | [`mod_workspace_settings.php`](mod_workspace_settings.php) |
-| `GET`  | `/settings/workspaces`                       | [`mod_workspaces.php`](mod_workspaces.php)                 |
+| Method | Path                                         | Answered by                                                  |
+|--------|----------------------------------------------|--------------------------------------------------------------|
+| `GET`  | `/settings/instance`                         | [`mod_instance.php`](mod_instance.php)                       |
+| `GET`  | `/settings/integrations`                     | [`mod_integrations.php`](mod_integrations.php)               |
+| `GET`  | `/settings/keys/{name}`                      | [`mod_key_edit.php`](mod_key_edit.php)                       |
+| `GET`  | `/settings/keys/generate`                    | [`mod_key_generate.php`](mod_key_generate.php)               |
+| `GET`  | `/settings/keys/upload`                      | [`mod_key_upload.php`](mod_key_upload.php)                   |
+| `GET`  | `/settings/keys`                             | [`mod_keys.php`](mod_keys.php)                               |
+| `GET`  | `/settings/models/combos/{id}`               | [`mod_model_combo_edit.php`](mod_model_combo_edit.php)       |
+| `GET`  | `/settings/models/combos/new`                | [`mod_model_combo_new.php`](mod_model_combo_new.php)         |
+| `GET`  | `/settings/models/resources/{id}`            | [`mod_model_resource_edit.php`](mod_model_resource_edit.php) |
+| `GET`  | `/settings/models/resources/new`             | [`mod_model_resource_new.php`](mod_model_resource_new.php)   |
+| `GET`  | `/settings/models`                           | [`mod_models.php`](mod_models.php)                           |
+| `GET`  | `/settings/permissions`                      | [`mod_permissions.php`](mod_permissions.php)                 |
+| `GET`  | `/w/{workspace}/settings/projects/{rest...}` | [`mod_project_edit.php`](mod_project_edit.php)               |
+| `GET`  | `/settings/workspaces/projects/{rest...}`    | [`mod_project_edit.php`](mod_project_edit.php)               |
+| `GET`  | `/w/{workspace}/settings/projects/new`       | [`mod_project_new.php`](mod_project_new.php)                 |
+| `GET`  | `/settings/workspaces/projects/new`          | [`mod_project_new.php`](mod_project_new.php)                 |
+| `GET`  | `/settings/retention`                        | [`mod_retention.php`](mod_retention.php)                     |
+| `GET`  | `/settings/secrets/edit`                     | [`mod_secret_edit.php`](mod_secret_edit.php)                 |
+| `GET`  | `/settings/secrets/new`                      | [`mod_secret_new.php`](mod_secret_new.php)                   |
+| `GET`  | `/settings/secrets/{id}/reads`               | [`mod_secret_reads.php`](mod_secret_reads.php)               |
+| `GET`  | `/settings/secrets`                          | [`mod_secrets.php`](mod_secrets.php)                         |
+| `GET`  | `/w/{workspace}/settings/secrets`            | [`mod_secrets.php`](mod_secrets.php)                         |
+| `GET`  | `/settings`                                  | [`mod_settings.php`](mod_settings.php)                       |
+| `GET`  | `/settings/telemetry`                        | [`mod_telemetry.php`](mod_telemetry.php)                     |
+| `GET`  | `/settings/users/{id}`                       | [`mod_user_by_id.php`](mod_user_by_id.php)                   |
+| `GET`  | `/settings/users/new`                        | [`mod_user_new.php`](mod_user_new.php)                       |
+| `GET`  | `/settings/users`                            | [`mod_users.php`](mod_users.php)                             |
+| `GET`  | `/settings/workspaces/new`                   | [`mod_workspace_new.php`](mod_workspace_new.php)             |
+| `GET`  | `/w/{workspace}/settings`                    | [`mod_workspace_settings.php`](mod_workspace_settings.php)   |
+| `GET`  | `/settings/workspaces`                       | [`mod_workspaces.php`](mod_workspaces.php)                   |
 
 ## Operations
 
@@ -48,6 +53,18 @@ Keys reads the key tables: the instance SSH keys, and the two tables that say wh
 | `roles()`           | roles is the roles each key is granted to, by key name.                            |
 | `holders()`         | holders is the users each key is granted to, by key name.                          |
 | `links($statement)` | links reads one of the two grant tables as the values of each key name.            |
+
+### `Models`
+
+Models reads the model_resource and harness_model tables, and the model resource keys kept in secret rows.
+
+| Method          | What it does                                                                                                                              |
+|-----------------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| `resources()`   | resources is every model resource by name.                                                                                                |
+| `combos()`      | combos is every harness and model resource pair by name.                                                                                  |
+| `resource($id)` | resource is one model resource by ID, or null.                                                                                            |
+| `combo($id)`    | combo is one combo by ID, or null.                                                                                                        |
+| `keyed()`       | keyed is the ID of every model resource with a stored API key, by ID. integration/store.go stores the key in scope model:<id> as api_key. |
 
 ### `Policies`
 
@@ -83,12 +100,12 @@ Secrets reads the secret and secret_read tables: the environment variables and s
 
 | Method                                | What it does                                                                                                                                                                                                                                                                                                                                                                                                  |
 |---------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `count()`                             | count is how many variables the settings list, the integrations' apart.                                                                                                                                                                                                                                                                                                                                       |
+| `count()`                             | count is how many variables the settings list, the internal scopes apart.                                                                                                                                                                                                                                                                                                                                     |
 | `scopes()`                            | scopes is the scope of every variable the settings list, one entry per variable, which the keys page counts by workspace.                                                                                                                                                                                                                                                                                     |
 | `all()`                               | all is every variable the settings list, in the order the page draws them: those of every workspace first, then each workspace's, then a folder's, and by name inside each. storage/secret_storage.go:81.                                                                                                                                                                                                     |
 | `counts()`                            | counts is how many runs got each variable, by its ID.                                                                                                                                                                                                                                                                                                                                                         |
 | `last()`                              | last is the newest read of each variable, by its ID. The newest is the greatest rowid and not the greatest timestamp, for the reason reads() gives: the reads of one run share a millisecond.                                                                                                                                                                                                                 |
-| `byId($id)`                           | byId is one variable the settings list, or null. An integration's own setting is no variable of the settings, so an ID that names one answers as an ID that names nothing.                                                                                                                                                                                                                                    |
+| `byId($id)`                           | byId is one variable the settings list, or null. An internal scope's setting is no variable of the settings, so an ID that names one answers as an ID that names nothing.                                                                                                                                                                                                                                     |
 | `edited($id, $scope, $name)`          | edited is the variable a form was opened on: the row an ID names, or the row a scope and a name name where no ID was given, null where neither names one. frontend/secret.go:127. The integration scope is not left out here, which byId() leaves out: the form opens whatever row it was pointed at, and a service's own setting has a form like any other variable.                                         |
 | `reads($id, $before, $after, $limit)` | reads is a page of the runs that got a variable, newest first, or oldest first for a page read after a cursor, which is reversed here. The order is the row's and not the timestamp's: the reads of one run are written in one transaction and share a millisecond, so a timestamp orders none of them and rowid orders all of them. The cursor is a read's ID, and a cursor whose row is gone keeps nothing. |
 

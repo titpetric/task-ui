@@ -23,6 +23,8 @@ class Setup {
 
 	const INTEGRATIONS = "Integrations";
 
+	const MODELS = "Models";
+
 	const USERS = "Users";
 
 	const PERMISSIONS = "Permissions";
@@ -89,6 +91,13 @@ class Setup {
 				"href" => "/settings/integrations",
 				"icon" => "plug",
 				"desc" => "Claude Code, OpenRouter, Forgejo and Beszel, and their tokens.",
+				"rule" => "integration/view",
+			],
+			[
+				"name" => self::MODELS,
+				"href" => "/settings/models",
+				"icon" => "server",
+				"desc" => "Model endpoints and the harness and model combinations agents run with.",
 				"rule" => "integration/view",
 			],
 			[

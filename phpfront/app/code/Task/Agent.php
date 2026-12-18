@@ -21,10 +21,33 @@ class Agent {
 		"openai" => "OpenAI-compatible",
 	];
 
+	/** RESOURCE_PROVIDERS are the endpoints a model resource offers, by id. */
+	const RESOURCE_PROVIDERS = [
+		"anthropic" => "Anthropic",
+		"openrouter" => "OpenRouter",
+		"openai" => "OpenAI-compatible",
+		"openapi" => "OpenAPI",
+	];
+
 	/** defaultName is the default agent's name, "" when none is marked. */
 	static function defaultName($db = null) {
 		$agents = new User\Agents($db);
 
 		return $agents->defaultName();
+	}
+
+	/** choices turns a map of value to label into select options, the chosen one marked. */
+	static function choices($map, $chosen = "") {
+		$out = [];
+
+		foreach ($map as $value => $label) {
+			$out[] = [
+				"value" => $value,
+				"label" => $label,
+				"selected" => $value === $chosen,
+			];
+		}
+
+		return $out;
 	}
 }

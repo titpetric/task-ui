@@ -182,3 +182,54 @@ $db->replace("artifact", ["id" => "scope-art-a", "run_id" => "", "folder" => "fx
 $db->replace("artifact", ["id" => "scope-art-b", "run_id" => "", "folder" => "fx-scope-b/x", "job" => "build", "name" => "b.txt", "path" => "scope/b.txt", "workspace_id" => "scope-ws-b"]);
 $db->replace("run", ["id" => "scope-run-a", "folder" => "fx-scope-a/x", "job" => "build", "workspace_id" => "scope-ws-a"]);
 $db->replace("run", ["id" => "scope-run-b", "folder" => "fx-scope-b/x", "job" => "build", "workspace_id" => "scope-ws-b"]);
+
+// Model resources, combos and internal-scope secrets, for models.phpt.
+$modelsNow = Task\Clock::stamp();
+$db->replace("model_resource", [
+	"id" => "fx-models-r1",
+	"name" => "fx-models-gpu",
+	"provider" => "openapi",
+	"base_url" => "http://gpu:8080/v1",
+	"model" => "qwen3-coder",
+	"default_resource" => 1,
+	"created_at" => $modelsNow,
+	"updated_at" => $modelsNow,
+]);
+$db->replace("model_resource", [
+	"id" => "fx-models-r2",
+	"name" => "fx-models-cloud",
+	"provider" => "openrouter",
+	"model" => "deepseek/deepseek-v4.1-flash-1017",
+	"default_resource" => 0,
+	"created_at" => $modelsNow,
+	"updated_at" => $modelsNow,
+]);
+$db->replace("harness_model", [
+	"id" => "fx-models-c1",
+	"name" => "fx-models-qwen",
+	"harness" => "claude",
+	"model_id" => "fx-models-r1",
+	"default_combo" => 1,
+	"created_at" => $modelsNow,
+	"updated_at" => $modelsNow,
+]);
+$db->replace("harness_model", [
+	"id" => "fx-models-c2",
+	"name" => "fx-models-cloud",
+	"harness" => "pi",
+	"model_id" => "fx-models-r2",
+	"default_combo" => 0,
+	"created_at" => $modelsNow,
+	"updated_at" => $modelsNow,
+]);
+foreach ([
+	["id" => "fx-models-s-ws", "scope" => "workspace:fx-models-ws", "name" => "MODEL_FIXTURE", "content" => ""],
+	["id" => "fx-models-s-agent", "scope" => "agent:fx-models-u1", "name" => "api_key", "content" => "agent-armour"],
+	["id" => "fx-models-s-model", "scope" => "model:fx-models-r1", "name" => "api_key", "content" => "model-armour"],
+	["id" => "fx-models-s-int", "scope" => "integration:fx-models", "name" => "MODEL_FIXTURE", "content" => ""],
+	["id" => "fx-models-s-user", "scope" => "user:fx-models-u1", "name" => "MODEL_FIXTURE", "content" => ""],
+] as $secret) {
+	$secret["created_at"] = $modelsNow;
+	$secret["updated_at"] = $modelsNow;
+	$db->replace("secret", $secret);
+}

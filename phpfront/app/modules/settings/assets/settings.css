@@ -1,0 +1,20 @@
+/* .model-picker lays the model search field and its fetch button in one row. */
+.model-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.model-picker > input {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.model-picker > .btn {
+  flex: none;
+}
+
+[data-model-status].bad {
+  color: var(--bad);
+}

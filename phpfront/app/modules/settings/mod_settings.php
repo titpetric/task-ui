@@ -78,6 +78,11 @@ class mod_settings implements Module {
 			$out[Task\Setup::SECRETS] = Task\Setup::says($secrets->count(), "variable", "variables");
 		}
 
+		if ($chrome->allowed("integration/view")) {
+			$models = new Task\Settings\Models;
+			$out[Task\Setup::MODELS] = Task\Setup::says(count($models->resources()), "model resource", "model resources") . ", " . Task\Setup::says(count($models->combos()), "combo", "combos");
+		}
+
 		if ($chrome->allowed("user/view")) {
 			$users = new Task\User;
 			$out[Task\Setup::USERS] = Task\Setup::says($users->count(), "user", "users");
