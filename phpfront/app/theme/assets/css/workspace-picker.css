@@ -94,14 +94,6 @@ a.workspace-pick {
   font-weight: 600;
 }
 
-.workspace-pick-meta {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--text-faint);
-  font-size: var(--fs-caption);
-}
-
 .workspace-options {
   position: absolute;
   z-index: 50;

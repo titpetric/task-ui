@@ -5,7 +5,6 @@
 				<i class="ic ic-{data.selected.icon}" aria-hidden="true"></i>
 				<span class="workspace-pick-text">
 					<span class="workspace-pick-title" data-workspace-title>{data.selected.title}</span>
-					<span class="workspace-pick-meta"><span data-workspace-projects>{data.selected.projectsLabel}</span>, <span data-workspace-folders>{data.selected.foldersLabel}</span></span>
 				</span>
 			</a>
 {else}
@@ -24,7 +23,6 @@
 						<i class="ic ic-{space.icon}" aria-hidden="true"></i>
 						<span class="workspace-pick-text">
 							<span class="workspace-pick-title">{space.title}</span>
-							<span class="workspace-pick-meta">{space.projectsLabel}, {space.foldersLabel}</span>
 						</span>
 					</a>
 {/foreach}

@@ -24,9 +24,6 @@
 				<span class="workspace-pick-text">
 					<span class="workspace-pick-title" data-workspace-title><?php echo htmlspecialchars($_v['data']['selected']['title'], ENT_QUOTES);?>
 </span>
-					<span class="workspace-pick-meta"><span data-workspace-projects><?php echo htmlspecialchars($_v['data']['selected']['projectsLabel'], ENT_QUOTES);?>
-</span>, <span data-workspace-folders><?php echo htmlspecialchars($_v['data']['selected']['foldersLabel'], ENT_QUOTES);?>
-</span></span>
 				</span>
 			</a>
 <?php }else{?>
@@ -52,9 +49,6 @@
 " aria-hidden="true"></i>
 						<span class="workspace-pick-text">
 							<span class="workspace-pick-title"><?php echo htmlspecialchars($_v['space']['title'], ENT_QUOTES);?>
-</span>
-							<span class="workspace-pick-meta"><?php echo htmlspecialchars($_v['space']['projectsLabel'], ENT_QUOTES);?>
-, <?php echo htmlspecialchars($_v['space']['foldersLabel'], ENT_QUOTES);?>
 </span>
 						</span>
 					</a>

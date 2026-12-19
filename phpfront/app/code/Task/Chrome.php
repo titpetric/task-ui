@@ -309,21 +309,10 @@ class Chrome {
 
 	/**
 	 * spaces is the workspace picker's list: every named workspace the reader
-	 * may see, ordered as the sidebar lists them, with its counts. The index
-	 * selects none of them.
+	 * may see, ordered as the sidebar lists them. The index selects none.
 	 */
 	function spaces() {
 		$this->folderTree();
-
-		$counts = [];
-
-		foreach ($this->built->counts as $id => $count) {
-			if ($id === "" || $id === Route::INTERNAL || $id === Route::LEGACY) {
-				continue;
-			}
-
-			$counts[$id] = $count;
-		}
 
 		$here = $this->workspaceHere();
 		$current = $this->workspace();
@@ -337,7 +326,7 @@ class Chrome {
 				continue;
 			}
 
-			$space = $this->space($id, $counts[$id] ?? ["projects" => 0, "folders" => 0], $titles);
+			$space = $this->space($id, $titles);
 			$spaces[] = $space;
 
 			if ($id === $current) {
@@ -360,25 +349,18 @@ class Chrome {
 		];
 	}
 
-	/** space is one workspace picker row: its title, counts and page. */
-	function space($id, $count, $titles) {
+	/** space is one workspace picker row: its title and page. */
+	function space($id, $titles) {
 		$title = isset($titles[$id]) ? $titles[$id] : "";
 
 		if ($title === "") {
 			$title = $id;
 		}
 
-		$projects = $count["projects"];
-		$folders = $count["folders"];
-
 		return [
 			"id" => $id,
 			"title" => $title,
 			"icon" => "folder",
-			"projects" => $projects,
-			"folders" => $folders,
-			"projectsLabel" => $projects . " project" . ($projects === 1 ? "" : "s"),
-			"foldersLabel" => $folders . " folder" . ($folders === 1 ? "" : "s"),
 			"href" => Route::scoped("/", $id),
 		];
 	}

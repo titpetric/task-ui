@@ -132,7 +132,7 @@ The create's `url` is optional: with it, `agent-data/` is a clone of that reposi
 
 ## In the header
 
-The workspace picker sits in the site header: the selected workspace's icon, title and counts, with an arrow beside it that opens the list of workspaces to switch to. The workspace name links to that workspace's dashboard, `/w/<workspace>`, and does not toggle the list; the arrow opens and closes the list. The TaskUI logo links to the instance root, `/`, which names no workspace. On an instance page with no selected workspace the picker shows the count of workspaces as plain text, with no workspace link, and the arrow still opens the list to switch. Choosing a workspace stores the reader's default with `PUT /api/me/settings` as `user_setting('workspace')` and opens its dashboard; a page load never writes it. A page in a workspace selects that workspace; the index selects none.
+The workspace picker sits in the site header: the selected workspace's icon and title, with an arrow beside it that opens the list of workspaces to switch to. The workspace name links to that workspace's dashboard, `/w/<workspace>`, and does not toggle the list; the arrow opens and closes the list. The TaskUI logo links to the instance root, `/`, which names no workspace. On an instance page with no selected workspace the picker shows the count of workspaces as plain text, with no workspace link, and the arrow still opens the list to switch. Choosing a workspace stores the reader's default with `PUT /api/me/settings` as `user_setting('workspace')` and opens its dashboard; a page load never writes it. A page in a workspace selects that workspace; the index selects none.
 
 ## In the sidebar
 

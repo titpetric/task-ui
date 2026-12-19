@@ -1,8 +1,7 @@
 # header-workspace-picker
 
 Input scope: `data`, the workspace picker, which `Task\Chrome::spaces()`
-builds: every named workspace the reader may see, in the sidebar's order, with
-its projects and folders counted.
+builds: every named workspace the reader may see, in the sidebar's order.
 
 | Field        | Type   | What it is                                                |
 |--------------|--------|-----------------------------------------------------------|
@@ -14,9 +13,8 @@ its projects and folders counted.
 | `count`      | int    | How many workspaces the reader may see                    |
 | `countLabel` | string | The count as prose, such as `2 workspaces`                |
 
-A row carries `id`, `title`, `icon`, `href`, `projects`, `folders`,
-`projectsLabel` and `foldersLabel`. The header draws the selected workspace's
-name and counts as a link to `{base}{selected.href}`, its dashboard. On a page
+A row carries `id`, `title`, `icon` and `href`. The header draws the selected
+workspace's name as a link to `{base}{selected.href}`, its dashboard. On a page
 with no selected workspace it draws `countLabel` as plain text and no link.
 The arrow beside it is the `<summary>` of `.workspace-switch`, and opens the
 `.workspace-options` list of `.workspace-option` rows. The script stores an

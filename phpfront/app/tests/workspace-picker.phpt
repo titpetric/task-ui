@@ -24,7 +24,7 @@ echo $picker["current"], " ", $picker["here"], " ", var_export($picker["multiple
 echo $picker["count"], " ", $picker["countLabel"], "\n";
 
 foreach ($picker["spaces"] as $space) {
-	echo $space["id"], " ", $space["title"], " ", $space["projectsLabel"], ", ", $space["foldersLabel"], " ", $space["href"], "\n";
+	echo $space["id"], " ", $space["title"], " ", $space["href"], "\n";
 }
 
 echo count($picker["views"]), "\n";
@@ -40,8 +40,7 @@ foreach ($picker["views"] as $view) {
 	echo $view["title"], "=", $view["href"], "\n";
 }
 
-// One workspace holds a project: the picker counts it and still selects
-// nothing on the index.
+// One workspace still selects nothing on the index.
 Task\Host::$folders = [Task\Fixture::folder("fx-wp-beta/tool")];
 
 $chrome = new Task\Chrome;
@@ -51,8 +50,8 @@ echo count($picker["spaces"]), " ", $picker["current"], " ", var_export($picker[
 ---
   true NULL
 2 2 workspaces
-fx-wp-alpha Alpha 2 projects, 1 folder /w/fx-wp-alpha
-fx-wp-beta fx-wp-beta 1 project, 0 folders /w/fx-wp-beta
+fx-wp-alpha Alpha /w/fx-wp-alpha
+fx-wp-beta fx-wp-beta /w/fx-wp-beta
 0
 fx-wp-alpha fx-wp-alpha Alpha
 Artifacts=/w/fx-wp-alpha/artifacts

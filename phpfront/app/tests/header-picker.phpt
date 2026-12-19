@@ -2,7 +2,8 @@ name: header picker
 description: >
   The header workspace picker links a selected workspace name to its dashboard,
   keeps the switch arrow separate from that link, shows the count with no
-  workspace link on the index, and leaves workspace views in the sidebar.
+  workspace link on the index, draws no project or folder counts, and leaves
+  workspace views in the sidebar.
 ---
 <?php
 
@@ -28,6 +29,7 @@ $html = $tpl->get();
 
 echo strpos($html, "workspace-pick-none") !== false ? "none" : "bad", " ";
 echo strpos($html, "2 workspaces") !== false ? "count" : "bad", " ";
+echo strpos($html, "workspace-pick-meta") === false ? "no-meta" : "leak", " ";
 echo strpos($html, "workspace-home") === false ? "no-link" : "leak", " ";
 echo strpos($html, 'class="workspace-switch"') !== false && strpos($html, 'class="workspace-toggle"') !== false ? "switch" : "bad", " ";
 echo substr_count($html, 'role="menuitem"') === 2 ? "options" : "bad", "\n";
@@ -57,6 +59,6 @@ $html = $tpl->get();
 
 echo strpos($html, "workspace-views") !== false && strpos($html, "/w/fx-wp-alpha/artifacts") !== false ? "views" : "bad", "\n";
 ---
-none count no-link switch options
+none count no-meta no-link switch options
 home arrow-only
 views

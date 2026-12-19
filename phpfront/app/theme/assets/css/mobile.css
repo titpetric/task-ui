@@ -55,10 +55,6 @@
     padding: 0.3rem 0.45rem;
   }
 
-  .workspace-pick-meta {
-    display: none;
-  }
-
   .workspace-options {
     position: fixed;
     top: 3.6rem;
