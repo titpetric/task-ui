@@ -72,19 +72,23 @@ view<?php }?>">
 </span>
 				</span>
 			</a>
+<?php }?>
+			<details class="workspace-switch<?php if(!$_v['data']['selected']){?>
+ workspace-switch-none<?php }?>">
+<?php if($_v['data']['selected']){?>
+
+				<summary class="workspace-toggle" title="Switch workspace" aria-label="Switch workspace" aria-haspopup="menu"><span class="workspace-arrow"><i class="ic ic-chev chev" aria-hidden="true"></i></span></summary>
 <?php }else{?>
 
-			<span class="workspace-pick workspace-pick-none" title="<?php echo htmlspecialchars($_v['data']['countLabel'], ENT_QUOTES);?>
-">
-				<i class="ic ic-folder" aria-hidden="true"></i>
-				<span class="workspace-pick-text">
-					<span class="workspace-pick-title" data-workspace-title><?php echo htmlspecialchars($_v['data']['countLabel'], ENT_QUOTES);?>
+				<summary class="workspace-pick workspace-pick-none workspace-toggle workspace-toggle-none" title="<?php echo htmlspecialchars($_v['data']['countLabel'], ENT_QUOTES);?>
+" aria-label="Switch workspace" aria-haspopup="menu">
+					<span class="workspace-pick-text">
+						<span class="workspace-pick-title workspace-pick-count" data-workspace-title><?php echo htmlspecialchars($_v['data']['countLabel'], ENT_QUOTES);?>
 </span>
-				</span>
-			</span>
+					</span>
+					<span class="workspace-arrow"><i class="ic ic-chev chev" aria-hidden="true"></i></span>
+				</summary>
 <?php }?>
-			<details class="workspace-switch">
-				<summary class="workspace-toggle" title="Switch workspace" aria-label="Switch workspace" aria-haspopup="menu"><i class="ic ic-chev chev" aria-hidden="true"></i></summary>
 				<div class="workspace-options" role="menu">
 <?php if(!empty($_v['data']['spaces']))foreach($_v['data']['spaces'] as $_v['space']){?>
 					<a class="workspace-option<?php if($_v['space']['id'] == $_v['data']['current']){?>

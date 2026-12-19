@@ -31,7 +31,9 @@ echo strpos($html, "workspace-pick-none") !== false ? "none" : "bad", " ";
 echo strpos($html, "2 workspaces") !== false ? "count" : "bad", " ";
 echo strpos($html, "workspace-pick-meta") === false ? "no-meta" : "leak", " ";
 echo strpos($html, "workspace-home") === false ? "no-link" : "leak", " ";
-echo strpos($html, 'class="workspace-switch"') !== false && strpos($html, 'class="workspace-toggle"') !== false ? "switch" : "bad", " ";
+echo strpos($html, 'class="workspace-switch') !== false && strpos($html, "workspace-toggle") !== false ? "switch" : "bad", " ";
+preg_match('/<summary[^>]*>(.*?)<\/summary>/s', $html, $noneSummary);
+echo strpos($noneSummary[1] ?? "", "2 workspaces") !== false && strpos($noneSummary[1] ?? "", "workspace-arrow") !== false ? "whole" : "bad", " ";
 echo substr_count($html, 'role="menuitem"') === 2 ? "options" : "bad", "\n";
 
 // A page in a workspace links its name to the workspace dashboard.
@@ -59,6 +61,6 @@ $html = $tpl->get();
 
 echo strpos($html, "workspace-views") !== false && strpos($html, "/w/fx-wp-alpha/artifacts") !== false ? "views" : "bad", "\n";
 ---
-none count no-meta no-link switch options
+none count no-meta no-link switch whole options
 home arrow-only
 views
