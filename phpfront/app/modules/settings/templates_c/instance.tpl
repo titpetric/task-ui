@@ -319,6 +319,28 @@ every version<?php }?></td><td class="var" data-label="Variable"><code>TASK_UI_A
 	</div>
 </section>
 <?php }?>
+<section class="block instance-section" id="backups">
+	<h3>Backups <small>whole-instance .tgz</small></h3>
+<?php if($_v['data']['admin']){?>
+	<p class="section-intro">Run <a href="<?php echo htmlspecialchars($_v['data']['backup'], ENT_QUOTES);?>
+">@backup</a> to write a new archive into <code>/data/backups</code>; the run is asynchronous and admin-only.</p>
+<?php if($_v['data']['backups']){?>
+	<div class="table-wrap">
+	<table class="table storage-table cards">
+		<thead><tr><th>Archive</th><th class="num">Size</th></tr></thead>
+		<tbody>
+<?php if(!empty($_v['data']['backups']))foreach($_v['data']['backups'] as $_v['backup']){?>		<tr><td class="mono" data-label="Archive"><a href="<?php echo htmlspecialchars($_v['backup']['href'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['backup']['name'], ENT_QUOTES);?>
+</a></td><td class="num mono" data-label="Size"><?php echo htmlspecialchars($_v['backup']['size'], ENT_QUOTES);?>
+</td></tr>
+<?php }?>		</tbody>
+	</table>
+	</div>
+<?php }else{?>
+	<p class="dim">No backups yet.</p>
+<?php }?><?php }else{?>
+	<p class="dim">Only an admin lists or downloads whole-instance backups.</p>
+<?php }?></section>
 <section class="block instance-section" id="tooling">
 	<h3>Tooling</h3>
 <?php if($_v['data']['admin']){?>

@@ -214,6 +214,14 @@ func Bind(rt *runner.Runtime, opts Options, static *assets.Tree) {
 		return askStats(stats, err), nil
 	})
 
+	// Whole-instance backups in the data directory, newest first, for the admin's Instance page.
+	rt.RegisterFunc(HostClass+"::backups", func(ctx context.Context) (*model.Array, error) {
+		if opts.Host == nil {
+			return backups(nil), nil
+		}
+		return backups(opts.Host.Backups(ctx)), nil
+	})
+
 	// The runner's memory, where a run lives until it ends.
 	rt.RegisterFunc(HostClass+"::running", func(ctx context.Context) (*model.Array, error) {
 		if opts.Host == nil {

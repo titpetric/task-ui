@@ -115,6 +115,7 @@ class mod_instance implements Module {
 			"words" => self::names($instance["env_sensitive"]),
 			"env" => self::env($instance),
 			"storage" => self::storage($instance),
+			"backups" => $this->backups($chrome),
 			"tooling" => $tools->groups(),
 			"keys" => $this->keys($chrome),
 			"trail" => Task\Setup::trail($steps),
@@ -162,6 +163,27 @@ class mod_instance implements Module {
 			"upload" => Task\Route::href(self::UPLOAD),
 			"next" => Task\Route::href(self::PAGE) . "#keys",
 		];
+	}
+
+	/** backups is the whole-instance .tgz files an admin can download from the Backups section. */
+	function backups($chrome) {
+		if (!Task\User::admin($chrome->user)) {
+			return [];
+		}
+
+		$out = [];
+
+		foreach (Task\Host::backups() as $backup) {
+			$name = (string)$backup["name"];
+
+			$out[] = [
+				"name" => $name,
+				"size" => Task\Size::bytes((int)$backup["size"]),
+				"href" => Task\Route::href("/api/backups/" . rawurlencode($name)),
+			];
+		}
+
+		return $out;
 	}
 
 	/**

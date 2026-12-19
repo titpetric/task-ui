@@ -91,6 +91,20 @@
 	</div>
 </section>
 {/if}
+<section class="block instance-section" id="backups">
+	<h3>Backups <small>whole-instance .tgz</small></h3>
+{if $data.admin}	<p class="section-intro">Run <a href="{data.backup}">@backup</a> to write a new archive into <code>/data/backups</code>; the run is asynchronous and admin-only.</p>
+{if $data.backups}	<div class="table-wrap">
+	<table class="table storage-table cards">
+		<thead><tr><th>Archive</th><th class="num">Size</th></tr></thead>
+		<tbody>
+{foreach $data.backups as $backup}		<tr><td class="mono" data-label="Archive"><a href="{backup.href}">{backup.name}</a></td><td class="num mono" data-label="Size">{backup.size}</td></tr>
+{/foreach}		</tbody>
+	</table>
+	</div>
+{else}	<p class="dim">No backups yet.</p>
+{/if}{else}	<p class="dim">Only an admin lists or downloads whole-instance backups.</p>
+{/if}</section>
 <section class="block instance-section" id="tooling">
 	<h3>Tooling</h3>
 {if $data.admin}	<form class="inline" data-api="/api/instance/tools/check" data-method="POST" data-next="{data.checked}"><button class="btn btn-sm" type="submit">Check all</button></form>

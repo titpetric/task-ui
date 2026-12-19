@@ -66,6 +66,9 @@ type Host interface {
 	// BuildAskIndex indexes a workspace's agent-data and returns what the build read and wrote.
 	BuildAskIndex(ctx context.Context, workspace string) (AskStats, error)
 
+	// Backups lists whole-instance backup archives for an admin.
+	Backups(ctx context.Context) []BackupFile
+
 	// Commit is the time of the last commit in a directory, in the shape a
 	// timestamp column holds, in UTC, and empty for a directory in no
 	// checkout or one whose checkout has no commit. The shape is the one

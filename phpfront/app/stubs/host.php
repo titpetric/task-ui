@@ -61,6 +61,7 @@ class Host {
 	public static $reads = [];
 	public static $asks = [];
 	public static $askAnswers = [];
+	public static $backups = [];
 	public static $rootTrees = [];
 	public static $modTimes = [];
 	public static $statuses = [];
@@ -621,6 +622,11 @@ class Host {
 			"error" => "",
 			"sources" => [],
 		];
+	}
+
+	/** The whole-instance backup files in the data directory, newest first. */
+	static function backups() {
+		return self::$backups;
 	}
 
 	/**

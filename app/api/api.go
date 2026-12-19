@@ -78,6 +78,8 @@ func (h *Handlers) Routes() http.Handler {
 	r.Delete("/artifacts/files/*", h.deleteArtifactFile)
 	r.Get("/artifacts/{id}", h.downloadArtifact)
 	r.Delete("/artifacts/{id}", h.deleteArtifact)
+	r.Get("/backups", h.listBackups)
+	r.Get("/backups/{name}", h.downloadBackup)
 
 	r.Get("/schedules", h.listSchedules)
 	r.Post("/schedules", h.createSchedule)

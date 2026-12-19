@@ -29,17 +29,9 @@ func backupData(ctx context.Context, args []string, stdout io.Writer) error {
 	}
 	dest := *out
 	if dest == "" {
-		if artifacts := os.Getenv("TASK_UI_ARTIFACTS"); artifacts != "" {
-			dest = filepath.Join(artifacts, "backups")
-		} else {
-			dest = filepath.Join(cfg.DataDir, "backups")
-		}
+		dest = filepath.Join(cfg.DataDir, "backups")
 	}
-	excludes := []string{}
-	if artifacts := os.Getenv("TASK_UI_ARTIFACTS"); artifacts != "" {
-		excludes = append(excludes, artifacts)
-	}
-	excludes = append(excludes, filepath.Join(cfg.DataDir, "artifacts", "tree", "backups"))
+	excludes := []string{filepath.Join(cfg.DataDir, "backups")}
 	compose := backupComposeFiles(ctx, cfg.DataDir)
 	result, err := databackup.Create(ctx, databackup.Options{
 		DataDir: cfg.DataDir, KeysDir: cfg.SSHDir, Compose: compose, Exclude: excludes, OutDir: dest,
@@ -48,6 +40,9 @@ func backupData(ctx context.Context, args []string, stdout io.Writer) error {
 		return err
 	}
 	if _, err := fmt.Fprintf(stdout, "backup: %s (%d files, %d bytes)\n", result.Path, result.Files, result.Bytes); err != nil {
+		return err
+	}
+	if _, err := fmt.Fprintf(stdout, "download: /api/backups/%s\n", filepath.Base(result.Path)); err != nil {
 		return err
 	}
 	for _, name := range result.Compose {

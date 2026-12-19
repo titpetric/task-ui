@@ -45,7 +45,8 @@ root, `_`, has `@host:<name>`, a shell command, its args, on a host of
 the inventory over ssh, and `@host:*`, the command on every host with an
 ssh login, a run a host; they take `hosts`. The root's `@backup` is the
 whole-instance admin job: an async run that archives `/data`, `/keys` and
-the compose file as an admin-only artifact; there is no per-workspace backup.
+the compose file into `/data/backups`, listed for admin download; there is
+no per-workspace backup.
 
 ## Runs (`input`)
 

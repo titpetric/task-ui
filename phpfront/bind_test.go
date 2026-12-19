@@ -36,6 +36,10 @@ func (h *host) AskAnswer(context.Context, string, string, string, int) phpfront.
 
 func (h *host) AskIndexed(context.Context, string) bool { return false }
 
+func (h *host) Backups(context.Context) []phpfront.BackupFile {
+	return []phpfront.BackupFile{{Name: "task-ui-20261219-100000.tgz", Size: 7}}
+}
+
 func (h *host) BuildAskIndex(context.Context, string) (phpfront.AskStats, error) {
 	return phpfront.AskStats{}, nil
 }
