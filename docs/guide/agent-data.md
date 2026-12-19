@@ -4,8 +4,8 @@ Every workspace and every project keeps a context directory, `agent-data/`, besi
 
 ```
 <root>/malta/agent-data/                    the workspace's context, HOME of its runs
-<root>/malta/tree/task-ui/tree/             the checkout of the project malta/task-ui
-<root>/malta/tree/task-ui/agent-data/       the project's context
+<root>/malta/repo/task-ui/                the checkout of the project malta/task-ui
+<root>/malta/agent-data/task-ui/          the project's context
 ```
 
 The workspace's `agent-data/` holds what every project shares. A project's `agent-data/` holds what is true of one checkout. The workspace's file wins over the instance's template, and the nearest `AGENTS.md` to the work wins over both. [Agents.md](https://agents.md/) states the rule for nested files.
@@ -69,7 +69,7 @@ A fact true of one checkout belongs to the project; a procedure that worked in a
 The Ask page retrieves the matching documents, sends each source's full text to Claude as numbered context, and renders Claude's markdown answer with `[n]` citations linked to the document source. A result lists the source documents that support the answer, one card per document, not isolated snippets; an answer combining topics cites each document it used. When nothing supports the question, the page says so and names the gap: write or extend the doc that answers it.
 
 ```sh
-task-ui ask index            # from the directory holding the project's tree/ and agent-data/
+task-ui ask index            # from the directory holding the project's repo/ and agent-data/
 task-ui ask "where are artifacts stored"
 ```
 

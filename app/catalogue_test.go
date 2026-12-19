@@ -12,7 +12,7 @@ import (
 	"github.com/titpetric/task-ui/internal/folder"
 )
 
-// projects writes n projects with a job each in a workspace's tree.
+// projects writes n projects with a job each in a workspace's repo.
 func projects(t *testing.T, root, workspace string, n int) {
 	t.Helper()
 	for i := range n {
@@ -28,13 +28,14 @@ func projects(t *testing.T, root, workspace string, n int) {
 func TestCatalogueSteps(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	assert.NoError(t, os.MkdirAll(filepath.Join(root, "tree", "proj", "agent-data"), 0o755))
+	checkout := folder.ProjectCheckoutDir(root, "", "proj")
+	assert.NoError(t, os.MkdirAll(folder.ProjectAgentDataDir(root, "", "proj"), 0o755))
 	for path, body := range map[string]string{
 		"Taskfile.yml":  "tasks:\n  build:\n    desc: Build\n",
 		"sub/Makefile":  "test:\n\techo test\n",
 		"docs/index.md": "nothing to run",
 	} {
-		path = filepath.Join(root, "tree", "proj", "tree", filepath.FromSlash(path))
+		path = filepath.Join(checkout, filepath.FromSlash(path))
 		assert.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
 		assert.NoError(t, os.WriteFile(path, []byte(body), 0o644))
 	}

@@ -63,17 +63,18 @@ func ContextEnv(homes ...string) []string {
 	return []string{"TASK_UI_SYSTEM_CONTEXT=" + strings.Join(parts, "\n\n")}
 }
 
-// ProjectHome returns the agent-data of the nearest checkout above dir, "" when none is there.
+// ProjectHome returns the project context under the nearest checkout in repo, "" when none is there.
 func ProjectHome(dir string) string {
 	for d := filepath.Clean(dir); ; {
-		if filepath.Base(d) == folder.Checkout {
-			if home := filepath.Join(filepath.Dir(d), folder.Home); isDir(home) {
-				return home
-			}
-		}
 		parent := filepath.Dir(d)
 		if parent == d {
 			return ""
+		}
+		if filepath.Base(parent) == folder.Src {
+			home := filepath.Join(filepath.Dir(parent), folder.Home, filepath.Base(d))
+			if isDir(home) {
+				return home
+			}
 		}
 		d = parent
 	}

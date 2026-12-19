@@ -47,7 +47,7 @@ func instance(t *testing.T) (*fakeForgejo, *fakeWorkspaces, *fakeProjects) {
 		repo("Malta", "apps", "main", false),
 		repo("Malta", "deploy", "dev", false),
 		repo("Malta", "old-thing", "main", true),
-		repo("Malta", "tree", "main", false),
+		repo("Malta", "repo", "main", false),
 	}
 	fake.repos["Acme"] = []forgejo.Repo{repo("Acme", "web", "main", false)}
 	fake.repos["_"] = nil
@@ -81,7 +81,7 @@ func TestSync(t *testing.T) {
 	fake, workspaces, projects := instance(t)
 	root := t.TempDir()
 	assert.NoError(t, os.MkdirAll(filepath.Join(root, "acme", "agent-data"), 0o755))
-	assert.NoError(t, os.MkdirAll(filepath.Join(root, "acme", "tree"), 0o755))
+	assert.NoError(t, os.MkdirAll(filepath.Join(root, "acme", "repo"), 0o755))
 	s, g := newSync(t, fake, workspaces, projects, root)
 
 	var out bytes.Buffer
@@ -94,7 +94,7 @@ func TestSync(t *testing.T) {
 		"  + project malta/apps: cloned main",
 		"  + project malta/deploy: cloned dev",
 		"    skipped Malta/old-thing: archived",
-		`    skipped Malta/tree: "tree" is no folder name`,
+		`    skipped Malta/repo: "repo" is no folder name`,
 		"  + hook Malta/malta: installed",
 		"  + hook Malta/apps: installed",
 		"  + hook Malta/deploy: installed",
@@ -128,7 +128,7 @@ func TestSync(t *testing.T) {
 	} {
 		assert.Contains(t, report, line+"\n")
 	}
-	assert.NotContains(t, report, "hook Malta/tree")
+	assert.NotContains(t, report, "hook Malta/repo")
 	assert.NotContains(t, report, "users skipped")
 	assert.NotContains(t, report, "Plan:")
 	assert.NotContains(t, report, "\x1b[")
@@ -141,19 +141,19 @@ func TestSync(t *testing.T) {
 	assert.Equal(t, "ssh://git@git.example:2222/Malta/malta.git", malta.HomeURL)
 	assert.Equal(t, "main", malta.HomeBranch)
 	assert.True(t, g.IsRepo(filepath.Join(root, "malta", "agent-data")))
-	assert.True(t, g.IsRepo(filepath.Join(root, "malta", "tree", "apps", "tree")))
-	assert.True(t, g.IsRepo(filepath.Join(root, "acme", "tree", "web", "tree")))
+	assert.True(t, g.IsRepo(filepath.Join(root, "malta", "repo", "apps")))
+	assert.True(t, g.IsRepo(filepath.Join(root, "acme", "repo", "web")))
 	assert.Equal(t, "ssh://git@git.example:2222/Malta/deploy.git", projects.rows["malta/deploy"].SourceURL)
 	assert.Equal(t, "dev", projects.rows["malta/deploy"].Branch)
 	assert.Nil(t, projects.rows["malta/old-thing"])
-	assert.Nil(t, projects.rows["malta/tree"])
+	assert.Nil(t, projects.rows["malta/repo"])
 	assert.Equal(t, "", workspaces.rows["acme"].HomeURL)
 	black := workspaces.rows["black"]
 	assert.NotNil(t, black)
 	assert.Equal(t, "Tit Petric", black.Title)
 	assert.Equal(t, "ssh://git@git.example:2222/black/black.git", black.HomeURL)
 	assert.True(t, g.IsRepo(filepath.Join(root, "black", "agent-data")))
-	assert.True(t, g.IsRepo(filepath.Join(root, "black", "tree", "dotfiles", "tree")))
+	assert.True(t, g.IsRepo(filepath.Join(root, "black", "repo", "dotfiles")))
 	assert.Nil(t, projects.rows["black/old"])
 	assert.Nil(t, workspaces.rows["nobody"])
 	assert.Nil(t, workspaces.rows["bad.name!"])
@@ -258,8 +258,8 @@ func TestSync_Edges(t *testing.T) {
 	workspaces.rows["acme"].HomeURL = "ssh://git@git.example:2222/Acme/workspace.git"
 	fake.repos["Acme"] = append(fake.repos["Acme"], repo("Acme", "acme", "main", false))
 	assert.NoError(t, os.MkdirAll(filepath.Join(root, "acme", "agent-data", ".git"), 0o755))
-	assert.NoError(t, os.MkdirAll(filepath.Join(root, "malta", "tree", "apps", "tree"), 0o755))
-	assert.NoError(t, os.WriteFile(filepath.Join(root, "malta", "tree", "apps", "tree", "README"), []byte("x"), 0o644))
+	assert.NoError(t, os.MkdirAll(filepath.Join(root, "malta", "repo", "apps"), 0o755))
+	assert.NoError(t, os.WriteFile(filepath.Join(root, "malta", "repo", "apps", "README"), []byte("x"), 0o644))
 	projects.rows["malta/deploy"] = &model.Project{Folder: "malta/deploy", Title: "Deploy", SourceURL: "https://old.example/deploy.git"}
 	fake.hooks["Malta/deploy"] = []forgejo.Hook{{ID: 7, Config: map[string]string{"url": hookURL, "content_type": "json"}, Events: []string{"push"}, Active: false}}
 	fake.hooks["Acme/web"] = []forgejo.Hook{{ID: 1, Config: map[string]string{"url": "https://ci.example/hook"}, Events: []string{"push"}, Active: true}}
@@ -269,7 +269,7 @@ func TestSync_Edges(t *testing.T) {
 	report := out.String()
 	for _, line := range []string{
 		"  ! home Acme/acme: the home is a checkout of ssh://git@git.example:2222/Acme/workspace.git, left alone: replace it on the workspace's settings page",
-		"  ! project malta/apps: tree/apps/tree exists and is no checkout: left alone",
+		"  ! project malta/apps: repo/apps exists and is no checkout: left alone",
 		"  ~ project malta/deploy: updated url",
 		"  ~ hook Malta/deploy: updated",
 		"  + hook Acme/web: installed",

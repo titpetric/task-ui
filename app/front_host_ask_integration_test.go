@@ -60,11 +60,11 @@ func TestFrontHost_AskAnswer(t *testing.T) {
 	assert.NoError(t, os.MkdirAll(filepath.Join(home, "docs"), 0o755))
 	assert.NoError(t, os.WriteFile(filepath.Join(home, "docs", "deploy.md"),
 		[]byte("# Deploy\n\nRun atkins deploy to ship the site. Then check the health endpoint.\n"), 0o644))
-	project := filepath.Join(folder.TreeDir(root, "malta"), "site")
-	assert.NoError(t, os.MkdirAll(filepath.Join(project, "tree"), 0o755))
-	assert.NoError(t, os.WriteFile(filepath.Join(project, "tree", "README.md"),
+	project := folder.ProjectCheckoutDir(root, "malta", "site")
+	assert.NoError(t, os.MkdirAll(project, 0o755))
+	assert.NoError(t, os.WriteFile(filepath.Join(project, "README.md"),
 		[]byte("# Site\n\nThe site is deployed by atkins.\n"), 0o644))
-	context := filepath.Join(project, "agent-data", "docs")
+	context := filepath.Join(folder.ProjectAgentDataDir(root, "malta", "site"), "docs")
 	assert.NoError(t, os.MkdirAll(context, 0o755))
 	assert.NoError(t, os.WriteFile(filepath.Join(context, "notes.md"),
 		[]byte("# Notes\n\nThe deploy checks the health endpoint at /healthz.\n"), 0o644))

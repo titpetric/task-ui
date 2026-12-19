@@ -17,7 +17,7 @@ require "ext/autoload.php";
 // that posts a bundle; each gates the change again.
 class mod_workspaces implements Module {
 	/** LEAD is the sentence under the heading, as HTML: it names the directories. */
-	const LEAD = "Every workspace is a directory under the root, with <code>agent-data/</code>, the <code>HOME</code> of the workspace's runs and its home repository, and its projects side by side under <code>tree/</code>. The folder name is the projects' namespace.";
+	const LEAD = "Every workspace is a directory under the root, with <code>agent-data/</code>, the <code>HOME</code> of the workspace's runs and its home repository, and its projects side by side under <code>repo/</code>. The folder name is the projects' namespace.";
 
 	/** BLOCKED is what the Secrets count says a delete waits for. */
 	const BLOCKED = "delete them before deleting the workspace";

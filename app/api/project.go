@@ -83,7 +83,7 @@ func (h *Handlers) listProjects(w http.ResponseWriter, r *http.Request) {
 }
 
 // reservedRefused names the folders task-ui keeps for itself.
-const reservedRefused = "internal, _, home and src are task-ui's own names: name the folder otherwise"
+const reservedRefused = "internal, _, agent-data and repo are task-ui's own names: name the folder otherwise"
 
 // folderIDFromURL derives a folder name from a repository URL.
 func folderIDFromURL(repo string) string {

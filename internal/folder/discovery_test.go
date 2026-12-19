@@ -7,18 +7,16 @@ import (
 	"testing"
 )
 
-// tree is the projects directory of the default workspace under a root.
+// tree is the repo directory of the default workspace under a root.
 func tree(root string, path ...string) string {
-	return filepath.Join(append([]string{root, "tree"}, path...)...)
+	return filepath.Join(append([]string{root, "repo"}, path...)...)
 }
 
-// project makes a project's directory, its checkout and its context, and
-// returns the checkout.
+// project makes a project's checkout, and returns it.
 func project(root, workspace, name string) string {
-	rootDir := filepath.Join(root, workspace, "tree", filepath.FromSlash(name))
-	_ = os.MkdirAll(filepath.Join(rootDir, "agent-data"), 0o755)
-	_ = os.MkdirAll(filepath.Join(rootDir, "tree"), 0o755)
-	return filepath.Join(rootDir, "tree")
+	checkout := filepath.Join(root, workspace, "repo", filepath.FromSlash(name))
+	_ = os.MkdirAll(checkout, 0o755)
+	return checkout
 }
 
 // projectFiles makes a project and writes its files, returning the checkout.
@@ -41,16 +39,16 @@ func TestDiscovery(t *testing.T) {
 	projectFiles(root, "", "web site", map[string]string{"Taskfile.yml": "tasks:\n  build:\n    desc: Build\n"})
 	projectFiles(root, "", "empty", map[string]string{"README.md": "nothing"})
 	projectFiles(root, "", "elsewhere", map[string]string{"jobs.yml": "jobs:\n  sync:\n    desc: Sync\n"})
-	write(t, filepath.Join(root, "tree", "Taskfile.yml"), "tasks:\n  root:\n    desc: Root\n")
+	write(t, filepath.Join(root, "repo", "Taskfile.yml"), "tasks:\n  root:\n    desc: Root\n")
 
 	d := &Discovery{
 		Root:     root,
 		Discover: true,
 		Config: []Config{
-			{ID: "web", Path: "tree/web site/tree", Title: "Website", Allow: []string{"ops"}, Command: "make", Jobs: map[string][]string{"build": {"admin"}}},
-			{ID: "sync", Path: "tree/elsewhere/tree/jobs.yml"},
+			{ID: "web", Path: "repo/web site", Title: "Website", Allow: []string{"ops"}, Command: "make", Jobs: map[string][]string{"build": {"admin"}}},
+			{ID: "sync", Path: "repo/elsewhere/jobs.yml"},
 			{ID: "ghost", Path: "ghost"},
-			{ID: "holder", Path: "tree/empty/tree"},
+			{ID: "holder", Path: "repo/empty"},
 		},
 	}
 	list := d.List()
@@ -99,7 +97,7 @@ func TestDiscovery(t *testing.T) {
 }
 
 // A project row names its directory by its ID alone: a project of _ under
-// <root>/tree, one of a named workspace under <root>/<ws>/tree.
+// <root>/repo, one of a named workspace under <root>/<ws>/repo.
 func TestDiscovery_ConfiguredDirs(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
@@ -127,7 +125,7 @@ func TestDiscovery_Tree(t *testing.T) {
 		"api/cmd/tool/Makefile":       "build:\n\tgo build\n",
 		"node_modules/dep/atkins.yml": "jobs:\n  x: echo x\n",
 	})
-	write(t, filepath.Join(root, "tree", "services.broken-20260101-120000.000", "atkins.yml"), "jobs:\n  x: echo x\n")
+	write(t, filepath.Join(root, "repo", "services.broken-20260101-120000.000", "atkins.yml"), "jobs:\n  x: echo x\n")
 
 	d := &Discovery{Root: root, Discover: true}
 	ids := []string{}
@@ -167,8 +165,8 @@ func TestDiscovery_Tree(t *testing.T) {
 }
 
 // Each workspace's context is a folder, agent-data for _ and <ws>/agent-data,
-// listed with or without something to run; its projects live under tree and
-// take the ID <ws>/<project>. Nothing beside the context and the tree lists.
+// listed with or without something to run; its projects live under repo and
+// take the ID <ws>/<project>. Nothing beside the context and the repo lists.
 func TestDiscovery_Workspaces(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
@@ -195,7 +193,7 @@ func TestDiscovery_Workspaces(t *testing.T) {
 	if home := d.Find("agent-data"); home == nil || home.Dir != filepath.Join(root, "agent-data") || len(home.Jobs) != 0 {
 		t.Fatalf("agent-data: %+v", home)
 	}
-	if ws := d.Find("malta"); ws == nil || ws.Dir != filepath.Join(root, "malta", "tree") {
+	if ws := d.Find("malta"); ws == nil || ws.Dir != filepath.Join(root, "malta", "repo") {
 		t.Fatalf("malta: %+v", ws)
 	}
 	if deploy := d.Find("malta/deploy"); deploy == nil || deploy.Dir != project(root, "malta", "deploy") || deploy.Depth() != 1 {
@@ -223,7 +221,7 @@ func TestDiscovery_Workspaces(t *testing.T) {
 	}
 }
 
-// A directory of a workspace tree named internal or _ lists nothing, nor
+// A directory of a workspace repo named internal or _ lists nothing, nor
 // do the folders inside it: the names are task-ui's own. Deeper down they
 // are ordinary ones.
 func TestDiscovery_SkipsInternal(t *testing.T) {

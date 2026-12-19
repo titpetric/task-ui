@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"syscall"
 
 	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/internal/folder"
@@ -77,24 +76,39 @@ func (h *Handlers) moveProject(w http.ResponseWriter, r *http.Request, project *
 		}
 		defer release()
 	}
-	src, dst := filepath.Dir(h.dirOf(ctx, from)), filepath.Dir(h.dirOf(ctx, to))
-	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
-		failErr(w, err)
-		return
+	fromSpace, name, _ := strings.Cut(from, "/")
+	toSpace, _, _ := strings.Cut(to, "/")
+	moves := []struct{ from, to string }{
+		{h.dirOf(ctx, from), h.dirOf(ctx, to)},
+		{folder.ProjectAgentDataDir(h.opts.Root, fromSpace, name), folder.ProjectAgentDataDir(h.opts.Root, toSpace, name)},
 	}
-	if err := os.Rename(src, dst); err != nil {
-		if errors.Is(err, syscall.EXDEV) {
-			fail(w, http.StatusConflict, "the workspace is on another file system; task-ui moves a project by renaming it and can't copy it")
+	done := []struct{ from, to string }{}
+	undoMove := func() {
+		for i := len(done) - 1; i >= 0; i-- {
+			if err := os.Rename(done[i].to, done[i].from); err != nil {
+				slog.Error("moving a project back", "from", done[i].to, "to", done[i].from, "err", err)
+			}
+		}
+	}
+	for _, move := range moves {
+		if _, err := os.Lstat(move.from); os.IsNotExist(err) {
+			continue
+		}
+		if err := os.MkdirAll(filepath.Dir(move.to), 0o755); err != nil {
+			undoMove()
+			failErr(w, err)
 			return
 		}
-		failErr(w, err)
-		return
+		if err := os.Rename(move.from, move.to); err != nil {
+			undoMove()
+			failErr(w, err)
+			return
+		}
+		done = append(done, struct{ from, to string }{move.from, move.to})
 	}
 	undo := func() {
 		project.Folder = from
-		if err := os.Rename(dst, src); err != nil {
-			slog.Error("moving a project back", "from", to, "to", from, "err", err)
-		}
+		undoMove()
 	}
 	project.Folder = to
 	project.WorkspaceID = h.workspaceIDOf(ctx, to)

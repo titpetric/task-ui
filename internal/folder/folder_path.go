@@ -31,17 +31,12 @@ func (f *Folder) Path(rel string) (string, bool) {
 	if SealedPath(rel, true) {
 		return "", false
 	}
-	dir, inner := f.Dir, rel
-	if (rel == Home || strings.HasPrefix(rel, Home+"/")) && filepath.Base(f.Dir) == Checkout {
-		if context := filepath.Join(filepath.Dir(f.Dir), Home); isDir(context) {
-			dir, inner = context, strings.TrimPrefix(strings.TrimPrefix(rel, Home), "/")
-		}
-	}
+	dir := f.Dir
 	root, err := filepath.EvalSymlinks(dir)
 	if err != nil {
 		return "", false
 	}
-	resolved, err := filepath.EvalSymlinks(filepath.Join(dir, filepath.FromSlash(inner)))
+	resolved, err := filepath.EvalSymlinks(filepath.Join(dir, filepath.FromSlash(rel)))
 	if err != nil {
 		return "", false
 	}

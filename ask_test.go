@@ -16,9 +16,9 @@ func TestAskPath(t *testing.T) {
 	t.Setenv("TASK_UI_HOME", "/home/ws/agent-data")
 	assert.Equal(t, "/home/ws/agent-data/index/ask.db", askPath(""))
 
-	project := filepath.Join(root, "tree", "task-ui")
-	assert.NoError(t, os.MkdirAll(filepath.Join(project, "tree", "pkg"), 0o755))
-	assert.NoError(t, os.MkdirAll(filepath.Join(project, "agent-data"), 0o755))
-	t.Chdir(filepath.Join(project, "tree", "pkg"))
-	assert.Equal(t, filepath.Join(project, "agent-data", "index", "ask.db"), askPath(""))
+	project := filepath.Join(root, "repo", "task-ui")
+	assert.NoError(t, os.MkdirAll(filepath.Join(project, "pkg"), 0o755))
+	assert.NoError(t, os.MkdirAll(filepath.Join(root, "agent-data", "task-ui"), 0o755))
+	t.Chdir(filepath.Join(project, "pkg"))
+	assert.Equal(t, filepath.Join(root, "agent-data", "task-ui", "index", "ask.db"), askPath(""))
 }

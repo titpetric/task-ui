@@ -13,7 +13,7 @@ import (
 func TestScanWorkspaces(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	for _, dir := range []string{"agent-data", "tree", "acme/tree", "titpetric/agent-data", "titpetric/tree/task-ui", "plain", "bad name/tree"} {
+	for _, dir := range []string{"agent-data", "repo", "acme/repo", "titpetric/agent-data", "titpetric/repo/task-ui", "plain", "bad name/repo"} {
 		assert.NoError(t, os.MkdirAll(filepath.Join(root, dir), 0o755))
 	}
 

@@ -19,11 +19,12 @@ func TestStepHome(t *testing.T) {
 	t.Setenv("TASK_UI_HOME", "")
 	assert.Equal(t, "/home/agent", stepHome(""))
 
-	project := filepath.Join(t.TempDir(), "w", "tree", "p")
-	assert.NoError(t, os.MkdirAll(filepath.Join(project, "tree", "sub"), 0o755))
-	assert.NoError(t, os.MkdirAll(filepath.Join(project, "agent-data"), 0o755))
-	t.Chdir(filepath.Join(project, "tree", "sub"))
-	assert.Equal(t, filepath.Join(project, "agent-data"), stepHome(""))
+	project := filepath.Join(t.TempDir(), "w", "repo", "p")
+	home := filepath.Join(filepath.Dir(project), "..", "agent-data", "p")
+	assert.NoError(t, os.MkdirAll(filepath.Join(project, "sub"), 0o755))
+	assert.NoError(t, os.MkdirAll(home, 0o755))
+	t.Chdir(filepath.Join(project, "sub"))
+	assert.Equal(t, filepath.Clean(home), stepHome(""))
 }
 
 // A step without a command says how it is called.

@@ -67,7 +67,7 @@ func IndexRoots(ctx context.Context, roots []Root, dbPath string) (Stats, error)
 
 // indexRoot reads one tree into the index, the documents keyed by the path they open under.
 func indexRoot(ctx context.Context, store *storage.AskStorage, root Root, docs map[string]storage.AskDoc, seen map[string]bool, stats *Stats) error {
-	paths, err := walk(ctx, root.Dir)
+	paths, err := walk(ctx, root.Dir, root.Exclude)
 	if err != nil {
 		return err
 	}
@@ -104,7 +104,7 @@ func indexRoot(ctx context.Context, store *storage.AskStorage, root Root, docs m
 }
 
 // walk returns the files of checkout an index reads, relative and slash-separated, sorted.
-func walk(ctx context.Context, checkout string) ([]string, error) {
+func walk(ctx context.Context, checkout string, exclude []string) ([]string, error) {
 	var paths []string
 	err := filepath.WalkDir(checkout, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
@@ -115,8 +115,12 @@ func walk(ctx context.Context, checkout string) ([]string, error) {
 		}
 		name := entry.Name()
 		if entry.IsDir() {
-			if path != checkout && (skipDirs[name] || strings.HasPrefix(name, ".")) {
-				return filepath.SkipDir
+			if path != checkout {
+				rel, _ := filepath.Rel(checkout, path)
+				rel = filepath.ToSlash(rel)
+				if skipDirs[name] || strings.HasPrefix(name, ".") || excludedRoot(rel, exclude) {
+					return filepath.SkipDir
+				}
 			}
 			return nil
 		}
@@ -132,6 +136,16 @@ func walk(ctx context.Context, checkout string) ([]string, error) {
 	})
 	sort.Strings(paths)
 	return paths, err
+}
+
+// excludedRoot reports whether rel is a directory named by Root.Exclude.
+func excludedRoot(rel string, exclude []string) bool {
+	for _, name := range exclude {
+		if rel == name || strings.HasPrefix(rel, name+"/") {
+			return true
+		}
+	}
+	return false
 }
 
 // declaredNames returns the top-level names of the checkout's Go files, which a ref may name.

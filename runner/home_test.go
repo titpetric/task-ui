@@ -53,7 +53,7 @@ func TestContextEnv(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
 	workspace := filepath.Join(root, "malta", "agent-data")
-	project := filepath.Join(root, "malta", "tree", "task-ui", "agent-data")
+	project := filepath.Join(root, "malta", "agent-data", "task-ui")
 	writeHome(t, filepath.Join(workspace, "AGENTS.md"), "workspace rules\n")
 	writeHome(t, filepath.Join(workspace, "prompts", "context.md"), "workspace context\n")
 	writeHome(t, filepath.Join(workspace, "prompts", "TOOLS.md"), "workspace tools\n")
@@ -64,15 +64,15 @@ func TestContextEnv(t *testing.T) {
 	assert.Nil(t, runner.ContextEnv("", filepath.Join(root, "none")), "no file, no variable")
 }
 
-// ProjectHome names the context beside the nearest checkout above a directory, none outside a tree.
+// ProjectHome names the context under agent-data for the nearest checkout in repo, none outside one.
 func TestProjectHome(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	project := filepath.Join(root, "malta", "tree", "task-ui")
-	home := filepath.Join(project, "agent-data")
+	project := filepath.Join(root, "malta", "repo", "task-ui")
+	home := filepath.Join(root, "malta", "agent-data", "task-ui")
 	writeHome(t, filepath.Join(home, "prompts", "context.md"), "context\n")
-	assert.Equal(t, home, runner.ProjectHome(filepath.Join(project, "tree", "pkg", "runner")))
-	assert.Equal(t, home, runner.ProjectHome(filepath.Join(project, "tree")))
+	assert.Equal(t, home, runner.ProjectHome(filepath.Join(project, "pkg", "runner")))
+	assert.Equal(t, home, runner.ProjectHome(project))
 	assert.Equal(t, "", runner.ProjectHome(filepath.Join(root, "malta", "agent-data")), "the workspace home is not a project")
 }
 

@@ -15,7 +15,7 @@ class Folders {
 	const HOME = "agent-data";
 
 	/** SRC is where a named workspace keeps its projects. */
-	const SRC = "tree";
+	const SRC = "repo";
 
 	var $db;
 	var $access;

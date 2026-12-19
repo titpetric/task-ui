@@ -10,7 +10,7 @@ Not in the sidebar but in the user menu, behind your initials in the header, for
 6. [Integrations](#integrations): Claude Code, OpenRouter, Forgejo, Beszel and Speech to text.
 7. [Users](#users): who may sign in.
 8. [Permissions](#permissions): what each role may do.
-9. [Workspaces](#workspaces): directories of a context and projects under tree.
+9. [Workspaces](#workspaces): directories of a context and projects under repo.
 
 Two more scopes hang off that one. A workspace's settings are the page at `/w/<workspace>/settings`: its [workspace settings](#workspace-settings), projects, SSH keys and secrets. Your own are at `/users/<name>/settings`, behind **Your settings** in the user menu: the defaults a prompt starts with, the sidebar's [order](#sidebar) and your SSH keys. [Settings and workspaces](../settings.md) is the one page that maps the three scopes, with what each one holds and what each one implements.
 
@@ -25,7 +25,7 @@ Two more scopes hang off that one. A workspace's settings are the page at `/w/<w
 - **Parent environment**: how much of the server's own environment a run starts with, and, for an admin, the server's variables by name.
 - **Paths**: the workspace folder, discovery, the data folder and how the host sees it, the key folder, the compose project and a link to the admin-only `@backup` job, which archives the whole instance asynchronously.
 - **Backups**, for an admin: the whole-instance `.tgz` files in `/data/backups`, newest first, each with its size and an admin-only download link; **Run `@backup`** starts the asynchronous archive job.
-- **Storage**, for an admin: what the instance keeps on disk, an item a row with its place, its size and its files, and a total: the database with its journal, the recordings, the artifacts, the tool history of each workspace's context and the instance's own copy, and the checkouts under each workspace's `tree`. The instance measures it now and then and shows the last measure; an ellipsis stands where a measure is still under way.
+- **Storage**, for an admin: what the instance keeps on disk, an item a row with its place, its size and its files, and a total: the database with its journal, the recordings, the artifacts, the tool history of each workspace's context and the instance's own copy, and the checkouts under each workspace's `repo`. The instance measures it now and then and shows the last measure; an ellipsis stands where a measure is still under way.
 - **Tooling**: the runtimes, the general tooling and the instance's own tools found in the PATH at the last check, a table per category with the tool, its version, its path and what it does. An admin's **Check** probes one tool and a tool that is not there loses its row; **Check all** probes every tool and replaces the list. The rows are what a run's Claude context reads.
 - **Integrations**: whether the Beszel integration lists the Inventory's hosts.
 - **Keys**: the instance's encryption key and the git key, in the columns of the Keys page: name, algorithm, size, SHA256 fingerprint with a copy button that copies the public key, and the **⋯** menu with the purpose (`encryption` or `git + ssh`), fingerprint, dates, copy, download and rotate actions (see [Keys](#keys)); nothing shows the private key.
@@ -312,7 +312,7 @@ The hosts stay either way. The inventory is task-ui's own list (see [Inventory](
 
 ### Forgejo
 
-The Forgejo integration mirrors a git host into task-ui: every organisation the token's user belongs to is a workspace, and so is every user whose repositories the token reads, by the same rules. The owner's lower case name is the workspace's folder; the repository named like the owner, `malta/malta` for the organisation Malta and `black/black` for the user black, is the workspace's context repository, the convention a context follows (see [Workspaces](workspaces.md#the-context)); every other repository of the owner is a project in the workspace's `tree`, cloned on its default branch. A user's repositories are the ones the token reads, the token user's own private ones among them; a user with none gets no workspace, with the line `skipped <login>: no repositories` in the report. An instance with many accounts grows no empty workspaces. An organisation gets its workspace even without a repository.
+The Forgejo integration mirrors a git host into task-ui: every organisation the token's user belongs to is a workspace, and so is every user whose repositories the token reads, by the same rules. The owner's lower case name is the workspace's folder; the repository named like the owner, `malta/malta` for the organisation Malta and `black/black` for the user black, is the workspace's context repository, the convention a context follows (see [Workspaces](workspaces.md#the-context)); every other repository of the owner is a project in the workspace's `repo`, cloned on its default branch. A user's repositories are the ones the token reads, the token user's own private ones among them; a user with none gets no workspace, with the line `skipped <login>: no repositories` in the report. An instance with many accounts grows no empty workspaces. An organisation gets its workspace even without a repository.
 
 The settings:
 
@@ -348,10 +348,10 @@ A symbol leads each row: `+` for what sync creates, a workspace, a context or pr
 
 Sync adds and updates, and never removes:
 
-- A missing workspace comes into being with its `agent-data` and `tree`; one that exists stays as you set it.
+- A missing workspace comes into being with its `agent-data` and `repo`; one that exists stays as you set it.
 - The context: sync clones the repository into an empty `agent-data` directory, pulls a context that is the context repository's checkout, and leaves a context that is a checkout of some other repository alone, with a line in the report: replace it on the workspace's settings page if the convention should apply. Without a `<org>/<org>` or `<login>/<login>` repository the context stays, empty or not.
-- A project row that exists keeps its title, who may run it and its other settings; its source URL follows the repository's. A checkout without a row gets one; a directory in `tree` that is no checkout stays alone.
-- Sync skips an archived repository, and one whose name task-ui keeps, `agent-data`, `tree`, `internal` or `_`; a mirror or a fork is a project like any other.
+- A project row that exists keeps its title, who may run it and its other settings; its source URL follows the repository's. A checkout without a row gets one; a directory in `repo` that is no checkout stays alone.
+- Sync skips an archived repository, and one whose name task-ui keeps, `agent-data`, `repo`, `internal` or `_`; a mirror or a fork is a project like any other.
 - A project whose repository Forgejo lacks shows as `not on Forgejo` and stays; remove it on the Projects page if it should go.
 
 For every repository it syncs, sync lists the repository's webhooks and, when none posts to the instance's `<URL>/api/webhooks/forgejo`, installs one: a push hook, JSON, signed with the webhook secret. A hook takes admin access to the repository, which the token has on its user's own repositories and on those of an organisation the user owns; on any other, the report says `hook <owner>/<repo>: skipped, the token has no admin access`, counted among the skipped, and the checkout stays as a project without a hook. On a push, Forgejo posts to the instance, task-ui checks the signature and pulls the checkouts of that repository, the project and the context alike, under the lock a run pulls with. A pull waits for a job in progress. An instance without a public URL (`TASK_UI_URL`) installs no hook, and the report says so. Sync turns a hook of ours that is off or hears other events back into a push hook; the listing shows no secret. A changed webhook secret reaches the hooks only when you delete them on Forgejo and sync again.
@@ -427,7 +427,7 @@ A workflow belongs to a workspace and is not a step of the instance's settings: 
 
 ## Workspaces
 
-Directories under the root, each with an `agent-data`, the context and `HOME` of its runs, and a `tree` of projects side by side. **Add workspace** makes one under the folder you name, its context cloned from a **Home repository** when the form has one, **Move up** and **Move down** order them, and **Delete** deletes one with everything inside it.
+Directories under the root, each with an `agent-data`, the context and `HOME` of its runs, and a `repo` of projects side by side. **Add workspace** makes one under the folder you name, its context cloned from a **Home repository** when the form has one, **Move up** and **Move down** order them, and **Delete** deletes one with everything inside it.
 
 ### Workspace settings
 
@@ -437,9 +437,9 @@ The Workspaces page itself, `/settings/workspaces`, is the instance's index of t
 
 ## Projects
 
-A project is one checkout under a workspace's `tree/`. It is added and edited in its workspace's settings page, `/w/<workspace>/settings`, in the **Projects** block: the projects, their sources, where they came from and the space each takes. The block is the only place **Add project** is.
+A project is one checkout under a workspace's `repo/`. It is added and edited in its workspace's settings page, `/w/<workspace>/settings`, in the **Projects** block: the projects, their sources, where they came from and the space each takes. The block is the only place **Add project** is.
 
-**Add project** on a workspace's settings page clones a git repository into its `tree/`. It either works, and the folder appears in the sidebar, or the page shows git's output and keeps nothing. git reaches private repositories with the instance SSH keys.
+**Add project** on a workspace's settings page clones a git repository into its `repo/`. It either works, and the folder appears in the sidebar, or the page shows git's output and keeps nothing. git reaches private repositories with the instance SSH keys.
 
 A row's `[...]` menu opens the folder, its **Edit project**, and **Pull now**, which runs `@git:pull` there, on a checkout with the `git` skill for a user who may run the folder's jobs. **Remove checkout**, last in the menu, in a workspace's settings page project list, deletes the folder, its files and its configuration, for a user with Allow Deletes on Projects, `project/delete`. It names the folder and the remote to clone it again from before it does.
 

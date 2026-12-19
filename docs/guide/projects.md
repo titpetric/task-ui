@@ -2,14 +2,14 @@
 
 Below the views, the sidebar lists what there is to run, as a tree:
 
-- a **project** (the branch icon) is a folder at the top of a workspace's `tree/`, most often a git checkout;
+- a **project** (the branch icon) is a folder at the top of a workspace's `repo/`, most often a git checkout;
 - under it, its own **jobs**, then the **folders** inside it (the folder icon), each with its jobs.
 
 Every job has a play button and is one click from anywhere; a job that runs has an eye instead, to watch it. A project folds on its chevron, and this browser remembers the folded ones. The project of the page you are on stays open. The workspace picker in the header narrows it to the workspace you pick (see [Workspaces](workspaces.md#in-the-header)).
 
 ## What the sidebar lists
 
-The sidebar lists every folder you see with something to run, and every directory right inside a named workspace's `tree/`, the checkouts side by side there, with jobs or without. A project set not to show there (**Show in sidebar** off in its settings), a workspace's context and the folders inside them stay out. A workspace with a **Sidebar** limit lists that many of its projects, the most recently committed first (see [In the sidebar](workspaces.md#in-the-sidebar)).
+The sidebar lists every folder you see with something to run, and every directory right inside a named workspace's `repo/`, the checkouts side by side there, with jobs or without. A project set not to show there (**Show in sidebar** off in its settings), a workspace's context and the folders inside them stay out. A workspace with a **Sidebar** limit lists that many of its projects, the most recently committed first (see [In the sidebar](workspaces.md#in-the-sidebar)).
 
 A [workspace](workspaces.md) adds a level above its projects: a label row with the workspace's name, and its projects folded under it. Their links carry the workspace, as `/f/malta/dockerfiles`.
 

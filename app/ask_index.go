@@ -46,30 +46,31 @@ func buildAsk(ctx context.Context, root, workspace string) (phpfront.AskStats, e
 	return phpfront.AskStats{Files: stats.Files, Changed: stats.Changed, Removed: stats.Removed, Chunks: stats.Chunks, Symbols: stats.Symbols}, err
 }
 
-// workspaceRoots returns the trees of a workspace an index reads: its context, then each project's checkout.
+// workspaceRoots returns the trees of a workspace an index reads: its context, project contexts and project checkouts.
 func workspaceRoots(root, workspace string) []ask.Root {
 	var roots []ask.Root
+	var contexts []string
+	repo := folder.SrcDir(root, workspace)
+	entries, err := os.ReadDir(repo)
+	if err == nil {
+		for _, entry := range entries {
+			if !entry.IsDir() || strings.HasPrefix(entry.Name(), ".") {
+				continue
+			}
+			checkout := filepath.Join(repo, entry.Name())
+			if !isDir(checkout) {
+				continue
+			}
+			roots = append(roots, ask.Root{Workspace: workspace, Project: entry.Name(), Prefix: folder.Join(workspace, entry.Name()), Dir: checkout})
+			if context := folder.ProjectAgentDataDir(root, workspace, entry.Name()); isDir(context) {
+				prefix := folder.Join(workspace, folder.Home+"/"+entry.Name())
+				roots = append(roots, ask.Root{Workspace: workspace, Project: entry.Name(), Prefix: prefix, Dir: context})
+				contexts = append(contexts, entry.Name())
+			}
+		}
+	}
 	if home := folder.AgentDataDir(root, workspace); isDir(home) {
-		roots = append(roots, ask.Root{Workspace: workspace, Prefix: folder.HomeID(workspace), Dir: home})
-	}
-	tree := folder.TreeDir(root, workspace)
-	entries, err := os.ReadDir(tree)
-	if err != nil {
-		return roots
-	}
-	for _, entry := range entries {
-		if !entry.IsDir() || strings.HasPrefix(entry.Name(), ".") {
-			continue
-		}
-		checkout := filepath.Join(tree, entry.Name(), folder.Checkout)
-		if !isDir(checkout) {
-			continue
-		}
-		roots = append(roots, ask.Root{Workspace: workspace, Project: entry.Name(), Prefix: folder.Join(workspace, entry.Name()), Dir: checkout})
-		if context := filepath.Join(tree, entry.Name(), folder.Home); isDir(context) {
-			prefix := folder.Join(workspace, entry.Name()) + "/" + folder.Home
-			roots = append(roots, ask.Root{Workspace: workspace, Project: entry.Name(), Prefix: prefix, Dir: context})
-		}
+		roots = append(roots, ask.Root{Workspace: workspace, Prefix: folder.HomeID(workspace), Dir: home, Exclude: contexts})
 	}
 	return roots
 }

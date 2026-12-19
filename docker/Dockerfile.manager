@@ -53,13 +53,13 @@ COPY usr/local/bin/manager-entrypoint.sh /usr/local/bin/manager-entrypoint.sh
 COPY usr/local/bin/task-ui-dev /usr/local/bin/task-ui-dev
 COPY etc/ssh/ssh_config /etc/ssh/ssh_config
 
-RUN mkdir -p /work/agent-data /work/tree \
-	/work/titpetric/agent-data /work/titpetric/tree/task-ui/tree /work/titpetric/tree/task-ui/agent-data \
+RUN mkdir -p /work/agent-data /work/repo \
+	/work/titpetric/agent-data /work/titpetric/agent-data/task-ui /work/titpetric/repo/task-ui \
 	/data /keys /app/.docker /app/bin /app/run \
 	&& chmod 700 /keys /app/.docker \
 	&& printf 'export PATH=/go/bin:$PATH\n' > /etc/profile.d/go-path.sh
 
-# /work/titpetric/tree/task-ui/tree is the mounted checkout. A .tpl edit is read from
+# /work/titpetric/repo/task-ui is the mounted checkout. A .tpl edit is read from
 # it on the next request; task-ui-dev reload rebuilds the binary and restarts.
 ENV HOME=/app \
 	GOPATH=/go \
@@ -70,15 +70,15 @@ ENV HOME=/app \
 	TASK_UI_WORKSPACE=/work \
 	TASK_UI_DATA=/data \
 	TASK_UI_SSH_DIR=/keys \
-	TASK_UI_PHP_FRONT=/work/titpetric/tree/task-ui/tree/phpfront/app \
+	TASK_UI_PHP_FRONT=/work/titpetric/repo/task-ui/phpfront/app \
 	TASK_UI_URL=https://task.localhost \
-	TASK_UI_CHECKOUT=/work/titpetric/tree/task-ui/tree \
+	TASK_UI_CHECKOUT=/work/titpetric/repo/task-ui \
 	TASK_UI_HOST_DATA=/data \
 	GIT_CONFIG_GLOBAL=/data/gitconfig \
 	COMPOSER_ALLOW_SUPERUSER=1 \
 	COMPOSER_HOME=/go/composer
 
-WORKDIR /work/titpetric/tree/task-ui/tree
+WORKDIR /work/titpetric/repo/task-ui
 
 EXPOSE 3000
 

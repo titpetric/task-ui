@@ -316,7 +316,7 @@ func (s *Sync) project(ctx context.Context, ws string, repo Repo) bool {
 	case s.Git.IsRepo(dir):
 		s.add("project", id, "checkout exists, %s row", s.did("add"))
 	case !empty(dir):
-		s.alone("project", id, "tree/%s/tree exists and is no checkout: left alone", repo.Name)
+		s.alone("project", id, "repo/%s exists and is no checkout: left alone", repo.Name)
 		return false
 	default:
 		s.count["project"]++

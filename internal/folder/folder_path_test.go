@@ -58,23 +58,6 @@ func TestFolder_Path(t *testing.T) {
 	}
 }
 
-// A project checkout opens its sibling agent-data context under the reserved agent-data path.
-func TestFolder_PathProjectContext(t *testing.T) {
-	t.Parallel()
-	project := filepath.Join(t.TempDir(), "api")
-	checkout := filepath.Join(project, "tree")
-	context := filepath.Join(project, "agent-data", "docs")
-	assert.NoError(t, os.MkdirAll(checkout, 0o755))
-	assert.NoError(t, os.MkdirAll(context, 0o755))
-	assert.NoError(t, os.WriteFile(filepath.Join(context, "notes.md"), []byte("# Notes\n"), 0o644))
-	f := &folder.Folder{ID: "acme/api", Dir: checkout}
-	full, ok := f.Path("agent-data/docs/notes.md")
-	assert.True(t, ok)
-	assert.Equal(t, filepath.Join(project, "agent-data", "docs", "notes.md"), full)
-	_, ok = f.Path("agent-data/../secret")
-	assert.False(t, ok)
-}
-
 // A file that runs is a job of its folder by its path, ./ in front.
 func TestFolder_FileJob(t *testing.T) {
 	t.Parallel()
