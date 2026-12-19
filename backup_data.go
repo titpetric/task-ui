@@ -61,21 +61,31 @@ func backupData(ctx context.Context, args []string, stdout io.Writer) error {
 	return err
 }
 
-// backupComposeFiles returns readable compose files from the environment, container labels and data tree.
+// backupComposeFiles returns task-ui's compose files, never every compose file in the data tree.
 func backupComposeFiles(ctx context.Context, dataDir string) []string {
-	var candidates []string
+	var explicit []string
 	for _, value := range []string{os.Getenv("TASK_UI_COMPOSE_FILE")} {
 		for _, one := range strings.Split(value, ",") {
 			if one = strings.TrimSpace(one); one != "" {
-				candidates = append(candidates, one)
+				explicit = append(explicit, one)
 			}
 		}
 	}
-	candidates = append(candidates, composeLabelFiles(ctx)...)
-	candidates = append(candidates, databackup.DiscoverCompose(dataDir)...)
+	if files := regularFiles(explicit); len(files) > 0 {
+		return files
+	}
+	labels, image := composeLabelFiles(ctx)
+	if files := regularFiles(labels); len(files) > 0 {
+		return files
+	}
+	return selectCompose(databackup.DiscoverCompose(dataDir), image)
+}
+
+// regularFiles returns existing regular files, canonical and unique in order.
+func regularFiles(files []string) []string {
 	seen := map[string]bool{}
 	var out []string
-	for _, file := range candidates {
+	for _, file := range files {
 		if !filepath.IsAbs(file) {
 			if abs, err := filepath.Abs(file); err == nil {
 				file = abs
@@ -94,27 +104,34 @@ func backupComposeFiles(ctx context.Context, dataDir string) []string {
 	return out
 }
 
-// composeLabelFiles reads the compose config file paths docker records on task-ui's container.
-func composeLabelFiles(ctx context.Context) []string {
+// composeLabelFiles reads task-ui's compose config paths and image from its container labels.
+func composeLabelFiles(ctx context.Context) ([]string, string) {
 	host, err := os.Hostname()
 	if err != nil || host == "" {
-		return nil
+		return nil, ""
 	}
 	run, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(run, "docker", "inspect", "--format",
-		`{{index .Config.Labels "com.docker.compose.project.config_files"}}|{{index .Config.Labels "com.docker.compose.project.working_dir"}}`, host)
+		`{{index .Config.Labels "com.docker.compose.project.config_files"}}|{{index .Config.Labels "com.docker.compose.project.working_dir"}}|{{.Config.Image}}`, host)
 	out, err := cmd.Output()
 	if err != nil {
-		return nil
+		return nil, ""
 	}
-	parts := strings.SplitN(strings.TrimSpace(string(out)), "|", 2)
+	parts := strings.SplitN(strings.TrimSpace(string(out)), "|", 3)
 	if len(parts) == 0 || parts[0] == "" || parts[0] == "<no value>" {
-		return nil
+		if len(parts) == 3 {
+			return nil, strings.TrimSpace(parts[2])
+		}
+		return nil, ""
 	}
 	working := ""
-	if len(parts) == 2 {
+	if len(parts) >= 2 {
 		working = parts[1]
+	}
+	image := ""
+	if len(parts) == 3 {
+		image = strings.TrimSpace(parts[2])
 	}
 	var files []string
 	for _, file := range strings.Split(parts[0], ",") {
@@ -127,5 +144,48 @@ func composeLabelFiles(ctx context.Context) []string {
 		}
 		files = append(files, file)
 	}
-	return files
+	return files, image
+}
+
+// selectCompose keeps compose files that name the image task-ui's container runs.
+func selectCompose(files []string, image string) []string {
+	tokens := imageTokens(image)
+	if len(tokens) == 0 {
+		return nil
+	}
+	var out []string
+	for _, file := range regularFiles(files) {
+		data, err := os.ReadFile(file)
+		if err != nil || len(data) > 1<<20 {
+			continue
+		}
+		body := string(data)
+		for _, token := range tokens {
+			if strings.Contains(body, token) {
+				out = append(out, file)
+				break
+			}
+		}
+	}
+	return out
+}
+
+// imageTokens returns the image reference and its untagged and undigested forms.
+func imageTokens(image string) []string {
+	image = strings.TrimSpace(image)
+	if image == "" || image == "<no value>" {
+		return nil
+	}
+	out := []string{image}
+	name := image
+	if at := strings.Index(name, "@"); at > 0 {
+		name = name[:at]
+	}
+	if colon := strings.LastIndex(name, ":"); colon > strings.LastIndex(name, "/") {
+		name = name[:colon]
+	}
+	if name != "" && name != image {
+		out = append(out, name)
+	}
+	return out
 }
