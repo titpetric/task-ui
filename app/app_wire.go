@@ -100,6 +100,7 @@ func (a *App) wire(version string) error {
 		Tooling:          toolSummary(store.Tools),
 	})
 	hostRuns := &hostrun.Starter{Catalogue: a.Catalogue, Hosts: svc.Hosts, SSH: svc.SSH, Runner: a.Runner, Held: store.Hosts.Names}
+	summarizer := &claude.Summarizer{Timeout: 3 * time.Minute}
 	a.Scheduler = scheduler.NewLoop(store.Schedules, store.Users, a.Catalogue.Steps(), a.Runner)
 	a.Scheduler.Hosts = hostRuns
 	a.Workflows = workflow.New(store.Workflows, store.WorkflowRuns, a.Catalogue.Steps(), a.Runner)
@@ -176,7 +177,7 @@ func (a *App) wire(version string) error {
 	frontOpts.Search = a.Search.Trigger
 	frontOpts.Host = &FrontHost{
 		Catalogue: a.Catalogue, Runner: a.Runner, Board: a.Board, Workflows: a.Workflows, Git: svc.Git, Events: svc.Events,
-		Recordings: svc.Recordings, Integrations: svc.Integrations, Secrets: svc.Secrets, Root: cfg.Root,
+		Recordings: svc.Recordings, Integrations: svc.Integrations, Summarizer: summarizer, Secrets: svc.Secrets, Root: cfg.Root,
 		Artifacts: svc.Artifacts, Disk: svc.Disk, Now: cfg.Clock(),
 		Hosts: svc.Hosts, SSH: svc.SSH, Facts: svc.Facts,
 		Tools: svc.Tooling, Compose: cfg.ComposeProject,
@@ -218,7 +219,7 @@ func (a *App) wire(version string) error {
 		FolderRefs: store.FolderRefs,
 		Workflows:  store.Workflows, WorkflowRuns: store.WorkflowRuns, Flows: a.Workflows, Events: svc.Events,
 		Runner: a.Runner, Catalogue: a.Catalogue, Steps: a.Catalogue.Steps(), Git: svc.Git, Keys: svc.Keystore, Env: svc.Env, Recordings: svc.Recordings, Root: cfg.Root, Data: cfg.DataDir, Board: a.Board,
-		Integrations: svc.Integrations, Hosts: svc.Hosts, HostRows: store.Hosts, HostRuns: hostRuns, Summarizer: &claude.Summarizer{Timeout: 3 * time.Minute},
+		Integrations: svc.Integrations, Hosts: svc.Hosts, HostRows: store.Hosts, HostRuns: hostRuns, Summarizer: summarizer,
 		AddUser: addUser, RemoveUser: removeUser, Tokens: a.Guard.Tokens, Now: cfg.Clock(), Summaries: store.RunSummaries, Version: version,
 		Cleaner: svc.Cleaner, Tools: store.Tools, UserSettings: store.UserSettings,
 		Sidebar: store.Sidebar, Modules: a.Modules, Telemetry: svc.Telemetry,

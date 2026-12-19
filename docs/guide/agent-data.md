@@ -64,20 +64,16 @@ A fact true of one checkout belongs to the project; a procedure that worked in a
 
 ## The ask index
 
-`index/ask.db` is built from the checkout by `task-ui ask index`:
+`index/ask.db` is built for each workspace by `task-ui ask index` and by the page's build button. It reads every markdown file in the workspace's `agent-data/`, every project's checkout and every project's `agent-data/`, plus Go doc comments and declarations and PHP docblocks and declarations. Every chunk keeps the path, the line, the ingest time and a hashed term vector.
 
-- markdown documents, chunked at headings;
-- Go doc comments and declarations, with the symbols they name;
-- PHP docblocks and declarations.
-
-Every chunk keeps the path, the line, the ingest time and a hashed term vector. A query returns the best chunks with `path:line` and `ingested_at`, never text without its source. When nothing supports the question, the tool says so and names the gap: write or extend the doc that answers it.
+The Ask page retrieves the matching documents, sends each source's full text to Claude as numbered context, and renders Claude's markdown answer with `[n]` citations linked to the document source. A result lists the source documents that support the answer, one card per document, not isolated snippets; an answer combining topics cites each document it used. When nothing supports the question, the page says so and names the gap: write or extend the doc that answers it.
 
 ```sh
 task-ui ask index            # from the directory holding the project's tree/ and agent-data/
 task-ui ask "where are artifacts stored"
 ```
 
-The database is chosen the same way for both commands: the project's `agent-data/index/ask.db` when the working directory is inside its checkout, else the workspace's. `-db` names another. The page at `/w/<workspace>/ask` asks the workspace's index and renders the same rows: the path, the line and the ingest time behind each chunk. A Go checkout enables the `gopls` MCP server for the run when it holds `go.mod` and the PATH has `gopls`, so structural questions are answered at the definition and reference.
+The database is chosen the same way for both commands: the project's `agent-data/index/ask.db` when the working directory is inside its checkout, else the workspace's. `-db` names another. The page at `/w/<workspace>/ask` asks the workspace's index and renders the generated answer with links to its full source documents. A Go checkout enables the `gopls` MCP server for the run when it holds `go.mod` and the PATH has `gopls`, so structural questions are answered at the definition and reference.
 
 ## State and logs
 

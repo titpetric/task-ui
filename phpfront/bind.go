@@ -190,6 +190,14 @@ func Bind(rt *runner.Runtime, opts Options, static *assets.Tree) {
 		return askHits(opts.Host.Ask(ctx, workspace, query, limit)), nil
 	})
 
+	// A workspace ask answer: a generated response with its full document sources.
+	rt.RegisterFunc(HostClass+"::askAnswer", func(ctx context.Context, workspace, project, query string, limit int) (*model.Array, error) {
+		if opts.Host == nil {
+			return askAnswer(AskAnswer{}), nil
+		}
+		return askAnswer(opts.Host.AskAnswer(ctx, workspace, project, query, limit)), nil
+	})
+
 	// Whether a workspace has an ask index, and the build that makes one over its agent-data.
 	rt.RegisterFunc(HostClass+"::askIndexed", func(ctx context.Context, workspace string) (bool, error) {
 		if opts.Host == nil {

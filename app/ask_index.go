@@ -62,11 +62,14 @@ func workspaceRoots(root, workspace string) []ask.Root {
 			continue
 		}
 		checkout := filepath.Join(tree, entry.Name(), folder.Checkout)
-		context := filepath.Join(tree, entry.Name(), folder.Home)
-		if !isDir(checkout) || !isDir(context) {
+		if !isDir(checkout) {
 			continue
 		}
 		roots = append(roots, ask.Root{Workspace: workspace, Project: entry.Name(), Prefix: folder.Join(workspace, entry.Name()), Dir: checkout})
+		if context := filepath.Join(tree, entry.Name(), folder.Home); isDir(context) {
+			prefix := folder.Join(workspace, entry.Name()) + "/" + folder.Home
+			roots = append(roots, ask.Root{Workspace: workspace, Project: entry.Name(), Prefix: prefix, Dir: context})
+		}
 	}
 	return roots
 }

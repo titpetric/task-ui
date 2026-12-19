@@ -30,6 +30,10 @@ func (h *host) Whoami(context.Context) string { return "ops" }
 
 func (h *host) Ask(context.Context, string, string, int) []phpfront.AskHit { return nil }
 
+func (h *host) AskAnswer(context.Context, string, string, string, int) phpfront.AskAnswer {
+	return phpfront.AskAnswer{}
+}
+
 func (h *host) AskIndexed(context.Context, string) bool { return false }
 
 func (h *host) BuildAskIndex(context.Context, string) (phpfront.AskStats, error) {

@@ -17,6 +17,26 @@ type AskHit struct {
 	Score      float64
 }
 
+// AskSource is one document that supports an ask answer, with the full text a reader or Claude needs.
+type AskSource struct {
+	Workspace  string
+	Project    string
+	Prefix     string
+	Path       string
+	Line       int
+	End        int
+	Text       string
+	IngestedAt string
+	Score      float64
+}
+
+// AskAnswer is a generated answer from the sources one ask question retrieved.
+type AskAnswer struct {
+	Answer  string
+	Error   string
+	Sources []AskSource
+}
+
 // AskStats counts the files and chunks an ask index build read and wrote.
 type AskStats struct {
 	Files   int
@@ -41,6 +61,29 @@ func askStats(stats AskStats, err error) *model.Array {
 		"chunks", int64(stats.Chunks),
 		"symbols", int64(stats.Symbols),
 		"error", said,
+	)
+}
+
+// askAnswer is a generated answer as a PHP array, with the document sources it cites.
+func askAnswer(answer AskAnswer) *model.Array {
+	sources := model.NewArraySize(len(answer.Sources))
+	for _, source := range answer.Sources {
+		sources.Append(phpMap(
+			"workspace", source.Workspace,
+			"project", source.Project,
+			"prefix", source.Prefix,
+			"path", source.Path,
+			"line", int64(source.Line),
+			"end", int64(source.End),
+			"text", source.Text,
+			"ingested_at", source.IngestedAt,
+			"score", source.Score,
+		))
+	}
+	return phpMap(
+		"answer", answer.Answer,
+		"error", answer.Error,
+		"sources", sources,
 	)
 }
 

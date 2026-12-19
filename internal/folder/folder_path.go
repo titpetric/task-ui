@@ -31,23 +31,29 @@ func (f *Folder) Path(rel string) (string, bool) {
 	if SealedPath(rel, true) {
 		return "", false
 	}
-	root, err := filepath.EvalSymlinks(f.Dir)
+	dir, inner := f.Dir, rel
+	if (rel == Home || strings.HasPrefix(rel, Home+"/")) && filepath.Base(f.Dir) == Checkout {
+		if context := filepath.Join(filepath.Dir(f.Dir), Home); isDir(context) {
+			dir, inner = context, strings.TrimPrefix(strings.TrimPrefix(rel, Home), "/")
+		}
+	}
+	root, err := filepath.EvalSymlinks(dir)
 	if err != nil {
 		return "", false
 	}
-	resolved, err := filepath.EvalSymlinks(filepath.Join(f.Dir, filepath.FromSlash(rel)))
+	resolved, err := filepath.EvalSymlinks(filepath.Join(dir, filepath.FromSlash(inner)))
 	if err != nil {
 		return "", false
 	}
-	inner, err := filepath.Rel(root, resolved)
-	if err != nil || inner == ".." || strings.HasPrefix(inner, ".."+string(filepath.Separator)) {
+	within, err := filepath.Rel(root, resolved)
+	if err != nil || within == ".." || strings.HasPrefix(within, ".."+string(filepath.Separator)) {
 		return "", false
 	}
 	info, err := os.Stat(resolved)
 	if err != nil {
 		return "", false
 	}
-	if SealedPath(rel, info.IsDir()) || (inner != "." && SealedPath(filepath.ToSlash(inner), info.IsDir())) {
+	if SealedPath(rel, info.IsDir()) || (within != "." && SealedPath(filepath.ToSlash(within), info.IsDir())) {
 		return "", false
 	}
 	return resolved, true

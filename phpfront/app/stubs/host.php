@@ -60,6 +60,7 @@ class Host {
 	public static $listings = [];
 	public static $reads = [];
 	public static $asks = [];
+	public static $askAnswers = [];
 	public static $rootTrees = [];
 	public static $modTimes = [];
 	public static $statuses = [];
@@ -602,6 +603,24 @@ class Host {
 		$key = $workspace . "|" . $query . "|" . $limit;
 
 		return isset(self::$asks[$key]) ? self::$asks[$key] : [];
+	}
+
+	/**
+	 * The generated answer and full document sources for a workspace's ask
+	 * question, written by a fixture as workspace, project, question and limit.
+	 */
+	static function askAnswer($workspace, $project, $query, $limit) {
+		$key = $workspace . "|" . $project . "|" . $query . "|" . $limit;
+
+		if (isset(self::$askAnswers[$key])) {
+			return self::$askAnswers[$key];
+		}
+
+		return [
+			"answer" => "",
+			"error" => "",
+			"sources" => [],
+		];
 	}
 
 	/**

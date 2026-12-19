@@ -8,6 +8,11 @@
   margin: 0 0 0.6rem;
 }
 
+/* .ask-answer renders the generated answer above its sources. */
+.ask-answer {
+  margin: 0.2rem 0 0;
+}
+
 /* .ask-results is the chunks an answer came from, one card each. */
 .ask-results {
   display: grid;

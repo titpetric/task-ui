@@ -76,7 +76,7 @@ class mod_ask implements Module {
 		$workspaces[] = $folder;
 		$scope = self::route($text, $folder, $workspaces);
 		$indexed = Task\Host::askIndexed($scope["workspace"]);
-		list($hits, $none) = self::answers($scope, $indexed);
+		list($hits, $none, $answer, $problem) = self::answers($scope, $indexed);
 
 		if (Task\Route::htmx()) {
 			if (!$indexed) {
@@ -98,6 +98,7 @@ class mod_ask implements Module {
 		$view->page([
 			"head" => $head->data(),
 			"question" => self::block("Ask the index"),
+			"answerblock" => self::block("Answer"),
 			"answers" => self::block("Sources"),
 			"prompt" => self::block("Ask Claude"),
 			"action" => Task\Route::href("/w/" . $folder . "/ask"),
@@ -118,6 +119,9 @@ class mod_ask implements Module {
 			"q" => $scope["query"],
 			"scope" => self::scoped($scope, $indexed, count($hits)),
 			"hits" => $hits,
+			"answer" => self::answerHtml($answer, $hits),
+			"error" => $problem,
+			"answered" => $answer !== "" || $problem !== "",
 			"none" => $none,
 			"has" => count($hits) > 0,
 		], "ask.tpl");
@@ -174,34 +178,53 @@ class mod_ask implements Module {
 		return $scope;
 	}
 
-	/** answers is the sources a question matches, best first and cut to its limit, and the line the page says when none does. */
+	/** answers is the documents a question matches, the generated answer and the line for none. */
 	static function answers($scope, $indexed) {
 		if (!$indexed) {
-			return [[], self::NOINDEX];
+			return [[], self::NOINDEX, "", ""];
 		}
 
 		if ($scope["query"] === "") {
-			return [[], self::EMPTY];
+			return [[], self::EMPTY, "", ""];
 		}
 
+		$reply = Task\Host::askAnswer($scope["workspace"], $scope["project"], $scope["query"], $scope["limit"]);
 		$out = [];
 
-		foreach (Task\Host::ask($scope["workspace"], $scope["query"], self::MOST) as $hit) {
-			if (!self::projected($hit, $scope["project"])) {
-				continue;
-			}
-
-			$out[] = self::hit($hit);
-
-			if (count($out) >= $scope["limit"]) {
-				break;
-			}
+		foreach ($reply["sources"] as $source) {
+			$out[] = self::hit($source);
 		}
 
-		return [$out, count($out) === 0 ? self::NONE : ""];
+		return [
+			$out,
+			count($out) === 0 ? self::NONE : "",
+			(string)$reply["answer"],
+			(string)$reply["error"],
+		];
 	}
 
-	/** hit is one source as the page reads it: where it is, how to open it and its text as markdown. */
+	/** answerHtml renders an answer with its [n] citations linked to the document sources. */
+	static function answerHtml($answer, $hits) {
+		if (trim($answer) === "") {
+			return "";
+		}
+
+		$links = [];
+
+		foreach ($hits as $index => $hit) {
+			$links[$index + 1] = $hit["href"];
+		}
+
+		$linked = preg_replace_callback('/\[(\d+)\](?!\()/', function($match) use ($links) {
+			$number = (int)$match[1];
+
+			return isset($links[$number]) ? "[" . $match[1] . "](" . $links[$number] . ")" : $match[0];
+		}, $answer);
+
+		return Task\Host::markdown($linked, Task\Files::FILES, "");
+	}
+
+	/** hit is one source as the page reads it: where it is, how to open it and its full text as markdown. */
 	static function hit($hit) {
 		$path = $hit["path"];
 		$prefix = $hit["prefix"];

@@ -42,6 +42,7 @@ type FrontHost struct {
 	Events       *event.Bus
 	Recordings   *recording.Store
 	Integrations *integration.Store
+	Summarizer   askSummarizer
 
 	// Secrets is the store over the instance vault, asked what a variable
 	// holds: the rows are PHP's and the key is not, so the value of one is

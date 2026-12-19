@@ -57,6 +57,9 @@ type Host interface {
 	// Ask returns the chunks of a workspace's ask index that support a question, best first.
 	Ask(ctx context.Context, workspace, query string, limit int) []AskHit
 
+	// AskAnswer retrieves the full documents behind a question and answers it with Claude.
+	AskAnswer(ctx context.Context, workspace, project, query string, limit int) AskAnswer
+
 	// AskIndexed reports whether a workspace has an ask index to answer from.
 	AskIndexed(ctx context.Context, workspace string) bool
 

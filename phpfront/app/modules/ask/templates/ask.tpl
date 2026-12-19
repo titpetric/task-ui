@@ -11,6 +11,13 @@
 		<div class="form-foot"><span></span><span class="actions"><button class="btn btn-primary" type="submit"><i class="ic ic-magnifier" aria-hidden="true"></i>Ask</button></span></div>
 	</form>
 </section>
+{if $data.answered}<section class="block" id="ask-answer">
+{eval $data_block = $data.answerblock}
+{include components/block-head.tpl}
+{if $data.error}<p class="dim">{data.error}</p>
+{/if}{if $data.answer}<div class="ask-answer prose">{data.answer|raw}</div>
+{/if}</section>
+{/if}
 <section class="block" id="ask-answers">
 {eval $data_block = $data.answers}
 {include components/block-head.tpl}
