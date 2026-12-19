@@ -51,6 +51,9 @@ func (u *User) SeesArtifact(artifact *Artifact) bool {
 	if u == nil || artifact == nil {
 		return false
 	}
+	if strings.HasPrefix(artifact.Name, "backups/") || strings.HasPrefix(artifact.Path, "backups/") {
+		return u.CanAdmin()
+	}
 	if artifact.RunID == "" && artifact.Folder == "" {
 		return true
 	}

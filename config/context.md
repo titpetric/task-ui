@@ -43,7 +43,9 @@ alone: their allow list names the admin role, no folder rule widens it,
 and they take `shell` besides. The
 root, `_`, has `@host:<name>`, a shell command, its args, on a host of
 the inventory over ssh, and `@host:*`, the command on every host with an
-ssh login, a run a host; they take `hosts`.
+ssh login, a run a host; they take `hosts`. The root's `@backup` is the
+whole-instance admin job: an async run that archives `/data`, `/keys` and
+the compose file as an admin-only artifact; there is no per-workspace backup.
 
 ## Runs (`input`)
 

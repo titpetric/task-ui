@@ -31,7 +31,7 @@ func TestJob_ArgsCommand(t *testing.T) {
 }
 
 func TestJob_Instance(t *testing.T) {
-	for _, kind := range []string{"cleanup", "forgejo-sync", "host"} {
+	for _, kind := range []string{"cleanup", "backup", "forgejo-sync", "host"} {
 		if !(&Job{Kind: kind}).Instance() {
 			t.Fatalf("%s is the instance's", kind)
 		}

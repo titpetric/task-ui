@@ -353,7 +353,7 @@ func getSecret(ctx context.Context, args []string, getenv func(string) string, s
 
 // run is main without the exit: the hash, agent, channel, cleanup,
 // forgejo-sync, get-secret, ask, memory, step, passwd, email, backup,
-// token and user commands, the version, or the server until a signal.
+// backup-data, token and user commands, the version, or the server until a signal.
 func run(ctx context.Context, args []string, stdin io.Reader, stdout io.Writer) error {
 	if len(args) > 0 && args[0] == "get-secret" {
 		return getSecret(ctx, args[1:], os.Getenv, stdout)
@@ -366,6 +366,9 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout io.Writer) 
 	}
 	if len(args) > 0 && args[0] == "cleanup" {
 		return cleanup(ctx, args[1:], stdout)
+	}
+	if len(args) > 0 && args[0] == "backup-data" {
+		return backupData(ctx, args[1:], stdout)
 	}
 	if len(args) > 0 && args[0] == "forgejo-sync" {
 		return forgejoSync(ctx, args[1:], stdout)

@@ -53,6 +53,8 @@ func TestUser_SeesArtifact(t *testing.T) {
 	assert.True(t, scoped.SeesArtifact(&model.Artifact{RunID: "r", Folder: "web"}))
 	assert.False(t, scoped.SeesArtifact(&model.Artifact{RunID: "r", Folder: "infra"}))
 	assert.True(t, scoped.SeesArtifact(&model.Artifact{UserName: "ops", CommitID: "abc1234"}))
+	assert.False(t, scoped.SeesArtifact(&model.Artifact{Name: "backups/task-ui.tgz", Folder: "internal"}))
+	assert.True(t, (&model.User{Name: "admin", Role: model.RoleAdmin, Admin: true}).SeesArtifact(&model.Artifact{Name: "backups/task-ui.tgz", Folder: "internal"}))
 	assert.False(t, (*model.User)(nil).SeesArtifact(&model.Artifact{UserName: "ops"}))
 	assert.False(t, scoped.SeesArtifact(nil))
 }

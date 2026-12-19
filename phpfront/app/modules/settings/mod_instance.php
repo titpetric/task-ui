@@ -105,6 +105,7 @@ class mod_instance implements Module {
 			"users" => Task\Route::href(self::USERS),
 			"retention" => Task\Route::href(self::RETENTION),
 			"integrations" => Task\Route::href(self::INTEGRATIONS),
+			"backup" => Task\Route::href("/f/@backup"),
 			"backlog" => self::lands(self::BACKLOG_SAVED, "runs"),
 			"forward" => self::lands(self::FORWARD_SAVED, "environment"),
 			"checked" => self::lands(self::TOOLING_CHECKED, "tooling"),

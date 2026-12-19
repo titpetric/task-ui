@@ -30,6 +30,12 @@ Every tool installs at `@latest`, or `@main` where the repository has no tag, an
 - A job's `docker run -v $PWD:/src` goes to the host's docker daemon, which resolves `$PWD` on the host, where `/data` has another path. Every run gets `TASK_UI_HOST_PWD`, its directory as the host sees it, and `TASK_UI_HOST_DATA`, the data directory there: write `docker run -v "${TASK_UI_HOST_PWD:-$PWD}:/src"`. task-ui reads the host paths from the mounts of its container; `TASK_UI_HOST_DATA` set in its environment overrides the data directory's.
 - The key folder holds every key, `<name>.key` and `<name>.pub`, the encryption key among them: `task_encryption_ed25519` encrypts every secret, the workspaces' and the integrations' settings. A rotated key keeps its backup in `backup/` until an admin deletes it. task-ui makes the folder `0700` and each file `0600`. Back up `/keys` with `/data`: without the encryption key the secrets don't open. A copy of `/data` alone holds no key.
 
+## Backup
+
+The root job `@backup`, `task-ui backup-data`, archives the whole instance as one `.tgz`: `/data`, `/keys`, the docker compose file or files, and a `manifest.json`. It runs as an asynchronous admin-only run and writes `backups/task-ui-<timestamp>.tgz` into the run's artifact directory, so the completed archive appears as an admin-only artifact on the run and Artifacts pages. Because the archive holds private keys and secrets, artifact paths under `backups/` are visible and downloadable only to admins. Compose files come from `TASK_UI_COMPOSE_FILE`, the container's `com.docker.compose.project.config_files` label, and any `compose.yml`, `compose.yaml`, `docker-compose.yml` or `docker-compose.yaml` under the data directory. The backup output and the artifact tree's `backups/` folder are left out of the archive so a later backup does not include an earlier archive.
+
+The feature is deliberately whole-instance only: there is no per-workspace or finer backup, and no synchronous archive download endpoint, because archiving the full data and key trees is expensive enough to run as a task with its own completion. A workspace export remains the way to move one workspace, not a backup.
+
 ## Provisioning the image
 
 `/usr/local/bin/entrypoint.sh` runs every `*.sh` of two directories, in lexical order, under `sh -x` so the run is traced in the container's log, and then execs `task-ui`:
@@ -111,6 +117,7 @@ htpasswd -B .htpasswd alice                  # the same with apache2-utils; -B f
 task-ui hash s3cret                          # a hash, for editing the file by hand
 task-ui email alice add alice@example.com    # an address alice signs in with; `rm` removes
 task-ui backup alice                         # ten backup passwords, each signs in once
+task-ui backup-data                          # whole-instance .tgz of /data, /keys and the compose file; @backup runs this async
 task-ui token alice cli                      # a token for a client such as an MCP agent
 task-ui token alice                          # the names of alice's tokens, and when each was last used
 task-ui token alice rm cli                   # removes a token

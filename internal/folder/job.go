@@ -61,12 +61,12 @@ func (j *Job) IsDefault() bool {
 	return id == "default" || strings.HasSuffix(id, ":default")
 }
 
-// Instance reports whether the job is one the instance runs as itself, in no workspace: a cleanup, the Forgejo sync and a host command.
+// Instance reports whether the job runs as the instance itself, in no workspace: cleanup, backup, Forgejo sync and host commands.
 func (j *Job) Instance() bool {
 	if j == nil {
 		return false
 	}
-	return j.Kind == "cleanup" || j.Kind == "forgejo-sync" || j.Kind == "host"
+	return j.Kind == "cleanup" || j.Kind == "backup" || j.Kind == "forgejo-sync" || j.Kind == "host"
 }
 
 // DefaultFirst moves the default jobs to the front of a list in place, the rest keeping their order.

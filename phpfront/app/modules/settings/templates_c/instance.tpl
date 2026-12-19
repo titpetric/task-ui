@@ -291,6 +291,8 @@ every version<?php }?></td><td class="var" data-label="Variable"><code>TASK_UI_A
 </td><td class="var" data-label="Variable"><code>TASK_UI_SSH_DIR</code></td><td class="desc" data-label="About"><span>Every key of the instance, and the backups of rotated keys in <code>backup/</code>.</span></td></tr>
 		<tr><td class="key">Compose project</td><td class="value mono" data-label="Value"><?php if($_v['data']['instance']['compose_project']){ echo htmlspecialchars($_v['data']['instance']['compose_project'], ENT_QUOTES); }else{?>
 <span class="faint">none</span><?php }?></td><td class="var" data-label="Variable"><code>TASK_UI_COMPOSE_PROJECT</code></td><td class="desc" data-label="About"><span>The docker compose project task-ui runs in, whose up and down ask first.</span></td></tr>
+		<tr><td class="key">Backup</td><td class="value" data-label="Value"><a href="<?php echo htmlspecialchars($_v['data']['backup'], ENT_QUOTES);?>
+">Run @backup</a></td><td class="var" data-label="Variable"><span class="faint">job</span></td><td class="desc" data-label="About"><span>Whole-instance .tgz of <code>/data</code>, <code>/keys</code> and the docker compose file, written by an async admin run as an admin-only artifact.</span></td></tr>
 	</tbody>
 	</table>
 	</div>
