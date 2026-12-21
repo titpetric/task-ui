@@ -125,6 +125,7 @@ class mod_workflow implements Module {
 			"pipeline" => $this->pipeline($chrome, $flow, $runs, $names, $workspaces, $seen),
 			"activity" => $this->activity($id, $runs),
 			"form" => ["n" => (string)$size],
+			"filters" => self::filters($id, (string)$size),
 			"sizes" => Task\Pager::SIZES(),
 			"summarize" => $summarize,
 			"rows" => $rows,
@@ -180,6 +181,21 @@ class mod_workflow implements Module {
 		$head->buttons($buttons->data());
 
 		return $head->data();
+	}
+
+	/** filters is the page-size filter of the runs table. */
+	static function filters($id, $size) {
+		$filters = new Task\Filters(Task\Route::href("/workflows/" . $id), "filters", "Filter");
+		$filters->field([
+			"name" => "n",
+			"label" => "Page size",
+			"type" => "select",
+			"id" => "page-size",
+			"labelClass" => "page-size",
+			"options" => Task\Filters::choices(Task\Pager::SIZES(), $size),
+		]);
+
+		return $filters->data();
 	}
 
 	/**

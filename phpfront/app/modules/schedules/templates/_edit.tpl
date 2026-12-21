@@ -55,8 +55,5 @@
 	<div class="field">
 		<label class="check"><input type="checkbox" name="enabled"{if $data.enabled} checked{/if}> Enabled</label>
 	</div>
-	<div class="form-foot">
-		<a class="btn" href="{data.back}">Cancel</a>
-		<button class="btn btn-primary" type="submit">{data.label}</button>
-	</div>
+	{eval $data_foot = ["cancel" => $data.back, "dialog" => false, "small" => false, "submit" => $data.label]}{include components/form-foot.tpl}
 </form>

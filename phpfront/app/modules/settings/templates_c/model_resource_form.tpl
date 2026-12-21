@@ -191,10 +191,20 @@
  checked<?php }?>> Default resource</label>
 		<small class="faint">One resource holds this flag at a time.</small>
 	</div>
-	<div class="form-foot">
-		<a class="btn" href="<?php echo htmlspecialchars($_v['data']['cancel'], ENT_QUOTES);?>
+	<?php $_v['data_foot'] = ["cancel" => $_v['data']['cancel'], "dialog" => false, "small" => false, "submit" => $_v['data']['submit']];?>
+<div class="form-foot">
+<?php if($_v['data_foot']['cancel']){ if($_v['data_foot']['dialog']){?>
+		<button type="button" class="<?php if($_v['data_foot']['small']){?>
+btn btn-sm<?php }else{?>
+btn<?php }?>" data-dialog-close>Cancel</button>
+<?php }else{?>
+		<a class="<?php if($_v['data_foot']['small']){?>
+btn btn-sm<?php }else{?>
+btn<?php }?>" href="<?php echo htmlspecialchars($_v['data_foot']['cancel'], ENT_QUOTES);?>
 ">Cancel</a>
-		<button class="btn btn-primary" type="submit"><?php echo htmlspecialchars($_v['data']['submit'], ENT_QUOTES);?>
+<?php }?><?php }?>		<button class="btn btn-primary<?php if($_v['data_foot']['small']){?>
+ btn-sm<?php }?>" type="submit"><?php echo htmlspecialchars($_v['data_foot']['submit'], ENT_QUOTES);?>
 </button>
-	</div>
+</div>
+
 </form>

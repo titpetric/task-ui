@@ -83,9 +83,76 @@ class mod_runs implements Module {
 		}
 
 		$head = new Task\Head("Runs", self::LEAD());
+		$kept = [
+			"workspace" => $form["workspace"],
+			"job" => $form["job"],
+			"state" => $form["state"],
+			"user" => $form["user"],
+			"n" => Task\Route::input("n"),
+			"batch" => $form["batch"],
+			"dir" => Task\Route::input("dir"),
+		];
+		$query = [];
+
+		foreach ($kept as $key => $value) {
+			if ($value !== "") {
+				$query[$key] = $value;
+			}
+		}
+
+		$clear = Task\Route::href("/runs") . (count($query) === 0 ? "" : "?" . http_build_query($query));
+		$filters = new Task\Filters(Task\Route::href("/runs"), "filters", "Filter");
+		$filters->htmx();
+		$filters->field([
+			"name" => "workspace",
+			"label" => "Workspace",
+			"type" => "select",
+			"id" => "runs-workspace",
+			"empty" => "all workspaces",
+			"options" => Task\Filters::choices($named, $form["workspace"]),
+		]);
+		$filters->field([
+			"name" => "job",
+			"label" => "Job",
+			"value" => $form["job"],
+		]);
+		$filters->field([
+			"name" => "state",
+			"label" => "State",
+			"type" => "select",
+			"id" => "runs-state",
+			"empty" => "any state",
+			"options" => Task\Filters::choices(Task\Run::states(), $form["state"]),
+		]);
+		$filters->field([
+			"name" => "user",
+			"label" => "By",
+			"type" => "select",
+			"id" => "runs-user",
+			"empty" => "anyone",
+			"options" => Task\Filters::choices($this->users($chrome), $form["user"]),
+		]);
+		$filters->field([
+			"name" => "n",
+			"label" => "Page size",
+			"type" => "select",
+			"id" => "page-size",
+			"labelClass" => "page-size",
+			"options" => Task\Filters::choices(Task\Pager::SIZES(), $form["n"]),
+		]);
+		if ($form["from"] !== "") {
+			$filters->hidden("from", $form["from"]);
+		}
+
+		if ($form["to"] !== "") {
+			$filters->hidden("to", $form["to"]);
+		}
+
 		$data = [
 			"head" => $head->data(),
 			"form" => $form,
+			"filters" => $filters->data(),
+			"clear" => $clear,
 			"folders" => $named,
 			"states" => Task\Run::states(),
 			"users" => $this->users($chrome),

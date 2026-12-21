@@ -29,16 +29,7 @@
 
 <section class="block">
 	<h3>History</h3>
-	<form method="get" action="{data.href}" class="filters">
-		<label for="art-folder">Folder
-			<select id="art-folder" name="folder">
-				<option value="">all folders</option>
-{foreach $data.folders as $folder}<option value="{folder}"{if $data.form.folder === $folder} selected{/if}>{folder}</option>
-{/foreach}			</select>
-		</label>
-		<label>Job <input type="text" name="job" value="{data.form.job}" spellcheck="false" autocomplete="off"></label>
-		<button class="btn" type="submit">Filter</button>
-	</form>
+	{eval $data_filters = $data.filters}{include components/filters.tpl}
 
 	<div class="table-wrap">
 	<table class="table">

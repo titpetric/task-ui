@@ -40,8 +40,5 @@
 		<label class="check"><input type="checkbox" name="default_resource"{if $data.default_resource} checked{/if}> Default resource</label>
 		<small class="faint">One resource holds this flag at a time.</small>
 	</div>
-	<div class="form-foot">
-		<a class="btn" href="{data.cancel}">Cancel</a>
-		<button class="btn btn-primary" type="submit">{data.submit}</button>
-	</div>
+	{eval $data_foot = ["cancel" => $data.cancel, "dialog" => false, "small" => false, "submit" => $data.submit]}{include components/form-foot.tpl}
 </form>

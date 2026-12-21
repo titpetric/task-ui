@@ -49,18 +49,9 @@
 {else}			<p>Harness: {data.agent.harness}. Model: {data.agent.model_name}.{if $data.agent.has_prompt} A system prompt is set.{/if}</p>
 {/if}		</section>
 {/if}{if $data.edits}		<footer class="user-edit-foot">
-			<div class="form-foot">
-				<a class="btn" href="{data.view}">Cancel</a>
-				<button class="btn btn-primary" type="submit">Save</button>
-			</div>
+			{eval $data_foot = ["cancel" => $data.view, "dialog" => false, "small" => false, "submit" => "Save"]}{include components/form-foot.tpl}
 		</footer>
 {/if}	</article>
 {if $data.edits}</form>
-{/if}{if $data.keys}	<section class="block user-ssh" id="keys">
-		{eval $data_block = $data.keys.personal.block}{include components/block-head.tpl}
-		{eval $data_keys = $data.keys.personal.rows}{include components/key-table.tpl}
-		{eval $data_block = $data.keys.system.block}{include components/block-head.tpl}
-		{eval $data_keys = $data.keys.system.rows}{include components/key-table.tpl}
-{if $data.keys.dialogs}		{eval $data_wsdialogs = $data.keys.dialogs}{include components/ws-key-dialogs.tpl}
-{/if}	</section>
+{/if}{if $data.keys}	{eval $data_user_ssh = ["blocks" => [["id" => "keys", "block" => $data.keys.personal.block, "rows" => $data.keys.personal.rows], ["id" => "", "block" => $data.keys.system.block, "rows" => $data.keys.system.rows]], "dialogs" => $data.keys.dialogs]}{include components/user-ssh-blocks.tpl}
 {/if}</div>

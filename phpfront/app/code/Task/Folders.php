@@ -601,38 +601,6 @@ class Folders {
 	}
 
 	/**
-	 * choices is a box per folder for the folder pick of the user forms, as
-	 * components/folder-pick.tpl draws them: every folder of the catalogue,
-	 * checked for the ones the user's row lists, then the rest of that list.
-	 *
-	 * A folder the user's row names that the catalogue has lost keeps a box,
-	 * checked: the box is what the form puts back, so dropping it would take
-	 * the folder off the user the first time anyone saved the form, which is
-	 * not what the reader asked for.
-	 *
-	 * The folders are the whole catalogue and not the reader's own, because
-	 * the form says what the user sees and not what the reader does.
-	 */
-	static function choices($folders, $seen) {
-		$out = [];
-		$known = [];
-
-		foreach ($folders as $folder) {
-			$id = Row::text($folder, "id");
-			$known[$id] = true;
-			$out[] = ["id" => $id, "checked" => in_array($id, $seen, true)];
-		}
-
-		foreach ($seen as $id) {
-			if (!isset($known[$id])) {
-				$out[] = ["id" => $id, "checked" => true];
-			}
-		}
-
-		return $out;
-	}
-
-	/**
 	 * kept reports whether a name belongs to the layout of a workspace rather
 	 * than to a project of it: its home, the src it keeps its checkouts in, or
 	 * one of the names the root itself goes by.

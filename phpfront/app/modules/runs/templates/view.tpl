@@ -1,34 +1,6 @@
 <div id="runs-view">
-<form method="get" action="{base}/runs" class="filters" hx-get="{base}/runs" hx-target="#runs-view" hx-select="#runs-view" hx-swap="outerHTML" hx-push-url="true">
-	<label for="runs-workspace">Workspace
-		<select id="runs-workspace" name="workspace">
-			<option value="">all workspaces</option>
-{foreach $data.folders as $workspace}<option value="{workspace}"{if $data.form.workspace === $workspace} selected{/if}>{workspace}</option>
-{/foreach}		</select>
-	</label>
-	<label>Job <input type="text" name="job" value="{data.form.job}" spellcheck="false" autocomplete="off"></label>
-	<label for="runs-state">State
-		<select id="runs-state" name="state">
-			<option value="">any state</option>
-{foreach $data.states as $state}<option value="{state}"{if $data.form.state === $state} selected{/if}>{state}</option>
-{/foreach}		</select>
-	</label>
-	<label for="runs-user">By
-		<select id="runs-user" name="user">
-			<option value="">anyone</option>
-{foreach $data.users as $user}<option value="{user}"{if $data.form.user === $user} selected{/if}>{user}</option>
-{/foreach}		</select>
-	</label>
-	<label class="page-size" for="page-size">Page size
-		<select id="page-size" name="n">
-{foreach $data.sizes as $size}<option value="{size}"{if $data.form.n === $size} selected{/if}>{size}</option>
-{/foreach}		</select>
-	</label>
-{if $data.form.from}<input type="hidden" name="from" value="{data.form.from}">{/if}
-{if $data.form.to}<input type="hidden" name="to" value="{data.form.to}">{/if}
-	<button class="btn" type="submit">Filter</button>
-</form>
-{if $data.form.from}<p class="filters-window">Runs from {data.form.from} to {data.form.to}, as the server's clock says. <a href="{base}/runs{if $data.form.workspace}?workspace={data.form.workspace}{/if}">Clear the window</a></p>{/if}
+{eval $data_filters = $data.filters}{include components/filters.tpl}
+{if $data.form.from}<p class="filters-window">Runs from {data.form.from} to {data.form.to}, as the server's clock says. <a href="{data.clear}">Clear the window</a></p>{/if}
 
 {if $data.activity}<section class="block" data-fold="runs-activity">
 	<h3>{eval $data_fold = $data.fold}{include components/fold.tpl} <small>in the server's time zone</small></h3>

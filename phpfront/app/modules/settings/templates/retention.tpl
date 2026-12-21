@@ -20,6 +20,7 @@
 	</table>
 	</div>
 {if $data.admin}	<div class="form-foot">
+		<a class="btn" href="{base}/settings">Cancel</a>
 		<button class="btn btn-primary" type="submit">Save</button>
 	</div>
 {/if}</section>

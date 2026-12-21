@@ -195,7 +195,7 @@
 			<small class="faint"><?php echo htmlspecialchars($_v['data']['note'], ENT_QUOTES);?>
 </small>
 		</div>
-		<div class="form-foot"><span></span><span class="actions"><button class="btn btn-primary" type="submit"><i class="ic ic-magnifier" aria-hidden="true"></i>Ask</button></span></div>
+		<div class="form-foot"><button class="btn btn-primary" type="submit"><i class="ic ic-magnifier" aria-hidden="true"></i>Ask</button></div>
 	</form>
 </section>
 <?php if($_v['data']['answered']){?>

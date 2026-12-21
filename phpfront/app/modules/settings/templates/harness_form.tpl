@@ -49,8 +49,5 @@
 		<label for="h-description">Description <span class="faint">optional</span></label>
 		<input type="text" id="h-description" name="description" value="{data.description}" autocomplete="off">
 	</div>
-	<div class="form-foot">
-		<a class="btn" href="{data.cancel}">Cancel</a>
-		<button class="btn btn-primary" type="submit">{data.submit}</button>
-	</div>
+	{eval $data_foot = ["cancel" => $data.cancel, "dialog" => false, "small" => false, "submit" => $data.submit]}{include components/form-foot.tpl}
 </form>

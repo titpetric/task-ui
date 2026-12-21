@@ -424,7 +424,7 @@ class Key {
 	}
 
 	/**
-	 * ofUser is the Keys block of one user, which components/user-keys.tpl
+	 * ofUser is the Keys block of one user, which components/user-ssh-blocks.tpl
 	 * draws: the head that names them and the keys linked to them by name.
 	 *
 	 * A profile and the page that edits a user both draw it, and they differ

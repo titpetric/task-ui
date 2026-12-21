@@ -1744,11 +1744,21 @@ false<?php }?>">
 		<p class="wf-live" aria-live="polite" data-steps-live></p>
 	</section>
 
-	<div class="form-foot">
-		<a class="btn" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES); echo htmlspecialchars($_v['data_editor']['next'], ENT_QUOTES);?>
+	<?php $_v['data_foot'] = ["cancel" => $_v['base'] . $_v['data_editor']['next'], "dialog" => false, "small" => false, "submit" => $_v['data_editor']['label']];?>
+<div class="form-foot">
+<?php if($_v['data_foot']['cancel']){ if($_v['data_foot']['dialog']){?>
+		<button type="button" class="<?php if($_v['data_foot']['small']){?>
+btn btn-sm<?php }else{?>
+btn<?php }?>" data-dialog-close>Cancel</button>
+<?php }else{?>
+		<a class="<?php if($_v['data_foot']['small']){?>
+btn btn-sm<?php }else{?>
+btn<?php }?>" href="<?php echo htmlspecialchars($_v['data_foot']['cancel'], ENT_QUOTES);?>
 ">Cancel</a>
-		<button class="btn btn-primary" type="submit"><?php echo htmlspecialchars($_v['data_editor']['label'], ENT_QUOTES);?>
+<?php }?><?php }?>		<button class="btn btn-primary<?php if($_v['data_foot']['small']){?>
+ btn-sm<?php }?>" type="submit"><?php echo htmlspecialchars($_v['data_foot']['submit'], ENT_QUOTES);?>
 </button>
-	</div>
+</div>
+
 </form>
 

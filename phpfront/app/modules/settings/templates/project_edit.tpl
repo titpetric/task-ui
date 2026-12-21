@@ -46,9 +46,6 @@
 		</div>
 		<small class="faint">Who can run each job and when, on top of the folder's settings; leave unchecked and empty to use the folder's.</small>
 	</div>
-{/if}	<div class="form-foot">
-		<a class="btn" href="{data.back}">Cancel</a>
-		<button class="btn btn-primary" type="submit">Save</button>
-	</div>
+{/if}	{eval $data_foot = ["cancel" => $data.back, "dialog" => false, "small" => false, "submit" => "Save"]}{include components/form-foot.tpl}
 </form>
 {if $data.trail}{eval $data_trail = $data.trail}{include components/setup-trail.tpl}{/if}

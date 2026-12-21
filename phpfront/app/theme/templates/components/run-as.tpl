@@ -1,0 +1,2 @@
+<td data-label="Runs as">{if $data_runas.pick}<form class="run-as" data-api="{data_runas.api}" data-method="PUT" data-next="reload" data-notice="Schedule saved">{eval $data_avatar = $data_runas.user}{include components/avatar.tpl} <select name="user" data-submit aria-label="Runs as">
+{eval $data_options = $data_runas.options}{include components/user-options.tpl}		</select></form>{else}{eval $data_user = $data_runas.user}{include components/user.tpl}{/if}</td>

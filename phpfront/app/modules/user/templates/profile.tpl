@@ -59,4 +59,4 @@
 {foreach $data.prompts.rows as $row}		<li><i class="ic ic-terminal" aria-hidden="true"></i><a class="excerpt" href="{row.href}">{row.excerpt}</a> <span class="faint mono">{row.dir}/</span>{if $row.state} <span class="badge note-state {row.state}">{row.state}</span>{/if}<span class="faint when" title="{row.stamp}">{row.ago}</span></li>
 {/foreach}	</ul>
 {/if}</section>
-{if $data.keys}{eval $data_user_keys = $data.keys}{include components/user-keys.tpl}{/if}
+{if $data.keys}	{eval $data_user_ssh = ["blocks" => [["id" => "keys", "block" => $data.keys.block, "rows" => $data.keys.keys]], "dialogs" => []]}{include components/user-ssh-blocks.tpl}{/if}

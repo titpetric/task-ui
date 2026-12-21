@@ -4,15 +4,7 @@
 <section class="block">
 	<h3>Recording <small>what a request leaves behind</small></h3>
 
-	<div class="field">
-		<label class="switch-row" for="telemetry-enabled">
-			<span class="switch">
-				<input type="checkbox" id="telemetry-enabled" name="enabled" value="1" data-type="toggle"{if $data.opts.enabled} checked{/if}{if !$data.admin} disabled{/if}>
-				<i aria-hidden="true"></i>
-			</span>
-			<span>Enabled</span>
-		</label>
-	</div>
+	{eval $data_switch = ["id" => "telemetry-enabled", "name" => "enabled", "label" => "Enabled", "checked" => $data.opts.enabled, "disabled" => !$data.admin]}{include components/switch.tpl}
 
 	<div class="field">
 		<label for="telemetry-service">Service name <span class="faint">on every trace, and in the dashboard's heading</span></label>
@@ -55,15 +47,7 @@
 <section class="block">
 	<h3>The dashboard <small>how the live view reads, and who may open it</small></h3>
 
-	<div class="field">
-		<label class="switch-row" for="telemetry-stream">
-			<span class="switch">
-				<input type="checkbox" id="telemetry-stream" name="live_stream" value="1" data-type="toggle"{if $data.opts.live_stream} checked{/if}{if !$data.admin} disabled{/if}>
-				<i aria-hidden="true"></i>
-			</span>
-			<span>Live stream</span>
-		</label>
-	</div>
+	{eval $data_switch = ["id" => "telemetry-stream", "name" => "live_stream", "label" => "Live stream", "checked" => $data.opts.live_stream, "disabled" => !$data.admin]}{include components/switch.tpl}
 
 	<div class="field">
 		<label for="telemetry-refresh">Refresh interval <span class="faint">seconds, where the browser cannot stream; 0 never reloads</span></label>
@@ -85,37 +69,14 @@
 <section class="block">
 	<h3>What a trace holds <small>beside the spans</small></h3>
 
-	<div class="field">
-		<label class="switch-row" for="telemetry-logs">
-			<span class="switch">
-				<input type="checkbox" id="telemetry-logs" name="capture_logs" value="1" data-type="toggle"{if $data.opts.capture_logs} checked{/if}{if !$data.admin} disabled{/if}>
-				<i aria-hidden="true"></i>
-			</span>
-			<span>Capture logs</span>
-		</label>
-	</div>
+	{eval $data_switch = ["id" => "telemetry-logs", "name" => "capture_logs", "label" => "Capture logs", "checked" => $data.opts.capture_logs, "disabled" => !$data.admin]}{include components/switch.tpl}
 
-	<div class="field">
-		<label class="switch-row" for="telemetry-memory">
-			<span class="switch">
-				<input type="checkbox" id="telemetry-memory" name="track_memory_use" value="1" data-type="toggle"{if $data.opts.track_memory_use} checked{/if}{if !$data.admin} disabled{/if}>
-				<i aria-hidden="true"></i>
-			</span>
-			<span>Track memory use</span>
-		</label>
-	</div>
+	{eval $data_switch = ["id" => "telemetry-memory", "name" => "track_memory_use", "label" => "Track memory use", "checked" => $data.opts.track_memory_use, "disabled" => !$data.admin]}{include components/switch.tpl}
 
-	<div class="field">
-		<label class="switch-row" for="telemetry-request-id">
-			<span class="switch">
-				<input type="checkbox" id="telemetry-request-id" name="trust_request_id" value="1" data-type="toggle"{if $data.opts.trust_request_id} checked{/if}{if !$data.admin} disabled{/if}>
-				<i aria-hidden="true"></i>
-			</span>
-			<span>Trust Request-Id</span>
-		</label>
-	</div>
+	{eval $data_switch = ["id" => "telemetry-request-id", "name" => "trust_request_id", "label" => "Trust Request-Id", "checked" => $data.opts.trust_request_id, "disabled" => !$data.admin]}{include components/switch.tpl}
 {if $data.admin}	<div class="form-foot">
 		<p class="faint">Saving anything but Enabled starts an empty buffer: the traces recorded so far go.</p>
+		<a class="btn" href="{base}/settings">Cancel</a>
 		<button class="btn btn-primary" type="submit">Save</button>
 	</div>
 {/if}</section>

@@ -41,8 +41,12 @@ $html = $view->partial("components/chart.tpl", ["data_chart" => $chart]);
 
 echo substr_count($html, "hx-select=\"#runs-view\""), " ", substr_count($html, "aria-current=\"true\""), " ", strpos($html, "selected") !== false ? "selected" : "bad", "\n";
 
+$filters = new Task\Filters("/runs", "filters", "Filter");
+$filters->htmx();
+$filters->field(["name" => "workspace", "label" => "Workspace", "type" => "select", "id" => "runs-workspace", "empty" => "all workspaces", "options" => Task\Filters::choices(["alpha"], "")]);
 $data = [
 	"form" => ["workspace" => "", "job" => "", "state" => "", "user" => "", "n" => "15", "batch" => "", "from" => "", "to" => ""],
+	"filters" => $filters->data(),
 	"folders" => ["alpha"],
 	"states" => [],
 	"users" => [],

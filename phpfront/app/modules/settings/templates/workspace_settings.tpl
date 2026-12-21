@@ -49,8 +49,8 @@
 			<input type="text" id="hr-branch" name="branch" value="{home.branch}" spellcheck="false" autocomplete="off">
 		</div>
 		<div class="form-foot">
-			<button type="button" class="btn" data-dialog-close>Cancel</button>
-			<button class="btn btn-primary" type="submit">Clone</button>
+			<button type="button" class="btn btn-sm" data-dialog-close>Cancel</button>
+			<button class="btn btn-primary btn-sm" type="submit">Clone</button>
 		</div>
 	</form>
 </dialog>
@@ -93,8 +93,8 @@
 		</div>
 		<p class="passphrase-note" data-passphrase-note hidden>Store this passphrase before you export: task-ui keeps no copy, and nothing recovers it.</p>
 		<div class="form-foot">
-			<button type="button" class="btn" data-dialog-close>Cancel</button>
-			<button class="btn btn-primary" type="submit"><i class="ic ic-download" aria-hidden="true"></i>Export</button>
+			<button type="button" class="btn btn-sm" data-dialog-close>Cancel</button>
+			<button class="btn btn-primary btn-sm" type="submit"><i class="ic ic-download" aria-hidden="true"></i>Export</button>
 		</div>
 	</form>
 </dialog>

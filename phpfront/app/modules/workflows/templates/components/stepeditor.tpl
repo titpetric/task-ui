@@ -64,8 +64,5 @@
 		<p class="wf-live" aria-live="polite" data-steps-live></p>
 	</section>
 
-	<div class="form-foot">
-		<a class="btn" href="{base}{data_editor.next}">Cancel</a>
-		<button class="btn btn-primary" type="submit">{data_editor.label}</button>
-	</div>
+	{eval $data_foot = ["cancel" => $base . $data_editor.next, "dialog" => false, "small" => false, "submit" => $data_editor.label]}{include components/form-foot.tpl}
 </form>

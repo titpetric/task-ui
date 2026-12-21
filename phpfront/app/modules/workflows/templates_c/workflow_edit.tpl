@@ -1744,12 +1744,22 @@ false<?php }?>">
 		<p class="wf-live" aria-live="polite" data-steps-live></p>
 	</section>
 
-	<div class="form-foot">
-		<a class="btn" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES); echo htmlspecialchars($_v['data_editor']['next'], ENT_QUOTES);?>
+	<?php $_v['data_foot'] = ["cancel" => $_v['base'] . $_v['data_editor']['next'], "dialog" => false, "small" => false, "submit" => $_v['data_editor']['label']];?>
+<div class="form-foot">
+<?php if($_v['data_foot']['cancel']){ if($_v['data_foot']['dialog']){?>
+		<button type="button" class="<?php if($_v['data_foot']['small']){?>
+btn btn-sm<?php }else{?>
+btn<?php }?>" data-dialog-close>Cancel</button>
+<?php }else{?>
+		<a class="<?php if($_v['data_foot']['small']){?>
+btn btn-sm<?php }else{?>
+btn<?php }?>" href="<?php echo htmlspecialchars($_v['data_foot']['cancel'], ENT_QUOTES);?>
 ">Cancel</a>
-		<button class="btn btn-primary" type="submit"><?php echo htmlspecialchars($_v['data_editor']['label'], ENT_QUOTES);?>
+<?php }?><?php }?>		<button class="btn btn-primary<?php if($_v['data_foot']['small']){?>
+ btn-sm<?php }?>" type="submit"><?php echo htmlspecialchars($_v['data_foot']['submit'], ENT_QUOTES);?>
 </button>
-	</div>
+</div>
+
 </form>
 
 
@@ -1809,21 +1819,22 @@ false<?php }?>">
 <span class="faint">-</span><?php }?></td>
 				<td class="nowrap hide-narrow" data-label="Last run"><?php if($_v['row']['last'] !== ""){ echo htmlspecialchars($_v['row']['last'], ENT_QUOTES); }else{?>
 <span class="faint">never</span><?php }?></td>
-				<td data-label="Runs as"><?php if($_v['row']['pick']){?>
-<form class="run-as" data-api="<?php echo htmlspecialchars($_v['row']['api'], ENT_QUOTES);?>
-" data-method="PUT" data-next="reload" data-notice="Schedule saved"><?php $_v['data_avatar'] = $_v['row']['user'];?>
+				<?php $_v['data_runas'] = $_v['row'];?>
+<td data-label="Runs as"><?php if($_v['data_runas']['pick']){?>
+<form class="run-as" data-api="<?php echo htmlspecialchars($_v['data_runas']['api'], ENT_QUOTES);?>
+" data-method="PUT" data-next="reload" data-notice="Schedule saved"><?php $_v['data_avatar'] = $_v['data_runas']['user'];?>
 <span class="avatar sm<?php if($_v['data_avatar']['role']){?>
  role-<?php echo htmlspecialchars($_v['data_avatar']['role'], ENT_QUOTES); }?>" title="<?php echo htmlspecialchars($_v['data_avatar']['name'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['data_avatar']['initials'], ENT_QUOTES);?>
 </span> <select name="user" data-submit aria-label="Runs as">
-<?php $_v['data_options'] = $_v['row']['options']; if(!empty($_v['data_options']['users']))foreach($_v['data_options']['users'] as $_v['option']){?>			<option value="<?php echo htmlspecialchars($_v['option']['name'], ENT_QUOTES);?>
+<?php $_v['data_options'] = $_v['data_runas']['options']; if(!empty($_v['data_options']['users']))foreach($_v['data_options']['users'] as $_v['option']){?>			<option value="<?php echo htmlspecialchars($_v['option']['name'], ENT_QUOTES);?>
 "<?php if($_v['option']['name'] == $_v['data_options']['selected']){?>
  selected<?php }?> data-keys="<?php echo htmlspecialchars($_v['option']['keys'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['option']['name'], ENT_QUOTES); if(!$_v['data_options']['short']){?>
  (<?php echo htmlspecialchars($_v['option']['role'], ENT_QUOTES);?>
 )<?php }?> · <?php echo htmlspecialchars($_v['option']['said'], ENT_QUOTES);?>
 </option>
-<?php }?>		</select></form><?php }else{ $_v['data_user'] = $_v['row']['user'];?>
+<?php }?>		</select></form><?php }else{ $_v['data_user'] = $_v['data_runas']['user'];?>
 <span class="user-ref"><?php if($_v['data_user']['href']){?>
 <a class="user-link" href="<?php echo htmlspecialchars($_v['data_user']['href'], ENT_QUOTES);?>
 "><?php $_v['data_avatar'] = $_v['data_user'];?>
@@ -1838,6 +1849,7 @@ false<?php }?>">
 </span> <span class="user-name"><?php echo htmlspecialchars($_v['data_user']['name'], ENT_QUOTES);?>
 </span><?php }?></span>
 <?php }?></td>
+
 				<td class="flags" data-label="Enabled"><input type="checkbox" name="enabled" data-flag="enabled" data-was="<?php if($_v['row']['on']){?>
 1<?php }else{?>
 0<?php }?>"<?php if($_v['row']['on']){?>

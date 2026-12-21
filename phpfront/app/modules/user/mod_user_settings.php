@@ -78,6 +78,7 @@ class mod_user_settings implements Module {
 		$view->page([
 			"head" => $head->data(),
 			"own" => $own,
+			"cancel" => Task\Route::href("/users/" . $target->getName()),
 			"defaults" => $own ? $this->defaults($chrome, $target) : null,
 			"sidebar" => $own ? $this->sidebar($chrome) : null,
 			"keys" => $this->keys($chrome, $target, $own, $admin),

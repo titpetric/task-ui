@@ -146,24 +146,45 @@
 " spellcheck="false" autocomplete="off">
 	<small class="faint">Lower case letters, digits, dashes and underscores; the algorithm follows, as deploy_ed25519.</small>
 </div>
+<?php $_v['data_key_upload'] = ["prefix" => "up", "rows" => 10, "name" => false, "comment" => "task-ui"];?>
 	<div class="field">
-		<label for="up-file">Private key file</label>
-		<input type="file" id="up-file" data-read-into="up-content">
+		<label for="<?php echo htmlspecialchars($_v['data_key_upload']['prefix'], ENT_QUOTES);?>
+-file">Private key file</label>
+		<input type="file" id="<?php echo htmlspecialchars($_v['data_key_upload']['prefix'], ENT_QUOTES);?>
+-file" data-read-into="<?php echo htmlspecialchars($_v['data_key_upload']['prefix'], ENT_QUOTES);?>
+-content">
 	</div>
 	<div class="field">
-		<label for="up-content">Or paste the private key</label>
-		<textarea id="up-content" name="content" rows="10" spellcheck="false" autocomplete="off" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----" required></textarea>
-	</div><div class="field" role="radiogroup" aria-labelledby="key-purpose-label">
+		<label for="<?php echo htmlspecialchars($_v['data_key_upload']['prefix'], ENT_QUOTES);?>
+-content">Or paste the private key</label>
+		<textarea id="<?php echo htmlspecialchars($_v['data_key_upload']['prefix'], ENT_QUOTES);?>
+-content" name="content" rows="<?php echo htmlspecialchars($_v['data_key_upload']['rows'], ENT_QUOTES);?>
+" spellcheck="false" autocomplete="off" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----" required></textarea>
+	</div>
+<?php if($_v['data_key_upload']['name']){?>
+	<div class="field">
+		<label for="<?php echo htmlspecialchars($_v['data_key_upload']['prefix'], ENT_QUOTES);?>
+-name">Name</label>
+		<input type="text" id="<?php echo htmlspecialchars($_v['data_key_upload']['prefix'], ENT_QUOTES);?>
+-name" name="name" value="" autocomplete="off" placeholder="deploy">
+		<small class="faint">Lower case letters, digits, dashes and underscores; empty is ssh.</small>
+	</div>
+<?php }?>	<div class="field">
+		<label for="<?php echo htmlspecialchars($_v['data_key_upload']['prefix'], ENT_QUOTES);?>
+-comment">Comment</label>
+		<input type="text" id="<?php echo htmlspecialchars($_v['data_key_upload']['prefix'], ENT_QUOTES);?>
+-comment" name="comment" value="<?php echo htmlspecialchars($_v['data_key_upload']['comment'], ENT_QUOTES);?>
+">
+	</div>
+
+	<div class="field" role="radiogroup" aria-labelledby="key-purpose-label">
 	<span class="label" id="key-purpose-label">Purpose</span>
 	<label class="check"><input type="radio" name="purpose" value="ssh" checked> SSH key</label>
 	<small class="faint">Runs, git and logins authenticate with it.</small>
 	<label class="check"><input type="radio" name="purpose" value="encrypt"> Encryption key</label>
 	<small class="faint">ed25519 or RSA; encrypts the secrets, never handed out.</small>
 </div>
-	<div class="field">
-		<label for="up-comment">Comment</label>
-		<input type="text" id="up-comment" name="comment" value="task-ui">
-	</div><?php $_v['data_whofield'] = $_v['data']['who'];?>
+	<?php $_v['data_whofield'] = $_v['data']['who'];?>
 <div class="field">
 	<span class="label">Who gets it</span><div class="whofield<?php if($_v['data_whofield']['compact']){?>
  compact<?php }?>" data-who-empty="<?php echo htmlspecialchars($_v['data_whofield']['empty'], ENT_QUOTES);?>
@@ -201,11 +222,22 @@
 </div>
 	<small class="faint">Their runs get the key through the ssh agent; check any roles and users, or none to keep it from every run.</small>
 </div>
-	<div class="form-foot">
-		<a class="btn" href="<?php echo htmlspecialchars($_v['data']['cancel'], ENT_QUOTES);?>
+	<?php $_v['data_foot'] = ["cancel" => $_v['data']['cancel'], "dialog" => false, "small" => false, "submit" => "Add key"];?>
+<div class="form-foot">
+<?php if($_v['data_foot']['cancel']){ if($_v['data_foot']['dialog']){?>
+		<button type="button" class="<?php if($_v['data_foot']['small']){?>
+btn btn-sm<?php }else{?>
+btn<?php }?>" data-dialog-close>Cancel</button>
+<?php }else{?>
+		<a class="<?php if($_v['data_foot']['small']){?>
+btn btn-sm<?php }else{?>
+btn<?php }?>" href="<?php echo htmlspecialchars($_v['data_foot']['cancel'], ENT_QUOTES);?>
 ">Cancel</a>
-		<button class="btn btn-primary" type="submit">Add key</button>
-	</div>
+<?php }?><?php }?>		<button class="btn btn-primary<?php if($_v['data_foot']['small']){?>
+ btn-sm<?php }?>" type="submit"><?php echo htmlspecialchars($_v['data_foot']['submit'], ENT_QUOTES);?>
+</button>
+</div>
+
 </form>
 <?php if($_v['data']['trail']){ $_v['data_trail'] = $_v['data']['trail'];?>
 <nav class="setup-trail" aria-label="Setup steps">

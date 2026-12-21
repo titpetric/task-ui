@@ -143,17 +143,23 @@ data-api="/api/telemetry" data-method="PUT" data-next="<?php echo htmlspecialcha
 <section class="block">
 	<h3>Recording <small>what a request leaves behind</small></h3>
 
+	<?php $_v['data_switch'] = ["id" => "telemetry-enabled", "name" => "enabled", "label" => "Enabled", "checked" => $_v['data']['opts']['enabled'], "disabled" => !$_v['data']['admin']];?>
 	<div class="field">
-		<label class="switch-row" for="telemetry-enabled">
+		<label class="switch-row" for="<?php echo htmlspecialchars($_v['data_switch']['id'], ENT_QUOTES);?>
+">
 			<span class="switch">
-				<input type="checkbox" id="telemetry-enabled" name="enabled" value="1" data-type="toggle"<?php if($_v['data']['opts']['enabled']){?>
- checked<?php }?><?php if(!$_v['data']['admin']){?>
+				<input type="checkbox" id="<?php echo htmlspecialchars($_v['data_switch']['id'], ENT_QUOTES);?>
+" name="<?php echo htmlspecialchars($_v['data_switch']['name'], ENT_QUOTES);?>
+" value="1" data-type="toggle"<?php if($_v['data_switch']['checked']){?>
+ checked<?php }?><?php if($_v['data_switch']['disabled']){?>
  disabled<?php }?>>
 				<i aria-hidden="true"></i>
 			</span>
-			<span>Enabled</span>
+			<span><?php echo htmlspecialchars($_v['data_switch']['label'], ENT_QUOTES);?>
+</span>
 		</label>
 	</div>
+
 
 	<div class="field">
 		<label for="telemetry-service">Service name <span class="faint">on every trace, and in the dashboard's heading</span></label>
@@ -210,17 +216,23 @@ data-api="/api/telemetry" data-method="PUT" data-next="<?php echo htmlspecialcha
 <section class="block">
 	<h3>The dashboard <small>how the live view reads, and who may open it</small></h3>
 
+	<?php $_v['data_switch'] = ["id" => "telemetry-stream", "name" => "live_stream", "label" => "Live stream", "checked" => $_v['data']['opts']['live_stream'], "disabled" => !$_v['data']['admin']];?>
 	<div class="field">
-		<label class="switch-row" for="telemetry-stream">
+		<label class="switch-row" for="<?php echo htmlspecialchars($_v['data_switch']['id'], ENT_QUOTES);?>
+">
 			<span class="switch">
-				<input type="checkbox" id="telemetry-stream" name="live_stream" value="1" data-type="toggle"<?php if($_v['data']['opts']['live_stream']){?>
- checked<?php }?><?php if(!$_v['data']['admin']){?>
+				<input type="checkbox" id="<?php echo htmlspecialchars($_v['data_switch']['id'], ENT_QUOTES);?>
+" name="<?php echo htmlspecialchars($_v['data_switch']['name'], ENT_QUOTES);?>
+" value="1" data-type="toggle"<?php if($_v['data_switch']['checked']){?>
+ checked<?php }?><?php if($_v['data_switch']['disabled']){?>
  disabled<?php }?>>
 				<i aria-hidden="true"></i>
 			</span>
-			<span>Live stream</span>
+			<span><?php echo htmlspecialchars($_v['data_switch']['label'], ENT_QUOTES);?>
+</span>
 		</label>
 	</div>
+
 
 	<div class="field">
 		<label for="telemetry-refresh">Refresh interval <span class="faint">seconds, where the browser cannot stream; 0 never reloads</span></label>
@@ -249,44 +261,64 @@ data-api="/api/telemetry" data-method="PUT" data-next="<?php echo htmlspecialcha
 <section class="block">
 	<h3>What a trace holds <small>beside the spans</small></h3>
 
+	<?php $_v['data_switch'] = ["id" => "telemetry-logs", "name" => "capture_logs", "label" => "Capture logs", "checked" => $_v['data']['opts']['capture_logs'], "disabled" => !$_v['data']['admin']];?>
 	<div class="field">
-		<label class="switch-row" for="telemetry-logs">
+		<label class="switch-row" for="<?php echo htmlspecialchars($_v['data_switch']['id'], ENT_QUOTES);?>
+">
 			<span class="switch">
-				<input type="checkbox" id="telemetry-logs" name="capture_logs" value="1" data-type="toggle"<?php if($_v['data']['opts']['capture_logs']){?>
- checked<?php }?><?php if(!$_v['data']['admin']){?>
+				<input type="checkbox" id="<?php echo htmlspecialchars($_v['data_switch']['id'], ENT_QUOTES);?>
+" name="<?php echo htmlspecialchars($_v['data_switch']['name'], ENT_QUOTES);?>
+" value="1" data-type="toggle"<?php if($_v['data_switch']['checked']){?>
+ checked<?php }?><?php if($_v['data_switch']['disabled']){?>
  disabled<?php }?>>
 				<i aria-hidden="true"></i>
 			</span>
-			<span>Capture logs</span>
+			<span><?php echo htmlspecialchars($_v['data_switch']['label'], ENT_QUOTES);?>
+</span>
 		</label>
 	</div>
 
+
+	<?php $_v['data_switch'] = ["id" => "telemetry-memory", "name" => "track_memory_use", "label" => "Track memory use", "checked" => $_v['data']['opts']['track_memory_use'], "disabled" => !$_v['data']['admin']];?>
 	<div class="field">
-		<label class="switch-row" for="telemetry-memory">
+		<label class="switch-row" for="<?php echo htmlspecialchars($_v['data_switch']['id'], ENT_QUOTES);?>
+">
 			<span class="switch">
-				<input type="checkbox" id="telemetry-memory" name="track_memory_use" value="1" data-type="toggle"<?php if($_v['data']['opts']['track_memory_use']){?>
- checked<?php }?><?php if(!$_v['data']['admin']){?>
+				<input type="checkbox" id="<?php echo htmlspecialchars($_v['data_switch']['id'], ENT_QUOTES);?>
+" name="<?php echo htmlspecialchars($_v['data_switch']['name'], ENT_QUOTES);?>
+" value="1" data-type="toggle"<?php if($_v['data_switch']['checked']){?>
+ checked<?php }?><?php if($_v['data_switch']['disabled']){?>
  disabled<?php }?>>
 				<i aria-hidden="true"></i>
 			</span>
-			<span>Track memory use</span>
+			<span><?php echo htmlspecialchars($_v['data_switch']['label'], ENT_QUOTES);?>
+</span>
 		</label>
 	</div>
 
+
+	<?php $_v['data_switch'] = ["id" => "telemetry-request-id", "name" => "trust_request_id", "label" => "Trust Request-Id", "checked" => $_v['data']['opts']['trust_request_id'], "disabled" => !$_v['data']['admin']];?>
 	<div class="field">
-		<label class="switch-row" for="telemetry-request-id">
+		<label class="switch-row" for="<?php echo htmlspecialchars($_v['data_switch']['id'], ENT_QUOTES);?>
+">
 			<span class="switch">
-				<input type="checkbox" id="telemetry-request-id" name="trust_request_id" value="1" data-type="toggle"<?php if($_v['data']['opts']['trust_request_id']){?>
- checked<?php }?><?php if(!$_v['data']['admin']){?>
+				<input type="checkbox" id="<?php echo htmlspecialchars($_v['data_switch']['id'], ENT_QUOTES);?>
+" name="<?php echo htmlspecialchars($_v['data_switch']['name'], ENT_QUOTES);?>
+" value="1" data-type="toggle"<?php if($_v['data_switch']['checked']){?>
+ checked<?php }?><?php if($_v['data_switch']['disabled']){?>
  disabled<?php }?>>
 				<i aria-hidden="true"></i>
 			</span>
-			<span>Trust Request-Id</span>
+			<span><?php echo htmlspecialchars($_v['data_switch']['label'], ENT_QUOTES);?>
+</span>
 		</label>
 	</div>
+
 <?php if($_v['data']['admin']){?>
 	<div class="form-foot">
 		<p class="faint">Saving anything but Enabled starts an empty buffer: the traces recorded so far go.</p>
+		<a class="btn" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
+/settings">Cancel</a>
 		<button class="btn btn-primary" type="submit">Save</button>
 	</div>
 <?php }?></section>

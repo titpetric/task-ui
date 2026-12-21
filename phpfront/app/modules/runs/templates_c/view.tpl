@@ -1,58 +1,122 @@
 <?php $_v=&$this->vars;?>
 <div id="runs-view">
-<form method="get" action="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
-/runs" class="filters" hx-get="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
-/runs" hx-target="#runs-view" hx-select="#runs-view" hx-swap="outerHTML" hx-push-url="true">
-	<label for="runs-workspace">Workspace
-		<select id="runs-workspace" name="workspace">
-			<option value="">all workspaces</option>
-<?php if(!empty($_v['data']['folders']))foreach($_v['data']['folders'] as $_v['workspace']){?><option value="<?php echo htmlspecialchars($_v['workspace'], ENT_QUOTES);?>
-"<?php if($_v['data']['form']['workspace'] === $_v['workspace']){?>
- selected<?php }?>><?php echo htmlspecialchars($_v['workspace'], ENT_QUOTES);?>
+<?php $_v['data_filters'] = $_v['data']['filters'];?>
+<form method="get" action="<?php echo htmlspecialchars($_v['data_filters']['action'], ENT_QUOTES);?>
+" class="<?php echo htmlspecialchars($_v['data_filters']['class'], ENT_QUOTES);?>
+"<?php if($_v['data_filters']['htmx']){?>
+ hx-get="<?php echo htmlspecialchars($_v['data_filters']['action'], ENT_QUOTES);?>
+" hx-target="#runs-view" hx-select="#runs-view" hx-swap="outerHTML" hx-push-url="true"<?php }?>>
+<?php if(!empty($_v['data_filters']['fields']))foreach($_v['data_filters']['fields'] as $_v['field']){?><?php if($_v['field']['type'] === "search"){?>
+	<input class="<?php echo htmlspecialchars($_v['field']['class'], ENT_QUOTES);?>
+" type="search" name="<?php echo htmlspecialchars($_v['field']['name'], ENT_QUOTES);?>
+" value="<?php echo htmlspecialchars($_v['field']['value'], ENT_QUOTES);?>
+" placeholder="<?php echo htmlspecialchars($_v['field']['placeholder'], ENT_QUOTES);?>
+" aria-label="<?php echo htmlspecialchars($_v['field']['aria'], ENT_QUOTES);?>
+"<?php if($_v['field']['shortcut']){?>
+ aria-keyshortcuts="<?php echo htmlspecialchars($_v['field']['shortcut'], ENT_QUOTES);?>
+"<?php }?><?php if($_v['field']['title']){?>
+ title="<?php echo htmlspecialchars($_v['field']['title'], ENT_QUOTES);?>
+"<?php }?> spellcheck="false" autocomplete="off">
+<?php }elseif($_v['field']['type'] === "select"){?>
+	<label<?php if($_v['field']['labelClass']){?>
+ class="<?php echo htmlspecialchars($_v['field']['labelClass'], ENT_QUOTES);?>
+"<?php }?><?php if($_v['field']['id']){?>
+ for="<?php echo htmlspecialchars($_v['field']['id'], ENT_QUOTES);?>
+"<?php }?>><?php echo htmlspecialchars($_v['field']['label'], ENT_QUOTES);?>
+
+		<select<?php if($_v['field']['id']){?>
+ id="<?php echo htmlspecialchars($_v['field']['id'], ENT_QUOTES);?>
+"<?php }?> name="<?php echo htmlspecialchars($_v['field']['name'], ENT_QUOTES);?>
+">
+<?php if($_v['field']['empty']){?>
+			<option value=""><?php echo htmlspecialchars($_v['field']['empty'], ENT_QUOTES);?>
+</option>
+<?php }?><?php if(!empty($_v['field']['options']))foreach($_v['field']['options'] as $_v['option']){?>			<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
+"<?php if($_v['option']['selected']){?>
+ selected<?php }?>><?php echo htmlspecialchars($_v['option']['label'], ENT_QUOTES);?>
 </option>
 <?php }?>		</select>
 	</label>
-	<label>Job <input type="text" name="job" value="<?php echo htmlspecialchars($_v['data']['form']['job'], ENT_QUOTES);?>
-" spellcheck="false" autocomplete="off"></label>
-	<label for="runs-state">State
-		<select id="runs-state" name="state">
-			<option value="">any state</option>
-<?php if(!empty($_v['data']['states']))foreach($_v['data']['states'] as $_v['state']){?><option value="<?php echo htmlspecialchars($_v['state'], ENT_QUOTES);?>
-"<?php if($_v['data']['form']['state'] === $_v['state']){?>
- selected<?php }?>><?php echo htmlspecialchars($_v['state'], ENT_QUOTES);?>
+<?php }else{?>
+	<label<?php if($_v['field']['labelClass']){?>
+ class="<?php echo htmlspecialchars($_v['field']['labelClass'], ENT_QUOTES);?>
+"<?php }?><?php if($_v['field']['id']){?>
+ for="<?php echo htmlspecialchars($_v['field']['id'], ENT_QUOTES);?>
+"<?php }?>><?php echo htmlspecialchars($_v['field']['label'], ENT_QUOTES);?>
+ <input<?php if($_v['field']['id']){?>
+ id="<?php echo htmlspecialchars($_v['field']['id'], ENT_QUOTES);?>
+"<?php }?> type="text" name="<?php echo htmlspecialchars($_v['field']['name'], ENT_QUOTES);?>
+" value="<?php echo htmlspecialchars($_v['field']['value'], ENT_QUOTES);?>
+"<?php if($_v['field']['list']){?>
+ list="<?php echo htmlspecialchars($_v['field']['list'], ENT_QUOTES);?>
+"<?php }?><?php if($_v['field']['placeholder']){?>
+ placeholder="<?php echo htmlspecialchars($_v['field']['placeholder'], ENT_QUOTES);?>
+"<?php }?> spellcheck="false" autocomplete="off"></label>
+<?php }?><?php }?><?php if($_v['data_filters']['details']){?>
+	<details class="<?php echo htmlspecialchars($_v['data_filters']['moreClass'], ENT_QUOTES);?>
+"<?php if($_v['data_filters']['open']){?>
+ open<?php }?>>
+		<summary class="faint"><?php echo htmlspecialchars($_v['data_filters']['detailsLabel'], ENT_QUOTES); if($_v['data_filters']['detailed']){?>
+ <span class="badge signal">on</span><?php }?></summary>
+		<div class="<?php echo htmlspecialchars($_v['data_filters']['fieldsClass'], ENT_QUOTES);?>
+">
+<?php if(!empty($_v['data_filters']['advanced']))foreach($_v['data_filters']['advanced'] as $_v['field']){?><?php if($_v['field']['type'] === "select"){?>
+			<label<?php if($_v['field']['id']){?>
+ for="<?php echo htmlspecialchars($_v['field']['id'], ENT_QUOTES);?>
+"<?php }?>><?php echo htmlspecialchars($_v['field']['label'], ENT_QUOTES);?>
+
+				<select<?php if($_v['field']['id']){?>
+ id="<?php echo htmlspecialchars($_v['field']['id'], ENT_QUOTES);?>
+"<?php }?> name="<?php echo htmlspecialchars($_v['field']['name'], ENT_QUOTES);?>
+">
+<?php if($_v['field']['empty']){?>
+					<option value=""><?php echo htmlspecialchars($_v['field']['empty'], ENT_QUOTES);?>
 </option>
-<?php }?>		</select>
-	</label>
-	<label for="runs-user">By
-		<select id="runs-user" name="user">
-			<option value="">anyone</option>
-<?php if(!empty($_v['data']['users']))foreach($_v['data']['users'] as $_v['user']){?><option value="<?php echo htmlspecialchars($_v['user'], ENT_QUOTES);?>
-"<?php if($_v['data']['form']['user'] === $_v['user']){?>
- selected<?php }?>><?php echo htmlspecialchars($_v['user'], ENT_QUOTES);?>
+<?php }?><?php if(!empty($_v['field']['options']))foreach($_v['field']['options'] as $_v['option']){?>					<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
+"<?php if($_v['option']['selected']){?>
+ selected<?php }?>><?php echo htmlspecialchars($_v['option']['label'], ENT_QUOTES);?>
 </option>
-<?php }?>		</select>
-	</label>
-	<label class="page-size" for="page-size">Page size
-		<select id="page-size" name="n">
-<?php if(!empty($_v['data']['sizes']))foreach($_v['data']['sizes'] as $_v['size']){?><option value="<?php echo htmlspecialchars($_v['size'], ENT_QUOTES);?>
-"<?php if($_v['data']['form']['n'] === $_v['size']){?>
- selected<?php }?>><?php echo htmlspecialchars($_v['size'], ENT_QUOTES);?>
-</option>
-<?php }?>		</select>
-	</label>
-<?php if($_v['data']['form']['from']){?>
-<input type="hidden" name="from" value="<?php echo htmlspecialchars($_v['data']['form']['from'], ENT_QUOTES);?>
-"><?php } if($_v['data']['form']['to']){?>
-<input type="hidden" name="to" value="<?php echo htmlspecialchars($_v['data']['form']['to'], ENT_QUOTES);?>
-"><?php }?>
-	<button class="btn" type="submit">Filter</button>
-</form>
+<?php }?>				</select>
+			</label>
+<?php }else{?>
+			<label><?php echo htmlspecialchars($_v['field']['label'], ENT_QUOTES);?>
+ <input type="text" name="<?php echo htmlspecialchars($_v['field']['name'], ENT_QUOTES);?>
+" value="<?php echo htmlspecialchars($_v['field']['value'], ENT_QUOTES);?>
+"<?php if($_v['field']['list']){?>
+ list="<?php echo htmlspecialchars($_v['field']['list'], ENT_QUOTES);?>
+"<?php }?> spellcheck="false" autocomplete="off"></label>
+<?php }?><?php }?>			<div class="<?php echo htmlspecialchars($_v['data_filters']['actionsClass'], ENT_QUOTES);?>
+">
+				<button class="btn btn-sm" type="submit"><?php echo htmlspecialchars($_v['data_filters']['submit'], ENT_QUOTES);?>
+</button>
+<?php if($_v['data_filters']['clear']){?>
+				<a class="btn btn-sm" href="<?php echo htmlspecialchars($_v['data_filters']['clear'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['data_filters']['clearLabel'], ENT_QUOTES);?>
+</a>
+<?php }?>			</div>
+		</div>
+	</details>
+<?php }else{ if(!empty($_v['data_filters']['hidden']))foreach($_v['data_filters']['hidden'] as $_v['hidden']){?>	<input type="hidden" name="<?php echo htmlspecialchars($_v['hidden']['name'], ENT_QUOTES);?>
+" value="<?php echo htmlspecialchars($_v['hidden']['value'], ENT_QUOTES);?>
+">
+<?php }?>	<button class="btn" type="submit"><?php echo htmlspecialchars($_v['data_filters']['submit'], ENT_QUOTES);?>
+</button>
+<?php if($_v['data_filters']['clear']){?>
+	<a class="btn" href="<?php echo htmlspecialchars($_v['data_filters']['clear'], ENT_QUOTES);?>
+"><?php echo htmlspecialchars($_v['data_filters']['clearLabel'], ENT_QUOTES);?>
+</a>
+<?php }?><?php }?><?php if(!empty($_v['data_filters']['datalist']))foreach($_v['data_filters']['datalist'] as $_v['list']){?>	<datalist id="<?php echo htmlspecialchars($_v['list']['id'], ENT_QUOTES);?>
+">
+<?php if(!empty($_v['list']['values']))foreach($_v['list']['values'] as $_v['value']){?>		<option value="<?php echo htmlspecialchars($_v['value'], ENT_QUOTES);?>
+"></option>
+<?php }?>	</datalist>
+<?php }?></form>
+
 <?php if($_v['data']['form']['from']){?>
 <p class="filters-window">Runs from <?php echo htmlspecialchars($_v['data']['form']['from'], ENT_QUOTES);?>
  to <?php echo htmlspecialchars($_v['data']['form']['to'], ENT_QUOTES);?>
-, as the server's clock says. <a href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
-/runs<?php if($_v['data']['form']['workspace']){?>
-?workspace=<?php echo htmlspecialchars($_v['data']['form']['workspace'], ENT_QUOTES); }?>">Clear the window</a></p><?php }if($_v['data']['activity']){?>
+, as the server's clock says. <a href="<?php echo htmlspecialchars($_v['data']['clear'], ENT_QUOTES);?>
+">Clear the window</a></p><?php }if($_v['data']['activity']){?>
 <section class="block" data-fold="runs-activity">
 	<h3><?php $_v['data_fold'] = $_v['data']['fold'];?>
 <button type="button" class="fold-toggle" aria-expanded="true" aria-controls="<?php echo htmlspecialchars($_v['data_fold']['id'], ENT_QUOTES);?>

@@ -205,21 +205,22 @@
 <span class="faint">-</span><?php }?></td>
 				<td class="nowrap hide-narrow" data-label="Last run"><?php if($_v['row']['last'] !== ""){ echo htmlspecialchars($_v['row']['last'], ENT_QUOTES); }else{?>
 <span class="faint">never</span><?php }?></td>
-				<td data-label="Runs as"><?php if($_v['row']['pick']){?>
-<form class="run-as" data-api="<?php echo htmlspecialchars($_v['row']['api'], ENT_QUOTES);?>
-" data-method="PUT" data-next="reload" data-notice="Schedule saved"><?php $_v['data_avatar'] = $_v['row']['user'];?>
+				<?php $_v['data_runas'] = $_v['row'];?>
+<td data-label="Runs as"><?php if($_v['data_runas']['pick']){?>
+<form class="run-as" data-api="<?php echo htmlspecialchars($_v['data_runas']['api'], ENT_QUOTES);?>
+" data-method="PUT" data-next="reload" data-notice="Schedule saved"><?php $_v['data_avatar'] = $_v['data_runas']['user'];?>
 <span class="avatar sm<?php if($_v['data_avatar']['role']){?>
  role-<?php echo htmlspecialchars($_v['data_avatar']['role'], ENT_QUOTES); }?>" title="<?php echo htmlspecialchars($_v['data_avatar']['name'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['data_avatar']['initials'], ENT_QUOTES);?>
 </span> <select name="user" data-submit aria-label="Runs as">
-<?php $_v['data_options'] = $_v['row']['options']; if(!empty($_v['data_options']['users']))foreach($_v['data_options']['users'] as $_v['option']){?>			<option value="<?php echo htmlspecialchars($_v['option']['name'], ENT_QUOTES);?>
+<?php $_v['data_options'] = $_v['data_runas']['options']; if(!empty($_v['data_options']['users']))foreach($_v['data_options']['users'] as $_v['option']){?>			<option value="<?php echo htmlspecialchars($_v['option']['name'], ENT_QUOTES);?>
 "<?php if($_v['option']['name'] == $_v['data_options']['selected']){?>
  selected<?php }?> data-keys="<?php echo htmlspecialchars($_v['option']['keys'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['option']['name'], ENT_QUOTES); if(!$_v['data_options']['short']){?>
  (<?php echo htmlspecialchars($_v['option']['role'], ENT_QUOTES);?>
 )<?php }?> · <?php echo htmlspecialchars($_v['option']['said'], ENT_QUOTES);?>
 </option>
-<?php }?>		</select></form><?php }else{ $_v['data_user'] = $_v['row']['user'];?>
+<?php }?>		</select></form><?php }else{ $_v['data_user'] = $_v['data_runas']['user'];?>
 <span class="user-ref"><?php if($_v['data_user']['href']){?>
 <a class="user-link" href="<?php echo htmlspecialchars($_v['data_user']['href'], ENT_QUOTES);?>
 "><?php $_v['data_avatar'] = $_v['data_user'];?>
@@ -234,6 +235,7 @@
 </span> <span class="user-name"><?php echo htmlspecialchars($_v['data_user']['name'], ENT_QUOTES);?>
 </span><?php }?></span>
 <?php }?></td>
+
 				<td class="flags" data-label="Enabled"><input type="checkbox" name="enabled" data-flag="enabled" data-was="<?php if($_v['row']['on']){?>
 1<?php }else{?>
 0<?php }?>"<?php if($_v['row']['on']){?>
@@ -296,6 +298,6 @@
 	</table>
 	</div>
 <?php if($_v['data']['can']){?>
-	<div class="table-actions"><button class="btn btn-primary" type="button" data-flag-save data-notice="Schedules saved" disabled>Save</button></div>
+	<div class="table-actions"><button class="btn btn-primary" type="button" data-flag-save data-notice="Schedule saved" disabled>Save</button></div>
 <?php }?>	</div>
 <?php }?></section>

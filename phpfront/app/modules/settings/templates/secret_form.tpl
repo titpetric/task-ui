@@ -17,9 +17,6 @@
 		{if $data.blank}<textarea id="s-content" name="content" rows="3" spellcheck="false" autocomplete="new-password" placeholder="unchanged"></textarea>{else}<textarea id="s-content" name="content" rows="3" spellcheck="false" autocomplete="off">{data.content}</textarea>{/if}
 	</div>
 	<label class="check"><input type="checkbox" name="is_secret"{if $data.secret} checked{/if}> Secret <span class="faint">the value is encrypted and never shown again; an env value is listed on the page</span></label>
-	<div class="form-foot">
-		<a class="btn" href="{data.cancel}">Cancel</a>
-		<button class="btn btn-primary" type="submit">{data.submit}</button>
-	</div>
+	{eval $data_foot = ["cancel" => $data.cancel, "dialog" => false, "small" => false, "submit" => $data.submit]}{include components/form-foot.tpl}
 </form>
 {if $data.trail}{eval $data_trail = $data.trail}{include components/setup-trail.tpl}{/if}

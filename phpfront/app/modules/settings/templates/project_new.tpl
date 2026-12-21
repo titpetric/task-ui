@@ -25,9 +25,6 @@
 		<label class="check"><input type="checkbox" id="p-sidebar" name="sidebar" checked> Show in sidebar</label>
 		<small class="faint">Off hides the project from the sidebar; its pages still work.</small>
 	</div>
-	<div class="form-foot">
-		<a class="btn" href="{data.back}">Cancel</a>
-		<button class="btn btn-primary" type="submit">Add project</button>
-	</div>
+	{eval $data_foot = ["cancel" => $data.back, "dialog" => false, "small" => false, "submit" => "Add project"]}{include components/form-foot.tpl}
 </form>
 {if $data.trail}{eval $data_trail = $data.trail}{include components/setup-trail.tpl}{/if}

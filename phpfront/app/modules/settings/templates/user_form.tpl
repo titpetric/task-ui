@@ -13,9 +13,6 @@
 		<input type="password" id="u-password" name="password" required minlength="8" autocomplete="new-password">
 	</div>
 	{eval $data_role = $data.role}{include components/role-picker.tpl}
-	<div class="form-foot">
-		<a class="btn" href="{data.cancel}">Cancel</a>
-		<button class="btn btn-primary" type="submit">Add user</button>
-	</div>
+	{eval $data_foot = ["cancel" => $data.cancel, "dialog" => false, "small" => false, "submit" => "Add user"]}{include components/form-foot.tpl}
 </form>
 {if $data.trail}{eval $data_trail = $data.trail}{include components/setup-trail.tpl}{/if}

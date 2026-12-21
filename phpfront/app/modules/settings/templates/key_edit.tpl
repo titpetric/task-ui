@@ -5,9 +5,6 @@
 		<label class="check"><input type="checkbox" name="git"{if $data.git} checked{/if}> git pulls and clones with this key</label>
 		<small class="faint">One key at a time; the remotes trust its public half.</small>
 	</div>
-	<div class="form-foot">
-		<a class="btn" href="{data.cancel}">Cancel</a>
-		<button class="btn btn-primary" type="submit">Save</button>
-	</div>
+	{eval $data_foot = ["cancel" => $data.cancel, "dialog" => false, "small" => false, "submit" => "Save"]}{include components/form-foot.tpl}
 </form>
 {if $data.trail}{eval $data_trail = $data.trail}{include components/setup-trail.tpl}{/if}

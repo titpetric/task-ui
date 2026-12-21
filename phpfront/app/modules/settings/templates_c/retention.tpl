@@ -192,6 +192,8 @@ last ran <a href="<?php echo htmlspecialchars($_v['data']['last']['href'], ENT_Q
 	</div>
 <?php if($_v['data']['admin']){?>
 	<div class="form-foot">
+		<a class="btn" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES);?>
+/settings">Cancel</a>
 		<button class="btn btn-primary" type="submit">Save</button>
 	</div>
 <?php }?></section>

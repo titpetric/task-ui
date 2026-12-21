@@ -13,14 +13,7 @@
 	<h3>Runs</h3>
 {if $data.activity}{eval $data_chart = $data.activity}
 {include components/chart.tpl}
-{/if}	<form method="get" action="{data.href}" class="filters">
-		<label class="page-size" for="page-size">Page size
-			<select id="page-size" name="n">
-{foreach $data.sizes as $size}<option value="{size}"{if $data.form.n === $size} selected{/if}>{size}</option>
-{/foreach}			</select>
-		</label>
-		<button class="btn" type="submit">Filter</button>
-	</form>
+{/if}	{eval $data_filters = $data.filters}{include components/filters.tpl}
 	<div class="table-wrap">
 	<table class="table cards wf-runs">
 		<thead><tr><th>Run</th><th>By</th><th>Steps</th><th></th></tr></thead>

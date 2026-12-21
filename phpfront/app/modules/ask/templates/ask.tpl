@@ -8,7 +8,7 @@
 			{eval $data_markdown = $data.editor}{include components/editor.tpl}
 			<small class="faint">{data.note}</small>
 		</div>
-		<div class="form-foot"><span></span><span class="actions"><button class="btn btn-primary" type="submit"><i class="ic ic-magnifier" aria-hidden="true"></i>Ask</button></span></div>
+		<div class="form-foot"><button class="btn btn-primary" type="submit"><i class="ic ic-magnifier" aria-hidden="true"></i>Ask</button></div>
 	</form>
 </section>
 {if $data.answered}<section class="block" id="ask-answer">

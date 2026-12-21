@@ -43,6 +43,7 @@
 			<small class="faint">The email the commits your runs make carry.</small>
 		</div>
 		<div class="form-foot">
+			<a class="btn" href="{data.cancel}">Cancel</a>
 			<button class="btn btn-primary" type="submit">Save</button>
 		</div>
 	</form>
@@ -80,19 +81,11 @@
 	</div>
 	<div class="form-foot">
 		<span class="faint" data-sidebar-changed>No changes yet.</span>
+		<a class="btn" href="{data.cancel}">Cancel</a>
 		<button class="btn btn-primary" type="submit">Save</button>
 	</div>
 	<p class="wf-live" aria-live="polite" data-rows-live></p>
 </section>
 </form>
-{/if}{if $data.keys}{eval $keys = $data.keys}
-<section class="block user-ssh" id="keys">
-{eval $data_block = $keys.block}{include components/block-head.tpl}
-{eval $data_keys = $keys.rows}{include components/key-table.tpl}
-</section>
-<section class="block user-ssh" id="granted">
-{eval $data_block = $keys.linked}{include components/block-head.tpl}
-{eval $data_keys = $keys.granted}{include components/key-table.tpl}
-</section>
-{if $keys.dialogs}{eval $data_wsdialogs = $keys.dialogs}{include components/ws-key-dialogs.tpl}{/if}
+{/if}{if $data.keys}{eval $keys = $data.keys}	{eval $data_user_ssh = ["blocks" => [["id" => "keys", "block" => $keys.block, "rows" => $keys.rows], ["id" => "granted", "block" => $keys.linked, "rows" => $keys.granted]], "dialogs" => $keys.dialogs]}{include components/user-ssh-blocks.tpl}
 {/if}

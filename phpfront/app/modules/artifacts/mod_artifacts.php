@@ -81,6 +81,22 @@ class mod_artifacts implements Module {
 		$artifacts = new Task\Artifacts\Artifacts;
 		$head = new Task\Head("Artifacts", self::LEAD());
 		$edits = $chrome->allowed("artifact/edit");
+		$folders = $this->folders($chrome);
+		$filters = new Task\Filters(Task\Route::href("/artifacts"), "filters", "Filter");
+		$filters->field([
+			"name" => "folder",
+			"label" => "Folder",
+			"type" => "select",
+			"id" => "art-folder",
+			"empty" => "all folders",
+			"options" => Task\Filters::choices($folders, $form["folder"]),
+		]);
+		$filters->field([
+			"name" => "job",
+			"label" => "Job",
+			"value" => $form["job"],
+		]);
+		$filters->clear(Task\Route::href("/artifacts"), "Clear");
 
 		if ($chrome->allowed("artifact/delete")) {
 			$head->menu(self::actions());
@@ -93,7 +109,8 @@ class mod_artifacts implements Module {
 			"block" => self::block($browse, self::archive($dir), $edits, $dir),
 			"files" => $this->files($chrome, $artifacts, $dir),
 			"form" => $form,
-			"folders" => $this->folders($chrome),
+			"filters" => $filters->data(),
+			"folders" => $folders,
 			"history" => $this->history($chrome, $artifacts, $form),
 		]);
 	}

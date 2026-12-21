@@ -24,9 +24,6 @@
 		<input type="text" id="w-branch" name="branch" spellcheck="false" autocomplete="off">
 	</div>
 {eval $data_recursive = $data.recursive}{include components/recursive-field.tpl}
-	<div class="form-foot">
-		<a class="btn" href="{data.cancel}">Cancel</a>
-		<button class="btn btn-primary" type="submit">Add workspace</button>
-	</div>
+	{eval $data_foot = ["cancel" => $data.cancel, "dialog" => false, "small" => false, "submit" => "Add workspace"]}{include components/form-foot.tpl}
 </form>
 {if $data.trail}{eval $data_trail = $data.trail}{include components/setup-trail.tpl}{/if}

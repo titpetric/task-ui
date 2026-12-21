@@ -13,9 +13,12 @@ _&lt;name&gt;_&lt;algorithm&gt;</span>.</p>
 		<input type="text" id="wkg-name" name="name" value="" autocomplete="off" placeholder="deploy">
 		<small class="faint">Lower case letters, digits, dashes and underscores; empty is ssh.</small>
 	</div>
+	<?php $_v['data_key_algo'] = ["prefix" => "wkg", "comment" => $_v['data_wsgen']['comment']];?>
 	<div class="field">
-		<label for="wkg-algo">Algorithm</label>
-		<select id="wkg-algo" name="algo" data-key-algo>
+		<label for="<?php echo htmlspecialchars($_v['data_key_algo']['prefix'], ENT_QUOTES);?>
+-algo">Algorithm</label>
+		<select id="<?php echo htmlspecialchars($_v['data_key_algo']['prefix'], ENT_QUOTES);?>
+-algo" name="algo" data-key-algo>
 			<option value="ed25519" selected>ed25519</option>
 			<option value="ecdsa" data-bits="256">ECDSA P-256</option>
 			<option value="ecdsa" data-bits="384">ECDSA P-384</option>
@@ -27,10 +30,13 @@ _&lt;name&gt;_&lt;algorithm&gt;</span>.</p>
 		<input type="hidden" name="bits" value="0" data-type="int">
 	</div>
 	<div class="field">
-		<label for="wkg-comment">Comment</label>
-		<input type="text" id="wkg-comment" name="comment" value="<?php echo htmlspecialchars($_v['data_wsgen']['comment'], ENT_QUOTES);?>
+		<label for="<?php echo htmlspecialchars($_v['data_key_algo']['prefix'], ENT_QUOTES);?>
+-comment">Comment</label>
+		<input type="text" id="<?php echo htmlspecialchars($_v['data_key_algo']['prefix'], ENT_QUOTES);?>
+-comment" name="comment" value="<?php echo htmlspecialchars($_v['data_key_algo']['comment'], ENT_QUOTES);?>
 ">
 	</div>
+
 <?php $_v['data_wsfoot'] = $_v['data_wsgen']['foot'];?>
 	<div class="form-foot">
 <?php if($_v['data_wsfoot']['dialog']){?>

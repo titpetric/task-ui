@@ -238,8 +238,8 @@
 			<small class="faint">Defaults to the bundle's folder.</small>
 		</div>
 		<div class="form-foot">
-			<button type="button" class="btn" data-dialog-close>Cancel</button>
-			<button class="btn btn-primary" type="submit">Import</button>
+			<button type="button" class="btn btn-sm" data-dialog-close>Cancel</button>
+			<button class="btn btn-primary btn-sm" type="submit">Import</button>
 		</div>
 	</form>
 </dialog>
