@@ -51,11 +51,9 @@ func Entries(root string, g *git.Git, workspaces []model.Workspace) []Entry {
 		d.Workspaces = append(d.Workspaces, Config{ID: ws})
 		for _, name := range subdirs(SrcDir(root, ws)) {
 			dir := ProjectDir(root, ws, name)
-			if g.IsRepo(dir) {
-				id := ws + "/" + SafeID(name)
-				add(id, dir)
-				d.Config = append(d.Config, Config{ID: id, Path: dir})
-			}
+			id := ws + "/" + SafeID(name)
+			add(id, dir)
+			d.Config = append(d.Config, Config{ID: id, Path: dir})
 		}
 	}
 	sort.Strings(ids)

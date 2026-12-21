@@ -118,7 +118,7 @@ class mod_project_edit implements Module {
 		$jobs = Task\Text::map(Task\Row::text($row, "job_allow"));
 		$here = Task\Route::href(Task\Project::settingsPath($space));
 		$view->page([
-			"head" => $this->head($id),
+			"head" => $this->head($chrome, $id, $named),
 			"api" => "/api/projects/" . $id,
 			"next" => $here . self::SAVED(),
 			"back" => Task\Route::href(Task\Project::settingsPath($space)),
@@ -143,9 +143,21 @@ class mod_project_edit implements Module {
 		return $space === "" || $space === Task\Route::INTERNAL() ? $rest : $space . "/" . $rest;
 	}
 
-	/** head is the page head: the heading and the lead. */
-	function head($id) {
+	/** head is the page head: the heading, the lead and Remove checkout. */
+	function head($chrome, $id, $named) {
 		$head = new Task\Head(self::TITLE() . $id, self::LEAD());
+		$checkout = Task\Host::checkout(Task\Host::folderDir($id, $named));
+
+		if (Task\Row::flag($checkout, "found") && $chrome->allowed("project/delete")) {
+			$menu = new Task\Menu("Actions on " . $id);
+			$menu->danger("trash", "Remove checkout", [
+				"data-delete" => "/api/projects/" . $id,
+				"data-confirm" => Task\Place::removeConfirm($id, Task\Row::text($checkout, "remote")),
+				"data-confirm-ok" => "Remove checkout",
+				"data-next" => Task\Route::href(Task\Project::settingsPath(Task\Project::workspace($id, $named))),
+			]);
+			$head->menu($menu->data());
+		}
 
 		return $head->data();
 	}

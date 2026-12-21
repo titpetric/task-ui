@@ -370,6 +370,18 @@ class Project {
 			$menu->danger("trash", "Remove checkout", self::removes($entry, $next));
 		}
 
+		if ($manage && !Row::flag($entry, "checkout") && $chrome->allowed("project/edit")) {
+			$menu->item("x", "Remove from sidebar", [
+				"data-api" => "/api/projects/" . $id,
+				"data-method" => "PUT",
+				"data-body" => '{"sidebar":false}',
+				"data-confirm" => "Remove " . $id . " from the sidebar? The folder stays on disk.",
+				"data-confirm-ok" => "Remove",
+				"data-next" => $next,
+				"data-notice" => "Removed from sidebar",
+			]);
+		}
+
 		return $menu->data();
 	}
 

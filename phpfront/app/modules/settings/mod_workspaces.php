@@ -67,10 +67,16 @@ class mod_workspaces implements Module {
 		$nested = Task\Workspace::nested($entries, $projects->folders(), $named);
 		$counts = Task\Workspace::counts($secrets->scopes(), $named);
 		$homes = Task\Workspace::homes($rows);
+		$inside = Task\Workspace::inside($entries, Task\Route::INTERNAL(), $named);
+		$spaces = Task\Host::spaces($this->dirs($inside));
 		$steps = Task\Setup::steps($chrome, Task\Setup::WORKSPACES());
 		$admin = Task\User::admin($chrome->user);
 		$view->page([
 			"head" => $this->head($admin),
+			"projects" => [
+				"block" => $this->rootBlock($chrome, $inside),
+				"table" => Task\Project::table($chrome, $inside, $spaces, self::RELOAD(), true),
+			],
 			"rows" => $this->rows($chrome, $rows, $nested, $counts, $homes, $named),
 			"imports" => $admin,
 			"trail" => Task\Setup::trail($steps),
@@ -93,6 +99,37 @@ class mod_workspaces implements Module {
 		$head->buttons($buttons->data());
 
 		return $head->data();
+	}
+
+	/** dirs is the directory of each entry, which the measure of them is asked for. */
+	function dirs($entries) {
+		$out = [];
+
+		foreach ($entries as $entry) {
+			$out[] = Task\Row::text($entry, "dir");
+		}
+
+		return $out;
+	}
+
+	/** rootBlock is the head of the root workspace's Projects block. */
+	function rootBlock($chrome, $inside) {
+		$buttons = new Task\Buttons(true);
+		$buttons->when($chrome->allowed("project/edit"), "plus", "Add project", ["href" => Task\Project::newHref(Task\Route::INTERNAL())]);
+		$sync = $chrome->allowed("integration/edit") && Task\Sidebar::configured("forgejo");
+		$buttons->when($sync, "rotate", "Sync", [
+			"data-run" => "",
+			"data-folder" => Task\Route::INTERNAL(),
+			"data-job" => "@forgejo-sync",
+			"data-title" => Task\Route::INTERNAL() . " / forgejo-sync",
+		]);
+
+		return [
+			"title" => "Root projects",
+			"note" => "in repo/ at the root",
+			"empty" => count($inside) === 0 ? "No projects at the root yet." : "",
+			"buttons" => $buttons->data(),
+		];
 	}
 
 	/** rows is a row per workspace, in the sidebar's order. */

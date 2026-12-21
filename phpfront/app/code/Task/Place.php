@@ -140,6 +140,16 @@ class Place {
 		$placed = $this->workspace || $this->project;
 		$menu->when(!$root && $placed && $chrome->allowed("schedule/edit"), "clock", "Add schedule", ["href" => $this->schedulesPage()]);
 
+		if ($this->project && Row::flag($checkout, "found") && $chrome->allowed("project/delete")) {
+			$menu->sep();
+			$menu->danger("trash", "Remove checkout", [
+				"data-delete" => "/api/projects/" . $this->id,
+				"data-confirm" => self::removeConfirm($this->id, Row::text($checkout, "remote")),
+				"data-confirm-ok" => "Remove checkout",
+				"data-next" => Route::href(Project::settingsPath(Project::workspace($this->id, $chrome->workspaces()))),
+			]);
+		}
+
 		return $menu->data();
 	}
 
