@@ -1061,6 +1061,92 @@
     });
   }
 
+  // ----------------------------------------------------------- file dialog
+
+  // filePrompt asks for a name, a file, or a commit message for a file action.
+  var fileDialog = document.getElementById("file-dialog");
+  var fileDialogResolve = null;
+  var fileDialogCurrent = null;
+
+  function filePrompt(options) {
+    if (!fileDialog || typeof fileDialog.showModal !== "function") return Promise.resolve(null);
+    options = options || {};
+    var title = document.getElementById("file-dialog-title");
+    var ok = document.getElementById("file-dialog-ok");
+    var nameField = document.getElementById("file-dialog-name-field");
+    var name = document.getElementById("file-dialog-name");
+    var fileField = document.getElementById("file-dialog-file-field");
+    var file = document.getElementById("file-dialog-file");
+    var messageField = document.getElementById("file-dialog-message-field");
+    var message = document.getElementById("file-dialog-message");
+    var error = document.getElementById("file-dialog-error");
+    title.textContent = options.title || "File";
+    ok.textContent = options.ok || "Save";
+    ok.className = "btn " + (options.danger ? "btn-danger" : "btn-primary");
+    nameField.hidden = !options.name;
+    name.value = "";
+    if (options.placeholder) name.placeholder = options.placeholder;
+    else name.removeAttribute("placeholder");
+    fileField.hidden = !options.file;
+    file.value = "";
+    file.multiple = !!options.multiple;
+    messageField.hidden = !options.message;
+    message.value = options.messageValue || "";
+    message.placeholder = options.messagePlaceholder || "";
+    error.hidden = true;
+    error.textContent = "";
+    fileDialogCurrent = options;
+    fileDialog.showModal();
+    if (options.file) file.focus();
+    else if (options.name) name.focus();
+    else message.focus();
+    return new Promise(function (resolve) { fileDialogResolve = resolve; });
+  }
+
+  if (fileDialog) {
+    var fileDialogForm = document.getElementById("file-dialog-form");
+    var fileDialogError = function (text) {
+      var box = document.getElementById("file-dialog-error");
+      box.textContent = text;
+      box.hidden = false;
+    };
+    fileDialogForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!fileDialogCurrent) return;
+      var name = document.getElementById("file-dialog-name");
+      var file = document.getElementById("file-dialog-file");
+      var message = document.getElementById("file-dialog-message");
+      var files = Array.prototype.slice.call(file.files || []);
+      if (fileDialogCurrent.name && !name.value.trim()) {
+        fileDialogError("Write a name.");
+        name.focus();
+        return;
+      }
+      if (fileDialogCurrent.file && files.length === 0) {
+        fileDialogError("Pick a file to upload.");
+        file.focus();
+        return;
+      }
+      if (fileDialogCurrent.message && !message.value.trim()) {
+        fileDialogError("Write a commit message.");
+        message.focus();
+        return;
+      }
+      var resolve = fileDialogResolve;
+      fileDialogResolve = null;
+      fileDialogCurrent = null;
+      fileDialog.close();
+      if (resolve) resolve({ name: name.value.trim(), message: message.value.trim(), files: files });
+    });
+    document.getElementById("file-dialog-cancel").addEventListener("click", function () { fileDialog.close(); });
+    fileDialog.addEventListener("close", function () {
+      var resolve = fileDialogResolve;
+      fileDialogResolve = null;
+      fileDialogCurrent = null;
+      if (resolve) resolve(null);
+    });
+  }
+
   // ----------------------------------------------------------------- forms
 
   // argsOf is the args a job's field sends: the line as typed, which
@@ -3633,6 +3719,7 @@
     var editingKind = "";
     var editingHref = "";
     var editingRel = "";
+    var editingNew = false;
     var pushTarget = "";
     var previewPath = "";
     document.getElementById("preview-close").addEventListener("click", function () { previewDialog.close(); });
@@ -3973,7 +4060,7 @@
         // An older version opens read only: writing it back would be a
         // restore, which is not what the Edit of a window says.
         var latest = view.versions.length === 0 || view.versions[0].commit === view.version;
-        previewEdit.hidden = !(edits && latest && view.kind === "markdown");
+        previewEdit.hidden = !(edits && latest && (view.kind === "markdown" || view.kind === "text"));
       });
     };
     previewVersion.addEventListener("change", function () { openFile(previewPath, previewVersion.value); });
@@ -3986,6 +4073,7 @@
       previewDialog.classList.remove("editing");
       editing = null;
       editingKind = "";
+      editingNew = false;
       previewSave.hidden = true;
       previewCancel.hidden = true;
       previewCommit.hidden = true;
@@ -4023,9 +4111,17 @@
         .then(function (text) {
           if (rel !== previewPath) return;
           editingKind = "artifact";
+          editingNew = false;
           editingHref = "";
           var dir = rel.indexOf("/") < 0 ? "" : rel.slice(0, rel.lastIndexOf("/"));
-          beginEditing(rel, text, { toolbar: window.mdedit ? window.mdedit.TOOLBAR_FULL : false }, dir);
+          beginEditing(
+            rel,
+            text,
+            isMarkdownFile(rel)
+              ? { toolbar: window.mdedit ? window.mdedit.TOOLBAR_FULL : false }
+              : { code: true, language: fileLanguage(rel), toolbar: false, uploads: null },
+            isMarkdownFile(rel) ? dir : undefined,
+          );
         })
         .catch(function (status) { toast("The file did not open, HTTP " + status, "bad"); });
     };
@@ -4050,6 +4146,54 @@
       });
     };
 
+    var startArtifactNew = function (rel) {
+      closeEditing();
+      previewPush.hidden = true;
+      pushTarget = "";
+      previewEdit.hidden = true;
+      previewPath = rel;
+      previewLabel.textContent = "Artifact";
+      previewVersion.hidden = true;
+      previewActions.innerHTML = "";
+      document.getElementById("preview-title").textContent = rel;
+      if (!previewDialog.open) previewDialog.showModal();
+      editingKind = "artifact";
+      editingHref = "";
+      editingNew = true;
+      var dir = rel.indexOf("/") < 0 ? "" : rel.slice(0, rel.lastIndexOf("/"));
+      beginEditing(
+        rel,
+        "",
+        isMarkdownFile(rel)
+          ? { toolbar: window.mdedit ? window.mdedit.TOOLBAR_FULL : false }
+          : { code: true, language: fileLanguage(rel), toolbar: false, uploads: null },
+        isMarkdownFile(rel) ? dir : undefined,
+      );
+    };
+
+    var startCheckoutNew = function (href, rel) {
+      closeEditing();
+      previewPush.hidden = true;
+      pushTarget = "";
+      previewEdit.hidden = true;
+      previewPath = href;
+      previewLabel.textContent = "File";
+      previewVersion.hidden = true;
+      previewActions.innerHTML = "";
+      document.getElementById("preview-title").textContent = rel;
+      if (!previewDialog.open) previewDialog.showModal();
+      editingKind = "checkout";
+      editingHref = href;
+      editingNew = true;
+      beginEditing(
+        rel,
+        "",
+        isMarkdownFile(rel)
+          ? { uploads: null, toolbar: window.mdedit ? window.mdedit.TOOLBAR_FULL : false }
+          : { code: true, language: fileLanguage(rel), toolbar: false, uploads: null },
+      );
+    };
+
     // editCheckout opens a file of a folder's checkout: markdown keeps the
     // rich editor, everything else opens as source of the language its
     // extension names.
@@ -4059,6 +4203,7 @@
         .then(function (text) {
           if (href !== previewPath) return;
           editingKind = "checkout";
+          editingNew = false;
           editingHref = href;
           beginEditing(
             rel,
@@ -4137,8 +4282,10 @@
       var kind = editingKind;
       var href = editingHref;
       var rel = editingRel;
+      var fresh = editingNew;
       closeEditing();
-      if (kind === "checkout" && href) openCheckout(href, rel);
+      if (fresh) previewDialog.close();
+      else if (kind === "checkout" && href) openCheckout(href, rel);
       else if (kind === "artifact" && rel) openFile(rel, "");
     });
     previewPush.addEventListener("click", function () {
@@ -4174,6 +4321,156 @@
       if (!checkout) return;
       event.preventDefault();
       openCheckout(checkout.getAttribute("href"), checkout.dataset.file);
+    });
+
+    // File and folder actions: the same controls on the artifact tree and a
+    // project checkout, with writes to a checkout committed from the dialog.
+    function urlPath(path) {
+      return path.split("/").map(encodeURIComponent).join("/");
+    }
+
+    function checkoutHref(folder, rel) {
+      return "/files/" + urlPath(folder + (rel ? "/" + rel : ""));
+    }
+
+    function treePath(dir, name) {
+      var left = String(dir || "").replace(/^\/+|\/+$/g, "");
+      var right = String(name || "").replace(/^\/+|\/+$/g, "");
+      if (left && right) return left + "/" + right;
+      return right || left;
+    }
+
+    function reloadChange(text) {
+      try { sessionStorage.setItem(toastKey, text); } catch (e) { /* no storage: no toast across the reload */ }
+      window.location.reload();
+    }
+
+    function rejected(res) {
+      return Promise.reject(new Error(errorText(res)));
+    }
+
+    function artifactUpload(dir, files) {
+      var chain = Promise.resolve();
+      files.forEach(function (file) {
+        chain = chain.then(function () {
+          if (file.size > 16 * 1024 * 1024) throw new Error(file.name + " is over 16 MiB");
+          var rel = treePath(dir, file.name);
+          return fetch("/api/artifacts/files/" + urlPath(rel), {
+            method: "PUT",
+            credentials: "same-origin",
+            body: file,
+          }).then(function (res) {
+            if (res.ok) return;
+            return res.text().then(function (text) {
+              var data = {};
+              try { data = text ? JSON.parse(text) : {}; } catch (e) { data = { error: text }; }
+              throw new Error(data.error || ("HTTP " + res.status));
+            });
+          });
+        });
+      });
+      return chain;
+    }
+
+    function checkoutUpload(folder, dir, file, message) {
+      if (file.size > 16 * 1024 * 1024) return Promise.reject(new Error(file.name + " is over 16 MiB"));
+      var rel = treePath(dir, file.name);
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onerror = function () { reject(new Error("The file did not read")); };
+        reader.onload = function () {
+          var base64 = String(reader.result).split(",")[1] || "";
+          api("PUT", "/api" + checkoutHref(folder, rel), { content_base64: base64, message: message }).then(function (res) {
+            if (res.status >= 300) rejected(res).catch(reject);
+            else resolve(res.data);
+          }).catch(reject);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.addEventListener("click", function (event) {
+      var btn = event.target.closest("[data-file-action]");
+      if (!btn) return;
+      event.preventDefault();
+      var action = btn.dataset.fileAction;
+      var tree = btn.dataset.tree;
+      var folder = btn.dataset.folder || "";
+      var dir = btn.dataset.dir || "";
+
+      if (action === "new-file") {
+        filePrompt({ title: "New file", ok: "Create", name: true, placeholder: "name.md" }).then(function (answer) {
+          if (!answer) return;
+          var rel = treePath(dir, answer.name);
+          if (!rel) return;
+          if (tree === "artifact") startArtifactNew(rel);
+          else startCheckoutNew(checkoutHref(folder, rel), rel);
+        });
+        return;
+      }
+
+      if (action === "new-folder") {
+        filePrompt({ title: "New folder", ok: "Create", name: true, placeholder: "folder" }).then(function (answer) {
+          if (!answer) return;
+          var rel = treePath(dir, answer.name);
+          if (!rel) return;
+          var path = tree === "artifact"
+            ? "/api/artifacts/folders/" + urlPath(rel)
+            : "/api/files/folders/" + urlPath(folder + "/" + rel);
+          api("POST", path, {}).then(function (res) {
+            if (res.status >= 300) {
+              fail(btn, res);
+              return;
+            }
+            reloadChange("Created folder " + rel);
+          }).catch(function (err) { toast(err.message || "The folder was not created", "bad"); });
+        });
+        return;
+      }
+
+      if (action === "upload") {
+        filePrompt({
+          title: "Upload file",
+          ok: "Upload",
+          file: true,
+          multiple: tree === "artifact",
+          message: tree === "checkout",
+          messagePlaceholder: "Describe the upload",
+        }).then(function (answer) {
+          if (!answer) return;
+          var work = tree === "artifact"
+            ? artifactUpload(dir, answer.files)
+            : checkoutUpload(folder, dir, answer.files[0], answer.message);
+          work.then(function () {
+            reloadChange(tree === "artifact" ? "Uploaded file" : "Uploaded " + answer.files[0].name);
+          }).catch(function (err) { toast(err.message || "The file was not uploaded", "bad"); });
+        });
+      }
+    });
+
+    document.addEventListener("click", function (event) {
+      var btn = event.target.closest("[data-file-delete]");
+      if (!btn) return;
+      event.preventDefault();
+      var folder = btn.dataset.folder || "";
+      var rel = btn.dataset.path || "";
+      var name = btn.dataset.name || rel;
+      filePrompt({
+        title: "Delete " + name,
+        ok: "Delete",
+        danger: true,
+        message: true,
+        messagePlaceholder: "Describe the deletion",
+      }).then(function (answer) {
+        if (!answer) return;
+        api("DELETE", "/api" + checkoutHref(folder, rel), { message: answer.message }).then(function (res) {
+          if (res.status >= 300) {
+            fail(btn, res);
+            return;
+          }
+          reloadChange("Deleted " + rel + (res.data.committed ? ", committed " + String(res.data.commit || "").slice(0, 7) : ""));
+        }).catch(function (err) { toast(err.message || "The file was not deleted", "bad"); });
+      });
     });
 
     // #file=<path> opens a file of the Files panel on load, so a preview

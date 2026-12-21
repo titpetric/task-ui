@@ -64,11 +64,39 @@ class Files {
 	 * up is the href of the row that goes a level up, "" for a page that draws
 	 * none, and subs the folders of the catalogue the place holds.
 	 */
-	static function panel($entries, $id, $workspaces, $up, $subs) {
-		$read = self::listed($entries, $id, $workspaces, true);
+	static function panel($entries, $id, $workspaces, $up, $subs, $rel = "", $edits = false) {
+		$read = self::listed($entries, $id, $workspaces, true, $edits);
 		$rows = self::folders($read["rows"], $read["held"], $subs, $workspaces);
+		$buttons = new Buttons(true);
 
-		return ["up" => $up, "rows" => $rows];
+		if ($edits) {
+			$buttons->item("upload", "Upload", [
+				"data-file-action" => "upload",
+				"data-tree" => "checkout",
+				"data-folder" => $id,
+				"data-dir" => $rel,
+			]);
+			$buttons->item("plus", "New file", [
+				"data-file-action" => "new-file",
+				"data-tree" => "checkout",
+				"data-folder" => $id,
+				"data-dir" => $rel,
+			]);
+			$buttons->item("plus", "New folder", [
+				"data-file-action" => "new-folder",
+				"data-tree" => "checkout",
+				"data-folder" => $id,
+				"data-dir" => $rel,
+			]);
+		}
+
+		return [
+			"up" => $up,
+			"rows" => $rows,
+			"folder" => $id,
+			"dir" => $rel,
+			"buttons" => $buttons->data(),
+		];
 	}
 
 	/**
@@ -132,12 +160,12 @@ class Files {
 	 * listed is a listing as its rows, and the folders of the catalogue those
 	 * rows link already, which is what decides the rows to add after them.
 	 */
-	static function listed($entries, $id, $workspaces, $linked) {
+	static function listed($entries, $id, $workspaces, $linked, $edits = false) {
 		$rows = [];
 		$held = [];
 
 		foreach ($entries as $entry) {
-			$rows[] = self::row($entry, $id, $workspaces, $linked, true, "");
+			$rows[] = self::row($entry, $id, $workspaces, $linked, true, "", $edits);
 			$folder = Row::text($entry, "folder");
 
 			if ($folder !== "") {
@@ -161,7 +189,7 @@ class Files {
 	 * workspace's home does not: it is listed as the $HOME of its runs, and a
 	 * checkout somewhere inside it is still a path under the home.
 	 */
-	static function row($entry, $id, $workspaces, $linked, $catalogued, $prefix) {
+	static function row($entry, $id, $workspaces, $linked, $catalogued, $prefix, $edits = false) {
 		$dir = Row::flag($entry, "dir");
 		$folder = $catalogued ? Row::text($entry, "folder") : "";
 		$path = $linked ? Row::text($entry, "path") : "";
@@ -192,8 +220,8 @@ class Files {
 			"menu" => [],
 		];
 
-		if (!$dir && $href !== "") {
-			$row["menu"] = self::menu($row);
+		if ($href !== "" && !$row["sealed"] && (!$dir || $edits)) {
+			$row["menu"] = self::menu($row, $dir, $path, $id, $edits);
 		}
 
 		return $row;
@@ -210,11 +238,23 @@ class Files {
 		return in_array($name, ["Makefile", "Dockerfile", "LICENSE", "README", "Taskfile", "atkins"], true);
 	}
 
-	/** menu is the [...] of a file: when it changed, and the way to open it. */
-	static function menu($row) {
+	/** menu is the [...] of an entry: when it changed, open it, and delete it where the reader may edit. */
+	static function menu($row, $dir, $path, $id, $edits) {
 		$menu = new Menu("Actions on " . $row["name"]);
 		$menu->detail("Changed", $row["stamp"]);
-		$menu->item("eye", "Preview", ["href" => $row["href"], "data-file" => $row["path"]]);
+
+		if (!$dir) {
+			$menu->item("eye", "Preview", ["href" => $row["href"], "data-file" => $row["path"]]);
+		}
+
+		if ($edits && $path !== "") {
+			$menu->danger("trash", "Delete", [
+				"data-file-delete" => null,
+				"data-folder" => $id,
+				"data-path" => $path,
+				"data-name" => $row["name"],
+			]);
+		}
 
 		return $menu->data();
 	}

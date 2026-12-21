@@ -100,7 +100,7 @@ Open a folder from the sidebar:
 
 A link to the folder's page with `#file=<name>`, such as `/f/acme/api#file=README.md`, opens that file of its Files in the window on load.
 
-With Allow Edits on Projects, `project/edit`, a text or markdown file opens for editing: its row carries a pencil that opens the editor, and **Edit** in the preview draws it over the file, markdown as a document and everything else as the source of the language its extension names, and **Save** writes it back. A save is a commit, so the window asks for the message that describes the change and refuses an empty one: the file is committed as you, with task-ui's git identity, and the message is its subject. **Push** then sends the checkout to its remote with the instance's key. A save that leaves the file as it was says there is nothing to commit.
+With Allow Edits on Projects, `project/edit`, the Files head offers **Upload**, **New file**, and **New folder**, and each row offers **Delete**. A text or markdown file also opens for editing: its row carries a pencil that opens the editor, and **Edit** in the preview draws it over the file, markdown as a document and everything else as the source of the language its extension names, and **Save** writes it back. A save, upload, or delete is a commit, so the window asks for the message that describes the change and refuses an empty one: the file is committed as you, with task-ui's git identity, and the message is its subject. **Push** then sends the checkout to its remote with the instance's key. A save that leaves the file as it was says there is nothing to commit; a new folder is made on disk without a commit until a file lands inside it.
 
 ## The git line
 

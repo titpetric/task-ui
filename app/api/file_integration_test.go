@@ -3,6 +3,7 @@
 package api_test
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -158,13 +159,60 @@ func TestFileWriteRefusesBinary(t *testing.T) {
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("binary: %d: %s", rec.Code, rec.Body.String())
 	}
-	if rec := r.save("/files/demo/missing.txt", "x", "a file that is not there"); rec.Code != http.StatusNotFound {
-		t.Fatalf("a file that does not exist: %d", rec.Code)
+	if rec := r.save("/files/demo/missing.txt", "x", "a file that is not there"); rec.Code != http.StatusOK {
+		t.Fatalf("a new file: %d: %s", rec.Code, rec.Body.String())
+	}
+	if data, err := os.ReadFile(filepath.Join(r.dir, "missing.txt")); err != nil || string(data) != "x" {
+		t.Fatalf("the new file holds %q: %v", data, err)
 	}
 	if rec := r.save("/files/demo/../secret", "x", "a path out of the folder"); rec.Code != http.StatusNotFound {
 		t.Fatalf("a path out of the folder: %d", rec.Code)
 	}
 	if rec := r.call(http.MethodPut, "/files/demo/notes.txt", "two\n"); rec.Code != http.StatusBadRequest {
 		t.Fatalf("a body that is not the editor's JSON: %d: %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestFileUploadFolderAndDelete(t *testing.T) {
+	r := newAPIRepo(t)
+
+	if rec := r.call(http.MethodPost, "/files/folders/demo/docs", "{}"); rec.Code != http.StatusCreated {
+		t.Fatalf("new folder: %d: %s", rec.Code, rec.Body.String())
+	}
+	if info, err := os.Stat(filepath.Join(r.dir, "docs")); err != nil || !info.IsDir() {
+		t.Fatalf("the folder is missing: %v", err)
+	}
+
+	body, _ := json.Marshal(map[string]any{
+		"content_base64": base64.StdEncoding.EncodeToString([]byte{0, 1, 2}),
+		"message":        "upload the bytes",
+	})
+	if rec := r.call(http.MethodPut, "/files/demo/docs/blob.bin", string(body)); rec.Code != http.StatusOK {
+		t.Fatalf("upload: %d: %s", rec.Code, rec.Body.String())
+	}
+	if data, err := os.ReadFile(filepath.Join(r.dir, "docs", "blob.bin")); err != nil || string(data) != "\x00\x01\x02" {
+		t.Fatalf("the upload holds %q: %v", data, err)
+	}
+
+	if rec := r.save("/files/demo/docs/new.txt", "hello\n", "add the note"); rec.Code != http.StatusOK {
+		t.Fatalf("new file: %d: %s", rec.Code, rec.Body.String())
+	}
+
+	body, _ = json.Marshal(map[string]any{"message": "delete the directory"})
+	if rec := r.call(http.MethodDelete, "/files/demo/docs", string(body)); rec.Code != http.StatusOK {
+		t.Fatalf("delete: %d: %s", rec.Code, rec.Body.String())
+	}
+	if _, err := os.Stat(filepath.Join(r.dir, "docs")); !os.IsNotExist(err) {
+		t.Fatalf("the directory still exists: %v", err)
+	}
+	if subject := apiGit(t, r.dir, "log", "-1", "--format=%s"); subject != "delete the directory" {
+		t.Fatalf("the commit subject is %q", subject)
+	}
+
+	if rec := r.call(http.MethodDelete, "/files/demo/.env", string(body)); rec.Code != http.StatusNotFound {
+		t.Fatalf("delete sealed: %d: %s", rec.Code, rec.Body.String())
+	}
+	if rec := r.call(http.MethodDelete, "/files/demo/missing", string(body)); rec.Code != http.StatusNotFound {
+		t.Fatalf("delete missing: %d: %s", rec.Code, rec.Body.String())
 	}
 }

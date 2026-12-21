@@ -16,7 +16,7 @@ Input scope: `data_files`, from `Task\Files::panel()`, `::home()` or `::root()`.
 | `rows[].size`    | string | How big the file is, worded; empty for a directory   |
 | `rows[].stamp`   | string | When it last changed, read                           |
 | `rows[].ago`     | string | How long since it changed                            |
-| `rows[].menu`    | object | The file's `[...]`, from `Task\Menu::data()`; empty draws none |
+| `rows[].menu`    | object | The entry's `[...]`, from `Task\Menu::data()`; empty draws none |
 
 The Files panel of a folder's page, of a directory inside one, and of a
 workspace's home: `..` up a level, the directories first and linked into, then

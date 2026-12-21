@@ -58,6 +58,25 @@ func TestFolder_Path(t *testing.T) {
 	}
 }
 
+// NewPath names a path that may not exist yet, and refuses sealed targets and
+// any existing ancestor that leads out of the folder.
+func TestFolder_NewPath(t *testing.T) {
+	t.Parallel()
+	f := checkout(t)
+	for _, rel := range []string{"new.txt", "bin/new.txt", ".gitignore", ".claude/new.md", "claude/new.md"} {
+		_, ok := f.NewPath(rel, false)
+		assert.True(t, ok, rel)
+	}
+	for _, rel := range []string{"", "../new.txt", "bin/../new.txt", "escape/new.txt", "envlink/new.txt", ".git/new", ".env", "repo/new", "README.md/new.txt", "missing/../new.txt"} {
+		_, ok := f.NewPath(rel, false)
+		assert.False(t, ok, rel)
+	}
+	_, ok := f.NewPath("bin", true)
+	assert.True(t, ok)
+	_, ok = f.NewPath("README.md", true)
+	assert.False(t, ok)
+}
+
 // A file that runs is a job of its folder by its path, ./ in front.
 func TestFolder_FileJob(t *testing.T) {
 	t.Parallel()

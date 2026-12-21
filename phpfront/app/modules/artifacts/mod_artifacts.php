@@ -70,6 +70,7 @@ class mod_artifacts implements Module {
 
 		$artifacts = new Task\Artifacts\Artifacts;
 		$head = new Task\Head("Artifacts", self::LEAD);
+		$edits = $chrome->allowed("artifact/edit");
 
 		if ($chrome->allowed("artifact/delete")) {
 			$head->menu(self::actions());
@@ -79,7 +80,7 @@ class mod_artifacts implements Module {
 			"head" => $head->data(),
 			"href" => Task\Route::href("/artifacts"),
 			"space" => self::space(),
-			"block" => self::block($browse, self::archive($dir)),
+			"block" => self::block($browse, self::archive($dir), $edits, $dir),
 			"files" => $this->files($chrome, $artifacts, $dir),
 			"form" => $form,
 			"folders" => $this->folders($chrome),
@@ -108,7 +109,7 @@ class mod_artifacts implements Module {
 	 * The archive is a byte stream Go serves at the root, so its link carries
 	 * no mount; the icon beside it copies that link rather than following it.
 	 */
-	static function block($browse, $archive) {
+	static function block($browse, $archive, $edits = false, $dir = "") {
 		$buttons = new Task\Buttons(true);
 		$buttons->item("download", ($browse === "" ? "Everything" : "This folder") . " as .tgz", ["href" => $archive, "download" => ""]);
 		$buttons->icon("copy", [
@@ -116,6 +117,23 @@ class mod_artifacts implements Module {
 			"title" => self::COPY,
 			"aria-label" => self::COPY,
 		]);
+		if ($edits) {
+			$buttons->item("upload", "Upload", [
+				"data-file-action" => "upload",
+				"data-tree" => "artifact",
+				"data-dir" => $dir,
+			]);
+			$buttons->item("plus", "New file", [
+				"data-file-action" => "new-file",
+				"data-tree" => "artifact",
+				"data-dir" => $dir,
+			]);
+			$buttons->item("plus", "New folder", [
+				"data-file-action" => "new-folder",
+				"data-tree" => "artifact",
+				"data-dir" => $dir,
+			]);
+		}
 
 		return [
 			"title" => "Files",

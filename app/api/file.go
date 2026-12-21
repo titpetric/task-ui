@@ -2,6 +2,7 @@ package api
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -103,8 +104,9 @@ const maxFileRequest = maxFileWrite*6 + maxCommitMessage*6 + 4096
 // fileWrite is what the editor's Save sends: the whole file and the message
 // its change is committed with.
 type fileWrite struct {
-	Content *string `json:"content"`
-	Message string  `json:"message"`
+	Content       *string `json:"content"`
+	ContentBase64 string  `json:"content_base64"`
+	Message       string  `json:"message"`
 }
 
 // fileSaved is what the editor's Save answers.
@@ -115,8 +117,13 @@ type fileSaved struct {
 	Committed bool   `json:"committed"`
 }
 
-// writeFile writes a text file of a checkout and commits it with the
-// reader's message, as the reader, answering the commit the file is in.
+// fileDelete is what removing a file or directory of a checkout sends.
+type fileDelete struct {
+	Message string `json:"message"`
+}
+
+// writeFile writes a text or binary file of a checkout and commits it with
+// the reader's message, as the reader, answering the commit the file is in.
 func (h *Handlers) writeFile(w http.ResponseWriter, r *http.Request) {
 	if !h.require(w, r, "project/edit") {
 		return
@@ -131,14 +138,25 @@ func (h *Handlers) writeFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	full, ok := f.Path(rel)
-	if !ok {
-		failErr(w, storage.ErrNotFound)
-		return
+	var info os.FileInfo
+	if ok {
+		info, _ = os.Stat(full)
 	}
-	info, err := os.Stat(full)
-	if err != nil || !info.Mode().IsRegular() {
-		failErr(w, storage.ErrNotFound)
-		return
+	if !ok || info == nil || !info.Mode().IsRegular() {
+		candidate, can := f.NewPath(rel, false)
+		if !can {
+			failErr(w, storage.ErrNotFound)
+			return
+		}
+		if current, err := os.Lstat(candidate); err == nil {
+			if current.IsDir() {
+				fail(w, http.StatusConflict, "the path is a directory")
+				return
+			}
+			failErr(w, storage.ErrNotFound)
+			return
+		}
+		full, info = candidate, nil
 	}
 	defer r.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(r.Body, maxFileRequest+1))
@@ -151,17 +169,26 @@ func (h *Handlers) writeFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req fileWrite
-	if err := json.Unmarshal(body, &req); err != nil || req.Content == nil {
+	if err := json.Unmarshal(body, &req); err != nil || req.Content == nil && req.ContentBase64 == "" {
 		fail(w, http.StatusBadRequest, "the file's content is needed")
 		return
 	}
-	data := []byte(*req.Content)
+	var data []byte
+	if req.Content != nil {
+		data = []byte(*req.Content)
+		if !utf8.Valid(data) || bytes.IndexByte(data, 0) >= 0 {
+			fail(w, http.StatusBadRequest, "a binary file is not editable")
+			return
+		}
+	} else {
+		data, err = base64.StdEncoding.DecodeString(req.ContentBase64)
+		if err != nil {
+			fail(w, http.StatusBadRequest, "the file's content is not base64")
+			return
+		}
+	}
 	if len(data) > maxFileWrite {
 		fail(w, http.StatusRequestEntityTooLarge, "a file written from the editor is at most 16 MiB")
-		return
-	}
-	if !utf8.Valid(data) || bytes.IndexByte(data, 0) >= 0 {
-		fail(w, http.StatusBadRequest, "a binary file is not editable")
 		return
 	}
 	message := strings.TrimSpace(req.Message)
@@ -173,7 +200,14 @@ func (h *Handlers) writeFile(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "a commit message is at most 200 characters")
 		return
 	}
-	if err := os.WriteFile(full, data, info.Mode().Perm()); err != nil {
+	mode := os.FileMode(0o644)
+	if info != nil {
+		mode = info.Mode().Perm()
+	} else if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+		failErr(w, err)
+		return
+	}
+	if err := os.WriteFile(full, data, mode); err != nil {
 		failErr(w, err)
 		return
 	}
@@ -198,6 +232,99 @@ func (h *Handlers) writeFile(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	writeJSON(w, http.StatusOK, saved)
+}
+
+// deleteFile removes a file or directory of a checkout and commits it with
+// the reader's message, as the reader, answering the commit.
+func (h *Handlers) deleteFile(w http.ResponseWriter, r *http.Request) {
+	if !h.require(w, r, "project/edit") {
+		return
+	}
+	f, rel := folder.Resolve(h.opts.Catalogue, param(r, "*"))
+	if f == nil || rel == "" || !access.UserFrom(r.Context()).CanSee(f.ID) {
+		failErr(w, storage.ErrNotFound)
+		return
+	}
+	if managedFile(rel) {
+		fail(w, http.StatusForbidden, "AGENTS.md is rendered by task-ui: edit the prompt files it composes, not this one")
+		return
+	}
+	resolved, ok := f.Path(rel)
+	info, err := os.Stat(resolved)
+	if !ok || err != nil {
+		failErr(w, storage.ErrNotFound)
+		return
+	}
+	target, ok := f.NewPath(rel, info.IsDir())
+	if !ok {
+		failErr(w, storage.ErrNotFound)
+		return
+	}
+	var req fileDelete
+	if err := readJSON(r, &req); err != nil {
+		fail(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	message := strings.TrimSpace(req.Message)
+	if message == "" {
+		fail(w, http.StatusBadRequest, "a commit message is needed to delete a file")
+		return
+	}
+	if utf8.RuneCountInString(message) > maxCommitMessage {
+		fail(w, http.StatusBadRequest, "a commit message is at most 200 characters")
+		return
+	}
+	if err := os.RemoveAll(target); err != nil {
+		failErr(w, err)
+		return
+	}
+	saved := fileSaved{Folder: f.ID, Path: rel}
+	if h.opts.Git != nil {
+		if checkout := h.opts.Git.Checkout(f.Dir, f.Depth()); checkout != "" {
+			pathRel, err := filepath.Rel(checkout, target)
+			if err == nil {
+				author := access.UserFrom(r.Context()).Name
+				commit, made, err := h.opts.Git.CommitPath(r.Context(), checkout, filepath.ToSlash(pathRel), message, author)
+				if err != nil {
+					writeJSON(w, http.StatusInternalServerError, map[string]any{
+						"deleted": true,
+						"folder":  f.ID,
+						"path":    rel,
+						"error":   "the file was deleted but the commit failed: " + err.Error(),
+					})
+					return
+				}
+				saved.Commit, saved.Committed = commit, made
+			}
+		}
+	}
+	writeJSON(w, http.StatusOK, saved)
+}
+
+// mkdirFileFolder creates a directory in a folder's checkout without a commit.
+func (h *Handlers) mkdirFileFolder(w http.ResponseWriter, r *http.Request) {
+	if !h.require(w, r, "project/edit") {
+		return
+	}
+	f, rel := folder.Resolve(h.opts.Catalogue, param(r, "*"))
+	if f == nil || rel == "" || !access.UserFrom(r.Context()).CanSee(f.ID) {
+		failErr(w, storage.ErrNotFound)
+		return
+	}
+	full, ok := f.NewPath(rel, true)
+	if !ok {
+		fail(w, http.StatusBadRequest, "not a path to create in the folder")
+		return
+	}
+	if info, err := os.Lstat(full); err == nil && !info.IsDir() {
+		fail(w, http.StatusConflict, "a file is in the way")
+		return
+	}
+	if err := os.MkdirAll(full, 0o755); err != nil {
+		failErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, map[string]any{"folder": f.ID, "path": rel, "dir": true})
 }
 
 // pushRequest names the folder whose checkout the Push action sends.

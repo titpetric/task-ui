@@ -27,7 +27,7 @@
 {/if}{if $data.nothing}<div class="alert">task-ui found nothing to run in this folder: no pipeline file, Makefile, package scripts or scripts folder.</div>
 {/if}{if $data.prompt}{eval $data_prompt = $data.prompt}{include components/prompt.tpl}
 {/if}{if $data.files}<section class="block">
-	<h3>Files <small>{data.files.note}</small></h3>
+{eval $data_block = data.files.block}{include components/block-head.tpl}
 {eval $data_files = $data.files.panel}{include components/file-table.tpl}</section>
 {/if}{if $data.home}<section class="block folder-home" id="home">
 	<h3>Home <small>{data.home.note}</small></h3>

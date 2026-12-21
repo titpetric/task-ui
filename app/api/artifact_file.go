@@ -158,6 +158,29 @@ func (h *Handlers) writeArtifactFile(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// mkdirArtifactFolder creates a directory in the artifact tree without a version.
+func (h *Handlers) mkdirArtifactFolder(w http.ResponseWriter, r *http.Request) {
+	if !h.require(w, r, "artifact/edit") {
+		return
+	}
+	rel := param(r, "*")
+	if h.opts.ArtifactStore == nil || rel == "" || !h.threadPathAllowed(r, rel) {
+		fail(w, http.StatusNotFound, artifactstore.ErrNotFound.Error())
+		return
+	}
+	err := h.opts.ArtifactStore.Mkdir(r.Context(), rel)
+	switch {
+	case errors.Is(err, artifactstore.ErrPath):
+		fail(w, http.StatusBadRequest, err.Error())
+	case errors.Is(err, artifactstore.ErrInTheWay):
+		fail(w, http.StatusConflict, err.Error())
+	case err != nil:
+		failErr(w, err)
+	default:
+		writeJSON(w, http.StatusCreated, map[string]any{"path": rel, "dir": true})
+	}
+}
+
 // deleteArtifactFile takes a file or a directory out of the artifact tree.
 func (h *Handlers) deleteArtifactFile(w http.ResponseWriter, r *http.Request) {
 	if !h.require(w, r, "artifact/edit") {

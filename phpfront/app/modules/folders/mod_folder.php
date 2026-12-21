@@ -216,6 +216,13 @@ class mod_folder implements Module {
 
 		$tree = $this->chrome->allowed("project/view") ? Task\Host::rootTree($named, Task\Folders::ids($folders)) : [];
 		$files = Task\Files::root($tree, $this->workspaces, $subs, $this->named($subs));
+		$buttons = new Task\Buttons(true);
+		$filesBlock = [
+			"title" => "Files",
+			"note" => self::ROOT,
+			"empty" => "",
+			"buttons" => $buttons->data(),
+		];
 		$home = $named ? $this->home($id, $folders) : null;
 		$readme = $home === null ? null : $this->readme(Task\Host::folderDir(Task\Row::text($home, "folder"), $this->workspaces));
 		$prompt = null;
@@ -234,7 +241,7 @@ class mod_folder implements Module {
 			"graphs" => [],
 			"nothing" => false,
 			"prompt" => $prompt,
-			"files" => count($files["rows"]) === 0 ? null : ["note" => self::ROOT, "panel" => $files],
+			"files" => count($files["rows"]) === 0 ? null : ["block" => $filesBlock, "panel" => $files],
 			"home" => $home,
 			"readme" => $readme,
 			"detail" => null,
@@ -377,7 +384,14 @@ class mod_folder implements Module {
 		$rows = $control->of($groups);
 		$tree = Task\Host::listing($id, "", $names);
 		$up = $this->up($id);
-		$files = Task\Files::panel($tree, $id, $this->workspaces, $up, $subs);
+		$edits = $this->chrome->allowed("project/edit");
+		$files = Task\Files::panel($tree, $id, $this->workspaces, $up, $subs, "", $edits);
+		$filesBlock = [
+			"title" => "Files",
+			"note" => $id . "/",
+			"empty" => "",
+			"buttons" => $files["buttons"],
+		];
 		$home = $where->workspace ? $this->home($id, $folders) : null;
 		$readme = null;
 
@@ -401,7 +415,7 @@ class mod_folder implements Module {
 			"graphs" => Task\Graph::of($groups, $this->workspaces, $this->chrome->access),
 			"nothing" => count($groups) === 0 && count($subs) === 0,
 			"prompt" => Task\Prompt::inPlace($this->chrome, $id, "", $open, $notes),
-			"files" => ["note" => $id . "/", "panel" => $files],
+			"files" => ["block" => $filesBlock, "panel" => $files],
 			"home" => $home,
 			"readme" => $readme,
 			"detail" => $this->detail($id, $place, $checkout),
@@ -443,7 +457,14 @@ class mod_folder implements Module {
 		$control = new Task\Control($this->chrome);
 		$rows = $control->of($groups);
 		$tree = Task\Host::listing($id, $rel, Task\Folders::ids($folders));
-		$files = Task\Files::panel($tree, $id, $this->workspaces, $this->above($id, $rel), []);
+		$edits = $this->chrome->allowed("project/edit");
+		$files = Task\Files::panel($tree, $id, $this->workspaces, $this->above($id, $rel), [], $rel, $edits);
+		$filesBlock = [
+			"title" => "Files",
+			"note" => $where . "/",
+			"empty" => "",
+			"buttons" => $files["buttons"],
+		];
 		$notes = new Task\Seen($this->chrome);
 
 		$scope = [
@@ -455,7 +476,7 @@ class mod_folder implements Module {
 			"graphs" => Task\Graph::of($groups, $this->workspaces, $this->chrome->access),
 			"nothing" => false,
 			"prompt" => Task\Prompt::inPlace($this->chrome, $id, $rel, false, $notes),
-			"files" => ["note" => $where . "/", "panel" => $files],
+			"files" => ["block" => $filesBlock, "panel" => $files],
 			"home" => null,
 			"readme" => null,
 			"detail" => null,

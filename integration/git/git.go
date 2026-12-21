@@ -233,7 +233,7 @@ func (g *Git) CommitPath(ctx context.Context, dir, rel, message, author string) 
 	}
 	ctx, cancel := context.WithTimeout(ctx, time.Minute)
 	defer cancel()
-	if err := g.editor(ctx, dir, io.Discard, "add", "--", rel); err != nil {
+	if err := g.editor(ctx, dir, io.Discard, "add", "-A", "--", rel); err != nil {
 		return "", false, err
 	}
 	staged, err := g.editorCapture(ctx, dir, "status", "--porcelain", "--", rel)

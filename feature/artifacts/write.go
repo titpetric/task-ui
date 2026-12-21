@@ -60,6 +60,33 @@ func (s *Store) WriteThen(ctx context.Context, rel string, data []byte, author s
 	return s.then(ctx, then)
 }
 
+// Mkdir creates a directory in the tree without recording a version.
+func (s *Store) Mkdir(ctx context.Context, rel string) error {
+	clean, err := writePath(rel)
+	if err != nil {
+		return err
+	}
+	unlock, err := s.lock()
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	if err := s.init(ctx); err != nil {
+		return err
+	}
+	target := filepath.Join(s.Dir, filepath.FromSlash(clean))
+	parts := strings.Split(clean, "/")
+	for i := 1; i < len(parts); i++ {
+		if info, err := os.Lstat(filepath.Join(s.Dir, filepath.FromSlash(strings.Join(parts[:i], "/")))); err == nil && !info.IsDir() {
+			return ErrInTheWay
+		}
+	}
+	if info, err := os.Lstat(target); err == nil && !info.IsDir() {
+		return ErrInTheWay
+	}
+	return os.MkdirAll(target, 0o755)
+}
+
 // writePath returns the slash path Write writes, or ErrPath: a
 // relative path of names, none of them . or .., and no dot file or
 // directory, which the tree lists as sealed.

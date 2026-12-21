@@ -75,6 +75,7 @@ func (h *Handlers) Routes() http.Handler {
 	r.Get("/artifacts/tree/*", h.artifactTree)
 	r.Get("/artifacts/files/*", h.viewArtifactFile)
 	r.Put("/artifacts/files/*", h.writeArtifactFile)
+	r.Post("/artifacts/folders/*", h.mkdirArtifactFolder)
 	r.Delete("/artifacts/files/*", h.deleteArtifactFile)
 	r.Get("/artifacts/{id}", h.downloadArtifact)
 	r.Delete("/artifacts/{id}", h.deleteArtifact)
@@ -222,6 +223,8 @@ func (h *Handlers) Routes() http.Handler {
 	r.Get("/sources/*", h.getSource)
 	r.Get("/files/*", h.viewFile)
 	r.Put("/files/*", h.writeFile)
+	r.Post("/files/folders/*", h.mkdirFileFolder)
+	r.Delete("/files/*", h.deleteFile)
 	r.Post("/files/push", h.pushCheckout)
 
 	return r

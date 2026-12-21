@@ -30,7 +30,7 @@ Other top-level directories are conventions a job chooses, such as `prompts/` fo
 - **Files**: the latest version of every file, a directory at a time, as a table of names, sizes and times. A directory opens; a file opens in the preview window: an image scaled to fit, markdown rendered as a page, an `.html` file as the page it is, a sound file in a player, plain text, and for anything else its type. A file whose type is `audio/*` plays in place, `.mp3`, `.wav`, `.ogg`, `.opus`, `.m4a`, `.aac` and `.flac` among them, and seeks by byte range without loading the whole file. An `.html` file renders in a frame of its own, sandboxed and without its scripts, because a job wrote it and the instance did not. The window picks among the versions the runs wrote, newest first, and has no Download: a file is read in task-ui. Ctrl and a click open the file on its own. Each row opens its file's versions, or exports its directory as a `.tgz`, and copies the link to it. The button over the table downloads the open directory, or everything, as a `.tgz`, and its link copies the same way: `/artifacts/<directory>.tgz`, and `/artifacts.tgz` for the whole tree.
 - **History**: every version a run left, newest first, with the folder, job and run it came from, or the user who wrote it over MCP or the API, filtered by folder and job. A name opens that version in the preview window. A run's page lists its own.
 
-You see the files of the folders you may see, in the table and in a `.tgz`. With Allow Edits on Artifacts, `artifact/edit`, you delete a file or a directory from the tree, with the button on its row: the history keeps its versions, and the preview window still shows them. With Allow Deletes on Artifacts, `artifact/delete`, you delete a record, and **Delete all**, in the **⋯** menu at the top right, deletes every file, its history and every record.
+You see the files of the folders you may see, in the table and in a `.tgz`. With Allow Edits on Artifacts, `artifact/edit`, the Files head offers **Upload**, **New file**, and **New folder**, and each row offers **Delete**: the history keeps the versions a deleted path held, and the preview window still shows them. A new folder is a directory without a version; the first file written under it is the commit that records the tree. With Allow Deletes on Artifacts, `artifact/delete`, you delete a record, and **Delete all**, in the **⋯** menu at the top right, deletes every file, its history and every record.
 
 ## What a field uploads
 
@@ -50,7 +50,7 @@ An upload takes Allow Edits on Artifacts, `artifact/edit`, which is the same rul
 
 ## Editing a file
 
-A markdown file of the tree opens in the preview window as a page. With Allow Edits on Artifacts, **Edit** draws the editor over it, and **Save** writes the markdown back to the same path, which the history keeps the version before of. Only the latest version opens for editing: an older one is there to be read, and writing it back would be a restore rather than an edit.
+A markdown or text file of the tree opens in the preview window. With Allow Edits on Artifacts, **Edit** draws the editor over it, opening it once for a new file, and **Save** writes it back to the same path, which the history keeps the version before of. Only the latest version opens for editing: an older one is there to be read, and writing it back would be a restore rather than an edit.
 
 ## Writing one
 

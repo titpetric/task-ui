@@ -13,11 +13,12 @@ the API and shows it, and a reader with no JavaScript never sees one.
 | `pipeline-dialog` | `data-pipeline`       | One workflow run's pipeline, fetched from its page |
 | `summary-dialog`  | `data-summary`        | Claude's summary of a run or a workflow run        |
 | `source-dialog`   | `data-source`         | A file a folder's pipeline reads, coloured         |
+| `file-dialog`     | `data-file-action`    | A name, file, or commit message for a file action  |
 
-The preview window's Edit and Save are hidden until a markdown file of the
-artifact tree is open at its latest version and the body says the reader may
+The preview window's Edit and Save are hidden until a markdown or text file of
+the artifact tree is open at its latest version and the body says the reader may
 write one, `data-artifact-edit`. Edit draws the editor over the rendered
-document and Save puts the markdown back at the same path.
+document and Save puts the file back at the same path.
 
 A file of a folder's checkout opens the same way where the body says
 `data-file-edit`: Edit draws the editor over the file, Cancel puts the
