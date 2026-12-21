@@ -7,7 +7,7 @@ Not in the sidebar but in the user menu, behind your initials in the header, for
 3. [Telemetry](#telemetry): what the instance records of its own requests.
 4. [Keys](#keys): the encryption key and the instance's SSH keys.
 5. [Secrets and env](#secrets-and-env), on the instance's encryption key.
-6. [Integrations](#integrations): Claude Code, OpenRouter, Forgejo, Beszel and Speech to text.
+6. [Integrations](#integrations): Forgejo, Beszel and Speech to text.
 7. [Users](#users): who may sign in.
 8. [Permissions](#permissions): what each role may do.
 9. [Workspaces](#workspaces): directories of a context and projects under repo.
@@ -201,11 +201,11 @@ A folder's own entry, `malta/deploy`, is an older scope: a run of that folder's 
 
 ![Secrets and env](https://cdn.si/titpetric/task-ui/docs/assets/secrets-dark.png)
 
-Below the table, **Integration environment** lists what the integrations compute for your runs, read only: the variable names and values, with the value of a name that holds a credential shown as `REDACTED`. The [Integrations](#integrations) page sets those values.
+Below the table, **Model environment** lists what the default model resource computes for your runs, read only: the variable names and values, with the value of a name that holds a credential shown as `REDACTED`. [Models](harnesses.md#model-resources) sets those values.
 
 The instance's encryption key encrypts every variable, the workspaces' and the integrations': one encryption key per instance, which [Rotate key](#rotate-key) rotates, re-encrypting them all. Runs see no change.
 
-The scopes keep a workspace's variables out of the environment of another workspace's runs; on disk, those runs can still reach them (see [What a workspace keeps apart](workspaces.md#what-a-workspace-keeps-apart)). A folder's workspace is its first segment when that's a named workspace, else `internal`, the root. Removing a workspace waits for its variables to go first and takes its SSH keys. The integrations' settings aren't in the table: the [Integrations](#integrations) page holds them, and the computed environment below shows their effect.
+The scopes keep a workspace's variables out of the environment of another workspace's runs; on disk, those runs can still reach them (see [What a workspace keeps apart](workspaces.md#what-a-workspace-keeps-apart)). A folder's workspace is its first segment when that's a named workspace, else `internal`, the root. Removing a workspace waits for its variables to go first and takes its SSH keys. The model resources and integrations' settings aren't in the table: [Models](harnesses.md#model-resources) and [Integrations](#integrations) hold them, and the computed environment below shows the default model's effect.
 
 ### Secrets in scripts
 
@@ -247,44 +247,15 @@ At start, task-ui writes every variable the instance's encryption key can't open
 
 ![Integrations](https://cdn.si/titpetric/task-ui/docs/assets/integrations-dark.png)
 
-The services task-ui talks to, with their API keys and tokens, a card per integration on a numbered rail as the workflow editor's steps: its name with its set up badge, its description and its form, and the numbered steps to its key folded under the form. **Fold all** folds the cards to their heads. task-ui encrypts the keys with the instance's encryption key, as every secret, and never shows them again: a form marks a secret with a value as **set**, and an empty secret field keeps it on save. The Secrets page leaves them out, and no run sees them as secrets. **Clear**, in the **⋯** menu beside the name, deletes every setting of an integration. The API serves the steps with the kind, `steps` on `GET /api/integrations`.
+The services task-ui talks to outside its model settings, with their API keys and tokens, a card per integration on a numbered rail as the workflow editor's steps: its name with its set up badge, its description and its form, and the numbered steps to its key folded under the form. **Fold all** folds the cards to their heads. task-ui encrypts the keys with the instance's encryption key, as every secret, and never shows them again: a form marks a secret with a value as **set**, and an empty secret field keeps it on save. The Secrets page leaves them out, and no run sees them as secrets. **Clear**, in the **⋯** menu beside the name, deletes every setting of an integration. The API serves the steps with the kind, `steps` on `GET /api/integrations`.
 
-- **Claude Code**: the token Claude Code signs in with, from `claude setup-token`, for the whole instance, and **Who**, the element [Who gets it](#who-gets-it) describes: a box for each role and each user, checked for those whose runs get it as `CLAUDE_CODE_OAUTH_TOKEN`, such as the admin role and the user `claude`. Check the agent's user too: the agent job of the [Notes](notes.md) board runs as that user. With no box checked, every run gets it. The token alone sets the integration up. With OpenRouter set up, its auth token stands in for this one.
-- **OpenRouter**: a key that sends Claude Code to OpenRouter's gateway; the key sets every variable, see [OpenRouter](#openrouter) below.
-- **Local model**: an OpenAI- or Anthropic-compatible endpoint on this machine or the LAN, its address, model and key; while set up, a run sends its requests there. See [Harnesses](harnesses.md).
 - **Forgejo**: the git host's URL and a token, for the sync that makes workspaces of its organisations and users and projects of their repositories, see [Forgejo](#forgejo) below.
 - **Beszel**: the hub's URL, as task-ui reaches it, and a token, for the [Inventory](inventory.md) page. task-ui reads the collections `systems`, `system_stats`, the latest minute of each host and its records of eight or two hours for the charts, `containers`, the containers each host runs, and `container_stats`, their records, the newest minute on a hub without `containers`. A read-only user reads them all.
 - **Speech to text**: the `whisper-cli` binary and the ggml model that the `setup` job of the `stt` folder builds, and how many threads one clip takes. With it the microphone's words come from this instance; without it the clip comes back empty and the prompt stays as it was. See [Dictation](voice.md).
 
-### OpenRouter
-
-The OpenRouter integration points every Claude run at `https://openrouter.ai/api/v1` with a key from that account: the agent jobs, the prompts, the workflow's prompt and summary steps, and the summaries task-ui requests. A key needs credit on the account, and a model OpenRouter serves.
-
-The key reaches a run twice, as `OPENROUTER_API_KEY` for the tools that read it and as `ANTHROPIC_AUTH_TOKEN` for Claude Code. A run gets `ANTHROPIC_API_KEY` empty, overriding a value the server's environment carries, and while it gets the auth token it gets no `CLAUDE_CODE_OAUTH_TOKEN`. The two sign-ins never compete. A set key sends every variable below; there is no per-variable switch, and an empty value takes its default.
-
-| Setting                 | Variable                                               | Value                               |
-|-------------------------|--------------------------------------------------------|-------------------------------------|
-| API key                 | `OPENROUTER_API_KEY`, `ANTHROPIC_AUTH_TOKEN`           | the key                             |
-| `ANTHROPIC_API_KEY`     | `ANTHROPIC_API_KEY`                                    | empty                               |
-| Base URL                | `ANTHROPIC_BASE_URL`                                   | `https://openrouter.ai/api/v1`      |
-| Model                   | `ANTHROPIC_MODEL`                                      | `deepseek/deepseek-flash-latest` |
-| Fable model             | `ANTHROPIC_DEFAULT_FABLE_MODEL`                        | `deepseek/deepseek-flash-latest` |
-| Opus model              | `ANTHROPIC_DEFAULT_OPUS_MODEL`                         | `deepseek/deepseek-flash-latest` |
-| Sonnet model            | `ANTHROPIC_DEFAULT_SONNET_MODEL`                       | `deepseek/deepseek-flash-latest` |
-| Haiku model             | `ANTHROPIC_DEFAULT_HAIKU_MODEL`                        | `deepseek/deepseek-flash-latest` |
-| Subagent model          | `CLAUDE_CODE_SUBAGENT_MODEL`                           | `deepseek/deepseek-flash-latest` |
-| Context tokens          | `CLAUDE_CODE_MAX_CONTEXT_TOKENS`                       | `1000000`                           |
-| Compact window          | `CLAUDE_CODE_AUTO_COMPACT_WINDOW`                      | `400000`                            |
-| Gateway model discovery | `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY`           | `1`                                 |
-| Unknown model window    | `CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT` | `1`                                 |
-| Nonessential traffic    | `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`             | `1`                                 |
-| Todo tools              | `CLAUDE_CODE_ENABLE_TODO_TOOLS`                        | `1`                                 |
-
-The base URL, the models and the numbers are fields in the table; a model other than the default is a change of that row.
-
 ### Who gets it
 
-One element picks whose runs get something, wherever a form asks: whose runs get an SSH key, who may run a project or one of its jobs, and whose runs get the Claude token. It lists the roles, each with how many users act with it, and the users, each with the role a run checks for them: an admin-flagged user with the runner role counts as `admin`. Beside each user stands their state, which follows the boxes as you check them, before the save:
+One element picks whose runs get something, wherever a form asks: whose runs get an SSH key, and who may run a project or one of its jobs. It lists the roles, each with how many users act with it, and the users, each with the role a run checks for them: an admin-flagged user with the runner role counts as `admin`. Beside each user stands their state, which follows the boxes as you check them, before the save:
 
 - **gets it**: the user's own box has a check.
 - **gets it as `role`**: the user's box is clear, and a checked role is the role they act with; the row carries the same tint as a checked one.

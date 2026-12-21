@@ -49,11 +49,11 @@ class mod_secrets implements Module {
 	/** MASK is what a secret's value column draws in place of the value. */
 	const MASK = "******";
 
-	/** ENV_HEADING is the block of what the integrations add to a run. */
-	const ENV_HEADING = "Integration environment";
+	/** ENV_HEADING is the block of what the default model adds to a run. */
+	const ENV_HEADING = "Model environment";
 
 	/** ENV_NOTE is the faint note beside it, which says whose runs it is. */
-	const ENV_NOTE = "read only, computed from the integrations for your runs";
+	const ENV_NOTE = "read only, computed from the default model for your runs";
 
 	function name() {
 		return "settings";

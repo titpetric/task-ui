@@ -30,30 +30,15 @@ class mod_integrations implements Module {
 	const NONE = '<span class="badge bad">none yet</span>';
 
 	/**
-	 * GATEWAY draws its variables as a table and not a field each: the reader
-	 * fills in the one key and the rest are what a run gets.
-	 *
 	 * FORGEJO is the one card with a sync behind it: the hook its token
 	 * installs, the buttons that run the job and the line on its last run.
-	 *
-	 * Both are integration/kind.go's IDs, as the Go page's own conditions are;
-	 * keep them in step with that file.
 	 */
-	const GATEWAY = "openrouter";
-
 	const FORGEJO = "forgejo";
-
-	/** TOKEN is the one setting of the gateway the reader types. */
-	const TOKEN = "token";
 
 	/** SYNC is the job that syncs the git host, in the default workspace. */
 	const SYNC = "@forgejo-sync";
 
 	/** The kinds of field, which the field component draws one branch each for. */
-	const WHO = "who";
-
-	const ENV = "env";
-
 	const SECRET = "secret";
 
 	const SELECT = "select";
@@ -62,9 +47,6 @@ class mod_integrations implements Module {
 
 	/** KEEPS is the placeholder of a secret that has a value. */
 	const KEEPS = "leave empty to keep it";
-
-	/** EVERYONE is what the Who field says where nothing is checked. */
-	const EVERYONE = "every run gets the token";
 
 	/** HOOK says where a sync installs the push hook, and NOHOOK that it installs none. */
 	const HOOK = "Sync installs the push hook <code>";
@@ -100,8 +82,6 @@ class mod_integrations implements Module {
 			["text" => Task\Setup::INTEGRATIONS, "href" => ""],
 		]);
 
-		$users = new Task\User($chrome->db);
-		$everyone = $users->all();
 		$instance = Task\Host::instance(false);
 		$url = Task\Row::text($instance, "url");
 		$admin = Task\User::admin($chrome->user);
@@ -110,7 +90,7 @@ class mod_integrations implements Module {
 		$cards = [];
 
 		foreach (Task\Host::integrations() as $at => $service) {
-			$cards[] = $this->card($service, $at + 1, $everyone, $url, $admin, $last);
+			$cards[] = $this->card($service, $at + 1, $url, $admin, $last);
 		}
 
 		$view->page([
@@ -153,12 +133,11 @@ class mod_integrations implements Module {
 	 * its settings, the steps to its credential and, for the git host, the
 	 * sync behind it.
 	 */
-	function card($service, $number, $everyone, $url, $admin, $last) {
+	function card($service, $number, $url, $admin, $last) {
 		$id = $service["id"];
 		$title = $service["title"];
 		$menu = $this->menu($service);
 		$sync = $id === self::FORGEJO;
-		$gateway = $id === self::GATEWAY;
 
 		return [
 			"id" => $id,
@@ -169,8 +148,7 @@ class mod_integrations implements Module {
 			"desc" => Task\Host::message($service["description"]),
 			"api" => "/api/integrations/" . $id,
 			"next" => "/settings/integrations?notice=Integration+saved",
-			"fields" => $this->fields($service, $everyone),
-			"env" => $gateway ? $this->env($service) : [],
+			"fields" => $this->fields($service),
 			"credential" => $service["credential"],
 			"steps" => self::steps($service),
 			"hook" => $sync ? self::hook($url) : "",
@@ -194,40 +172,19 @@ class mod_integrations implements Module {
 		return $menu;
 	}
 
-	/**
-	 * fields are the settings the form draws a field for.
-	 *
-	 * The gateway draws the key alone: its other settings are the variables a
-	 * run gets, which the table under the form holds.
-	 */
-	function fields($service, $everyone) {
-		$gateway = $service["id"] === self::GATEWAY;
+	/** fields are the settings the form draws a field for. */
+	function fields($service) {
 		$out = [];
 
 		foreach ($service["fields"] as $field) {
-			if ($gateway && $field["name"] !== self::TOKEN) {
-				continue;
-			}
-
-			$out[] = $this->field($service, $field, $everyone);
+			$out[] = $this->field($service, $field);
 		}
 
 		return $out;
 	}
 
-	/**
-	 * field is one setting as its branch of the form draws it: the Who boxes,
-	 * a switch alone, a secret, a list to pick from or a line of text.
-	 *
-	 * A secret holds no value: the field says whether one is set, and the
-	 * placeholder says that an empty field keeps it.
-	 *
-	 * spaced is the space that separates the help from the variable under the
-	 * input, which the field writes whether a variable follows it or not. The
-	 * gateway's key is the one field whose help is the whole line, because its
-	 * variables are the table under the form and not the field's own.
-	 */
-	function field($service, $field, $everyone) {
+	/** field is one setting as a secret, a list to pick from or a line of text. */
+	function field($service, $field) {
 		$name = $field["name"];
 		$kind = self::kind($field);
 		$set = isset($service["set"][$name]) && $service["set"][$name];
@@ -239,31 +196,18 @@ class mod_integrations implements Module {
 			"id" => $service["id"] . "-" . $name,
 			"name" => "values." . $name,
 			"label" => $field["label"],
-			"wide" => $kind === self::WHO || $kind === self::ENV || $secret,
+			"wide" => $secret,
 			"badge" => $secret ? ($set ? "set" : "empty") : "",
 			"tone" => $secret && $set ? "ok" : "",
 			"help" => $field["help"],
-			"spaced" => $service["id"] !== self::GATEWAY,
-			"env" => $field["env"],
 			"placeholder" => $secret && $set ? self::KEEPS : $field["placeholder"],
 			"value" => $value,
 			"options" => self::options($field, $value),
-			"toggle" => $field["toggle"],
-			"switch" => $this->flag($service, $field),
-			"who" => $kind === self::WHO ? $this->whose($service, $field, $everyone) : [],
 		];
 	}
 
 	/** kind is which branch of the form draws the field. */
 	static function kind($field) {
-		if ($field["who"]) {
-			return self::WHO;
-		}
-
-		if ($field["empty"] || $field["source"] !== "") {
-			return self::ENV;
-		}
-
 		if ($field["secret"]) {
 			return self::SECRET;
 		}
@@ -300,61 +244,6 @@ class mod_integrations implements Module {
 
 		foreach ($field["options"] as $option) {
 			$out[] = ["value" => $option, "selected" => $option === $value];
-		}
-
-		return $out;
-	}
-
-	/**
-	 * flag is the switch that sends the setting's variable in a run or leaves
-	 * it out; the empty array for a setting without one.
-	 */
-	function flag($service, $field) {
-		$name = $field["name"];
-		$kind = self::kind($field);
-
-		if ($kind !== self::ENV && !$field["toggle"]) {
-			return [];
-		}
-
-		return [
-			"name" => "values." . $name . ".enabled",
-			"env" => $field["env"],
-			"on" => isset($service["enabled"][$name]) && $service["enabled"][$name],
-		];
-	}
-
-	/** whose is the Who boxes of the setting: the roles and users its runs go to. */
-	function whose($service, $field, $everyone) {
-		$checked = $service["checked"];
-		$empty = isset($field["who_empty"]) ? $field["who_empty"] : self::EVERYONE;
-		$who = new Task\WhoField("values." . $field["name"], "joined", $checked, $checked, $everyone, $empty);
-
-		return $who->data();
-	}
-
-	/**
-	 * env are the variables of the gateway as the table under its form draws
-	 * them: the two the key itself fills, the one sent empty, and the rest as
-	 * the fields they are.
-	 */
-	function env($service) {
-		$out = [];
-
-		foreach ($service["fields"] as $field) {
-			if ($field["name"] === self::TOKEN || $field["env"] === "") {
-				continue;
-			}
-
-			$out[] = [
-				"label" => $field["label"],
-				"help" => $field["help"],
-				"source" => $field["source"] !== "",
-				"empty" => $field["empty"],
-				"id" => $service["id"] . "-" . $field["name"],
-				"name" => "values." . $field["name"],
-				"value" => self::value($service, $field),
-			];
 		}
 
 		return $out;

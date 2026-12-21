@@ -92,7 +92,7 @@ class Setup {
 				"name" => self::INTEGRATIONS,
 				"href" => "/settings/integrations",
 				"icon" => "plug",
-				"desc" => "Claude Code, OpenRouter, Forgejo and Beszel, and their tokens.",
+				"desc" => "Forgejo, Beszel, Speech to text and the model endpoints task-ui runs with.",
 				"rule" => "integration/view",
 			],
 			[
