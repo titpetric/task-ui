@@ -23,6 +23,7 @@ export MIG_DB_DSN="sqlite://file:${db}"
 
 mig migrate --project task-ui --path schema --recursive --exclude data --apply
 mig lint
+rm -f ./schema/docs/*.md
 mig docs --output=./schema/docs
 mig docs --output=./schema --yaml --output-file schema.yml
 mig gen --go.fill-json --output=./app/model

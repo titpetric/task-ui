@@ -147,6 +147,14 @@ foreach ($schema as $table) {
 	$names[] = $class;
 }
 
+foreach (glob(tree() . "/code/Task/Model/*.php") as $path) {
+	$name = substr($path, strrpos($path, "/") + 1, -4);
+
+	if (!in_array($name, $names, true)) {
+		unlink($path);
+	}
+}
+
 // The schema travels into the tree, because the tree is rooted at itself: a
 // script run with the app as its root cannot read a path above it, and
 // tools/docs.php needs the columns to draw a module's data model.
