@@ -491,7 +491,7 @@ play<?php }?>" aria-hidden="true"></i><span><?php echo htmlspecialchars($_v['dat
 
 <?php }?><?php if($_v['data']['files']){?>
 <section class="block">
-<?php $_v['data_block'] = data.files.block;?>
+<?php $_v['data_block'] = $_v['data']['files']['block'];?>
 <div class="block-head<?php if($_v['data_block']['empty']){?>
  is-empty<?php }?>">
 	<h3><?php echo htmlspecialchars($_v['data_block']['title'], ENT_QUOTES); if($_v['data_block']['note']){?>
