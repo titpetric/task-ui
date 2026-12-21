@@ -316,6 +316,7 @@ class Chrome {
 
 		$here = $this->workspaceHere();
 		$current = $this->workspace();
+		$path = self::spacePath("/" . Route::path());
 		$store = new Workspace($this->db);
 		$titles = $store->titles();
 		$spaces = [];
@@ -326,7 +327,7 @@ class Chrome {
 				continue;
 			}
 
-			$space = $this->space($id, $titles);
+			$space = $this->space($id, $titles, $path);
 			$spaces[] = $space;
 
 			if ($id === $current) {
@@ -349,8 +350,8 @@ class Chrome {
 		];
 	}
 
-	/** space is one workspace picker row: its title and page. */
-	function space($id, $titles) {
+	/** space is one workspace picker row: its title and page, at the same nav page the reader is on. */
+	function space($id, $titles, $path = "/") {
 		$title = isset($titles[$id]) ? $titles[$id] : "";
 
 		if ($title === "") {
@@ -361,8 +362,20 @@ class Chrome {
 			"id" => $id,
 			"title" => $title,
 			"icon" => "folder",
-			"href" => Route::scoped("/", $id),
+			"href" => Route::scoped($path, $id),
 		];
+	}
+
+	/** spacePath is the nav page a workspace switch keeps, the workspace's dashboard for another page. */
+	static function spacePath($path) {
+		$path = Route::unscoped($path);
+		$section = "/" . explode("/", trim($path, "/"))[0];
+
+		if (in_array($section, Route::NAV, true)) {
+			return $section === "/" ? "/" : $section;
+		}
+
+		return "/";
 	}
 
 	/**
