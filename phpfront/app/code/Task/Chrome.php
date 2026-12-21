@@ -321,13 +321,20 @@ class Chrome {
 		$titles = $store->titles();
 		$spaces = [];
 		$selected = null;
+		$counts = [];
+
+		foreach ($this->tree as $group) {
+			if ($group["workspace"]) {
+				$counts[$group["id"]] = count($group["projects"]);
+			}
+		}
 
 		foreach ($this->workspaces() as $id) {
 			if (!WorkspaceNav::visible($this->user, $id)) {
 				continue;
 			}
 
-			$space = $this->space($id, $titles, $path);
+			$space = $this->space($id, $titles, $path, isset($counts[$id]) ? $counts[$id] : 0);
 			$spaces[] = $space;
 
 			if ($id === $current) {
@@ -351,7 +358,7 @@ class Chrome {
 	}
 
 	/** space is one workspace picker row: its title and page, at the same nav page the reader is on. */
-	function space($id, $titles, $path = "/") {
+	function space($id, $titles, $path = "/", $projects = 0) {
 		$title = isset($titles[$id]) ? $titles[$id] : "";
 
 		if ($title === "") {
@@ -363,6 +370,7 @@ class Chrome {
 			"title" => $title,
 			"icon" => "folder",
 			"href" => Route::scoped($path, $id),
+			"projects" => $projects,
 		];
 	}
 

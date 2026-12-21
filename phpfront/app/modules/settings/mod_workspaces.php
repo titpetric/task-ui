@@ -68,15 +68,22 @@ class mod_workspaces implements Module {
 		$counts = Task\Workspace::counts($secrets->scopes(), $named);
 		$homes = Task\Workspace::homes($rows);
 		$inside = Task\Workspace::inside($entries, Task\Route::INTERNAL(), $named);
+		$inside = Task\Project::withMissing($inside, $projects->folders(), Task\Route::INTERNAL(), $named);
 		$spaces = Task\Host::spaces($this->dirs($inside));
 		$steps = Task\Setup::steps($chrome, Task\Setup::WORKSPACES());
 		$admin = Task\User::admin($chrome->user);
-		$view->page([
-			"head" => $this->head($admin),
-			"projects" => [
+		$rootProjects = null;
+
+		if (count($inside) > 0) {
+			$rootProjects = [
 				"block" => $this->rootBlock($chrome, $inside),
 				"table" => Task\Project::table($chrome, $inside, $spaces, self::RELOAD(), true),
-			],
+			];
+		}
+
+		$view->page([
+			"head" => $this->head($admin),
+			"projects" => $rootProjects,
 			"rows" => $this->rows($chrome, $rows, $nested, $counts, $homes, $named),
 			"imports" => $admin,
 			"trail" => Task\Setup::trail($steps),

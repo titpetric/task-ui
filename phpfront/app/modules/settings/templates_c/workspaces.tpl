@@ -138,6 +138,7 @@
 <?php }?></div>
 
 
+<?php if($_v['data']['projects']){?>
 <section class="block" id="projects">
 <?php $_v['data_block'] = $_v['data']['projects']['block'];?>
 <div class="block-head<?php if($_v['data_block']['empty']){?>
@@ -179,7 +180,7 @@
 	</div>
 <?php }?></div>
 
-<?php if($_v['data']['projects']['table']['rows']){ $_v['data_projects'] = $_v['data']['projects']['table'];?>
+<?php $_v['data_projects'] = $_v['data']['projects']['table'];?>
 <div class="table-wrap fit">
 <table class="table projects cards">
 	<thead><tr><th>Folder</th><th>Sources</th><th>Origin</th><th class="hide-sm hide-narrow">Last commit</th><?php if($_v['data_projects']['sized']){?>
@@ -259,8 +260,8 @@
 <?php }?>	</tbody>
 </table>
 </div>
-<?php }?></section>
-
+</section>
+<?php }?>
 <section class="block">
 	<h3>Workspaces</h3>
 	<div class="table-wrap">

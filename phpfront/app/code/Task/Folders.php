@@ -482,10 +482,15 @@ class Folders {
 		$said = $error;
 		$project = $this->projectOf($id);
 		$untracked = $project !== "" && !isset($this->tracked()[$project]);
+		$missing = strpos($error, "no such directory") === 0;
 		$title = $id . "/" . implode(", ", Row::items($folder, "sources"));
 
 		if ($untracked) {
 			$title .= " · not listed in Projects";
+		}
+
+		if ($missing) {
+			$title .= " · directory missing";
 		}
 
 		if (count($errors) > 0) {
@@ -512,9 +517,13 @@ class Folders {
 			"counted" => $own > 0,
 			"hidden" => false,
 			"untracked" => $untracked,
+			"missing" => $missing,
 			"canHide" => $untracked && $this->access !== null && $this->access->allowed("project/edit"),
 			"hideApi" => "/api/projects/" . $id,
 			"hideBody" => '{"sidebar":false}',
+			"canDelete" => $missing && $this->access !== null && $this->access->allowed("project/delete"),
+			"deleteApi" => "/api/projects/" . $id,
+			"deleteConfirm" => "Remove the project " . $id . " from the sidebar? Its folder is missing, so only its row is removed.",
 		];
 	}
 

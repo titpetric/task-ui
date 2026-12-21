@@ -317,6 +317,35 @@ class Project {
 		return ["sized" => count($spaces) > 0, "rows" => $rows];
 	}
 
+	/** withMissing adds the project rows whose directory is gone to the entries a table lists. */
+	static function withMissing($entries, $folders, $workspace, $named) {
+		$seen = [];
+
+		foreach ($entries as $entry) {
+			$seen[Row::text($entry, "id")] = true;
+		}
+
+		foreach ($folders as $folder) {
+			$found = Workspace::split($named, $folder);
+
+			if ($found[0] !== $workspace || $found[1] === "" || strpos($found[1], "/") !== false || isset($seen[$folder])) {
+				continue;
+			}
+
+			$entries[] = [
+				"id" => $folder,
+				"dir" => "",
+				"sources" => [],
+				"jobs" => 0,
+				"checkout" => false,
+				"error" => "no such directory",
+				"missing" => true,
+			];
+		}
+
+		return $entries;
+	}
+
 	/**
 	 * entry is one project of the table: the folder it links to, what its
 	 * pipeline reads, the checkout it is, what it takes on disk and its
@@ -334,6 +363,7 @@ class Project {
 			"id" => $id,
 			"href" => Route::href(Route::folderHref($id, $chrome->workspaces())),
 			"bad" => Row::text($entry, "error") !== "",
+			"missing" => Row::flag($entry, "missing"),
 			"sources" => implode(", ", Row::items($entry, "sources")),
 			"jobs" => Row::number($entry, "jobs"),
 			"checkout" => $found,
@@ -370,7 +400,16 @@ class Project {
 			$menu->danger("trash", "Remove checkout", self::removes($entry, $next));
 		}
 
-		if ($manage && !Row::flag($entry, "checkout") && $chrome->allowed("project/edit")) {
+		if ($manage && Row::flag($entry, "missing") && $chrome->allowed("project/delete")) {
+			$menu->danger("trash", "Delete project", [
+				"data-delete" => "/api/projects/" . $id,
+				"data-confirm" => "Delete the project row " . $id . "? Its folder is missing.",
+				"data-confirm-ok" => "Delete",
+				"data-next" => $next,
+			]);
+		}
+
+		if ($manage && !Row::flag($entry, "checkout") && !Row::flag($entry, "missing") && $chrome->allowed("project/edit")) {
 			$menu->item("x", "Remove from sidebar", [
 				"data-api" => "/api/projects/" . $id,
 				"data-method" => "PUT",

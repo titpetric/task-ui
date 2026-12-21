@@ -254,7 +254,8 @@ active<?php }?>"><i class="ic ic-<?php echo htmlspecialchars($_v['item']['icon']
 <?php if(!empty($_v['data_workspace']['projects']))foreach($_v['data_workspace']['projects'] as $_v['project']){?><?php $_v['data_project'] = $_v['project'];?>
 				<div class="project<?php if($_v['data_project']['active']){?>
  active<?php }?><?php if($_v['data_project']['untracked']){?>
- untracked<?php }?>" data-project="<?php echo htmlspecialchars($_v['data_project']['id'], ENT_QUOTES);?>
+ untracked<?php }?><?php if($_v['data_project']['missing']){?>
+ missing<?php }?>" data-project="<?php echo htmlspecialchars($_v['data_project']['id'], ENT_QUOTES);?>
 "<?php if($_v['data_project']['hidden']){?>
  hidden<?php }?>>
 					<a class="section<?php if($_v['data_project']['here']){?>
@@ -275,7 +276,12 @@ active<?php }?>"><i class="ic ic-<?php echo htmlspecialchars($_v['item']['icon']
 <small><?php echo htmlspecialchars($_v['data_project']['count'], ENT_QUOTES);?>
 </small><?php }?>
 					</a>
-<?php if($_v['data_project']['canHide']){?>
+<?php if($_v['data_project']['missing'] && $_v['data_project']['canDelete']){?>
+					<button type="button" class="btn-icon sidebar-hide" data-delete="<?php echo htmlspecialchars($_v['data_project']['deleteApi'], ENT_QUOTES);?>
+" data-confirm="<?php echo htmlspecialchars($_v['data_project']['deleteConfirm'], ENT_QUOTES);?>
+" data-confirm-ok="Remove" data-next="reload" data-notice="Removed from sidebar" title="Remove from sidebar" aria-label="Remove <?php echo htmlspecialchars($_v['data_project']['name'], ENT_QUOTES);?>
+ from the sidebar"><i class="ic ic-trash" aria-hidden="true"></i></button>
+<?php }elseif($_v['data_project']['canHide']){?>
 					<button type="button" class="btn-icon sidebar-hide" data-api="<?php echo htmlspecialchars($_v['data_project']['hideApi'], ENT_QUOTES);?>
 " data-method="PUT" data-body="<?php echo htmlspecialchars($_v['data_project']['hideBody'], ENT_QUOTES);?>
 " data-confirm="Remove <?php echo htmlspecialchars($_v['data_project']['name'], ENT_QUOTES);?>
@@ -287,7 +293,8 @@ active<?php }?>"><i class="ic ic-<?php echo htmlspecialchars($_v['item']['icon']
 <?php }else{if(!empty($_v['data_workspace']['projects']))foreach($_v['data_workspace']['projects'] as $_v['project']){?><?php $_v['data_project'] = $_v['project'];?>
 				<div class="project<?php if($_v['data_project']['active']){?>
  active<?php }?><?php if($_v['data_project']['untracked']){?>
- untracked<?php }?>" data-project="<?php echo htmlspecialchars($_v['data_project']['id'], ENT_QUOTES);?>
+ untracked<?php }?><?php if($_v['data_project']['missing']){?>
+ missing<?php }?>" data-project="<?php echo htmlspecialchars($_v['data_project']['id'], ENT_QUOTES);?>
 "<?php if($_v['data_project']['hidden']){?>
  hidden<?php }?>>
 					<a class="section<?php if($_v['data_project']['here']){?>
@@ -308,7 +315,12 @@ active<?php }?>"><i class="ic ic-<?php echo htmlspecialchars($_v['item']['icon']
 <small><?php echo htmlspecialchars($_v['data_project']['count'], ENT_QUOTES);?>
 </small><?php }?>
 					</a>
-<?php if($_v['data_project']['canHide']){?>
+<?php if($_v['data_project']['missing'] && $_v['data_project']['canDelete']){?>
+					<button type="button" class="btn-icon sidebar-hide" data-delete="<?php echo htmlspecialchars($_v['data_project']['deleteApi'], ENT_QUOTES);?>
+" data-confirm="<?php echo htmlspecialchars($_v['data_project']['deleteConfirm'], ENT_QUOTES);?>
+" data-confirm-ok="Remove" data-next="reload" data-notice="Removed from sidebar" title="Remove from sidebar" aria-label="Remove <?php echo htmlspecialchars($_v['data_project']['name'], ENT_QUOTES);?>
+ from the sidebar"><i class="ic ic-trash" aria-hidden="true"></i></button>
+<?php }elseif($_v['data_project']['canHide']){?>
 					<button type="button" class="btn-icon sidebar-hide" data-api="<?php echo htmlspecialchars($_v['data_project']['hideApi'], ENT_QUOTES);?>
 " data-method="PUT" data-body="<?php echo htmlspecialchars($_v['data_project']['hideBody'], ENT_QUOTES);?>
 " data-confirm="Remove <?php echo htmlspecialchars($_v['data_project']['name'], ENT_QUOTES);?>
@@ -317,7 +329,8 @@ active<?php }?>"><i class="ic ic-<?php echo htmlspecialchars($_v['item']['icon']
 <?php }?>				</div>
 <?php } }}else{ $_v['data_project'] = $_v['group']; if($_v['chrome']['workspacePicker']['current'] !== ""){ $_v['data_project']["hidden"] = true; }?>				<div class="project<?php if($_v['data_project']['active']){?>
  active<?php }?><?php if($_v['data_project']['untracked']){?>
- untracked<?php }?>" data-project="<?php echo htmlspecialchars($_v['data_project']['id'], ENT_QUOTES);?>
+ untracked<?php }?><?php if($_v['data_project']['missing']){?>
+ missing<?php }?>" data-project="<?php echo htmlspecialchars($_v['data_project']['id'], ENT_QUOTES);?>
 "<?php if($_v['data_project']['hidden']){?>
  hidden<?php }?>>
 					<a class="section<?php if($_v['data_project']['here']){?>
@@ -338,7 +351,12 @@ active<?php }?>"><i class="ic ic-<?php echo htmlspecialchars($_v['item']['icon']
 <small><?php echo htmlspecialchars($_v['data_project']['count'], ENT_QUOTES);?>
 </small><?php }?>
 					</a>
-<?php if($_v['data_project']['canHide']){?>
+<?php if($_v['data_project']['missing'] && $_v['data_project']['canDelete']){?>
+					<button type="button" class="btn-icon sidebar-hide" data-delete="<?php echo htmlspecialchars($_v['data_project']['deleteApi'], ENT_QUOTES);?>
+" data-confirm="<?php echo htmlspecialchars($_v['data_project']['deleteConfirm'], ENT_QUOTES);?>
+" data-confirm-ok="Remove" data-next="reload" data-notice="Removed from sidebar" title="Remove from sidebar" aria-label="Remove <?php echo htmlspecialchars($_v['data_project']['name'], ENT_QUOTES);?>
+ from the sidebar"><i class="ic ic-trash" aria-hidden="true"></i></button>
+<?php }elseif($_v['data_project']['canHide']){?>
 					<button type="button" class="btn-icon sidebar-hide" data-api="<?php echo htmlspecialchars($_v['data_project']['hideApi'], ENT_QUOTES);?>
 " data-method="PUT" data-body="<?php echo htmlspecialchars($_v['data_project']['hideBody'], ENT_QUOTES);?>
 " data-confirm="Remove <?php echo htmlspecialchars($_v['data_project']['name'], ENT_QUOTES);?>

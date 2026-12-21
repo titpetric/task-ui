@@ -158,6 +158,7 @@ class mod_workspace_settings implements Module {
 		$root = Task\Row::text($instance, "root");
 		$entries = Task\Host::entries($workspaces->names());
 		$inside = Task\Workspace::inside($entries, $folder, $named);
+		$inside = Task\Project::withMissing($inside, $projects->folders(), $folder, $named);
 		$spaces = Task\Host::spaces($this->dirs($inside));
 		$projects = new Task\Project($chrome->db);
 		$nested = Task\Workspace::nested($entries, $projects->folders(), $named);
