@@ -143,7 +143,12 @@ class mod_threads implements Module {
 			}
 		}
 
-		$agent = count($agents) > 0 ? $agents[0]->getName() : "";
+		$agent = Task\Agent::defaultName($chrome->db);
+
+		if ($agent === "" && count($agents) > 0) {
+			$agent = $agents[0]->getName();
+		}
+
 		$head = new Task\Head("Threads", self::lead($agent));
 		$buttons = new Task\Buttons;
 		$buttons->item("pulse", "Prompt usage", ["href" => Task\Route::href("/threads?view=usage")]);
@@ -166,7 +171,7 @@ class mod_threads implements Module {
 			"places" => Task\Composer::places($chrome),
 			"rows" => $rows,
 			"chats" => $chats,
-			"composer" => Task\Composer::blank($chrome, $agent),
+			"composer" => Task\Composer::blank($chrome, $agent, $folder),
 			"empty" => $empty,
 			"filtered" => $filtered,
 			"detailed" => $detailed,

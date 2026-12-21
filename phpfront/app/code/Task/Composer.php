@@ -66,14 +66,23 @@ class Composer {
 	}
 
 	/** blank is the Threads box that starts a thread: one prompt, an agent, a place and a microphone. */
-	static function blank($chrome, $agent) {
+	static function blank($chrome, $agent, $folder = null) {
 		$agents = Prompt::agents($chrome);
+
+		if ($folder === null) {
+			$folder = $chrome->workspace();
+		}
+
+		if ($folder === "") {
+			$folder = Route::INTERNAL;
+		}
 
 		return self::scope(self::ASK, Prompt::field("what should we work on?"), [
 			"places" => self::places($chrome),
 			"agents" => $agents["names"],
 			"agent" => $agent === "" ? $agents["current"] : $agent,
-			"folder" => Route::INTERNAL,
+			"folder" => $folder,
+			"place" => $folder === Route::INTERNAL ? "" : $folder,
 			"show_place" => true,
 			"mic" => true,
 			"origin" => "threads",
