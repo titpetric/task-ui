@@ -22,6 +22,7 @@ var migrations = []string{
 	"000_keystore.up.sql",
 	"000_schema.up.sql",
 	"000_search.up.sql",
+	"001_harness_enabled.up.sql",
 }
 
 // The merged set is exactly what the owners embed, flat and in order, and the
