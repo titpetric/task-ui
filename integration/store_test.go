@@ -14,17 +14,15 @@ func TestStore(t *testing.T) {
 	_ = (*integration.Store).Values
 	_ = (*integration.Store).Save
 	_ = (*integration.Store).Delete
-	_ = (*integration.Store).Env
 	_ = integration.Enabled
 	_ = integration.Internal
 	_ = integration.AgentScope
 }
 
-// Configured holds without the optional settings: Claude Code without
-// Who, which then reaches every run.
+// Configured holds when every required setting has a value.
 func TestConfigured(t *testing.T) {
 	t.Parallel()
-	claude := *integration.KindOf(integration.Claude)
-	assert.True(t, integration.Configured(claude, map[string]string{"token": "sk-1"}))
-	assert.False(t, integration.Configured(claude, map[string]string{"who": "admin"}))
+	forgejo := *integration.KindOf(integration.Forgejo)
+	assert.True(t, integration.Configured(forgejo, map[string]string{"url": "https://git.cdn.si", "token": "t"}))
+	assert.False(t, integration.Configured(forgejo, map[string]string{"url": "https://git.cdn.si"}))
 }

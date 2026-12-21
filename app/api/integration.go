@@ -12,6 +12,7 @@ import (
 	"github.com/titpetric/task-ui/integration/beszel"
 	"github.com/titpetric/task-ui/integration/claude"
 	"github.com/titpetric/task-ui/internal/access"
+	"github.com/titpetric/task-ui/internal/modelenv"
 	"github.com/titpetric/task-ui/runner"
 )
 
@@ -207,15 +208,14 @@ func (h *Handlers) summarizeHosts(user *model.User, sessions []*runner.Session) 
 	}
 }
 
-// summarize sends the report to Claude, signed in with the token the
-// Claude integration holds for the user, with task-ui's context and
-// what the user may do in its system prompt.
+// summarize sends the report to Claude, signed in with the default model,
+// with task-ui's context and what the user may do in its system prompt.
 func (h *Handlers) summarize(r *http.Request, prompt, report string) (string, error) {
-	if h.opts.Summarizer == nil || h.opts.Integrations == nil {
+	if h.opts.Summarizer == nil {
 		return "", claude.ErrNoToken
 	}
 	user := access.UserFrom(r.Context())
-	env, err := h.opts.Integrations.Env(r.Context(), user.Name, user.EffectiveRole())
+	env, err := modelenv.Claude(r.Context(), h.opts.Agents, h.opts.Secrets)
 	if err != nil {
 		return "", err
 	}

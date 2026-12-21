@@ -13,7 +13,6 @@ Input scope: `data_card`, one service as `mod_integrations::card()` draws it.
 | `api`        | string | The endpoint Save puts to                                    |
 | `next`       | string | Where a save goes, with the notice it carries                |
 | `fields`     | list   | `components/integration-field.tpl`, one setting each         |
-| `env`        | list   | `components/integration-env.tpl`, empty for every other card |
 | `credential` | string | What the steps lead to, which the details name               |
 | `steps`      | list   | How to get it, each rendered from its markdown               |
 | `hook`       | html   | The push hook a sync installs, "" for a card with no sync    |
@@ -25,4 +24,4 @@ One service of the Integrations page: a step of the rail, foldable, holding what
 
 Nothing here is a row of the database. The registry is Go data and the settings are secrets the instance key encrypts, so the whole card arrives from `Task\Host::integrations()`, and a secret arrives as set or empty.
 
-The two cards that differ say so as fields and not as their ID: the gateway holds its variables in `env` and one field, and the git host holds a `hook`, `runs` and `sync`. A card draws what it holds.
+The git host card also holds a `hook`, `runs` and `sync`. A card draws what it holds.

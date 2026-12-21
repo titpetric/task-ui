@@ -77,3 +77,32 @@ func TestEffectiveInstanceDefault(t *testing.T) {
 	_, _, err = agents.Effective(ctx, "missing")
 	assert.ErrorIs(t, err, storage.ErrNotFound)
 }
+
+// A profile without a model resource takes the default resource, and a run without an agent takes the default agent's harness or the default resource.
+func TestEffectiveDefaultResource(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	agents := storage.NewAgentStorage(newDB(t))
+	resource := &model.ModelResource{Name: "default", Provider: "openai", BaseURL: "http://gpu:8080/v1", Model: "qwen3-coder", DefaultResource: true}
+	assert.NoError(t, agents.Models.Create(ctx, resource))
+	assert.NoError(t, agents.Set(ctx, &model.UserAgentProfile{UserID: "u1", Harness: "opencode", DefaultAgent: true}))
+
+	_, endpoint, err := agents.Effective(ctx, "u1")
+	assert.NoError(t, err)
+	assert.Equal(t, "opencode", endpoint.Harness)
+	assert.Equal(t, "openai", endpoint.Provider)
+	assert.Equal(t, resource.ID, endpoint.ResourceID)
+
+	userID, endpoint, err := agents.DefaultEndpoint(ctx)
+	assert.NoError(t, err)
+	assert.Equal(t, "u1", userID)
+	assert.Equal(t, "opencode", endpoint.Harness)
+	assert.Equal(t, "qwen3-coder", endpoint.Model)
+
+	assert.NoError(t, agents.Delete(ctx, "u1"))
+	userID, endpoint, err = agents.DefaultEndpoint(ctx)
+	assert.NoError(t, err)
+	assert.Equal(t, "", userID)
+	assert.Equal(t, "claude", endpoint.Harness)
+	assert.Equal(t, resource.ID, endpoint.ResourceID)
+}

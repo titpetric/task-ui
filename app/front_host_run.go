@@ -8,7 +8,7 @@ import (
 
 	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/feature/recording"
-	"github.com/titpetric/task-ui/internal/access"
+	"github.com/titpetric/task-ui/internal/modelenv"
 	"github.com/titpetric/task-ui/phpfront"
 	"github.com/titpetric/task-ui/runner"
 )
@@ -155,18 +155,11 @@ func (h *FrontHost) Expired(_ context.Context, castPath, state string) bool {
 	return h.Recordings.IsExpired(&model.Run{CastPath: castPath, State: state})
 }
 
-// Claude reports whether the reader has a token for Claude. The tokens are
-// the integration store's secrets, which the front end never reads itself.
+// Claude reports whether the default model signs Claude Code in. The model's
+// key is a secret the front end never reads itself.
 func (h *FrontHost) Claude(ctx context.Context) bool {
-	user := access.UserFrom(ctx)
-	if h.Integrations == nil || user == nil {
-		return false
-	}
-	env, err := h.Integrations.Env(ctx, user.Name, user.EffectiveRole())
-	if err != nil {
-		return false
-	}
-	return env["CLAUDE_CODE_OAUTH_TOKEN"] != "" || env["ANTHROPIC_AUTH_TOKEN"] != ""
+	env, err := modelenv.Claude(ctx, h.Agents, h.Secrets)
+	return err == nil && modelenv.SignedIn(env)
 }
 
 // held is the session of a run, where the runner holds one.

@@ -13,8 +13,8 @@ import (
 	"time"
 )
 
-// ErrNoToken reports a summary without a Claude Code token to sign in with.
-var ErrNoToken = errors.New("the Claude Code integration has no token for you")
+// ErrNoToken reports task-ui's own Claude ask without a configured default model.
+var ErrNoToken = errors.New("no default model is configured; add a default model resource or set an agent's model")
 
 // Summarizer runs claude -p over a document and returns its answer. It runs
 // with the default permissions, so Claude reads the document and answers;
@@ -27,9 +27,9 @@ type Summarizer struct {
 }
 
 // Summarize sends the document on stdin with the prompt, signed in with
-// the integration variables in env, with system, when not empty, after
+// the model environment in env, with system, when not empty, after
 // Claude's own system prompt, and returns what Claude writes. The sign-in
-// is a Claude Code token, or OpenRouter's auth token and base URL.
+// is a Claude Code token, or the model's auth token and base URL.
 func (s *Summarizer) Summarize(ctx context.Context, env map[string]string, system, prompt, document string) (string, error) {
 	signedIn := env["CLAUDE_CODE_OAUTH_TOKEN"] != "" || (env["ANTHROPIC_AUTH_TOKEN"] != "" && env["ANTHROPIC_BASE_URL"] != "")
 	if !signedIn {

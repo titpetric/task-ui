@@ -39,13 +39,3 @@ func TestErrors(t *testing.T) {
 		assert.False(t, errors.Is(err, context.Canceled))
 	}
 }
-
-// fixedIntegrations adds one variable to the runs of one user.
-type fixedIntegrations struct{ user string }
-
-func (f fixedIntegrations) Env(_ context.Context, user, _ string) (map[string]string, error) {
-	if user != f.user {
-		return nil, nil
-	}
-	return map[string]string{"CLAUDE_CODE_OAUTH_TOKEN": "sk-1"}, nil
-}

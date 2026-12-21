@@ -14,8 +14,8 @@ import (
 	"github.com/titpetric/task-ui/integration/ssh/diskusage"
 	"github.com/titpetric/task-ui/integration/ssh/keystore"
 	"github.com/titpetric/task-ui/integration/ssh/sshkey"
-	"github.com/titpetric/task-ui/internal/access"
 	"github.com/titpetric/task-ui/internal/folder"
+	"github.com/titpetric/task-ui/internal/modelenv"
 	"github.com/titpetric/task-ui/internal/retention"
 	"github.com/titpetric/task-ui/phpfront"
 	"github.com/titpetric/task-ui/runner"
@@ -257,18 +257,10 @@ func (h *FrontHost) Variable(ctx context.Context, id string) phpfront.Variable {
 	return phpfront.Variable{Content: found.Content}
 }
 
-// IntegrationEnv is what the integrations add to a run of the reader, name and
-// value in name order, a credential's value withheld.
-//
-// The reader is the one the Guard resolved for this request, as the Go page
-// reads the environment of whoever opened it: the services a Who setting names
-// reach some readers and not others.
+// IntegrationEnv is the default model environment task-ui uses for its own asks,
+// name and value in name order, a credential's value withheld.
 func (h *FrontHost) IntegrationEnv(ctx context.Context) []phpfront.EnvVar {
-	user := access.UserFrom(ctx)
-	if h.Integrations == nil || user == nil {
-		return nil
-	}
-	vars, err := h.Integrations.Env(ctx, user.Name, user.EffectiveRole())
+	vars, err := modelenv.Claude(ctx, h.Agents, h.Secrets)
 	if err != nil {
 		return nil
 	}

@@ -19,89 +19,18 @@ type Kind struct {
 
 // The integrations.
 const (
-	Claude     = "claude"
-	OpenRouter = "openrouter"
-	Local      = "local"
-	Forgejo    = "forgejo"
-	Beszel     = "beszel"
-	STT        = "stt"
+	Forgejo = "forgejo"
+	Beszel  = "beszel"
+	STT     = "stt"
 )
 
 // WebhookPath is the path of the Forgejo webhook under the instance's
 // public URL.
 const WebhookPath = "/api/webhooks/forgejo"
 
-// openRouterModel names the model OpenRouter serves every Claude tier by default.
-const openRouterModel = "deepseek/deepseek-flash-latest"
-
 // Kinds returns the integrations, in the order Settings lists them.
 func Kinds() []Kind {
 	return []Kind{
-		{
-			ID:          Claude,
-			Title:       "Claude Code",
-			Description: "The Claude Code token used for runs, limited to the users and roles selected below.",
-			Fields: []Field{
-				{Name: "token", Label: "OAuth token", Secret: true, Env: "CLAUDE_CODE_OAUTH_TOKEN", Placeholder: "sk-ant-oat01-…", Help: "Valid for a year from setup-token; replace it before it ends."},
-				{Name: "who", Label: "Who", Optional: true, Who: true, Help: "Who gets the token; none checked is everyone."},
-			},
-			Steps: []string{
-				"On a machine where you are signed in to Claude Code, run `claude setup-token`.",
-				"Sign in in the browser it opens. It prints a token starting `sk-ant-oat01-`, valid for a year.",
-				"Paste it as the OAuth token here.",
-				"Under Who, check the roles and users whose runs get the token: the admin role, and the agent's user, `claude` on most instances, which the agent job of the Notes board runs as. Nothing checked means every run gets it.",
-				"Save. Runs by a checked user then use this token. Set a new one before the year ends.",
-			},
-		},
-		{
-			ID:          OpenRouter,
-			Title:       "OpenRouter",
-			Description: "The OpenRouter endpoint and model settings used for Claude runs.",
-			Fields: []Field{
-				{Name: "token", Label: "API key", Secret: true, Placeholder: "sk-or-v1-…", Help: "Your OpenRouter API key, from openrouter.ai/settings/keys."},
-				{Name: "openrouter_api_key", Label: "OpenRouter API key", Optional: true, Env: "OPENROUTER_API_KEY", Source: "token", Help: "OpenRouter's own key field."},
-				{Name: "auth_token", Label: "Claude token", Optional: true, Env: "ANTHROPIC_AUTH_TOKEN", Source: "token", Help: "Signs Claude Code in with the API key."},
-				{Name: "api_key", Label: "Anthropic API key", Optional: true, Env: "ANTHROPIC_API_KEY", Empty: true, Help: "Left empty when the key signs Claude Code in."},
-				{Name: "base_url", Label: "Endpoint URL", Optional: true, Env: "ANTHROPIC_BASE_URL", Default: "https://openrouter.ai/api/v1", Help: "The OpenRouter API endpoint, including /api/v1."},
-				{Name: "model", Label: "Model", Optional: true, Env: "ANTHROPIC_MODEL", Default: openRouterModel, Help: "The model every run uses."},
-				{Name: "default_fable_model", Label: "Fable model", Optional: true, Env: "ANTHROPIC_DEFAULT_FABLE_MODEL", Default: openRouterModel, Help: "The model the Fable tier uses."},
-				{Name: "default_opus_model", Label: "Opus model", Optional: true, Env: "ANTHROPIC_DEFAULT_OPUS_MODEL", Default: openRouterModel, Help: "The model the Opus tier uses."},
-				{Name: "default_sonnet_model", Label: "Sonnet model", Optional: true, Env: "ANTHROPIC_DEFAULT_SONNET_MODEL", Default: openRouterModel, Help: "The model the Sonnet tier uses."},
-				{Name: "default_haiku_model", Label: "Haiku model", Optional: true, Env: "ANTHROPIC_DEFAULT_HAIKU_MODEL", Default: openRouterModel, Help: "The model the Haiku tier uses."},
-				{Name: "subagent_model", Label: "Subagent model", Optional: true, Env: "CLAUDE_CODE_SUBAGENT_MODEL", Default: openRouterModel, Help: "The model subagents use."},
-				{Name: "max_context_tokens", Label: "Context window", Optional: true, Env: "CLAUDE_CODE_MAX_CONTEXT_TOKENS", Default: "1000000", Help: "How much context a run plans for."},
-				{Name: "auto_compact_window", Label: "Compact window", Optional: true, Env: "CLAUDE_CODE_AUTO_COMPACT_WINDOW", Default: "400000", Help: "How much context fills before it compacts."},
-				{Name: "gateway_model_discovery", Label: "Model discovery", Optional: true, Env: "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY", Default: "1", Help: "Lets Claude Code list the models the gateway serves."},
-				{Name: "unknown_model_window", Label: "Unknown model window", Optional: true, Env: "CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT", Default: "1", Help: "Silences warnings about a model with an unknown context window."},
-				{Name: "disable_nonessential_traffic", Label: "Nonessential traffic", Optional: true, Env: "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", Default: "1", Help: "Stops background traffic that is not part of the conversation."},
-				{Name: "enable_todo_tools", Label: "Todo tools", Optional: true, Env: "CLAUDE_CODE_ENABLE_TODO_TOOLS", Default: "1", Help: "Lets Claude Code use its todo list tools."},
-			},
-			Steps: []string{
-				"Sign in at `https://openrouter.ai` and open Keys.",
-				"Create a key named for this instance, and copy it: OpenRouter shows it once.",
-				"The account needs credit, and the model must be one OpenRouter serves; the default is `deepseek/deepseek-flash-latest`.",
-				"Paste the key as the API key here, leave the settings on and Save.",
-				"A Claude run then asks OpenRouter. Turn a setting off to leave it out of runs; its value stays for the next time it is turned on.",
-			},
-		},
-		{
-			ID:          Local,
-			Title:       "Local model",
-			Description: "An Anthropic-compatible model endpoint on this machine or the LAN.",
-			Fields: []Field{
-				{Name: "base_url", Label: "Endpoint URL", Env: "ANTHROPIC_BASE_URL", Placeholder: "http://127.0.0.1:8080/v1", Help: "The Anthropic-compatible API endpoint, including /v1."},
-				{Name: "token", Label: "API key", Secret: true, Optional: true, Env: "ANTHROPIC_AUTH_TOKEN", Default: "local", Help: "The endpoint's key; a server that takes none accepts the default."},
-				{Name: "api_key", Label: "Anthropic API key", Optional: true, Env: "ANTHROPIC_API_KEY", Empty: true, Help: "Left empty when the key signs Claude Code in."},
-				{Name: "model", Label: "Model", Optional: true, Env: "ANTHROPIC_MODEL", Help: "The model name the endpoint serves."},
-				{Name: "who", Label: "Who", Optional: true, Who: true, Help: "Who gets the endpoint; none checked is everyone."},
-			},
-			Steps: []string{
-				"Serve an OpenAI-compatible model on this machine or the LAN, such as llama.cpp's server or vLLM.",
-				"Enter the address its Anthropic-compatible API answers at, with the path, such as `http://127.0.0.1:8080/v1`.",
-				"Enter the model's name as the server lists it. A server that takes no key accepts the default one.",
-				"Save. Runs then use this endpoint instead of OpenRouter or Claude Code.",
-			},
-		},
 		{
 			ID:          Forgejo,
 			Title:       "Forgejo",

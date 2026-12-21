@@ -9,18 +9,29 @@ import (
 	"github.com/titpetric/task-ui/internal/agentcfg"
 )
 
-// agentEnv returns the endpoint variables of the agent a run answers as: its
-// harness, its provider's address and model, and its key.
-func (m *Manager) agentEnv(ctx context.Context, env []string) map[string]string {
+// agentEndpoint returns the agent user and endpoint a run uses: its named agent, else the default agent or resource.
+func (m *Manager) agentEndpoint(ctx context.Context, env []string) (string, *agentcfg.Endpoint) {
 	if m.opts.Agents == nil {
-		return nil
+		return "", nil
 	}
-	userID := envLast(env, "TASK_UI_AGENT_USER")
-	if userID == "" {
-		return nil
+	if userID := envLast(env, "TASK_UI_AGENT_USER"); userID != "" {
+		_, endpoint, err := m.opts.Agents.Effective(ctx, userID)
+		if err != nil {
+			return userID, nil
+		}
+		return userID, endpoint
 	}
-	_, endpoint, err := m.opts.Agents.Effective(ctx, userID)
+	userID, endpoint, err := m.opts.Agents.DefaultEndpoint(ctx)
 	if err != nil {
+		return "", nil
+	}
+	return userID, endpoint
+}
+
+// agentEnv returns the endpoint variables of the agent a run uses: its harness, provider address, model and key.
+func (m *Manager) agentEnv(ctx context.Context, env []string) map[string]string {
+	userID, endpoint := m.agentEndpoint(ctx, env)
+	if endpoint == nil {
 		return nil
 	}
 	if m.opts.Secrets != nil && endpoint.Provider != "" {
@@ -38,7 +49,7 @@ func (m *Manager) agentEnv(ctx context.Context, env []string) map[string]string 
 	} else {
 		vars = agentcfg.Env(*endpoint)
 	}
-	if m.opts.Agents.Harnesses != nil {
+	if endpoint.Harness != "" && m.opts.Agents.Harnesses != nil {
 		if def, err := m.opts.Agents.Harnesses.Get(ctx, endpoint.Harness); err == nil {
 			vars["TASK_UI_HARNESS_COMMAND"] = def.Command
 			vars["TASK_UI_HARNESS_ARGS"] = def.Args
@@ -60,14 +71,14 @@ func envLast(env []string, name string) string {
 	return value
 }
 
-// tokenEnv mints the access token an agent user's model proxy uses, if the run names an agent user.
-func (m *Manager) tokenEnv(env []string) ([]string, func(), error) {
+// tokenEnv mints the access token an agent user's model proxy uses, for the named agent, else the default agent.
+func (m *Manager) tokenEnv(ctx context.Context, env []string) ([]string, func(), error) {
 	none := func() {}
 	if m.opts.IssueToken == nil {
 		return nil, none, nil
 	}
-	userID := envLast(env, "TASK_UI_AGENT_USER")
-	if userID == "" {
+	userID, endpoint := m.agentEndpoint(ctx, env)
+	if userID == "" || endpoint == nil || endpoint.Provider == "" || endpoint.Model == "" {
 		return nil, none, nil
 	}
 	thread := envLast(env, "TASK_UI_PROMPT_THREAD")

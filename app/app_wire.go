@@ -23,25 +23,15 @@ import (
 	"github.com/titpetric/task-ui/internal/access"
 	"github.com/titpetric/task-ui/internal/assets"
 	"github.com/titpetric/task-ui/internal/detector"
+	"github.com/titpetric/task-ui/internal/modelenv"
 	"github.com/titpetric/task-ui/phpfront"
 	"github.com/titpetric/task-ui/runner"
+	"github.com/titpetric/task-ui/storage"
 )
 
-// modelled reports whether a model is set up for task-ui's own asks, Claude Code's or OpenRouter's.
-func modelled(ctx context.Context, store *integration.Store) bool {
-	if store == nil {
-		return false
-	}
-	for _, id := range []string{integration.Claude, integration.OpenRouter} {
-		values, err := store.Values(ctx, id)
-		if err != nil {
-			continue
-		}
-		if kind := integration.KindOf(id); kind != nil && integration.Configured(*kind, values) {
-			return true
-		}
-	}
-	return false
+// modelled reports whether a default model signs task-ui's own Claude asks in.
+func modelled(ctx context.Context, agents *storage.AgentStorage, keys modelenv.Keys) bool {
+	return modelenv.Configured(ctx, agents, keys)
 }
 
 // wire builds the instance's own parts and the handler over its storage and services.
@@ -55,9 +45,9 @@ func (a *App) wire(version string) error {
 	}
 
 	// The model names which case a failed pull is, out of git's closed list, and task-ui runs that case's mend itself.
-	if svc.Git != nil && modelled(context.Background(), svc.Integrations) {
+	if svc.Git != nil && modelled(context.Background(), store.Agents, svc.Secrets) {
 		triage := &claude.Triager{Timeout: 90 * time.Second, Env: func(ctx context.Context) (map[string]string, error) {
-			return svc.Integrations.Env(ctx, "", "")
+			return modelenv.Claude(ctx, store.Agents, svc.Secrets)
 		}}
 		svc.Git.Triage = triage.Triage
 	}
@@ -82,7 +72,6 @@ func (a *App) wire(version string) error {
 		Recordings:       svc.Recordings,
 		ArtifactRoot:     cfg.ArtifactsDir(),
 		ArtifactStore:    svc.Artifacts,
-		Integrations:     svc.Integrations,
 		Agents:           store.Agents,
 		Grace:            cfg.Grace,
 		AgentMemoryLimit: cfg.AgentMemoryLimit,
@@ -123,7 +112,7 @@ func (a *App) wire(version string) error {
 		AgentMemoryLimit: cfg.AgentMemoryLimit, Crashed: a.crashed,
 	}
 	a.Board.Live = note.NewLiveSessions(store.Live, a.Board)
-	if modelled(context.Background(), svc.Integrations) {
+	if modelled(context.Background(), store.Agents, svc.Secrets) {
 		a.Failures = &note.FailureWatch{Events: svc.Events, Users: store.Users, Triager: a.Board}
 	}
 	a.Workflows.Prompter = a.Board
@@ -178,6 +167,7 @@ func (a *App) wire(version string) error {
 	frontOpts.Host = &FrontHost{
 		Catalogue: a.Catalogue, Runner: a.Runner, Board: a.Board, Workflows: a.Workflows, Git: svc.Git, Events: svc.Events,
 		Recordings: svc.Recordings, Integrations: svc.Integrations, Summarizer: summarizer, Secrets: svc.Secrets, Root: cfg.Root,
+		Agents:    store.Agents,
 		Artifacts: svc.Artifacts, Disk: svc.Disk, Now: cfg.Clock(),
 		Hosts: svc.Hosts, SSH: svc.SSH, Facts: svc.Facts,
 		Tools: svc.Tooling, Compose: cfg.ComposeProject,

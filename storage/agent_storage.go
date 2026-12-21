@@ -72,25 +72,59 @@ func (s *AgentStorage) Set(ctx context.Context, profile *model.UserAgentProfile)
 	})
 }
 
-// Effective returns a profile and the harness and endpoint it resolves to from its model resource.
+// Effective returns a profile and the harness and endpoint it resolves to from its model resource or the default resource.
 func (s *AgentStorage) Effective(ctx context.Context, userID string) (*model.UserAgentProfile, *agentcfg.Endpoint, error) {
 	profile, err := s.Get(ctx, userID)
 	if err != nil {
 		return nil, nil, err
 	}
 	endpoint := &agentcfg.Endpoint{Harness: profile.Harness}
-	if profile.ModelID == "" {
-		return profile, endpoint, nil
-	}
-	resource, err := s.Models.Get(ctx, profile.ModelID)
+	resource, err := s.resource(ctx, profile.ModelID)
 	if err != nil {
 		return profile, nil, err
 	}
-	endpoint.Provider = resource.Provider
-	endpoint.BaseURL = resource.BaseURL
-	endpoint.Model = resource.Model
-	endpoint.ResourceID = resource.ID
+	if resource != nil {
+		endpoint.Provider = resource.Provider
+		endpoint.BaseURL = resource.BaseURL
+		endpoint.Model = resource.Model
+		endpoint.ResourceID = resource.ID
+	}
 	return profile, endpoint, nil
+}
+
+// resource returns the named model resource, or the default resource when no ID is named.
+func (s *AgentStorage) resource(ctx context.Context, id string) (*model.ModelResource, error) {
+	if id != "" {
+		resource, err := s.Models.Get(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		return resource, nil
+	}
+	resource, err := s.Models.Default(ctx)
+	if errors.Is(err, ErrNotFound) {
+		return nil, nil
+	}
+	return resource, err
+}
+
+// DefaultEndpoint returns the default agent profile's harness and endpoint, or the default resource with the claude harness.
+func (s *AgentStorage) DefaultEndpoint(ctx context.Context) (string, *agentcfg.Endpoint, error) {
+	profile, err := s.Default(ctx)
+	if err == nil {
+		_, endpoint, err := s.Effective(ctx, profile.UserID)
+		return profile.UserID, endpoint, err
+	}
+	if !errors.Is(err, ErrNotFound) {
+		return "", nil, err
+	}
+	resource, err := s.Models.Default(ctx)
+	if err != nil {
+		return "", nil, err
+	}
+	return "", &agentcfg.Endpoint{
+		Harness: "claude", Provider: resource.Provider, BaseURL: resource.BaseURL, Model: resource.Model, ResourceID: resource.ID,
+	}, nil
 }
 
 // Delete removes a user's profile; a user without one keeps none.

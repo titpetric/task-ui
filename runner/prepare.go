@@ -33,7 +33,7 @@ func (m *Manager) Prepare(ctx context.Context, req Request) (*exec.Cmd, func(), 
 		return nil, nil, err
 	}
 	session.env = append(session.env, env...)
-	proxyEnv, revokeProxy, err := m.tokenEnv(session.env)
+	proxyEnv, revokeProxy, err := m.tokenEnv(ctx, session.env)
 	if err != nil {
 		revoke()
 		closeKeys()

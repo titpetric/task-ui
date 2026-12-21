@@ -7,7 +7,7 @@ An agent user answers threads with a harness: the agent CLI task-ui starts for i
 The **Agent** block of `/users/<name>/edit`, for a user with **MCP agent user** and **Respond to mentions as an agent** checked under Flags. Anybody else reads the sentence that says which switches make one.
 
 - **Harness**: the agent CLI the user's threads run, from Settings → Harnesses.
-- **Model**: the model resource the user's runs talk to, from Settings → Models. Its resource supplies the endpoint, base URL, model and key; **Instance default** runs Claude with the instance integrations.
+- **Model**: the model resource the user's runs talk to, from Settings → Models. Its resource supplies the endpoint, base URL, model and key; **Instance default** uses the default model resource.
 - **System prompt**: a markdown field, drawn with the same editor as a prompt. It is appended to the system prompt of every run the agent answers, after the instance's instructions. Write the area of responsibility, the purpose, and how the agent reads a request: what it owns, what it should do on its own, and what it should ask about.
 
 ## The default agent
@@ -20,7 +20,7 @@ A model resource names an endpoint once: `name`, `provider` (`anthropic`, `openr
 
 `GET` and `POST /api/model-resources`, `GET`, `PUT` and `DELETE /api/model-resources/{id}` manage them; writes take `integration/edit`, reads take `integration/view`. A resource named by a user profile cannot be deleted.
 
-A profile that names a `model_id` resolves its endpoint from that resource and reads the key from `model:<resource id>`. The Model field on `/users/<name>/edit` selects it; Instance default leaves `model_id` empty and runs Claude with the instance integrations.
+A profile that names a `model_id` resolves its endpoint from that resource and reads the key from `model:<resource id>`. The Model field on `/users/<name>/edit` selects it; Instance default leaves `model_id` empty and uses the default model resource.
 
 ## Harness definitions
 
@@ -47,13 +47,13 @@ The proxy accepts the agent's MCP or run token, resolves the user's configured `
 
 ## Endpoints
 
-A model resource overrides the instance integrations for that user's runs. Through the proxy the configured base URL, model and key stay server-side; the run only sees the task-ui proxy address and the run token. An **OpenAI-compatible** endpoint without a key gets `local`, which a server that takes none accepts.
+A model resource supplies the endpoint for the runs of the profile that names it. Through the proxy the configured base URL, model and key stay server-side; the run only sees the task-ui proxy address and the run token. An **OpenAI-compatible** endpoint without a key gets `local`, which a server that takes none accepts.
 
-The instance-wide **Local model** integration on Settings does the same for every run, and is the one to set up when the whole instance talks to a model on this machine or the LAN. A per-user profile decides for that user.
+The **Default resource** flag on a model resource makes it the endpoint for profiles with Instance default, task-ui's own Claude asks, and runs that name no agent, including `@shell`. A run reads the default agent's harness and model resource when one is marked, else the default resource with Claude Code. Each run reads those settings again before it starts.
 
 ## Choosing
 
-- **Claude Code with the instance's token**: leave the profile's Model as Instance default.
+- **Default model**: add a model resource with its endpoint and key, check **Default resource**, and leave agent profiles on Instance default.
 - **OpenRouter for one agent**: add a model resource with provider OpenRouter, your key and the model found with **Find models**; pick Claude Code (or opencode, PI, herdr) and that resource in the agent user's profile.
 - **A local model for one agent**: add a model resource with provider OpenAI-compatible or OpenAPI, the server's address with its path, such as `http://127.0.0.1:8080/v1`, the model, and no key; pick it in the agent user's profile.
 - **A shared GPU resource**: add the model resource for the endpoint, then pick it with the harness the user runs in each agent's profile.

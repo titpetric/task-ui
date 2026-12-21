@@ -1,10 +1,8 @@
 // Package integration keeps the settings of the services task-ui talks
-// to, such as Claude Code and Beszel: API keys, tokens, addresses. They are
+// to, such as Forgejo and Beszel: API keys, tokens, addresses. They are
 // secrets in a scope of their own, integration:<kind>, encrypted with the
 // instance key, which the workspaces' secrets do not use, and rekeyed
-// with it. That scope never
-// matches a folder, so no run sees them as secrets; an integration passes
-// its settings to the runs it serves.
+// with it. That scope never matches a folder, so no run sees them as secrets.
 package integration
 
 import (
@@ -161,56 +159,6 @@ func (s *Store) Delete(ctx context.Context, id string) error {
 	return nil
 }
 
-// Env returns the variables the integrations add to a run by a user of a role.
-func (s *Store) Env(ctx context.Context, user, role string) (map[string]string, error) {
-	vars := map[string]string{}
-	for _, kind := range Kinds() {
-		if !emitsEnv(kind) {
-			continue
-		}
-		values, err := s.Values(ctx, kind.ID)
-		if err != nil {
-			return nil, err
-		}
-		if !Configured(kind, values) {
-			continue
-		}
-		if who := strings.TrimSpace(values["who"]); who != "" && !listed(who, user) && !listed(who, role) {
-			continue
-		}
-		for _, field := range kind.Fields {
-			if field.Env == "" || !Enabled(field, values) {
-				continue
-			}
-			value := strings.TrimSpace(values[field.Name])
-			switch {
-			case field.Source != "":
-				value = strings.TrimSpace(values[field.Source])
-			case value == "":
-				value = field.Default
-			}
-			if field.Empty {
-				value = ""
-			}
-			vars[field.Env] = value
-		}
-	}
-	if _, ok := vars["ANTHROPIC_AUTH_TOKEN"]; ok {
-		delete(vars, "CLAUDE_CODE_OAUTH_TOKEN")
-	}
-	return vars, nil
-}
-
-// emitsEnv reports an integration that sets environment variables.
-func emitsEnv(kind Kind) bool {
-	for _, field := range kind.Fields {
-		if field.Env != "" {
-			return true
-		}
-	}
-	return false
-}
-
 // Enabled reports a setting's switch: its companion row says so, or its default without one.
 func Enabled(field Field, values map[string]string) bool {
 	if !field.Toggle {
@@ -230,17 +178,6 @@ func generated() string {
 		panic(err)
 	}
 	return hex.EncodeToString(raw[:])
-}
-
-// listed reports a comma separated list naming the item, or *.
-func listed(list, item string) bool {
-	for _, name := range strings.Split(list, ",") {
-		name = strings.TrimSpace(name)
-		if name == "*" || (name != "" && name == item) {
-			return true
-		}
-	}
-	return false
 }
 
 // rows returns an integration's secret rows, still encrypted, by name.

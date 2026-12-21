@@ -89,15 +89,6 @@ func (m *Manager) command(ctx context.Context, session *Session) (*exec.Cmd, err
 		}
 	}
 	vars := map[string]string{}
-	if m.opts.Integrations != nil {
-		integrated, err := m.opts.Integrations.Env(ctx, run.UserName, session.role)
-		if err != nil {
-			return nil, err
-		}
-		for key, value := range integrated {
-			vars[key] = value
-		}
-	}
 	for key, value := range m.agentEnv(ctx, session.env) {
 		vars[key] = value
 	}

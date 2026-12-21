@@ -23,11 +23,9 @@ type Options struct {
 	Secrets   *secret.Store
 	// SecretReads log which run got which secret. Nil logs none.
 	SecretReads *storage.SecretReadStorage
-	// Integrations add to a run what an integration has for its folder,
-	// such as the Claude Code token. Nil adds nothing.
-	Integrations Integrations
 	// Agents keep the agent users' profiles: a run that names one gets its
-	// endpoint and key. Nil adds nothing.
+	// endpoint and key, and a run without one takes the default agent or
+	// the default model resource. Nil adds nothing.
 	Agents *storage.AgentStorage
 	Git    *git.Git
 	// Keys are the key folder: a run gets the SSH keys linked to the

@@ -8,7 +8,7 @@ import (
 )
 
 // The providers a profile or a model resource names. The empty provider on a
-// profile falls back to the instance integrations.
+// profile falls back to the default model resource.
 const (
 	ProviderAnthropic  = "anthropic"
 	ProviderOpenRouter = "openrouter"
@@ -19,8 +19,7 @@ const (
 // Harnesses are the agent CLIs a profile or a combo takes.
 var Harnesses = []string{"claude", "pi", "opencode", "herdr"}
 
-// Providers are the endpoints a profile takes; the empty string is the
-// instance's integrations. A combo's resource adds openapi.
+// Providers are the endpoints a profile takes; the empty string takes the default model resource.
 var Providers = []string{"", ProviderAnthropic, ProviderOpenRouter, ProviderOpenAI}
 
 // ResourceProviders are the providers a model resource takes.

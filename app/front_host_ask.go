@@ -12,6 +12,7 @@ import (
 	"github.com/titpetric/task-ui/internal/access"
 	"github.com/titpetric/task-ui/internal/ask"
 	"github.com/titpetric/task-ui/internal/folder"
+	"github.com/titpetric/task-ui/internal/modelenv"
 	"github.com/titpetric/task-ui/phpfront"
 	"github.com/titpetric/task-ui/storage"
 )
@@ -180,20 +181,14 @@ func askDocumentText(hit ask.Hit, roots []ask.Root) string {
 // answerAsk sends the retrieved documents to Claude and returns its cited answer.
 func (h *FrontHost) answerAsk(ctx context.Context, query string, sources []phpfront.AskSource) (string, string) {
 	if h.Summarizer == nil {
-		return "", "Claude isn't configured: set up Settings, Integrations, Claude Code or OpenRouter."
+		return "", "Claude isn't configured: add a default model resource or set an agent's model."
 	}
-	var env map[string]string
-	if h.Integrations != nil {
-		user := access.UserFrom(ctx)
-		name, role := "", ""
-		if user != nil {
-			name, role = user.Name, string(user.EffectiveRole())
-		}
-		values, err := h.Integrations.Env(ctx, name, role)
-		if err != nil {
-			return "", err.Error()
-		}
-		env = values
+	env, err := modelenv.Claude(ctx, h.Agents, h.Secrets)
+	if err != nil {
+		return "", err.Error()
+	}
+	if !modelenv.SignedIn(env) {
+		return "", "Claude isn't configured: add a default model resource or set an agent's model."
 	}
 	user := access.UserFrom(ctx)
 	name, role := "", ""

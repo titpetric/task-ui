@@ -14,7 +14,7 @@
 					<form class="form integration-form" data-api="{data_card.api}" data-method="PUT" data-next="{data_card.next}">
 						<div class="wf-fields">
 {foreach $data_card.fields as $field}{eval $data_field = $field}{include components/integration-field.tpl}{/foreach}						</div>
-{if $data_card.env}{eval $data_env = $data_card.env}{include components/integration-env.tpl}{/if}						<details class="integration-key">
+						<details class="integration-key">
 							<summary>Get the {data_card.credential}</summary>
 							<ol class="steps">
 {foreach $data_card.steps as $step}								<li>{step|raw}</li>

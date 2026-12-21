@@ -23,6 +23,7 @@ import (
 	"github.com/titpetric/task-ui/internal/tooling"
 	"github.com/titpetric/task-ui/phpfront"
 	"github.com/titpetric/task-ui/runner"
+	"github.com/titpetric/task-ui/storage"
 )
 
 // FrontBase is the root, where the ported front end answers: it is the front
@@ -43,6 +44,8 @@ type FrontHost struct {
 	Recordings   *recording.Store
 	Integrations *integration.Store
 	Summarizer   askSummarizer
+	// Agents keep the profiles whose harness and default model settings task-ui uses.
+	Agents *storage.AgentStorage
 
 	// Secrets is the store over the instance vault, asked what a variable
 	// holds: the rows are PHP's and the key is not, so the value of one is

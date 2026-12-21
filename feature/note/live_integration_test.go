@@ -26,13 +26,6 @@ import (
 	"github.com/titpetric/task-ui/storage"
 )
 
-// liveIntegrations signs a run in to the fake Claude.
-type liveIntegrations struct{}
-
-func (liveIntegrations) Env(context.Context, string, string) (map[string]string, error) {
-	return map[string]string{"CLAUDE_CODE_OAUTH_TOKEN": "test"}, nil
-}
-
 // liveBoard is a board whose prompts run a fake Claude that answers every turn.
 func liveBoard(t *testing.T) (*note.Board, *note.LiveSessions, *storage.LiveStorage, *model.User) {
 	t.Helper()
@@ -58,7 +51,7 @@ func harnessLiveBoard(t *testing.T, script string) (*note.Board, *note.LiveSessi
 	home := folder.HomeDir(root, "infra")
 	assert.NoError(t, os.MkdirAll(home, 0o755))
 	infra := &folder.Folder{ID: "infra", Title: "infra", Dir: home}
-	manager := runner.New(runner.Options{Runs: runs, Workspaces: workspaces, Recordings: &recording.Store{Root: t.TempDir()}, Integrations: liveIntegrations{}, ClaudeDir: t.TempDir(), Agents: agents})
+	manager := runner.New(runner.Options{Runs: runs, Workspaces: workspaces, Recordings: &recording.Store{Root: t.TempDir()}, ClaudeDir: t.TempDir(), Agents: agents})
 	board := &note.Board{
 		Notes: storage.NewNoteStorage(db), NoteEvents: storage.NewNoteEventStorage(db), Users: users, Agents: agents, Runs: runs, Workspaces: workspaces,
 		Catalogue: folders{infra}, Runner: manager, Events: event.NewBus(), Root: root, AgentCommand: []string{"sh", "-c", script},
@@ -83,7 +76,7 @@ func liveBoardWith(t *testing.T, claude string) (*note.Board, *note.LiveSessions
 	home := folder.HomeDir(root, "infra")
 	assert.NoError(t, os.MkdirAll(home, 0o755))
 	infra := &folder.Folder{ID: "infra", Title: "infra", Dir: home}
-	manager := runner.New(runner.Options{Runs: runs, Workspaces: workspaces, Recordings: &recording.Store{Root: t.TempDir()}, Integrations: liveIntegrations{}})
+	manager := runner.New(runner.Options{Runs: runs, Workspaces: workspaces, Recordings: &recording.Store{Root: t.TempDir()}})
 	board := &note.Board{
 		Notes: storage.NewNoteStorage(db), NoteEvents: storage.NewNoteEventStorage(db), Users: users, Runs: runs, Workspaces: workspaces,
 		Catalogue: folders{infra}, Runner: manager, Events: event.NewBus(),

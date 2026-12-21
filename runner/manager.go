@@ -364,7 +364,7 @@ func (m *Manager) execute(ctx context.Context, session *Session) Status {
 	}
 	defer revoke()
 	session.env = append(session.env, env...)
-	proxyEnv, revokeProxy, err := m.tokenEnv(session.env)
+	proxyEnv, revokeProxy, err := m.tokenEnv(ctx, session.env)
 	if err != nil {
 		return failed(session, err.Error())
 	}
