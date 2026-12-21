@@ -37,12 +37,13 @@ func (a *Agent) harnessJSONArgs(name string) []string {
 	return args
 }
 
-// claudeArgs returns the configured Claude arguments, falling back to the default safe flag.
+// claudeArgs returns the configured Claude arguments, falling back to the default safe flag; project settings stay out of the run's environment.
 func (a *Agent) claudeArgs() []string {
-	if strings.TrimSpace(a.getenv("TASK_UI_HARNESS_ARGS")) == "" {
-		return []string{"--dangerously-skip-permissions"}
+	args := []string{"--dangerously-skip-permissions"}
+	if strings.TrimSpace(a.getenv("TASK_UI_HARNESS_ARGS")) != "" {
+		args = a.harnessJSONArgs("TASK_UI_HARNESS_ARGS")
 	}
-	return a.harnessJSONArgs("TASK_UI_HARNESS_ARGS")
+	return append([]string{"--setting-sources", "user"}, args...)
 }
 
 // harnessThread returns the live or prompt thread ID.

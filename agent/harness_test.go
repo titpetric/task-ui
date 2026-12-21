@@ -37,6 +37,15 @@ func TestHarnessCommand(t *testing.T) {
 	assert.Equal(t, "do it", stdin)
 }
 
+// Claude runs ignore project settings so a checkout cannot replace the proxy or model environment.
+func TestClaudeArgs(t *testing.T) {
+	t.Parallel()
+	a := &Agent{}
+	assert.Equal(t, []string{"--setting-sources", "user", "--dangerously-skip-permissions"}, a.claudeArgs())
+	a.Env = []string{`TASK_UI_HARNESS_ARGS=["--dangerously-skip-permissions","--model","x"]`}
+	assert.Equal(t, []string{"--setting-sources", "user", "--dangerously-skip-permissions", "--model", "x"}, a.claudeArgs())
+}
+
 // A thread's harness start and resume flags are inserted before the prompt with its session and thread.
 func TestHarnessCommandSessionArgs(t *testing.T) {
 	t.Parallel()
