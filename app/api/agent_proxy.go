@@ -67,7 +67,10 @@ func (h *Handlers) agentProxy(w http.ResponseWriter, r *http.Request, kind strin
 		return
 	}
 	prefix := "/agent/" + kind
-	rest := strings.TrimPrefix(r.URL.Path, prefix)
+	rest := ""
+	if _, after, ok := strings.Cut(r.URL.Path, prefix); ok {
+		rest = after
+	}
 	if rest == "" {
 		rest = "/"
 	}

@@ -1,6 +1,9 @@
 package api
 
 import (
+	"context"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/titpetric/task-ui/app/model"
@@ -43,4 +46,18 @@ func TestModelModelsURL(t *testing.T) {
 	assert.Error(t, err)
 	_, err = modelModelsURL("nope", "http://x")
 	assert.Error(t, err)
+}
+
+// An OpenRouter alias in the model list resolves to its concrete target, once.
+func TestFetchModelChoicesAliasTarget(t *testing.T) {
+	t.Parallel()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"data":[{"id":"~deepseek/deepseek-flash-latest","name":"DeepSeek Flash Latest","alias_target":{"slug":"deepseek/deepseek-v4.1-flash-1214","name":"DeepSeek V4.1 Flash 1214"}},{"id":"deepseek/deepseek-v4.1-flash-1214","name":"DeepSeek V4.1 Flash 1214"}]}`))
+	}))
+	defer server.Close()
+	models, err := fetchModelChoices(context.Background(), "openrouter", server.URL, "")
+	assert.NoError(t, err)
+	assert.Len(t, models, 1)
+	assert.Equal(t, "deepseek/deepseek-v4.1-flash-1214", models[0].ID)
 }

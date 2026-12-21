@@ -12,6 +12,8 @@ import (
 	"strings"
 	"testing"
 
+	chi "github.com/go-chi/chi/v5"
+
 	"github.com/titpetric/task-ui/app"
 	"github.com/titpetric/task-ui/app/api"
 	"github.com/titpetric/task-ui/app/model"
@@ -307,6 +309,15 @@ func TestAgentProxy(t *testing.T) {
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.Contains(t, rec.Body.String(), `"id":"allowed-model"`)
 	assert.Equal(t, 1, calls)
+
+	// Mounted under /api, as the server mounts it, the proxy still strips its own path before the upstream path.
+	mounted := chi.NewRouter()
+	mounted.Mount("/api", env.handler)
+	rec = httptest.NewRecorder()
+	asUser(agentUser, mounted).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/agent/openai/v1/chat/completions", strings.NewReader(`{"messages":[]}`)))
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Equal(t, 2, calls)
+	assert.Equal(t, "/v1/chat/completions", gotPath)
 }
 
 // The agent view reports the key of the model resource its profile names.

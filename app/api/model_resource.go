@@ -377,22 +377,31 @@ func fetchModelChoices(ctx context.Context, provider, target, key string) ([]mod
 			DisplayName   string `json:"display_name"`
 			ContextLength int64  `json:"context_length"`
 			OwnedBy       string `json:"owned_by"`
+			AliasTarget   *struct {
+				Slug string `json:"slug"`
+			} `json:"alias_target"`
 		} `json:"data"`
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&payload); err != nil {
 		return nil, err
 	}
 	models := make([]modelChoice, 0, len(payload.Data))
+	seen := map[string]bool{}
 	for _, row := range payload.Data {
-		if row.ID == "" {
+		id := row.ID
+		if strings.HasPrefix(id, "~") && row.AliasTarget != nil && row.AliasTarget.Slug != "" {
+			id = row.AliasTarget.Slug
+		}
+		if id == "" || seen[id] {
 			continue
 		}
+		seen[id] = true
 		name := row.Name
 		if name == "" {
 			name = row.DisplayName
 		}
 		models = append(models, modelChoice{
-			ID:            row.ID,
+			ID:            id,
 			Name:          name,
 			ContextLength: row.ContextLength,
 			OwnedBy:       row.OwnedBy,
