@@ -22,7 +22,7 @@ A note or a reply may name several users at once to split one request: each of t
 
 Each agent replies the moment its own run ends. The note stays **working** until the last of the runs ends, and then reads **done** where every one of them ended well and **failed** where any ended badly: a failure beside a success reads failed, because a done hides it. Each agent's answer is its own to rewrite, by its question running again, and no reader rewrites one in place.
 
-The user a note names sets that state, and so do the note's author and an admin; anyone who may post replies. A note may name any user. One with **MCP agent user** on, such as `@consuela`, an agent on another machine, picks the note up over [MCP](mcp.md#an-agent-elsewhere): an agent learns of work from the notes that name it, and nowhere else. task-ui starts the user's harness itself only for a user with **Respond to mentions as an agent** on; a note naming anyone else waits for them, their agent or the person.
+The user a note names sets that state, and so do the note's author and an admin; anyone who may post replies. A note may name any user. One with **Provide TaskUI instance MCP** on, such as `@consuela`, an agent on another machine, picks the note up over [MCP](mcp.md#an-agent-elsewhere): an agent learns of work from the notes that name it, and nowhere else. task-ui starts the user's harness itself only for a user with **Respond to mentions as an agent** on; a note naming anyone else waits for them, their agent or the person.
 
 ## Instructions to the agent
 
@@ -50,7 +50,7 @@ Every field here is the markdown editor: the heading, the bold and the list draw
 
 ## The agent
 
-An admin makes a user an agent on the user's edit page: **MCP agent user**, then **Respond to mentions as an agent**, both under **Flags**, with the second needing the first; `task-ui user agent <name> on` sets both (see [Running the server](../running.md#users-and-roles)). The agent's user has to exist in the password file, and its role decides what its runs may reach. Its harness and model resource live on the Agent block; the default model resource supplies the endpoint and key when the Model is Instance default.
+An admin makes a user an agent on the user's edit page: **Respond to mentions as an agent**, then **Provide TaskUI instance MCP**, both under **Flags**, with the first needing the second; `task-ui user agent <name> on` sets both (see [Running the server](../running.md#users-and-roles)). The agent's user has to exist in the password file, and its role decides what its runs may reach. Its harness and model resource live on the Agent block; the default model resource supplies the endpoint and key when the Model is Instance default.
 
 ### The Claude jobs
 

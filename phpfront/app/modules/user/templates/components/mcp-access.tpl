@@ -1,7 +1,7 @@
 <section class="block mcp-access" id="mcp">
 	<h3>MCP access <small>tokens for {data_mcp.name}</small></h3>
 	<div class="mcp-tokens">
-{if !$data_mcp.agent}		<p class="faint">Tokens need MCP agent user, enabled under Flags.</p>
+{if !$data_mcp.agent}		<p class="faint">Tokens need Provide TaskUI instance MCP, enabled under Flags.</p>
 {elseif $data_mcp.manage}		<div class="mcp-token-tools" data-before-reveal>
 			<form class="inline" data-api="{data_mcp.api}" data-method="POST" data-reveal="#mcp-token"><button class="btn btn-primary btn-sm" type="submit"><i class="ic ic-plus" aria-hidden="true"></i>New token</button></form>
 			<span class="faint">One token per client; each lasts 30 days and is shown once.</span>

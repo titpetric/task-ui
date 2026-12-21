@@ -40,6 +40,6 @@ A token is shown once. The POST answers with it, task-ui.js reveals `#mcp-token`
 Done is a navigation and not this page's own anchor: the reader is already at `#mcp`, so a link there scrolls nowhere and leaves the revealed token standing over a table that was never read again.
 
 The three states are tokens, none with the row allowing one, and none with
-the row not. MCP agent user is a flag in the Flags block of the edit page; the
+the row not. Provide TaskUI instance MCP is a flag in the Flags block of the edit page; the
 New token button (a small nested form) and the token table sit here below it.
-Without MCP agent user the block says so and offers no token.
+Without Provide TaskUI instance MCP the block says so and offers no token.

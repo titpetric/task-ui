@@ -12,11 +12,11 @@ task-ui is also an MCP server: an agent such as Claude Code can see the jobs and
 
    A new user comes in as a viewer; an admin sets the role on the user's edit page, under **Role**, or with `task-ui user role claude runner` (see [Running the server](../running.md#users-and-roles)).
 
-2. Turn on **MCP agent user** under **Flags** on the user's edit page, as an admin, or with `task-ui user mcp claude on`: the endpoint takes the tokens of such a user alone, and answers `403` "MCP is off for this user" to any other, an admin's too. Turning it off ends the user's MCP tokens.
+2. Turn on **Provide TaskUI instance MCP** under **Flags** on the user's edit page, as an admin, or with `task-ui user mcp claude on`: the endpoint takes the tokens of such a user alone, and answers `403` "MCP is off for this user" to any other, an admin's too. Turning it off ends the user's MCP tokens.
 
 3. Open the user's edit page, **Edit** in Settings, Users or in the **⋯** menu next to their name, and press **New token** under **MCP access**. task-ui makes a token that lasts 30 days and shows it once, beside the ready `claude mcp add` command; copy both before you leave the page, which keeps only the token's hash. The section lists each token's creation, expiry, in amber within a week and red once past, and its last use, with a row Delete; make one per client.
 
-   Making or deleting a token takes Allow Edits on Users, `user/edit`, which the admin role holds and a policy can grant (see [Settings](settings.md#permissions)); a user makes or deletes their own tokens once MCP agent user is on, from their own edit page. A token past its expiry gets `401` "the token has expired; rotate it on your profile".
+   Making or deleting a token takes Allow Edits on Users, `user/edit`, which the admin role holds and a policy can grant (see [Settings](settings.md#permissions)); a user makes or deletes their own tokens once Provide TaskUI instance MCP is on, from their own edit page. A token past its expiry gets `401` "the token has expired; rotate it on your profile".
 
 4. Add the server to the agent, on the machine the agent runs on. For Claude Code:
 
@@ -42,7 +42,7 @@ To list the tokens of a user with the last use of each, run `task-ui token claud
 
 ## Claude Code inside task-ui
 
-Every prompt task-ui runs, `@claude-prompt`, and the Notes agent, `@claude-note`, get the tools as the user they run for, with no setup: task-ui mints a token for the run when it starts and revokes it when the run ends, writes an MCP configuration with it to a directory of the run's own, mode 0700, that `TASK_UI_MCP_CONFIG` names, and Claude starts with `--mcp-config` on it. The token has that user's permissions and no more, shows nowhere, and is none of the user's tokens: it needs no MCP agent user on the user's edit page. The configuration goes with the run. So a prompt can build a workflow with `create_workflow`, run it with `run_workflow` and read how it went.
+Every prompt task-ui runs, `@claude-prompt`, and the Notes agent, `@claude-note`, get the tools as the user they run for, with no setup: task-ui mints a token for the run when it starts and revokes it when the run ends, writes an MCP configuration with it to a directory of the run's own, mode 0700, that `TASK_UI_MCP_CONFIG` names, and Claude starts with `--mcp-config` on it. The token has that user's permissions and no more, shows nowhere, and is none of the user's tokens: it needs no Provide TaskUI instance MCP on the user's edit page. The configuration goes with the run. So a prompt can build a workflow with `create_workflow`, run it with `run_workflow` and read how it went.
 
 A prompt's run also gets its source in `TASK_UI_PROMPT_SOURCE`, which goes to Claude's system prompt: the thread's note ID, the reply that asks when a reply asks, its place or area, its link, and the note that the run's final message is the answer. That final message is the reply task-ui posts under the question. The token can still comment on that thread alone with `note_comment`, with the asker's `prompt/edit`, and any other note answers 403; a comment posted so fills the thread's answer, and the run's final message is then no second reply. The reply comes as Claude, the author of the thread's answers, and a state given with it leaves the thread unchanged: the thread ends with its run. A run's token can't start a prompt, `ask_prompt` answers 409: a builder would start another builder.
 

@@ -236,7 +236,7 @@ class mod_user_edit implements Module {
 	 * a page may say them, which is when each was made, when it runs out and
 	 * when it last answered.
 	 *
-	 * Making one takes user/edit and the MCP agent user flag; making and
+	 * Making one takes user/edit and the Provide TaskUI instance MCP flag; making and
 	 * deleting take that or the tokens being your own. A token is never
 	 * rotated: one is made and one is deleted, and a user holds as many as they
 	 * name. Nothing here reads a token or its hash: a token exists once, in the

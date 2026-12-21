@@ -20,12 +20,12 @@
   }
 }
 
-/* .user-edit-layout splits the user form into details on the left and agent, keys and MCP on the right. */
+/* .user-edit-layout stacks the edit table over the user's SSH keys and MCP access. */
 .user-edit-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1.25rem 1.5rem;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  align-items: stretch;
 
   & > .block {
     margin-bottom: 0;
@@ -36,6 +36,36 @@
   display: contents;
 }
 
+.user-edit-table {
+  & > tbody > tr > td {
+    width: 50%;
+    padding: 0.9rem 1rem;
+    vertical-align: top;
+  }
+
+  & > tbody > tr > td + td {
+    border-inline-start: 1px solid var(--line);
+  }
+
+  & > tbody > tr:hover td {
+    background: transparent;
+  }
+
+  & > tfoot > tr > td {
+    padding: 0.6rem 1rem;
+    border-top: 1px solid var(--line);
+    background: var(--ink-2);
+  }
+
+  & .form-foot {
+    margin-top: 0;
+  }
+
+  & .block {
+    margin-bottom: 0;
+  }
+}
+
 .user-edit-left,
 .user-edit-right {
   display: flex;
@@ -44,56 +74,25 @@
   min-width: 0;
 }
 
-.user-edit-left {
-  grid-column: 1;
-  grid-row: 1;
-
-  & > .block {
-    margin-bottom: 0;
-  }
-
-  & .form-foot {
-    margin-top: 0.1rem;
-  }
-}
-
-.user-edit-right {
-  grid-column: 2;
-  grid-row: 1;
-
-  & > .block {
-    margin-bottom: 0;
-  }
-}
-
 .user-edit-pair {
   gap: 0.75rem;
 }
 
-.user-edit-layout > .user-ssh {
-  grid-column: 2;
-  grid-row: 2;
-  min-width: 0;
-}
-
-.user-edit-layout > .mcp-access {
-  grid-column: 2;
-  grid-row: 3;
-  min-width: 0;
-  margin-top: 0;
-}
-
 @media (max-width: 980px) {
-  .user-edit-layout {
-    grid-template-columns: minmax(0, 1fr);
+  .user-edit-table,
+  .user-edit-table > tbody,
+  .user-edit-table > tfoot,
+  .user-edit-table > tbody > tr,
+  .user-edit-table > tfoot > tr,
+  .user-edit-table > tbody > tr > td,
+  .user-edit-table > tfoot > tr > td {
+    display: block;
+    width: auto;
   }
 
-  .user-edit-left,
-  .user-edit-right,
-  .user-edit-layout > .user-ssh,
-  .user-edit-layout > .mcp-access {
-    grid-column: 1;
-    grid-row: auto;
+  .user-edit-table > tbody > tr > td + td {
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
   }
 }
 

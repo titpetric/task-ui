@@ -4,7 +4,7 @@
 </small></h3>
 	<div class="mcp-tokens">
 <?php if(!$_v['data_mcp']['agent']){?>
-		<p class="faint">Tokens need MCP agent user, enabled under Flags.</p>
+		<p class="faint">Tokens need Provide TaskUI instance MCP, enabled under Flags.</p>
 <?php }elseif($_v['data_mcp']['manage']){?>
 		<div class="mcp-token-tools" data-before-reveal>
 			<form class="inline" data-api="<?php echo htmlspecialchars($_v['data_mcp']['api'], ENT_QUOTES);?>
