@@ -53,9 +53,8 @@
 	<i aria-hidden="true"></i>
 </label>
 								</div>
-								<small class="faint"><?php if($_v['data_field']['help']){ echo htmlspecialchars($_v['data_field']['help'], ENT_QUOTES); if($_v['data_field']['spaced']){?>
- <?php }?><?php }?><code><?php echo htmlspecialchars($_v['data_field']['env'], ENT_QUOTES);?>
-</code></small>
+								<small class="faint"><?php echo htmlspecialchars($_v['data_field']['help'], ENT_QUOTES);?>
+</small>
 							</div>
 <?php }else{?>
 							<div class="field<?php if($_v['data_field']['wide']){?>
@@ -102,9 +101,7 @@
 " value="<?php echo htmlspecialchars($_v['data_field']['value'], ENT_QUOTES);?>
 " placeholder="<?php echo htmlspecialchars($_v['data_field']['placeholder'], ENT_QUOTES);?>
 " autocomplete="off" spellcheck="false">
-<?php }?>								<small class="faint"><?php if($_v['data_field']['help']){ echo htmlspecialchars($_v['data_field']['help'], ENT_QUOTES); if($_v['data_field']['spaced']){?>
- <?php }?><?php }?><?php if($_v['data_field']['env']){?>
-<code><?php echo htmlspecialchars($_v['data_field']['env'], ENT_QUOTES);?>
-</code><?php }?></small>
+<?php }?>								<small class="faint"><?php echo htmlspecialchars($_v['data_field']['help'], ENT_QUOTES);?>
+</small>
 							</div>
 <?php }?>

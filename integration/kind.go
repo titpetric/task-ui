@@ -32,7 +32,7 @@ const (
 const WebhookPath = "/api/webhooks/forgejo"
 
 // openRouterModel names the model OpenRouter serves every Claude tier by default.
-const openRouterModel = "deepseek/deepseek-v4.1-flash-1017"
+const openRouterModel = "deepseek/deepseek-flash-latest"
 
 // Kinds returns the integrations, in the order Settings lists them.
 func Kinds() []Kind {
@@ -40,77 +40,77 @@ func Kinds() []Kind {
 		{
 			ID:          Claude,
 			Title:       "Claude Code",
-			Description: "The token Claude Code signs in with, from `claude setup-token`; a run gets it as CLAUDE_CODE_OAUTH_TOKEN for the users and roles checked below.",
+			Description: "The Claude Code token used for runs, limited to the users and roles selected below.",
 			Fields: []Field{
-				{Name: "token", Label: "OAuth token", Secret: true, Env: "CLAUDE_CODE_OAUTH_TOKEN", Placeholder: "sk-ant-oat01-…", Help: "Valid for a year from setup-token; set a new one before it ends."},
-				{Name: "who", Label: "Who", Optional: true, Who: true, Help: "The roles and users whose runs get the token; none checked is everyone."},
+				{Name: "token", Label: "OAuth token", Secret: true, Env: "CLAUDE_CODE_OAUTH_TOKEN", Placeholder: "sk-ant-oat01-…", Help: "Valid for a year from setup-token; replace it before it ends."},
+				{Name: "who", Label: "Who", Optional: true, Who: true, Help: "Who gets the token; none checked is everyone."},
 			},
 			Steps: []string{
 				"On a machine where you are signed in to Claude Code, run `claude setup-token`.",
 				"Sign in in the browser it opens. It prints a token starting `sk-ant-oat01-`, valid for a year.",
 				"Paste it as the OAuth token here.",
-				"Under Who, check the roles and users whose runs get it: the admin role, and the agent's user, `claude` on most instances, which the agent job of the Notes board runs as. Nothing checked means every run gets it.",
-				"Save. A run of a checked user gets the token as `CLAUDE_CODE_OAUTH_TOKEN`. Set a new token before the year ends.",
+				"Under Who, check the roles and users whose runs get the token: the admin role, and the agent's user, `claude` on most instances, which the agent job of the Notes board runs as. Nothing checked means every run gets it.",
+				"Save. Runs by a checked user then use this token. Set a new one before the year ends.",
 			},
 		},
 		{
 			ID:          OpenRouter,
 			Title:       "OpenRouter",
-			Description: "The gateway Claude Code sends its requests to; while set up, a run gets its variables and none of the Claude Code token.",
+			Description: "The OpenRouter endpoint and model settings used for Claude runs.",
 			Fields: []Field{
-				{Name: "token", Label: "API key", Secret: true, Placeholder: "sk-or-v1-…", Help: "A key from openrouter.ai/settings/keys; it reaches a run as OPENROUTER_API_KEY and ANTHROPIC_AUTH_TOKEN."},
-				{Name: "openrouter_api_key", Label: "OPENROUTER_API_KEY", Optional: true, Env: "OPENROUTER_API_KEY", Source: "token", Help: "OpenRouter's own name for the key."},
-				{Name: "auth_token", Label: "ANTHROPIC_AUTH_TOKEN", Optional: true, Env: "ANTHROPIC_AUTH_TOKEN", Source: "token", Help: "Signs Claude Code in; it stands in for the Claude Code token."},
-				{Name: "api_key", Label: "ANTHROPIC_API_KEY", Optional: true, Env: "ANTHROPIC_API_KEY", Empty: true, Help: "Sent empty, so Claude Code signs in with the key alone."},
-				{Name: "base_url", Label: "Base URL", Optional: true, Env: "ANTHROPIC_BASE_URL", Default: "https://openrouter.ai/api", Help: "Where Claude Code sends its requests."},
-				{Name: "model", Label: "Model", Optional: true, Env: "ANTHROPIC_MODEL", Default: openRouterModel, Help: "The model every Claude run asks for."},
-				{Name: "default_fable_model", Label: "Fable model", Optional: true, Env: "ANTHROPIC_DEFAULT_FABLE_MODEL", Default: openRouterModel, Help: "The model the Fable tier asks for."},
-				{Name: "default_opus_model", Label: "Opus model", Optional: true, Env: "ANTHROPIC_DEFAULT_OPUS_MODEL", Default: openRouterModel, Help: "The model the Opus tier asks for."},
-				{Name: "default_sonnet_model", Label: "Sonnet model", Optional: true, Env: "ANTHROPIC_DEFAULT_SONNET_MODEL", Default: openRouterModel, Help: "The model the Sonnet tier asks for."},
-				{Name: "default_haiku_model", Label: "Haiku model", Optional: true, Env: "ANTHROPIC_DEFAULT_HAIKU_MODEL", Default: openRouterModel, Help: "The model the Haiku tier asks for."},
-				{Name: "subagent_model", Label: "Subagent model", Optional: true, Env: "CLAUDE_CODE_SUBAGENT_MODEL", Default: openRouterModel, Help: "The model Claude Code's subagents ask for."},
-				{Name: "max_context_tokens", Label: "Context tokens", Optional: true, Env: "CLAUDE_CODE_MAX_CONTEXT_TOKENS", Default: "1000000", Help: "The context window Claude Code plans for."},
+				{Name: "token", Label: "API key", Secret: true, Placeholder: "sk-or-v1-…", Help: "Your OpenRouter API key, from openrouter.ai/settings/keys."},
+				{Name: "openrouter_api_key", Label: "OpenRouter API key", Optional: true, Env: "OPENROUTER_API_KEY", Source: "token", Help: "OpenRouter's own key field."},
+				{Name: "auth_token", Label: "Claude token", Optional: true, Env: "ANTHROPIC_AUTH_TOKEN", Source: "token", Help: "Signs Claude Code in with the API key."},
+				{Name: "api_key", Label: "Anthropic API key", Optional: true, Env: "ANTHROPIC_API_KEY", Empty: true, Help: "Left empty when the key signs Claude Code in."},
+				{Name: "base_url", Label: "Endpoint URL", Optional: true, Env: "ANTHROPIC_BASE_URL", Default: "https://openrouter.ai/api/v1", Help: "The OpenRouter API endpoint, including /api/v1."},
+				{Name: "model", Label: "Model", Optional: true, Env: "ANTHROPIC_MODEL", Default: openRouterModel, Help: "The model every run uses."},
+				{Name: "default_fable_model", Label: "Fable model", Optional: true, Env: "ANTHROPIC_DEFAULT_FABLE_MODEL", Default: openRouterModel, Help: "The model the Fable tier uses."},
+				{Name: "default_opus_model", Label: "Opus model", Optional: true, Env: "ANTHROPIC_DEFAULT_OPUS_MODEL", Default: openRouterModel, Help: "The model the Opus tier uses."},
+				{Name: "default_sonnet_model", Label: "Sonnet model", Optional: true, Env: "ANTHROPIC_DEFAULT_SONNET_MODEL", Default: openRouterModel, Help: "The model the Sonnet tier uses."},
+				{Name: "default_haiku_model", Label: "Haiku model", Optional: true, Env: "ANTHROPIC_DEFAULT_HAIKU_MODEL", Default: openRouterModel, Help: "The model the Haiku tier uses."},
+				{Name: "subagent_model", Label: "Subagent model", Optional: true, Env: "CLAUDE_CODE_SUBAGENT_MODEL", Default: openRouterModel, Help: "The model subagents use."},
+				{Name: "max_context_tokens", Label: "Context window", Optional: true, Env: "CLAUDE_CODE_MAX_CONTEXT_TOKENS", Default: "1000000", Help: "How much context a run plans for."},
 				{Name: "auto_compact_window", Label: "Compact window", Optional: true, Env: "CLAUDE_CODE_AUTO_COMPACT_WINDOW", Default: "400000", Help: "How much context fills before it compacts."},
-				{Name: "gateway_model_discovery", Label: "Gateway model discovery", Optional: true, Env: "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY", Default: "1", Help: "Lets Claude Code list the gateway's models."},
-				{Name: "unknown_model_window", Label: "Unknown model window", Optional: true, Env: "CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT", Default: "1", Help: "Silences Claude Code's unrecognized_model warning and stops it clamping the context window of a model it does not know."},
-				{Name: "disable_nonessential_traffic", Label: "Nonessential traffic", Optional: true, Env: "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", Default: "1", Help: "Stops traffic that is not the conversation."},
-				{Name: "enable_todo_tools", Label: "Todo tools", Optional: true, Env: "CLAUDE_CODE_ENABLE_TODO_TOOLS", Default: "1", Help: "Gives Claude Code its todo tools."},
+				{Name: "gateway_model_discovery", Label: "Model discovery", Optional: true, Env: "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY", Default: "1", Help: "Lets Claude Code list the models the gateway serves."},
+				{Name: "unknown_model_window", Label: "Unknown model window", Optional: true, Env: "CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT", Default: "1", Help: "Silences warnings about a model with an unknown context window."},
+				{Name: "disable_nonessential_traffic", Label: "Nonessential traffic", Optional: true, Env: "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", Default: "1", Help: "Stops background traffic that is not part of the conversation."},
+				{Name: "enable_todo_tools", Label: "Todo tools", Optional: true, Env: "CLAUDE_CODE_ENABLE_TODO_TOOLS", Default: "1", Help: "Lets Claude Code use its todo list tools."},
 			},
 			Steps: []string{
 				"Sign in at `https://openrouter.ai` and open Keys.",
 				"Create a key named for this instance, and copy it: OpenRouter shows it once.",
-				"The account needs credit, and the model must be one OpenRouter serves; the default is `deepseek/deepseek-v4.1-flash-1017`.",
-				"Paste the key as the API key here, leave the switches on and Save.",
-				"A Claude run then asks OpenRouter. Switch a variable off to leave it out of the runs; its value stays for the next switch on.",
+				"The account needs credit, and the model must be one OpenRouter serves; the default is `deepseek/deepseek-flash-latest`.",
+				"Paste the key as the API key here, leave the settings on and Save.",
+				"A Claude run then asks OpenRouter. Turn a setting off to leave it out of runs; its value stays for the next time it is turned on.",
 			},
 		},
 		{
 			ID:          Local,
 			Title:       "Local model",
-			Description: "An OpenAI- or Anthropic-compatible endpoint on this machine or the LAN; while set up, a run sends its requests there instead of OpenRouter or the Claude Code token.",
+			Description: "An Anthropic-compatible model endpoint on this machine or the LAN.",
 			Fields: []Field{
-				{Name: "base_url", Label: "Base URL", Env: "ANTHROPIC_BASE_URL", Placeholder: "http://127.0.0.1:8080/v1", Help: "Where Claude Code sends its requests, with the path the server answers at."},
-				{Name: "token", Label: "API key", Secret: true, Optional: true, Env: "ANTHROPIC_AUTH_TOKEN", Default: "local", Help: "The endpoint's key; a server that takes none accepts any value."},
-				{Name: "api_key", Label: "ANTHROPIC_API_KEY", Optional: true, Env: "ANTHROPIC_API_KEY", Empty: true, Help: "Sent empty, so Claude Code signs in with the key alone."},
-				{Name: "model", Label: "Model", Optional: true, Env: "ANTHROPIC_MODEL", Help: "The model the endpoint serves, as the server lists it."},
-				{Name: "who", Label: "Who", Optional: true, Who: true, Help: "The roles and users whose runs get it; none checked is everyone."},
+				{Name: "base_url", Label: "Endpoint URL", Env: "ANTHROPIC_BASE_URL", Placeholder: "http://127.0.0.1:8080/v1", Help: "The Anthropic-compatible API endpoint, including /v1."},
+				{Name: "token", Label: "API key", Secret: true, Optional: true, Env: "ANTHROPIC_AUTH_TOKEN", Default: "local", Help: "The endpoint's key; a server that takes none accepts the default."},
+				{Name: "api_key", Label: "Anthropic API key", Optional: true, Env: "ANTHROPIC_API_KEY", Empty: true, Help: "Left empty when the key signs Claude Code in."},
+				{Name: "model", Label: "Model", Optional: true, Env: "ANTHROPIC_MODEL", Help: "The model name the endpoint serves."},
+				{Name: "who", Label: "Who", Optional: true, Who: true, Help: "Who gets the endpoint; none checked is everyone."},
 			},
 			Steps: []string{
 				"Serve an OpenAI-compatible model on this machine or the LAN, such as llama.cpp's server or vLLM.",
 				"Enter the address its Anthropic-compatible API answers at, with the path, such as `http://127.0.0.1:8080/v1`.",
 				"Enter the model's name as the server lists it. A server that takes no key accepts the default one.",
-				"Save. A run then sends its requests there instead of OpenRouter or the Claude Code token.",
+				"Save. Runs then use this endpoint instead of OpenRouter or Claude Code.",
 			},
 		},
 		{
 			ID:          Forgejo,
 			Title:       "Forgejo",
-			Description: "The git host; Sync makes a workspace of every organisation and of every user whose repositories the token reads, and installs a push hook on each repository it administers.",
+			Description: "The git host to mirror into workspaces and projects.",
 			Fields: []Field{
-				{Name: "url", Label: "URL", Placeholder: "https://git.cdn.si", Help: "The instance task-ui syncs from."},
-				{Name: "token", Label: "Token", Secret: true, Help: "A personal access token of a user who is a member of the organisations to sync, with the scopes read:user, read:organization, read:repository and write:repository, the last for the hooks; see the Integrations chapter."},
-				{Name: "clone", Label: "Clone over", Optional: true, Options: []string{"ssh", "https"}, Help: "ssh clones with the instance keys; https needs public repositories, as task-ui puts no token in a URL."},
-				{Name: "secret", Label: "Webhook secret", Secret: true, Optional: true, Generated: true, Help: "Signs what Forgejo posts; empty makes one on the first save and keeps it."},
+				{Name: "url", Label: "URL", Placeholder: "https://git.cdn.si", Help: "The Forgejo instance URL."},
+				{Name: "token", Label: "Token", Secret: true, Help: "A personal access token for a user who manages the repositories to sync, with read:user, read:organization, read:repository and write:repository scopes; see the Integrations chapter."},
+				{Name: "clone", Label: "Clone over", Optional: true, Options: []string{"ssh", "https"}, Help: "SSH clones with the instance keys; HTTPS needs public repositories, as task-ui puts no token in a URL."},
+				{Name: "secret", Label: "Webhook secret", Secret: true, Optional: true, Generated: true, Help: "Signs the webhook; leave empty to generate and keep one."},
 			},
 			Steps: []string{
 				"Sign in to Forgejo as a user who is a member of the organisations to sync.",
@@ -123,10 +123,10 @@ func Kinds() []Kind {
 		{
 			ID:          Beszel,
 			Title:       "Beszel",
-			Description: "The host monitor; task-ui folds its systems into the Inventory's hosts, which are task-ui's own rows and stay when this integration goes.",
+			Description: "The host monitor whose systems fill the Inventory.",
 			Fields: []Field{
-				{Name: "url", Label: "URL", Placeholder: "http://beszel:8090", Help: "Where task-ui reaches the hub."},
-				{Name: "token", Label: "Token", Secret: true, Help: "An impersonation token of a read-only Beszel user, minted by a superuser for ten years; see the Integrations chapter. Nothing renews one, and changing that user's password revokes it."},
+				{Name: "url", Label: "URL", Placeholder: "http://beszel:8090", Help: "The Beszel hub URL."},
+				{Name: "token", Label: "Token", Secret: true, Help: "An impersonation token for a read-only Beszel user; nothing renews it, and changing that user's password revokes it."},
 			},
 			Steps: []string{
 				"In Beszel, add a read-only user that nobody signs in as, with a password nobody keeps.",
@@ -139,11 +139,11 @@ func Kinds() []Kind {
 		{
 			ID:          STT,
 			Title:       "Speech to text",
-			Description: "The dictation button's words: while a reader dictates, the page posts the audio as it arrives and the server transcribes it with whisper.cpp, on this machine. Without it a clip is kept as an artifact and the prompt thread is asked to transcribe it instead.",
+			Description: "Speech recognition for the dictation button, using whisper.cpp on this machine.",
 			Fields: []Field{
-				{Name: "bin", Label: "whisper-cli", Placeholder: "/data/workspaces/<ws>/home/.cache/stt/whisper.cpp/build/bin/whisper-cli", Help: "The binary the stt folder's setup job builds. Its libraries sit beside it and are loaded from there."},
-				{Name: "model", Label: "Model", Placeholder: "/data/.../whisper.cpp/models/ggml-small.en.bin", Help: "The ggml model the same job downloads. small.en reads English on a CPU at about real time."},
-				{Name: "threads", Label: "Threads", Optional: true, Help: "How many cores one clip takes, 4 by default and 32 at most. A clip arrives every few seconds, so this is what decides whether the words keep up."},
+				{Name: "bin", Label: "whisper-cli", Placeholder: "/data/workspaces/<ws>/home/.cache/stt/whisper.cpp/build/bin/whisper-cli", Help: "The whisper.cpp binary built by the stt folder's setup job; its libraries sit beside it."},
+				{Name: "model", Label: "Model", Placeholder: "/data/.../whisper.cpp/models/ggml-small.en.bin", Help: "The whisper.cpp speech model the setup job downloads."},
+				{Name: "threads", Label: "Threads", Optional: true, Help: "How many CPU cores a transcription may use, 4 by default and 32 at most."},
 			},
 			Steps: []string{
 				"Put the `stt` folder under a workspace's src, from `github.com/titpetric/stt`, and run its `setup` job once: it installs a static ffmpeg, builds whisper.cpp and downloads the model under the workspace's `home/.cache/stt`.",

@@ -258,7 +258,7 @@ The services task-ui talks to, with their API keys and tokens, a card per integr
 
 ### OpenRouter
 
-The OpenRouter integration points every Claude run at `https://openrouter.ai/api` with a key from that account: the agent jobs, the prompts, the workflow's prompt and summary steps, and the summaries task-ui requests. A key needs credit on the account, and a model OpenRouter serves.
+The OpenRouter integration points every Claude run at `https://openrouter.ai/api/v1` with a key from that account: the agent jobs, the prompts, the workflow's prompt and summary steps, and the summaries task-ui requests. A key needs credit on the account, and a model OpenRouter serves.
 
 The key reaches a run twice, as `OPENROUTER_API_KEY` for the tools that read it and as `ANTHROPIC_AUTH_TOKEN` for Claude Code. A run gets `ANTHROPIC_API_KEY` empty, overriding a value the server's environment carries, and while it gets the auth token it gets no `CLAUDE_CODE_OAUTH_TOKEN`. The two sign-ins never compete. A set key sends every variable below; there is no per-variable switch, and an empty value takes its default.
 
@@ -266,13 +266,13 @@ The key reaches a run twice, as `OPENROUTER_API_KEY` for the tools that read it 
 |-------------------------|--------------------------------------------------------|-------------------------------------|
 | API key                 | `OPENROUTER_API_KEY`, `ANTHROPIC_AUTH_TOKEN`           | the key                             |
 | `ANTHROPIC_API_KEY`     | `ANTHROPIC_API_KEY`                                    | empty                               |
-| Base URL                | `ANTHROPIC_BASE_URL`                                   | `https://openrouter.ai/api`         |
-| Model                   | `ANTHROPIC_MODEL`                                      | `deepseek/deepseek-v4.1-flash-1017` |
-| Fable model             | `ANTHROPIC_DEFAULT_FABLE_MODEL`                        | `deepseek/deepseek-v4.1-flash-1017` |
-| Opus model              | `ANTHROPIC_DEFAULT_OPUS_MODEL`                         | `deepseek/deepseek-v4.1-flash-1017` |
-| Sonnet model            | `ANTHROPIC_DEFAULT_SONNET_MODEL`                       | `deepseek/deepseek-v4.1-flash-1017` |
-| Haiku model             | `ANTHROPIC_DEFAULT_HAIKU_MODEL`                        | `deepseek/deepseek-v4.1-flash-1017` |
-| Subagent model          | `CLAUDE_CODE_SUBAGENT_MODEL`                           | `deepseek/deepseek-v4.1-flash-1017` |
+| Base URL                | `ANTHROPIC_BASE_URL`                                   | `https://openrouter.ai/api/v1`      |
+| Model                   | `ANTHROPIC_MODEL`                                      | `deepseek/deepseek-flash-latest` |
+| Fable model             | `ANTHROPIC_DEFAULT_FABLE_MODEL`                        | `deepseek/deepseek-flash-latest` |
+| Opus model              | `ANTHROPIC_DEFAULT_OPUS_MODEL`                         | `deepseek/deepseek-flash-latest` |
+| Sonnet model            | `ANTHROPIC_DEFAULT_SONNET_MODEL`                       | `deepseek/deepseek-flash-latest` |
+| Haiku model             | `ANTHROPIC_DEFAULT_HAIKU_MODEL`                        | `deepseek/deepseek-flash-latest` |
+| Subagent model          | `CLAUDE_CODE_SUBAGENT_MODEL`                           | `deepseek/deepseek-flash-latest` |
 | Context tokens          | `CLAUDE_CODE_MAX_CONTEXT_TOKENS`                       | `1000000`                           |
 | Compact window          | `CLAUDE_CODE_AUTO_COMPACT_WINDOW`                      | `400000`                            |
 | Gateway model discovery | `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY`           | `1`                                 |

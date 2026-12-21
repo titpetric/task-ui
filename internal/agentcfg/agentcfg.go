@@ -133,7 +133,7 @@ func Env(e Endpoint) map[string]string {
 		if claude {
 			base := e.BaseURL
 			if base == "" {
-				base = "https://openrouter.ai/api"
+				base = "https://openrouter.ai/api/v1"
 			}
 			vars["CLAUDE_CODE_OAUTH_TOKEN"] = ""
 			vars["ANTHROPIC_BASE_URL"] = base

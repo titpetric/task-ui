@@ -199,7 +199,7 @@ $db->replace("model_resource", [
 	"id" => "fx-models-r2",
 	"name" => "fx-models-cloud",
 	"provider" => "openrouter",
-	"model" => "deepseek/deepseek-v4.1-flash-1017",
+	"model" => "deepseek/deepseek-flash-latest",
 	"default_resource" => 0,
 	"created_at" => $modelsNow,
 	"updated_at" => $modelsNow,

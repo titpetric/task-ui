@@ -25,7 +25,7 @@ func TestKinds(t *testing.T) {
 	openrouter := integration.KindOf(integration.OpenRouter)
 	assert.NotNil(t, openrouter)
 	assert.True(t, openrouter.Field("token").Secret)
-	assert.Equal(t, "https://openrouter.ai/api", openrouter.Field("base_url").Default)
+	assert.Equal(t, "https://openrouter.ai/api/v1", openrouter.Field("base_url").Default)
 	assert.False(t, openrouter.Field("model").Toggle, "the API key sets every variable")
 	assert.Equal(t, "token", openrouter.Field("auth_token").Source)
 	assert.True(t, openrouter.Field("api_key").Empty)

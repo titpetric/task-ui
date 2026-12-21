@@ -120,9 +120,8 @@
 	<i aria-hidden="true"></i>
 </label>
 								</div>
-								<small class="faint"><?php if($_v['data_field']['help']){ echo htmlspecialchars($_v['data_field']['help'], ENT_QUOTES); if($_v['data_field']['spaced']){?>
- <?php }?><?php }?><code><?php echo htmlspecialchars($_v['data_field']['env'], ENT_QUOTES);?>
-</code></small>
+								<small class="faint"><?php echo htmlspecialchars($_v['data_field']['help'], ENT_QUOTES);?>
+</small>
 							</div>
 <?php }else{?>
 							<div class="field<?php if($_v['data_field']['wide']){?>
@@ -169,32 +168,30 @@
 " value="<?php echo htmlspecialchars($_v['data_field']['value'], ENT_QUOTES);?>
 " placeholder="<?php echo htmlspecialchars($_v['data_field']['placeholder'], ENT_QUOTES);?>
 " autocomplete="off" spellcheck="false">
-<?php }?>								<small class="faint"><?php if($_v['data_field']['help']){ echo htmlspecialchars($_v['data_field']['help'], ENT_QUOTES); if($_v['data_field']['spaced']){?>
- <?php }?><?php }?><?php if($_v['data_field']['env']){?>
-<code><?php echo htmlspecialchars($_v['data_field']['env'], ENT_QUOTES);?>
-</code><?php }?></small>
+<?php }?>								<small class="faint"><?php echo htmlspecialchars($_v['data_field']['help'], ENT_QUOTES);?>
+</small>
 							</div>
 <?php }?><?php }?>						</div>
 <?php if($_v['data_card']['env']){ $_v['data_env'] = $_v['data_card']['env'];?>
-						<p class="faint integration-env-note">A set API key sends every variable below; an empty value takes its default.</p>
+						<p class="faint integration-env-note">A set API key fills these settings; an empty value keeps its default.</p>
 						<div class="table-wrap integration-env">
 							<table class="table">
-								<thead><tr><th>Variable</th><th>Value</th></tr></thead>
+								<thead><tr><th>Setting</th><th>Value</th></tr></thead>
 								<tbody>
 <?php if(!empty($_v['data_env']))foreach($_v['data_env'] as $_v['row']){?>								<tr>
-									<td><b class="mono"><?php echo htmlspecialchars($_v['row']['env'], ENT_QUOTES);?>
+									<td><b><?php echo htmlspecialchars($_v['row']['label'], ENT_QUOTES);?>
 </b><div class="faint"><?php echo htmlspecialchars($_v['row']['help'], ENT_QUOTES);?>
 </div></td>
 <?php if($_v['row']['source']){?>
 									<td><span class="faint">the API key</span>
 <?php }elseif($_v['row']['empty']){?>
-									<td><span class="faint">empty</span>
+									<td><span class="faint">not sent</span>
 <?php }else{?>
 									<td>
 									<input type="text" id="<?php echo htmlspecialchars($_v['row']['id'], ENT_QUOTES);?>
 " name="<?php echo htmlspecialchars($_v['row']['name'], ENT_QUOTES);?>
 " value="<?php echo htmlspecialchars($_v['row']['value'], ENT_QUOTES);?>
-" aria-label="<?php echo htmlspecialchars($_v['row']['env'], ENT_QUOTES);?>
+" aria-label="<?php echo htmlspecialchars($_v['row']['label'], ENT_QUOTES);?>
 " autocomplete="off" spellcheck="false">
 <?php }?>									</td>
 								</tr>

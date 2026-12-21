@@ -10,7 +10,7 @@ import (
 func TestEnv(t *testing.T) {
 	t.Parallel()
 	assert.Len(t, Env(Endpoint{Harness: "claude"}), 1)
-	assert.Equal(t, "https://openrouter.ai/api", Env(Endpoint{Harness: "claude", Provider: ProviderOpenRouter})["ANTHROPIC_BASE_URL"])
+	assert.Equal(t, "https://openrouter.ai/api/v1", Env(Endpoint{Harness: "claude", Provider: ProviderOpenRouter})["ANTHROPIC_BASE_URL"])
 	assert.Equal(t, "https://openrouter.ai/api/v1", Env(Endpoint{Harness: "pi", Provider: ProviderOpenRouter})["OPENAI_BASE_URL"])
 	assert.Equal(t, "local", Env(Endpoint{Harness: "claude", Provider: ProviderOpenAI})["ANTHROPIC_AUTH_TOKEN"])
 	assert.Equal(t, "k", Env(Endpoint{Harness: "pi", Provider: ProviderOpenAPI, BaseURL: "http://gpu:8080/v1", Model: "qwen3-coder", Key: "k"})["OPENAI_API_KEY"])

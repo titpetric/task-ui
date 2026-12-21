@@ -161,7 +161,7 @@
 	<div class="field">
 		<label for="mr-base">Base URL</label>
 		<input type="text" id="mr-base" name="base_url" value="<?php echo htmlspecialchars($_v['data']['base_url'], ENT_QUOTES);?>
-" placeholder="https://openrouter.ai/api" spellcheck="false" autocomplete="off">
+" placeholder="https://openrouter.ai/api/v1" spellcheck="false" autocomplete="off">
 		<small class="faint">Empty takes the provider's own address where it has one.</small>
 	</div>
 	<div class="field">

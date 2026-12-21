@@ -347,7 +347,7 @@ class mod_integrations implements Module {
 			}
 
 			$out[] = [
-				"env" => $field["env"],
+				"label" => $field["label"],
 				"help" => $field["help"],
 				"source" => $field["source"] !== "",
 				"empty" => $field["empty"],

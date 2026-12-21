@@ -21,7 +21,7 @@ func TestModelResourceAndProfile(t *testing.T) {
 	local := &model.ModelResource{Name: "GPU Qwen", Provider: "openapi", BaseURL: "http://gpu:8080/v1", Model: "qwen3-coder", DefaultResource: true}
 	assert.NoError(t, resources.Create(ctx, local))
 	assert.NotEmpty(t, local.ID)
-	second := &model.ModelResource{Name: "OpenRouter", Provider: "openrouter", Model: "deepseek/deepseek-v4.1-flash-1017", DefaultResource: true}
+	second := &model.ModelResource{Name: "OpenRouter", Provider: "openrouter", Model: "deepseek/deepseek-flash-latest", DefaultResource: true}
 	assert.NoError(t, resources.Create(ctx, second))
 	got, err := resources.Get(ctx, local.ID)
 	assert.NoError(t, err)
@@ -43,7 +43,7 @@ func TestModelResourceAndProfile(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, "claude", endpoint.Harness)
 	assert.Equal(t, "openrouter", endpoint.Provider)
-	assert.Equal(t, "deepseek/deepseek-v4.1-flash-1017", endpoint.Model)
+	assert.Equal(t, "deepseek/deepseek-flash-latest", endpoint.Model)
 	assert.Equal(t, second.ID, endpoint.ResourceID)
 
 	assert.ErrorIs(t, agents.Set(ctx, &model.UserAgentProfile{UserID: "u2", Harness: "claude", ModelID: "missing"}), storage.ErrAgentProfile)

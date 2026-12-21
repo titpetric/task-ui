@@ -180,12 +180,9 @@ func proxyTarget(kind, provider, base, rest string) (string, error) {
 		}
 	case agentcfg.ProviderOpenRouter:
 		if base == "" {
-			if kind == "anthropic" {
-				base = "https://openrouter.ai/api"
-			} else {
-				base = "https://openrouter.ai/api/v1"
-			}
-		} else if kind == "openai" && strings.HasSuffix(base, "/api") {
+			base = "https://openrouter.ai/api/v1"
+		}
+		if strings.HasSuffix(base, "/api") {
 			base += "/v1"
 		}
 	case agentcfg.ProviderOpenAI, agentcfg.ProviderOpenAPI:
