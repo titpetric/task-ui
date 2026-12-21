@@ -47,8 +47,11 @@ foreach (roots() as $root) {
 	$paths = [$root, "theme/templates/"];
 	$tpl = new MiniTPL\Template($paths);
 
+	$expected = [];
+
 	foreach (sources($root) as $source) {
 		$to = target($root, $source);
+		$expected[$to] = true;
 
 		if (!$tpl->compile($source, $to)) {
 			echo "failed to compile ", $source, "\n";
@@ -56,6 +59,14 @@ foreach (roots() as $root) {
 		}
 
 		$count++;
+	}
+
+	$compiled = rtrim($root, "/") . "_c";
+
+	foreach (array_merge(glob($compiled . "/*.tpl"), glob($compiled . "/components/*.tpl")) as $path) {
+		if (!isset($expected[$path])) {
+			unlink($path);
+		}
 	}
 }
 
