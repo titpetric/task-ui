@@ -105,7 +105,7 @@ class mod_models implements Module {
 			"name" => $name,
 			"href" => $edits ? Task\Route::href("/settings/models/resources/" . Task\Route::pathEscape($id)) : "",
 			"default" => $resource->getDefaultResource(),
-			"provider" => self::label(Task\Agent::RESOURCE_PROVIDERS, $provider),
+			"provider" => self::label(Task\Settings\Models::resourceProviders(), $provider),
 			"base_url" => $base,
 			"base_label" => self::NONE,
 			"model" => $model,

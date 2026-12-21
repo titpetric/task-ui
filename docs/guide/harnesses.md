@@ -24,7 +24,9 @@ A profile that names a `model_id` resolves its endpoint from that resource and r
 
 ## Harness definitions
 
-**Settings → Harnesses** manages the CLIs task-ui can run. A definition has an ID (`claude`, `opencode`, `pi`, `herdr` or a new slug), display name, executable command, argument template, start and resume session templates and optional install command.
+**Settings → Harnesses** manages the CLIs task-ui can run. A definition has an ID (`claude`, `opencode`, `pi`, `herdr` or a new slug), display name, executable command, argument template, start and resume session templates, optional install command and an **Enabled** toggle. The ID is fixed once the harness exists; an agent profile names it by that ID. A disabled harness stays stored and is greyed out on the Harnesses page, and it is left out of profile choices and the built-in terminals under `/f`.
+
+Every folder page, for an admin with a default model configured, lists the enabled harnesses crossed with every model resource as terminal jobs, labelled `harness + model`, such as `claude + openrouter` or `claude + qwen4`. Each starts the harness in the folder's terminal with that harness definition and model resource pinned, independent of the default agent profile. The older `@claude` job remains the default-endpoint Claude terminal.
 
 - **Command** is looked up on the run's `PATH`.
 - **Arguments** are a comma-separated list. Placeholders: `{prompt}` for the task, `{system}` for system instructions, `{model}` for the configured model, `{dir}` for the working directory. Without `{prompt}`, the task is sent to stdin. The defaults pass each CLI's non-interactive permission flag: `--dangerously-skip-permissions` for Claude, `--auto` for opencode, `--approve` for PI and `--allow-all-unsafe` for herdr.

@@ -100,6 +100,7 @@ class mod_harnesses implements Module {
 			"args" => implode(" ", $args),
 			"install" => $def->getInstall(),
 			"description" => $def->getDescription(),
+			"enabled" => $def->getEnabled() != 0,
 			"menu" => $this->menu($def, $edits)->data(),
 		];
 	}

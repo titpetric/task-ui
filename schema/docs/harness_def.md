@@ -15,3 +15,4 @@ Harness Def.
 | updated_at  | datetime |     | Updated At  |
 | start_args  | varchar  |     | Start Args  |
 | resume_args | varchar  |     | Resume Args |
+| enabled     | bigint   |     | Enabled     |

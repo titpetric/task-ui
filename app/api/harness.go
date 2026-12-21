@@ -24,6 +24,7 @@ type harnessRequest struct {
 	Install     string   `json:"install"`
 	Description string   `json:"description"`
 	Sort        int64    `json:"sort"`
+	Enabled     *bool    `json:"enabled,omitempty"`
 }
 
 // harnessView reads a harness definition with its arguments decoded.
@@ -37,6 +38,7 @@ type harnessView struct {
 	Install     string   `json:"install"`
 	Description string   `json:"description"`
 	Sort        int64    `json:"sort"`
+	Enabled     bool     `json:"enabled"`
 }
 
 // harnessArgs decodes one argument list.
@@ -51,7 +53,7 @@ func harnessRead(def *model.HarnessDef) harnessView {
 	return harnessView{
 		ID: def.ID, Name: def.Name, Command: def.Command, Args: harnessArgs(def.Args),
 		StartArgs: harnessArgs(def.StartArgs), ResumeArgs: harnessArgs(def.ResumeArgs),
-		Install: def.Install, Description: def.Description, Sort: def.Sort,
+		Install: def.Install, Description: def.Description, Sort: def.Sort, Enabled: def.Enabled != 0,
 	}
 }
 
@@ -74,6 +76,13 @@ func (req *harnessRequest) harnessWrite(def *model.HarnessDef) error {
 	def.Install = strings.TrimSpace(req.Install)
 	def.Description = strings.TrimSpace(req.Description)
 	def.Sort = req.Sort
+	if req.Enabled != nil {
+		if *req.Enabled {
+			def.Enabled = 1
+		} else {
+			def.Enabled = 0
+		}
+	}
 	var err error
 	if def.Args, err = harnessEncode(req.Args); err != nil {
 		return err
@@ -137,7 +146,7 @@ func (h *Handlers) createHarness(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	def := &model.HarnessDef{}
+	def := &model.HarnessDef{Enabled: 1}
 	if err := req.harnessWrite(def); err != nil {
 		fail(w, http.StatusBadRequest, err.Error())
 		return

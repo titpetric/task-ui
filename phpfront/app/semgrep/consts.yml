@@ -1,0 +1,17 @@
+rules:
+  - id: task-ui.front.class-const
+    languages: [php]
+    severity: WARNING
+    message: >-
+      Class constants are unexpected: values that belong in the database, or
+      static values a storage function returns directly. Flagged for removal
+      while the existing constants are worked down.
+    paths:
+      include:
+        - "**/*.php"
+      exclude:
+        - "**/ext/**"
+        - "**/templates_c/**"
+        - "**/tests/**"
+    pattern: |
+      const $NAME = $VALUE;

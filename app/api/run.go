@@ -157,6 +157,10 @@ func (h *Handlers) start(w http.ResponseWriter, r *http.Request, req RunRequest)
 		fail(w, http.StatusNotFound, problem)
 		return
 	}
+	if problem := h.agentJobProblem(r.Context(), job); problem != "" {
+		fail(w, http.StatusNotFound, problem)
+		return
+	}
 	if job.IsShell() && !h.can(r, "shell") {
 		fail(w, http.StatusForbidden, "an interactive shell or Claude terminal needs the shell permission")
 		return
@@ -176,7 +180,7 @@ func (h *Handlers) start(w http.ResponseWriter, r *http.Request, req RunRequest)
 		h.startHostRun(w, r, req, job.HostTarget())
 		return
 	}
-	session, err := h.opts.Runner.Start(r.Context(), runner.Request{Folder: f, Job: job, User: user, Force: req.Force, Reason: req.Reason, Cols: req.Cols, Rows: req.Rows, Dir: dir, Args: req.Args})
+	session, err := h.opts.Runner.Start(r.Context(), runner.Request{Folder: f, Job: job, User: user, Force: req.Force, Reason: req.Reason, Cols: req.Cols, Rows: req.Rows, Dir: dir, Args: req.Args, Env: agentJobEnv(job)})
 	if errors.Is(err, runner.ErrBusy) {
 		// A start under way has no session yet: the conflict then
 		// answers without the run in the way.

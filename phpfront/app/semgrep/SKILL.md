@@ -6,7 +6,8 @@ Semgrep rules that hold what the PHP of this tree may not do. The Go rules stay 
 
 ```sh
 atkins ruleslint                                                                                   # blocking, after the structure checks
-git ls-files -co --exclude-standard | xargs semgrep scan --metrics=off --quiet --error --config semgrep   # the same pass by hand
+git ls-files -co --exclude-standard | xargs semgrep scan --metrics=off --quiet --error --severity ERROR --config semgrep   # the same pass by hand
+semgrep scan --metrics=off --quiet --config semgrep/consts.yml .                                  # count the class-const backlog
 ```
 
 Given a directory, semgrep walks the files git tracks and says so in its own summary, so a module written this hour is scanned by nothing. The file list is git's own: what it tracks and what it does not, minus what it ignores.
@@ -51,6 +52,10 @@ A fault between `begin()` and `commit()` is not an `Exception` — a PHP `Error`
 It cost one finding on adoption, `code/Task/Sidebar.php`, where the only transaction in the front end had no rollback on any path: the pooled connection kept a write transaction open until the render context timed out, which on SQLite is a lock every other writer waits on.
 
 A comment between the two statements is legal — the pattern matches the AST, not the lines — which is where the reason for the `defer` belongs.
+
+## consts.yml, flagging
+
+One rule, `front.class-const`, reports a class constant holding values that belong in the database or a storage function that returns them directly. It is a WARNING, not a blocker: the existing tree carries the backlog and `atkins ruleslint` runs `--severity ERROR`. Run semgrep without that flag to count and work the backlog down.
 
 ## arrays.yml, at zero
 

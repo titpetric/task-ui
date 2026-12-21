@@ -213,6 +213,7 @@ type Finding struct {
 type Job struct {
 	Found       bool     `json:"found"`
 	ID          string   `json:"id"`
+	Label       string   `json:"label,omitempty"`
 	Name        string   `json:"name"`
 	Dir         string   `json:"dir"`
 	Shell       bool     `json:"shell"`

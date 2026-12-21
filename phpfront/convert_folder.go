@@ -74,6 +74,7 @@ func targets(found []Job) *model.Array {
 	for _, j := range found {
 		out.Append(phpMap(
 			"id", j.ID,
+			"label", j.Label,
 			"name", j.Name,
 			"dir", j.Dir,
 			"kind", j.Kind,

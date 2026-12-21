@@ -80,7 +80,7 @@ class mod_model_resource_edit implements Module {
 			"action" => "/api/model-resources/" . Task\Route::pathEscape($row->getId()),
 			"method" => "PUT",
 			"name" => $name,
-			"providers" => Task\Agent::choices(Task\Agent::RESOURCE_PROVIDERS, $row->getProvider()),
+			"providers" => Task\Agent::choices(Task\Settings\Models::resourceProviders(), $row->getProvider()),
 			"base_url" => $row->getBaseUrl(),
 			"model" => $row->getModel(),
 			"default_resource" => $row->getDefaultResource(),

@@ -22,6 +22,7 @@ class HarnessDef {
 		"updated_at",
 		"start_args",
 		"resume_args",
+		"enabled",
 	];
 
 	/** primary is the primary key columns. */
@@ -51,6 +52,8 @@ class HarnessDef {
 	var $start_args = "";
 	/** Resume Args */
 	var $resume_args = "";
+	/** Enabled */
+	var $enabled = 0;
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");
@@ -64,6 +67,7 @@ class HarnessDef {
 		$this->updated_at = \Task\Row::stamp($row, "updated_at");
 		$this->start_args = \Task\Row::text($row, "start_args");
 		$this->resume_args = \Task\Row::text($row, "resume_args");
+		$this->enabled = \Task\Row::number($row, "enabled");
 	}
 	/** getId is ID. */
 	function getId() {
@@ -183,6 +187,17 @@ class HarnessDef {
 	/** setResumeArgs sets Resume Args. */
 	function setResumeArgs($value) {
 		$this->resume_args = $value;
+
+		return $this;
+	}
+	/** getEnabled is Enabled. */
+	function getEnabled() {
+		return $this->enabled;
+	}
+
+	/** setEnabled sets Enabled. */
+	function setEnabled($value) {
+		$this->enabled = $value;
 
 		return $this;
 	}

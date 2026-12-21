@@ -69,6 +69,9 @@ func (f *Folder) Job(id string) *Job {
 	if f == nil {
 		return nil
 	}
+	if strings.HasPrefix(id, AgentPrefix) {
+		return f.AgentJob(id)
+	}
 	switch id {
 	case ShellID:
 		return f.ShellJob()

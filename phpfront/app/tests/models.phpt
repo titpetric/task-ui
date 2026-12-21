@@ -35,7 +35,7 @@ foreach ($secrets->scopes() as $scope) {
 echo in_array("MODEL_FIXTURE", $names, true) ? "workspace-present" : "workspace-missing", " ", count($bad), "\n";
 echo $secrets->byId("fx-models-s-model") === null ? "model-hidden" : "model-leaked", " ", $secrets->byId("fx-models-s-agent") === null ? "agent-hidden" : "agent-leaked", "\n";
 echo $secrets->byId("fx-models-s-ws") === null ? "ws-missing" : "ws-visible", " ", $secrets->count() === count($secrets->all()) ? "count-ok" : "count-diff", "\n";
-echo Task\Agent::RESOURCE_PROVIDERS["openapi"], "\n";
+echo Task\Settings\Models::resourceProviders()["openapi"], "\n";
 $harnesses = Task\Agent::harnesses();
 echo isset($harnesses["claude"]) ? "claude" : "no-claude", " ", isset($harnesses["opencode"]) ? "opencode" : "no-opencode", " ", isset($harnesses["pi"]) ? "pi" : "no-pi", " ", isset($harnesses["herdr"]) ? "herdr" : "no-herdr", "\n";
 $storeH = new Task\Settings\Harnesses;

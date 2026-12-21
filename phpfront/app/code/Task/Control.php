@@ -188,13 +188,18 @@ class Control {
 		$terminal = Row::flag($job, "interactive");
 		$can = Folders::allows($this->access, $folder, $job);
 		$run = isset($this->live[$key]) ? $this->live[$key] : null;
+		$label = Row::text($job, "label");
+
+		if ($label === "") {
+			$label = $id;
+		}
 
 		return [
 			"key" => $key,
 			"folder" => Row::text($folder, "id"),
 			"job" => $id,
 			"name" => $id,
-			"label" => $id,
+			"label" => $label,
 			"last" => $this->colour($key),
 			"can" => $can,
 			"dir" => $dir,

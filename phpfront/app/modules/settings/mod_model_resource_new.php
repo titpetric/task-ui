@@ -67,7 +67,7 @@ class mod_model_resource_new implements Module {
 			"action" => "/api/model-resources",
 			"method" => "POST",
 			"name" => "",
-			"providers" => Task\Agent::choices(Task\Agent::RESOURCE_PROVIDERS, self::PROVIDER),
+			"providers" => Task\Agent::choices(Task\Settings\Models::resourceProviders(), self::PROVIDER),
 			"base_url" => "",
 			"model" => "",
 			"default_resource" => false,

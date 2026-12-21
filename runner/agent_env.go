@@ -9,8 +9,22 @@ import (
 	"github.com/titpetric/task-ui/internal/agentcfg"
 )
 
-// agentEndpoint returns the agent user and endpoint a run uses: its named agent, else the default agent or resource.
+// agentEndpoint returns the agent user and endpoint a run uses: a pinned harness and resource, its named agent, else the default agent or resource.
 func (m *Manager) agentEndpoint(ctx context.Context, env []string) (string, *agentcfg.Endpoint) {
+	if harness := envLast(env, agentcfg.EnvHarnessPin); harness != "" {
+		endpoint := &agentcfg.Endpoint{Harness: harness}
+		if m.opts.Agents != nil && m.opts.Agents.Models != nil {
+			if id := envLast(env, agentcfg.EnvModelID); id != "" {
+				if resource, err := m.opts.Agents.Models.Get(ctx, id); err == nil {
+					endpoint.Provider = resource.Provider
+					endpoint.BaseURL = resource.BaseURL
+					endpoint.Model = resource.Model
+					endpoint.ResourceID = resource.ID
+				}
+			}
+		}
+		return "", endpoint
+	}
 	if m.opts.Agents == nil {
 		return "", nil
 	}

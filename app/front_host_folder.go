@@ -121,7 +121,7 @@ func (h *FrontHost) place(id, rel string) *folder.Folder {
 // the same listing: the place's sources, the files at the top of the folder
 // that run, the skills, the terminals, then the subdirectories that run jobs
 // of their own.
-func (h *FrontHost) Groups(_ context.Context, id, rel string, seen []string, shell, claude bool) []phpfront.Group {
+func (h *FrontHost) Groups(ctx context.Context, id, rel string, seen []string, shell, claude bool) []phpfront.Group {
 	if h.Catalogue == nil {
 		return nil
 	}
@@ -181,7 +181,11 @@ func (h *FrontHost) Groups(_ context.Context, id, rel string, seen []string, she
 		if shell {
 			at.shell = place.ShellJob()
 			if claude {
-				at.claude = place.ClaudeJob()
+				if h.Agents != nil && h.Agents.Harnesses != nil && h.Agents.Models != nil {
+					at.agents = h.agentJobs(ctx, place)
+				} else {
+					at.claude = place.ClaudeJob()
+				}
 			}
 		}
 	}

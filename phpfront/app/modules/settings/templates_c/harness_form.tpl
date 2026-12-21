@@ -142,13 +142,25 @@
 " data-method="<?php echo htmlspecialchars($_v['data']['method'], ENT_QUOTES);?>
 " data-next="<?php echo htmlspecialchars($_v['data']['next'], ENT_QUOTES);?>
 ">
+<?php if($_v['data']['editing']){?>
+	<div class="field">
+		<span class="label">ID</span>
+		<div class="mono"><?php echo htmlspecialchars($_v['data']['id'], ENT_QUOTES);?>
+</div>
+		<small class="faint">The ID is fixed; an agent profile names the harness by it.</small>
+	</div>
+<?php }else{?>
 	<div class="field">
 		<label for="h-id">ID</label>
 		<input type="text" id="h-id" name="id" value="<?php echo htmlspecialchars($_v['data']['id'], ENT_QUOTES);?>
 " pattern="[a-z0-9][a-z0-9-]<?php echo htmlspecialchars($_v['0'],31, ENT_QUOTES);?>
-" spellcheck="false" autocomplete="off" required<?php if($_v['data']['editing']){?>
- readonly<?php }?>>
+" spellcheck="false" autocomplete="off" required>
 		<small class="faint">Lowercase letters, digits and dashes; an agent profile names the harness by it.</small>
+	</div>
+<?php }?>	<div class="field">
+		<label class="check"><input type="checkbox" name="enabled"<?php if($_v['data']['enabled']){?>
+ checked<?php }?>> Enabled</label>
+		<small class="faint">Off keeps the definition, greys it out here and leaves it out of profiles and built-ins.</small>
 	</div>
 	<div class="field">
 		<label for="h-name">Name</label>

@@ -5,35 +5,11 @@ namespace Task;
 // Agent is the agent users' harnesses and endpoints, and the one marked the
 // default: the agent a prompt starts as when it names none.
 class Agent {
-	/** HARNESSES are the agent CLIs a profile offers, by id. */
-	const HARNESSES = [
-		"claude" => "Claude Code",
-		"pi" => "PI",
-		"opencode" => "opencode",
-		"herdr" => "herdr",
-	];
-
-	/** PROVIDERS are the endpoints a profile offers, by id. */
-	const PROVIDERS = [
-		"" => "Instance default",
-		"anthropic" => "Anthropic",
-		"openrouter" => "OpenRouter",
-		"openai" => "OpenAI-compatible",
-	];
-
-	/** RESOURCE_PROVIDERS are the endpoints a model resource offers, by id. */
-	const RESOURCE_PROVIDERS = [
-		"anthropic" => "Anthropic",
-		"openrouter" => "OpenRouter",
-		"openai" => "OpenAI-compatible",
-		"openapi" => "OpenAPI",
-	];
-
-	/** harnesses are the defined harnesses by ID, in display order. */
+	/** harnesses are the enabled harnesses by ID, in display order. */
 	static function harnesses($db = null) {
 		$store = new Settings\Harnesses($db);
 
-		return $store->names();
+		return $store->enabledNames();
 	}
 
 	/** defaultName is the default agent's name, "" when none is marked. */

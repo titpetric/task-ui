@@ -25,6 +25,12 @@ var Providers = []string{"", ProviderAnthropic, ProviderOpenRouter, ProviderOpen
 // ResourceProviders are the providers a model resource takes.
 var ResourceProviders = []string{ProviderAnthropic, ProviderOpenRouter, ProviderOpenAI, ProviderOpenAPI}
 
+// EnvHarnessPin and EnvModelID pin a run to a harness and model resource.
+const (
+	EnvHarnessPin = "TASK_UI_AGENT_HARNESS_PIN"
+	EnvModelID    = "TASK_UI_AGENT_MODEL_ID"
+)
+
 // Endpoint is the resolved harness and model endpoint an agent's runs use.
 type Endpoint struct {
 	Harness    string

@@ -68,6 +68,7 @@ class mod_harness_new implements Module {
 			"resume_args" => "",
 			"install" => "",
 			"description" => "",
+			"enabled" => true,
 			"submit" => self::SUBMIT,
 			"next" => self::NEXT,
 			"cancel" => Task\Route::href("/settings/harnesses"),

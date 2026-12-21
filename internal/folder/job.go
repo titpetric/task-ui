@@ -21,9 +21,15 @@ type Job struct {
 	// folder follows one convention, kind:name when it follows more than one,
 	// so `make build` and `npm run build` stay apart.
 	ID string `json:"id"`
+	// Label is what a button says when it differs from the ID.
+	Label string `json:"label,omitempty"`
 	// Kind and Source name the convention and file the job came from.
 	Kind   string `json:"kind"`
 	Source string `json:"source"`
+
+	// AgentHarness and AgentModelID pin a built-in terminal to one harness and model resource.
+	AgentHarness string `json:"-"`
+	AgentModelID string `json:"-"`
 
 	// Command is the full argv: the source command and the target's args.
 	Command []string `json:"command"`

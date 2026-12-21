@@ -571,6 +571,11 @@
       type: text
       comment: Resume Args
       datatype: varchar
+    - name: enabled
+      type: integer
+      comment: Enabled
+      datatype: bigint
+      size: 8
   indexes:
     - name: sqlite_autoindex_harness_def_1
       columns:

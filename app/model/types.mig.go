@@ -967,6 +967,9 @@ type HarnessDef struct {
 
 	// Resume Args
 	ResumeArgs string `db:"resume_args" json:"resume_args"`
+
+	// Enabled
+	Enabled int64 `db:"enabled" json:"enabled"`
 }
 
 // GetID will return the value of ID.
@@ -1035,11 +1038,17 @@ func (h *HarnessDef) GetResumeArgs() string { return h.ResumeArgs }
 // SetResumeArgs sets ResumeArgs to the provided value.
 func (h *HarnessDef) SetResumeArgs(val string) { h.ResumeArgs = val }
 
+// GetEnabled will return the value of Enabled.
+func (h *HarnessDef) GetEnabled() int64 { return h.Enabled }
+
+// SetEnabled sets Enabled to the provided value.
+func (h *HarnessDef) SetEnabled(val int64) { h.Enabled = val }
+
 // HarnessDefTable is the name of the table in the DB.
 const HarnessDefTable = "`harness_def`"
 
 // HarnessDefFields is a list of all columns in the DB table.
-var HarnessDefFields = []string{"id", "name", "command", "args", "install", "description", "sort", "created_at", "updated_at", "start_args", "resume_args"}
+var HarnessDefFields = []string{"id", "name", "command", "args", "install", "description", "sort", "created_at", "updated_at", "start_args", "resume_args", "enabled"}
 
 // HarnessDefPrimaryFields are the primary key fields in the DB table.
 var HarnessDefPrimaryFields = []string{"id"}

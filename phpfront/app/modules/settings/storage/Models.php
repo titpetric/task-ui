@@ -11,6 +11,26 @@ class Models {
 		$this->db = $db === null ? \Task\DB::reader() : $db;
 	}
 
+	/** providers are the endpoints a profile offers, by id. */
+	static function providers() {
+		return [
+			"" => "Instance default",
+			"anthropic" => "Anthropic",
+			"openrouter" => "OpenRouter",
+			"openai" => "OpenAI-compatible",
+		];
+	}
+
+	/** resourceProviders are the endpoints a model resource offers, by id. */
+	static function resourceProviders() {
+		return [
+			"anthropic" => "Anthropic",
+			"openrouter" => "OpenRouter",
+			"openai" => "OpenAI-compatible",
+			"openapi" => "OpenAPI",
+		];
+	}
+
 	/** resources is every model resource by name. */
 	function resources() {
 		return \Task\Model\ModelResource::rows($this->db->get_all("SELECT * FROM model_resource ORDER BY name, id"));

@@ -242,8 +242,20 @@ func TestHarnessAPI(t *testing.T) {
 
 	rec = modelResourceCall(t, env, http.MethodPost, "/harnesses/test-cli/install", "")
 	assert.Equal(t, http.StatusOK, rec.Code)
-	rec = modelResourceCall(t, env, http.MethodPut, "/harnesses/test-cli", `{"name":"Test CLI 2","command":"test-cli","args":["{prompt}"],"start_args":[],"resume_args":[],"install":""}`)
+	rec = modelResourceCall(t, env, http.MethodPut, "/harnesses/test-cli", `{"name":"Test CLI 2","command":"test-cli","args":["{prompt}"],"start_args":[],"resume_args":[],"install":"","enabled":false}`)
 	assert.Equal(t, http.StatusOK, rec.Code)
+	var off struct {
+		Enabled bool `json:"enabled"`
+	}
+	modelResourceDecode(t, rec, &off)
+	assert.False(t, off.Enabled)
+	rec = modelResourceCall(t, env, http.MethodGet, "/harnesses/test-cli", "")
+	modelResourceDecode(t, rec, &off)
+	assert.False(t, off.Enabled)
+	rec = modelResourceCall(t, env, http.MethodPut, "/harnesses/test-cli", `{"name":"Test CLI 2","command":"test-cli","args":["{prompt}"],"start_args":[],"resume_args":[],"install":"","enabled":true}`)
+	assert.Equal(t, http.StatusOK, rec.Code)
+	modelResourceDecode(t, rec, &off)
+	assert.True(t, off.Enabled)
 
 	rec = modelResourceCall(t, env, http.MethodPost, "/model-resources", `{"name":"Local","provider":"openai","base_url":"http://127.0.0.1:1/v1"}`)
 	assert.Equal(t, http.StatusCreated, rec.Code)

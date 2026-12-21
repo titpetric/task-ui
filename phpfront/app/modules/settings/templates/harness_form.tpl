@@ -2,10 +2,19 @@
 {include components/page-head.tpl}
 
 <form class="form" data-api="{data.action}" data-method="{data.method}" data-next="{data.next}">
-	<div class="field">
+{if $data.editing}	<div class="field">
+		<span class="label">ID</span>
+		<div class="mono">{data.id}</div>
+		<small class="faint">The ID is fixed; an agent profile names the harness by it.</small>
+	</div>
+{else}	<div class="field">
 		<label for="h-id">ID</label>
-		<input type="text" id="h-id" name="id" value="{data.id}" pattern="[a-z0-9][a-z0-9-]{0,31}" spellcheck="false" autocomplete="off" required{if $data.editing} readonly{/if}>
+		<input type="text" id="h-id" name="id" value="{data.id}" pattern="[a-z0-9][a-z0-9-]{0,31}" spellcheck="false" autocomplete="off" required>
 		<small class="faint">Lowercase letters, digits and dashes; an agent profile names the harness by it.</small>
+	</div>
+{/if}	<div class="field">
+		<label class="check"><input type="checkbox" name="enabled"{if $data.enabled} checked{/if}> Enabled</label>
+		<small class="faint">Off keeps the definition, greys it out here and leaves it out of profiles and built-ins.</small>
 	</div>
 	<div class="field">
 		<label for="h-name">Name</label>

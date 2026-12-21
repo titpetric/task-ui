@@ -570,6 +570,7 @@ INSERT OR IGNORE INTO harness_def (id, name, command, args, install, description
     ('herdr', 'herdr', 'herdr', '["{prompt}"]', '', 'herdr CLI; set its install and run definition here', 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 ALTER TABLE harness_def ADD COLUMN start_args TEXT NOT NULL DEFAULT '[]';
 ALTER TABLE harness_def ADD COLUMN resume_args TEXT NOT NULL DEFAULT '[]';
+ALTER TABLE harness_def ADD COLUMN enabled INTEGER NOT NULL DEFAULT 1;
 UPDATE harness_def SET args = '["\u002d\u002ddangerously-skip-permissions"]', start_args = '["\u002d\u002dsession-id", "{session}"]', resume_args = '["\u002d\u002dresume", "{session}"]' WHERE id = 'claude' AND args = '[]' AND start_args = '[]' AND resume_args = '[]';
 UPDATE harness_def SET args = '["run", "\u002d\u002dauto", "\u002d\u002dformat", "json", "{prompt}"]', start_args = '["\u002d\u002dtitle", "{thread}"]', resume_args = '["\u002d\u002dsession", "{session}"]' WHERE id = 'opencode' AND args = '["run", "{prompt}"]' AND start_args = '[]' AND resume_args = '[]';
 UPDATE harness_def SET args = '["-p", "\u002d\u002dapprove", "{prompt}"]', start_args = '["\u002d\u002dsession-id", "{session}"]', resume_args = '["\u002d\u002dsession-id", "{session}"]' WHERE id = 'pi' AND args = '["-p", "{prompt}"]' AND start_args = '[]' AND resume_args = '[]';

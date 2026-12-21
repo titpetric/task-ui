@@ -185,12 +185,14 @@
 	<table class="table">
 		<thead><tr><th>Name</th><th>Command</th><th>Arguments</th><th>Install</th><th class="actions" aria-label="Actions"></th></tr></thead>
 		<tbody>
-<?php if(!empty($_v['data']['rows']))foreach($_v['data']['rows'] as $_v['row']){?>			<tr>
+<?php if(!empty($_v['data']['rows']))foreach($_v['data']['rows'] as $_v['row']){?>			<tr<?php if(!$_v['row']['enabled']){?>
+ class="disabled"<?php }?>>
 				<td class="key"><?php if($_v['row']['href']){?>
 <a href="<?php echo htmlspecialchars($_v['row']['href'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['row']['name'], ENT_QUOTES);?>
 </a><?php }else{ echo htmlspecialchars($_v['row']['name'], ENT_QUOTES); }?> <span class="faint mono"><?php echo htmlspecialchars($_v['row']['id'], ENT_QUOTES);?>
-</span><?php if($_v['row']['description']){?>
+</span><?php if(!$_v['row']['enabled']){?>
+ <span class="badge">disabled</span><?php }?><?php if($_v['row']['description']){?>
 <br><small class="faint"><?php echo htmlspecialchars($_v['row']['description'], ENT_QUOTES);?>
 </small><?php }?></td>
 				<td><span class="mono"><?php echo htmlspecialchars($_v['row']['command'], ENT_QUOTES);?>

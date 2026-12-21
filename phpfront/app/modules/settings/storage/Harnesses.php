@@ -26,11 +26,27 @@ class Harnesses {
 		return new \Task\Model\HarnessDef($row);
 	}
 
+	/** enabled is every enabled harness definition in display order. */
+	function enabled() {
+		return \Task\Model\HarnessDef::rows($this->db->get_all("SELECT * FROM harness_def WHERE enabled = 1 ORDER BY sort, name, id"));
+	}
+
 	/** names are the definition names keyed by ID. */
 	function names() {
 		$out = [];
 
 		foreach ($this->all() as $def) {
+			$out[$def->getId()] = $def->getName();
+		}
+
+		return $out;
+	}
+
+	/** enabledNames are the enabled definition names keyed by ID. */
+	function enabledNames() {
+		$out = [];
+
+		foreach ($this->enabled() as $def) {
 			$out[$def->getId()] = $def->getName();
 		}
 

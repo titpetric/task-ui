@@ -106,6 +106,10 @@ table.table {
     color: var(--text-dim);
     padding: 0.8rem 0.7rem;
   }
+
+  & tr.disabled td {
+    opacity: 0.5;
+  }
 }
 
 table.table-kv td {

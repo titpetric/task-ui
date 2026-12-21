@@ -79,6 +79,7 @@ class mod_harness_edit implements Module {
 			"resume_args" => self::listText($row->getResumeArgs()),
 			"install" => $row->getInstall(),
 			"description" => $row->getDescription(),
+			"enabled" => $row->getEnabled() != 0,
 			"submit" => self::SUBMIT,
 			"next" => self::NEXT,
 			"cancel" => Task\Route::href("/settings/harnesses"),

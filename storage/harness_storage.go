@@ -58,6 +58,11 @@ func checkHarness(def *model.HarnessDef) error {
 	if def.Command == "" {
 		return fmt.Errorf("%w: a harness needs a command", ErrHarness)
 	}
+	if def.Enabled != 0 {
+		def.Enabled = 1
+	} else {
+		def.Enabled = 0
+	}
 	for _, field := range []struct {
 		name string
 		raw  *string
@@ -78,6 +83,11 @@ func (s *HarnessStorage) Get(ctx context.Context, id string) (*model.HarnessDef,
 // List returns every harness definition in display order.
 func (s *HarnessStorage) List(ctx context.Context) ([]model.HarnessDef, error) {
 	return client(s.db).Select[model.HarnessDef](ctx, "SELECT * FROM harness_def ORDER BY sort, name, id")
+}
+
+// ListEnabled returns the harness definitions a run may offer.
+func (s *HarnessStorage) ListEnabled(ctx context.Context) ([]model.HarnessDef, error) {
+	return client(s.db).Select[model.HarnessDef](ctx, "SELECT * FROM harness_def WHERE enabled = 1 ORDER BY sort, name, id")
 }
 
 // Create inserts a harness definition; the ID must be free.

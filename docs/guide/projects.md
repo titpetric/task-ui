@@ -135,7 +135,7 @@ Admins alone start a shell: the job's allow list names the admin role, no folder
 
 ### Enter Claude
 
-Below it, an admin with a default model configured gets the row `@claude`: Claude Code in a terminal in the folder's directory, or in the directory the page browses, the job `@claude` of the folder, which runs `task-ui agent shell`, a shell as `@shell` is: for admins alone, `POST /api/runs` with `@claude` answers `403` to anyone else, no schedule or workflow step takes it, and it pulls nothing. Claude reads the `AGENTS.md` and `.claude/` of that directory and above, and the run's history keeps under the directory.
+Below it, an admin with a default model configured gets the enabled harness × model terminals: each enabled harness under Settings → Harnesses crossed with every model resource, named `claude + openrouter`, `claude + qwen4` and so on. One runs that harness in the folder's directory, or in the directory the page browses, pinned to that model resource rather than the default profile, and runs `task-ui agent shell` under the admin allow list and the `shell` permission, as `@shell` does. No schedule or workflow step takes one, and it pulls nothing. The run's history keeps under the directory. The old `@claude` job remains Claude Code on the default endpoint.
 
 ### Prompt
 

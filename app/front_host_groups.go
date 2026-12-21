@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"strings"
 
 	"github.com/titpetric/task-ui/internal/folder"
@@ -13,6 +14,7 @@ type frontPlace struct {
 	skills []*folder.Skill
 	shell  *folder.Job
 	claude *folder.Job
+	agents []*folder.Job
 }
 
 // frontGroups groups a place's sources, files, skills and terminals.
@@ -33,7 +35,7 @@ func (h *FrontHost) frontGroups(f *folder.Folder, at *frontPlace, files []*folde
 			out = append(out, h.frontGroup(phpfront.Group{Kind: folder.SkillPrefix + skill.ID, Note: note}, at.place, skill, skill.Jobs))
 		}
 		var builtins []*folder.Job
-		for _, job := range []*folder.Job{at.shell, at.claude} {
+		for _, job := range append([]*folder.Job{at.shell, at.claude}, at.agents...) {
 			if job != nil {
 				builtins = append(builtins, job)
 			}
@@ -50,6 +52,46 @@ func (h *FrontHost) frontGroups(f *folder.Folder, at *frontPlace, files []*folde
 		out = append(out, h.frontSources(dir, rel)...)
 	}
 	return out
+}
+
+// agentJobs builds the enabled harness × model resource terminals of a place.
+func (h *FrontHost) agentJobs(ctx context.Context, place *folder.Folder) []*folder.Job {
+	if h.Agents == nil || h.Agents.Harnesses == nil || h.Agents.Models == nil {
+		return nil
+	}
+	defs, err := h.Agents.Harnesses.ListEnabled(ctx)
+	if err != nil {
+		return nil
+	}
+	resources, err := h.Agents.Models.List(ctx)
+	if err != nil {
+		return nil
+	}
+	out := make([]*folder.Job, 0, len(defs)*len(resources))
+	for _, def := range defs {
+		for _, res := range resources {
+			label := def.ID + " + " + comboModelLabel(res.Name, res.Model)
+			if job := place.AgentCombo(def.ID, res.ID, label); job != nil {
+				out = append(out, job)
+			}
+		}
+	}
+	return out
+}
+
+// comboModelLabel picks the short model name a matrix button shows.
+func comboModelLabel(name, model string) string {
+	name, model = strings.TrimSpace(name), strings.TrimSpace(model)
+	if model != "" && !strings.Contains(model, "/") && len(model) <= 24 {
+		return model
+	}
+	if fields := strings.Fields(name); len(fields) > 1 {
+		return fields[len(fields)-1]
+	}
+	if name != "" {
+		return name
+	}
+	return model
 }
 
 // rel is the place's directory inside its folder, with its slash.

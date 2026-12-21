@@ -236,6 +236,7 @@ func frontFullJob(job *folder.Job) phpfront.Job {
 		return phpfront.Job{}
 	}
 	out := frontJob(job)
+	out.Label = job.Label
 	out.Kind = job.Kind
 	out.Source = job.Source
 	out.Description = job.Description
@@ -259,6 +260,7 @@ func frontJob(job *folder.Job) phpfront.Job {
 	}
 	return phpfront.Job{
 		ID:    job.ID,
+		Label: job.Label,
 		Name:  job.Name,
 		Dir:   job.Dir,
 		Shell: job.IsShell(),
