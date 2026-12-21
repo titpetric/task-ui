@@ -21,6 +21,8 @@ func TestReader(t *testing.T) {
 	r := &hostinfo.Reader{Timeout: time.Second, TTL: time.Hour, Run: func(ctx context.Context, login, remote string) ([]byte, error) {
 		asks.Add(1)
 		assert.Contains(t, remote, "docker ps --size")
+		assert.Contains(t, remote, "@@metrics")
+		assert.Contains(t, remote, "docker stats --no-stream")
 		if login == "debian@slow" {
 			<-release
 		}

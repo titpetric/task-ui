@@ -88,7 +88,7 @@ func (a *App) wire(version string) error {
 		IssueToken:       runTokens.Issue,
 		Tooling:          toolSummary(store.Tools),
 	})
-	hostRuns := &hostrun.Starter{Catalogue: a.Catalogue, Hosts: svc.Hosts, SSH: svc.SSH, Runner: a.Runner, Held: store.Hosts.Names}
+	hostRuns := &hostrun.Starter{Catalogue: a.Catalogue, Hosts: svc.Hosts, SSH: svc.SSH, Runner: a.Runner, Held: store.Hosts.Names, HeldLogins: store.Hosts.Logins}
 	summarizer := &claude.Summarizer{Timeout: 3 * time.Minute}
 	a.Scheduler = scheduler.NewLoop(store.Schedules, store.Users, a.Catalogue.Steps(), a.Runner)
 	a.Scheduler.Hosts = hostRuns

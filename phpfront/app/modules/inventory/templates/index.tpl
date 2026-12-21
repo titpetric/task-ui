@@ -1,6 +1,6 @@
 {eval $data_head = $data.head}
 {include components/page-head.tpl}
-{if $data.off}<p class="empty-state">The hosts below are the inventory's own. Beszel isn't set up, so no host has measures.{if $data.integrations} Add its URL and token under <a href="{base}/settings/integrations#beszel">Settings, Integrations</a>.{/if}</p>
+{if $data.off}<p class="empty-state">The hosts below are the inventory's own. Beszel isn't set up, so hosts show what task-ui reads over ssh.{if $data.integrations} Add its URL and token under <a href="{base}/settings/integrations#beszel">Settings, Integrations</a> for Beszel's measures and history.{/if}</p>
 {/if}{if $data.form}<section class="block inventory-run">
 	<h3>Run on the hosts</h3>
 	<form data-inventory-run>
@@ -19,7 +19,7 @@
 {foreach $data.form.picks as $pick}				<label class="host-pick"><input type="checkbox" name="hosts" value="{pick.host}" checked><span>{pick.login}</span></label>
 {/foreach}			</div>
 		</div>
-		<div class="form-foot note"><span></span><span class="actions"><button class="btn btn-primary" type="submit"><i class="ic ic-play" aria-hidden="true"></i>Run</button></span></div>
+		<div class="form-foot note"><button class="btn btn-primary" type="submit"><i class="ic ic-play" aria-hidden="true"></i>Run</button></div>
 	</form>
 		<div class="inventory-results" data-inventory-results></div>
 </section>

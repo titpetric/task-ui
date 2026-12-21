@@ -11,6 +11,7 @@ import (
 	"github.com/titpetric/task-ui/app/model"
 	"github.com/titpetric/task-ui/event"
 	"github.com/titpetric/task-ui/feature/artifacts"
+	"github.com/titpetric/task-ui/feature/inventory/hostinfo"
 	"github.com/titpetric/task-ui/feature/workflow"
 	"github.com/titpetric/task-ui/integration/beszel"
 	"github.com/titpetric/task-ui/internal/access"
@@ -216,11 +217,32 @@ func TestFrontHost_Inventory(t *testing.T) {
 	t.Parallel()
 
 	host := &FrontHost{}
-	assert.True(t, host.Inventory(context.Background(), true, nil).Off)
+	assert.True(t, host.Inventory(context.Background(), true, nil, nil).Off)
 
-	facts := host.HostFacts(context.Background(), "web1", true, nil)
+	facts := host.HostFacts(context.Background(), "web1", true, nil, nil)
 	assert.False(t, facts.Found)
 	assert.Equal(t, beszel.ErrOff.Error(), facts.Error)
+}
+
+// A host an ssh login reaches is up, and its snapshot fills the missing measures.
+func TestApplySSH(t *testing.T) {
+	t.Parallel()
+	system := &beszel.System{}
+	facts := &hostinfo.Facts{Metrics: hostinfo.Metrics{
+		CPUs: 8, Uptime: 2 * time.Hour, CPU: 12.5,
+		MemoryTotal: 32, MemoryUsed: 16, MemoryPercent: 50,
+		DiskTotal: 100, DiskUsed: 25, DiskPercent: 25, OK: true,
+	}}
+	applySSH(system, facts, "debian@10.0.0.2")
+	assert.Equal(t, "up", system.Status)
+	assert.True(t, system.Up())
+	assert.Equal(t, 8, system.CPUs())
+	assert.Equal(t, 12.5, system.Info.CPU)
+	assert.Equal(t, 50.0, system.Info.Memory)
+	assert.Equal(t, 25.0, system.Info.Disk)
+	assert.NotNil(t, system.Stats)
+	assert.Equal(t, 32.0, system.Stats.Memory)
+	assert.Equal(t, 25.0, system.Stats.DiskUsed)
 }
 
 // A page's own inventory is a host whatever the hub says: an address the hub

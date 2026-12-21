@@ -50,6 +50,19 @@ class Hosts {
 		return $this->db->get("SELECT * FROM host WHERE address = ?", $address);
 	}
 
+	/** logins is the stored ssh login of each host, by the address it answers on. */
+	static function logins($held) {
+		$out = [];
+
+		foreach ($held as $host) {
+			if ($host->login !== "") {
+				$out[$host->address] = $host->login;
+			}
+		}
+
+		return $out;
+	}
+
 	/**
 	 * add writes a host and returns its ID, or "" for an address the
 	 * inventory holds. The name is the address where none is given.

@@ -11,6 +11,8 @@ type Request struct {
 	Targets []string
 	// Command is the shell command each host runs, the runs' args.
 	Command string
+	// Interactive marks an interactive host shell, which an admin starts.
+	Interactive bool
 	// Batch groups the runs under one batch ID, the inventory's Run and
 	// a target of * do; a run on one named host is alone without it.
 	Batch bool

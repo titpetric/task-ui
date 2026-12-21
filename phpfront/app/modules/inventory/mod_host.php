@@ -69,12 +69,17 @@ class mod_host implements Module {
 		$name = Task\Route::param("name");
 		$store = new Task\Inventory\Hosts(Task\DB::writer());
 		$held = [];
+		$logins = [];
 
 		foreach ($store->all() as $row) {
 			$held[(string)$row->address] = (string)$row->name;
+
+			if ((string)$row->login !== "") {
+				$logins[(string)$row->address] = (string)$row->login;
+			}
 		}
 
-		$facts = Task\Host::host($name, $hosts, $held);
+		$facts = Task\Host::host($name, $hosts, $held, $logins);
 
 		if ($facts["error"] !== "") {
 			$view->missing($facts["error"]);
@@ -94,7 +99,7 @@ class mod_host implements Module {
 		]);
 
 		$now = Task\Clock::now();
-		$scope = $this->scope($facts, $now);
+		$scope = $this->scope($facts, $now, $chrome);
 		$view->page($scope, "host.tpl");
 	}
 
@@ -109,7 +114,7 @@ class mod_host implements Module {
 	 * Go page draws them: one after the other in the one row of charts, and the
 	 * page says Beszel holds no records only where there is neither.
 	 */
-	function scope($facts, $now) {
+	function scope($facts, $now, $chrome = null) {
 		$system = $facts["system"];
 		$containers = [];
 
@@ -125,6 +130,31 @@ class mod_host implements Module {
 
 		$charts = array_merge($this->charts($facts, $now), $this->containerCharts($facts, $now));
 		$head = new Task\Head($system["name"], sprintf(self::LEAD(), Task\Route::href("/inventory")));
+		$buttons = new Task\Buttons;
+
+		if ($chrome !== null && Task\User::admin($chrome->user)) {
+			$buttons->primary("terminal", "Open shell", [
+				"data-run" => "",
+				"data-folder" => "internal",
+				"data-job" => "@host:" . $system["host"],
+				"data-run-args" => json_encode(["bash", "-l"]),
+				"data-interactive" => "",
+				"data-title" => "shell on " . $system["name"],
+			]);
+		}
+
+		if ($chrome !== null && $chrome->allowed("hosts")) {
+			$buttons->item("play", "Run command", [
+				"data-run" => "",
+				"data-folder" => "internal",
+				"data-job" => "@host:" . $system["host"],
+				"data-args" => "ssh " . $system["host"],
+				"data-title" => "a command on " . $system["name"],
+			]);
+		}
+
+		$ssh = isset($facts["ssh"]) ? $facts["ssh"] : false;
+		$head->buttons($buttons->data());
 
 		return [
 			"head" => $head->data(),
@@ -140,8 +170,9 @@ class mod_host implements Module {
 			"count" => count($containers),
 			"containers" => $containers,
 			"measured" => $facts["measured"],
+			"ssh" => $ssh,
 			"sized" => $facts["sized"],
-			"known" => $facts["measured"] || $facts["sized"],
+			"known" => $facts["measured"] || $ssh || $facts["sized"],
 			"unsized" => $facts["unsized"],
 			"measureNote" => self::measureNote($facts),
 			"sizeNote" => self::sizeNote($facts),
@@ -204,7 +235,15 @@ class mod_host implements Module {
 
 	/** measureNote says why a container has no measures. */
 	static function measureNote($facts) {
-		return $facts["measured"] ? "Beszel reports no measures of the container" : "Beszel reports no containers of the host";
+		if ($facts["measured"]) {
+			return "Beszel reports no measures of the container";
+		}
+
+		if (isset($facts["ssh"]) && $facts["ssh"]) {
+			return "docker stats reports no measures of the container";
+		}
+
+		return "Beszel reports no containers of the host";
 	}
 
 	/** sizeNote says why a container has no size. */

@@ -157,8 +157,10 @@
 </span><?php }?>
 	</p>
 
-	<h4 class="section-title">Containers <small><?php echo htmlspecialchars($_v['data']['count'], ENT_QUOTES); if($_v['data']['measured']){?>
-, measures from Beszel<?php }?><?php if($_v['data']['sized']){?>
+	<h4 class="section-title">Containers <small><?php echo htmlspecialchars($_v['data']['count'], ENT_QUOTES); if($_v['data']['measured'] && $_v['data']['ssh']){?>
+, measures from Beszel and ssh<?php }elseif($_v['data']['measured']){?>
+, measures from Beszel<?php }elseif($_v['data']['ssh']){?>
+, measures from ssh<?php }?><?php if($_v['data']['sized']){?>
 , sizes from docker ps<?php }?></small></h4>
 <?php if($_v['data']['containers']){?>
 	<div class="table-wrap">
@@ -209,7 +211,7 @@
 </td>
 <?php }else{?>
 				<td class="num faint" data-v="-1" title="<?php if($_v['row']['measured']){?>
-Beszel reports no traffic of the container<?php }else{ echo htmlspecialchars($_v['data']['measureNote'], ENT_QUOTES); }?>">-</td>
+no traffic measured<?php }else{ echo htmlspecialchars($_v['data']['measureNote'], ENT_QUOTES); }?>">-</td>
 <?php }?>			</tr>
 <?php }?>		</tbody>
 	</table>
@@ -286,6 +288,4 @@ Neither Beszel nor docker ps lists containers on the host: <?php echo htmlspecia
 	</table>
 <?php }?></figure>
 <?php }?>	</div>
-<?php }else{?>
-	<p class="empty-state">Beszel holds no records of the host in the last 30 days.</p>
 <?php }?></div>

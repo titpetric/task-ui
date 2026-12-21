@@ -142,7 +142,7 @@ type Host interface {
 	// held is the inventory the page keeps, the name of each host by the
 	// address it answers on. A held address the hub reports nothing of is a
 	// host of the answer all the same, with no measures on it.
-	Inventory(ctx context.Context, hosts bool, held map[string]string) Inventory
+	Inventory(ctx context.Context, hosts bool, held map[string]string, logins map[string]string) Inventory
 
 	// Reach is the ssh login that signs in to an address, user@address, or
 	// "" for an address no login of the instance reaches. It waits for the
@@ -151,7 +151,7 @@ type Host interface {
 	ReachAs(ctx context.Context, address, user string) string
 
 	// HostFacts is one host of the inventory in full, held as the address its stored row names where the hub reports none.
-	HostFacts(ctx context.Context, name string, hosts bool, held map[string]string) HostFacts
+	HostFacts(ctx context.Context, name string, hosts bool, held map[string]string, logins map[string]string) HostFacts
 
 	// Reachable is the hosts a command can be run on: the ones Beszel
 	// monitors that task-ui has an ssh login to, largest capacity first.

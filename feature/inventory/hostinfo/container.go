@@ -51,6 +51,12 @@ func Merge(measured []beszel.Container, sized []DockerContainer, hostMemory floa
 		c := row(d.Name)
 		c.Sized, c.SizeRw, c.SizeVirtual, c.State = true, d.SizeRw, d.SizeVirtual, d.State
 		c.Image, c.Status = d.Image, d.Status
+		if d.Stats && !c.Measured {
+			c.Measured, c.CPU, c.Memory, c.MemoryShare = true, d.CPU, d.Memory, d.MemoryShare
+			if c.MemoryShare == 0 && hostMemory > 0 {
+				c.MemoryShare = c.Memory / (hostMemory * 1024) * 100
+			}
+		}
 	}
 	sort.SliceStable(rows, func(i, j int) bool {
 		a, b := rows[i], rows[j]

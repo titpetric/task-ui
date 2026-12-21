@@ -155,6 +155,7 @@ func facts(found HostFacts) *model.Array {
 		"login", found.Login,
 		"containers", containers(found.Containers),
 		"measured", found.Measured,
+		"ssh", found.SSH,
 		"sized", found.Sized,
 		"unsized", found.Unsized,
 		"filesystems", filesystems(found.Filesystems),

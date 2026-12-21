@@ -437,7 +437,7 @@ class Host {
 	 * answers on. An address the hub reports nothing of is a host of the
 	 * answer with no measures on it.
 	 */
-	static function inventory($hosts, $held = []) {
+	static function inventory($hosts, $held = [], $logins = []) {
 		if (self::$inventory) {
 			return self::$inventory;
 		}
@@ -501,7 +501,7 @@ class Host {
 	 * `samples` its charts draw. `found` is false where Beszel monitors no
 	 * such host.
 	 */
-	static function host($name, $hosts, $held = []) {
+	static function host($name, $hosts, $held = [], $logins = []) {
 		if (isset(self::$hosts[$name])) {
 			return self::$hosts[$name];
 		}
@@ -513,6 +513,7 @@ class Host {
 			"login" => "",
 			"containers" => [],
 			"measured" => false,
+			"ssh" => false,
 			"sized" => false,
 			"unsized" => "",
 			"filesystems" => [],

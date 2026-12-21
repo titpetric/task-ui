@@ -530,6 +530,7 @@
     // the list a run row keeps, or the line typed.
     if (spec.dir) body.dir = spec.dir;
     if (spec.args && spec.args.length) body.args = spec.args;
+    if (spec.interactive) body.interactive = true;
     // Run and summarize: Claude summarises the run on its page when it
     // ends.
     if (spec.summarize) body.summarize = true;
@@ -6379,6 +6380,7 @@
       title: btn.dataset.title || (btn.dataset.folder + " / " + btn.dataset.job),
       force: btn.hasAttribute("data-force"),
       summarize: btn.hasAttribute("data-summarize"),
+      interactive: btn.hasAttribute("data-interactive"),
     };
     // A button may carry the args its run starts with.
     if (btn.dataset.runArgs) {

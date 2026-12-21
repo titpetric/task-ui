@@ -7,15 +7,20 @@ import (
 )
 
 // DockerContainer is a container as docker ps --size lists it: its name,
-// image, state and status, and the size of its writable layer and of
-// the whole, the image under it included, in bytes.
+// image, state and status, the size of its writable layer and of the
+// whole, the image under it included, in bytes, and its CPU and memory
+// when docker stats answered.
 type DockerContainer struct {
-	Name        string `json:"name"`
-	Image       string `json:"image"`
-	State       string `json:"state"`
-	Status      string `json:"status"`
-	SizeRw      uint64 `json:"size_rw"`
-	SizeVirtual uint64 `json:"size_virtual"`
+	Name        string  `json:"name"`
+	Image       string  `json:"image"`
+	State       string  `json:"state"`
+	Status      string  `json:"status"`
+	SizeRw      uint64  `json:"size_rw"`
+	SizeVirtual uint64  `json:"size_virtual"`
+	CPU         float64 `json:"cpu"`
+	Memory      float64 `json:"memory"`
+	MemoryShare float64 `json:"memory_share"`
+	Stats       bool    `json:"stats"`
 }
 
 // psLine is a line of docker ps --format '{{json .}}'.
@@ -47,6 +52,63 @@ func ParseDockerPS(out string) []DockerContainer {
 func parseSize(size string) (rw, virtual uint64) {
 	first, rest, _ := strings.Cut(size, " (virtual ")
 	return humanBytes(first), humanBytes(strings.TrimSuffix(rest, ")"))
+}
+
+// DockerStat is one container's measures from docker stats.
+type DockerStat struct {
+	CPU         float64
+	Memory      float64
+	MemoryShare float64
+}
+
+// statsLine is a line of docker stats --no-stream --format '{{json .}}'.
+type statsLine struct {
+	Name     string `json:"Name"`
+	CPUPerc  string `json:"CPUPerc"`
+	MemUsage string `json:"MemUsage"`
+	MemPerc  string `json:"MemPerc"`
+}
+
+// ParseDockerStats reads docker stats --no-stream --format '{{json .}}' output, keyed by container name.
+func ParseDockerStats(out string) map[string]DockerStat {
+	stats := map[string]DockerStat{}
+	for _, line := range strings.Split(out, "\n") {
+		var row statsLine
+		if json.Unmarshal([]byte(strings.TrimSpace(line)), &row) != nil || row.Name == "" {
+			continue
+		}
+		used, _, _ := strings.Cut(row.MemUsage, "/")
+		stats[row.Name] = DockerStat{
+			CPU:         percent(row.CPUPerc),
+			Memory:      float64(parseStatsBytes(used)) / (1024 * 1024),
+			MemoryShare: percent(row.MemPerc),
+		}
+	}
+	return stats
+}
+
+// percent reads a docker percentage, "1.23%".
+func percent(text string) float64 {
+	value, _ := strconv.ParseFloat(strings.TrimSuffix(strings.TrimSpace(text), "%"), 64)
+	return value
+}
+
+// parseStatsBytes reads docker stats' binary units, "9.582MiB".
+func parseStatsBytes(s string) uint64 {
+	s = strings.TrimSpace(s)
+	for _, unit := range []struct {
+		suffix string
+		scale  float64
+	}{{"TiB", 1 << 40}, {"GiB", 1 << 30}, {"MiB", 1 << 20}, {"KiB", 1 << 10}, {"B", 1}} {
+		if number, ok := strings.CutSuffix(s, unit.suffix); ok {
+			value, err := strconv.ParseFloat(strings.TrimSpace(number), 64)
+			if err != nil {
+				return 0
+			}
+			return uint64(value * unit.scale)
+		}
+	}
+	return humanBytes(s)
 }
 
 // units are docker's size suffixes, decimal, largest first.

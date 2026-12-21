@@ -155,6 +155,6 @@
 		<input type="text" id="host-name" name="name" spellcheck="false" placeholder="the destination">
 		<small class="faint">What the pages call it. Empty is the destination.</small>
 	</div>
-	<div class="form-foot"><span></span><span class="actions"><button class="btn btn-primary" type="submit"><i class="ic ic-plus" aria-hidden="true"></i>Add the host</button></span></div>
+	<div class="form-foot"><button class="btn btn-primary" type="submit"><i class="ic ic-plus" aria-hidden="true"></i>Add the host</button></div>
 </form>
 </section>

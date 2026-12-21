@@ -401,11 +401,11 @@ func Bind(rt *runner.Runtime, opts Options, static *assets.Tree) {
 	// The hosts: beszel's hub, the ssh prober and hostinfo, none of them a
 	// row. The hosts permission is the reader's, which PHP decides, and it
 	// decides whether task-ui reads a host now or answers from what it kept.
-	rt.RegisterFunc(HostClass+"::inventory", func(ctx context.Context, hosts bool, held any) (*model.Array, error) {
+	rt.RegisterFunc(HostClass+"::inventory", func(ctx context.Context, hosts bool, held any, logins any) (*model.Array, error) {
 		if opts.Host == nil {
 			return inventory(Inventory{Off: true}), nil
 		}
-		return inventory(opts.Host.Inventory(ctx, hosts, pairs(held))), nil
+		return inventory(opts.Host.Inventory(ctx, hosts, pairs(held), pairs(logins))), nil
 	})
 	rt.RegisterFunc(HostClass+"::reach", func(ctx context.Context, address string) (string, error) {
 		if opts.Host == nil {
@@ -419,11 +419,11 @@ func Bind(rt *runner.Runtime, opts Options, static *assets.Tree) {
 		}
 		return opts.Host.ReachAs(ctx, address, user), nil
 	})
-	rt.RegisterFunc(HostClass+"::host", func(ctx context.Context, name string, hosts bool, held any) (*model.Array, error) {
+	rt.RegisterFunc(HostClass+"::host", func(ctx context.Context, name string, hosts bool, held any, logins any) (*model.Array, error) {
 		if opts.Host == nil {
 			return facts(HostFacts{}), nil
 		}
-		return facts(opts.Host.HostFacts(ctx, name, hosts, pairs(held))), nil
+		return facts(opts.Host.HostFacts(ctx, name, hosts, pairs(held), pairs(logins))), nil
 	})
 	rt.RegisterFunc(HostClass+"::reachable", func(ctx context.Context) ([]string, error) {
 		if opts.Host == nil {

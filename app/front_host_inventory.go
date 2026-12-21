@@ -5,6 +5,7 @@ import (
 	"errors"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/titpetric/task-ui/feature/inventory/hostinfo"
@@ -33,7 +34,7 @@ const (
 // held is the page's own inventory, a name by the address it answers on: a
 // held address the hub reports nothing of is a host with no measures, and
 // the hub's own hosts are in the answer whether the page holds them or not.
-func (h *FrontHost) Inventory(ctx context.Context, hosts bool, held map[string]string) phpfront.Inventory {
+func (h *FrontHost) Inventory(ctx context.Context, hosts bool, held map[string]string, stored map[string]string) phpfront.Inventory {
 	if h.Hosts == nil {
 		return phpfront.Inventory{Off: true}
 	}
@@ -45,12 +46,30 @@ func (h *FrontHost) Inventory(ctx context.Context, hosts bool, held map[string]s
 	case err != nil:
 		out.Error = err.Error()
 	}
-	sorted := beszel.ByCapacity(append(systems, unreported(systems, held)...))
+	all := append(systems, unreported(systems, held)...)
+	logins := h.hostLogins(ctx, all, stored)
+	disks := map[string][]hostinfo.Filesystem{}
+	for i := range all {
+		login := logins[all[i].Host]
+		wait := time.Duration(0)
+		if hosts && (all[i].Stats == nil || all[i].Status == "") {
+			wait = frontProbe
+		}
+		told := h.told(ctx, login, hosts, wait)
+		if told != nil {
+			if len(told.Filesystems) > 0 {
+				disks[all[i].ID] = told.Filesystems
+			}
+			applySSH(&all[i], told, login)
+		} else if login != "" {
+			applySSH(&all[i], nil, login)
+		}
+	}
+	sorted := beszel.ByCapacity(all)
 	out.Hosts = frontSystems(sorted)
 	if len(sorted) == 0 {
 		return out
 	}
-	logins := h.logins(ctx, sorted)
 	out.Logins = frontLogins(sorted, logins)
 
 	var running map[string][]beszel.Container
@@ -58,12 +77,6 @@ func (h *FrontHost) Inventory(ctx context.Context, hosts bool, held map[string]s
 	if hub, err := h.Hosts.Hub(ctx); err == nil {
 		running, _ = hub.Containers(ctx)
 		records, _ = hub.History(ctx)
-	}
-	disks := map[string][]hostinfo.Filesystem{}
-	for _, each := range sorted {
-		if told := h.told(ctx, logins[each.Host], hosts, 0); told != nil {
-			disks[each.ID] = told.Filesystems
-		}
 	}
 	summary := hostinfo.NewCluster(sorted, running, disks)
 	out.Cluster = frontCluster(summary)
@@ -87,7 +100,7 @@ func unreported(systems []beszel.System, held map[string]string) []beszel.System
 		if name == "" {
 			name = address
 		}
-		out = append(out, beszel.System{Name: name, Host: address})
+		out = append(out, beszel.System{ID: "ssh:" + address, Name: name, Host: address})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out
@@ -113,12 +126,12 @@ func (h *FrontHost) ReachAs(ctx context.Context, address, user string) string {
 // HostFacts is one host of the inventory in full, the expanded row of its
 // line: its containers as Beszel and docker ps report them together, its
 // durable filesystems, and the records its charts draw.
-func (h *FrontHost) HostFacts(ctx context.Context, name string, hosts bool, held map[string]string) phpfront.HostFacts {
+func (h *FrontHost) HostFacts(ctx context.Context, name string, hosts bool, held map[string]string, stored map[string]string) phpfront.HostFacts {
 	if h.Hosts == nil {
 		return phpfront.HostFacts{Error: beszel.ErrOff.Error()}
 	}
 	systems, err := h.Hosts.Systems(ctx)
-	if err != nil {
+	if err != nil && !errors.Is(err, beszel.ErrOff) {
 		return phpfront.HostFacts{Error: err.Error()}
 	}
 	var found *beszel.System
@@ -132,7 +145,7 @@ func (h *FrontHost) HostFacts(ctx context.Context, name string, hosts bool, held
 	if found == nil {
 		for address, heldName := range held {
 			if heldName == name || address == name {
-				found = &beszel.System{Name: name, Host: address}
+				found = &beszel.System{ID: "ssh:" + address, Name: name, Host: address}
 				break
 			}
 		}
@@ -140,17 +153,17 @@ func (h *FrontHost) HostFacts(ctx context.Context, name string, hosts bool, held
 	if found == nil {
 		return phpfront.HostFacts{}
 	}
+	login := ""
+	if h.SSH != nil {
+		login = h.hostLogins(ctx, []beszel.System{*found}, stored)[found.Host]
+	}
+	told := h.told(ctx, login, hosts, frontRead)
+	applySSH(found, told, login)
 	out := phpfront.HostFacts{
 		Found:   true,
 		System:  frontSystem(*found),
+		Login:   login,
 		Unsized: "task-ui has no ssh login to the host, for docker ps",
-	}
-	if h.SSH != nil {
-		out.Login = h.SSH.Logins(ctx, []string{found.Host}, frontProbe)[found.Host]
-	}
-	var memory float64
-	if found.Stats != nil {
-		memory = found.Stats.Memory
 	}
 	var measured []beszel.Container
 	if hub, err := h.Hosts.Hub(ctx); err == nil {
@@ -164,23 +177,30 @@ func (h *FrontHost) HostFacts(ctx context.Context, name string, hosts bool, held
 		}
 	}
 	var sized []hostinfo.DockerContainer
-	told := h.told(ctx, out.Login, hosts, frontRead)
+	if told != nil {
+		out.SSH = told.Metrics.OK || told.Docker || len(told.Containers) > 0 || len(told.Filesystems) > 0
+		sized = told.Containers
+	}
 	switch {
-	case out.Login == "":
+	case login == "":
 	case told == nil:
 		out.Unsized = "the host has not answered over ssh yet"
 	case told.Err != nil:
 		out.Unsized = "ssh: " + told.Err.Error()
 	case !told.Docker:
-		out.Unsized = "docker ps failed for " + out.Login + ", and through sudo"
+		out.Unsized = "docker ps failed for " + login + ", and through sudo"
 	default:
-		sized, out.Sized = told.Containers, true
+		out.Sized = true
 	}
 	if told != nil && !told.At.IsZero() {
 		// Round(0) strips the monotonic reading on a time.Now() value, which
 		// String() would write as a trailing m=+0.000000001 that no layout
 		// reads.
 		out.Read = told.At.Round(0).String()
+	}
+	var memory float64
+	if found.Stats != nil {
+		memory = found.Stats.Memory
 	}
 	out.Containers = frontContainers(hostinfo.Merge(measured, sized, memory))
 	if told != nil && len(told.Filesystems) > 0 {
@@ -224,6 +244,64 @@ func (h *FrontHost) logins(ctx context.Context, systems []beszel.System) map[str
 		addresses[i] = each.Host
 	}
 	return h.SSH.Logins(ctx, addresses, frontProbe)
+}
+
+// hostLogins probes the default users, then falls back to the login stored
+// with each host when the default probe found none.
+func (h *FrontHost) hostLogins(ctx context.Context, systems []beszel.System, stored map[string]string) map[string]string {
+	logins := h.logins(ctx, systems)
+	if logins == nil {
+		logins = map[string]string{}
+	}
+	if h.SSH == nil {
+		return logins
+	}
+	for _, each := range systems {
+		if logins[each.Host] != "" {
+			continue
+		}
+		login := stored[each.Host]
+		if login == "" {
+			continue
+		}
+		user := login
+		if at := strings.LastIndex(login, "@"); at > 0 {
+			user = login[:at]
+		}
+		if found := h.SSH.LoginsAs(ctx, []string{each.Host}, []string{user}, frontProbe)[each.Host]; found != "" {
+			logins[each.Host] = found
+		}
+	}
+	return logins
+}
+
+// applySSH fills a host's missing status and measures from its ssh snapshot.
+func applySSH(system *beszel.System, facts *hostinfo.Facts, login string) {
+	if login != "" {
+		system.Status = "up"
+	}
+	if facts == nil || !facts.Metrics.OK {
+		return
+	}
+	m := facts.Metrics
+	if system.CPUs() == 0 && m.CPUs > 0 {
+		system.Info.Cores = m.CPUs
+	}
+	if system.Info.Uptime == 0 && m.Uptime > 0 {
+		system.Info.Uptime = m.Uptime.Seconds()
+	}
+	if system.Info.CPU == 0 && m.CPU > 0 {
+		system.Info.CPU = m.CPU
+	}
+	if system.Info.Memory == 0 && m.MemoryPercent > 0 {
+		system.Info.Memory = m.MemoryPercent
+	}
+	if system.Info.Disk == 0 && m.DiskPercent > 0 {
+		system.Info.Disk = m.DiskPercent
+	}
+	if system.Stats == nil && (m.MemoryTotal > 0 || m.DiskTotal > 0) {
+		system.Stats = &beszel.Stats{CPU: m.CPU, Memory: m.MemoryTotal, MemoryUsed: m.MemoryUsed, Disk: m.DiskTotal, DiskUsed: m.DiskUsed}
+	}
 }
 
 // told is what a login's host last said over ssh, waiting at most wait for

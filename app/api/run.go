@@ -32,6 +32,8 @@ type RunRequest struct {
 	Reason string `json:"reason"`
 	Cols   int    `json:"cols"`
 	Rows   int    `json:"rows"`
+	// Interactive marks an interactive host shell, which an admin starts.
+	Interactive bool `json:"interactive"`
 	// Summarize asks Claude, when the run ends, for its summary in a
 	// prompt about the run, as the user who starts it: prompt/edit.
 	Summarize bool `json:"summarize"`
@@ -177,6 +179,10 @@ func (h *Handlers) start(w http.ResponseWriter, r *http.Request, req RunRequest)
 		return
 	}
 	if job.IsHost() {
+		if req.Interactive && !user.CanAdmin() {
+			fail(w, http.StatusForbidden, "an interactive host shell needs an admin")
+			return
+		}
 		h.startHostRun(w, r, req, job.HostTarget())
 		return
 	}
@@ -212,7 +218,7 @@ func (h *Handlers) start(w http.ResponseWriter, r *http.Request, req RunRequest)
 // and answers the run; @host:* starts a batch, one run a host, and
 // answers the first.
 func (h *Handlers) startHostRun(w http.ResponseWriter, r *http.Request, req RunRequest, target string) {
-	host := hostrun.Request{Targets: []string{target}, Command: strings.Join(req.Args, " "), Batch: target == "*", Force: req.Force, Reason: req.Reason, Cols: req.Cols, Rows: req.Rows}
+	host := hostrun.Request{Targets: []string{target}, Command: strings.Join(req.Args, " "), Batch: target == "*", Interactive: req.Interactive, Force: req.Force, Reason: req.Reason, Cols: req.Cols, Rows: req.Rows}
 	_, sessions, ok := h.startHosts(w, r, host, req.Summarize)
 	if !ok {
 		return

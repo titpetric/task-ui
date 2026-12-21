@@ -14,7 +14,7 @@ import (
 // double answers a login only where the reader has it. A held address the
 // double reports nothing of is a host with no measures, as the page's own
 // inventory is.
-func (h *host) Inventory(_ context.Context, hosts bool, held map[string]string) phpfront.Inventory {
+func (h *host) Inventory(_ context.Context, hosts bool, held map[string]string, _ map[string]string) phpfront.Inventory {
 	out := phpfront.Inventory{
 		Hosts: []phpfront.System{{
 			ID: "sys1", Name: "web1", Host: "10.0.0.1", Status: "up", Up: true,
@@ -63,7 +63,7 @@ func (h *host) ReachAs(_ context.Context, address, user string) string {
 	return "debian@" + address
 }
 
-func (h *host) HostFacts(_ context.Context, name string, hosts bool, held map[string]string) phpfront.HostFacts {
+func (h *host) HostFacts(_ context.Context, name string, hosts bool, held map[string]string, _ map[string]string) phpfront.HostFacts {
 	if name != "web1" {
 		return phpfront.HostFacts{}
 	}

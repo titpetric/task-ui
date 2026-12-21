@@ -70,7 +70,7 @@ class mod_inventory implements Module {
 		$drops = $chrome->allowed("inventory/delete");
 		$store = new Task\Inventory\Hosts(Task\DB::writer());
 		$held = $store->all();
-		$facts = Task\Host::inventory($hosts, self::names($held));
+		$facts = Task\Host::inventory($hosts, self::names($held), Task\Inventory\Hosts::logins($held));
 
 		// A host the hub reports and the inventory does not hold goes in on
 		// this read, so the list keeps it once the hub stops answering. A

@@ -135,6 +135,7 @@ type HostFacts struct {
 	// says why it did not.
 	Containers []Container `json:"containers"`
 	Measured   bool        `json:"measured"`
+	SSH        bool        `json:"ssh"`
 	Sized      bool        `json:"sized"`
 	Unsized    string      `json:"unsized"`
 

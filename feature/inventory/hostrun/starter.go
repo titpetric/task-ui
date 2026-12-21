@@ -50,6 +50,9 @@ type Starter struct {
 	// address it answers on: a host a person entered is a target as much as
 	// one the hub reports. Nil leaves the hub's hosts as the whole list.
 	Held func(ctx context.Context) map[string]string
+	// HeldLogins is the stored ssh login of each host by address, tried
+	// when the default users do not sign in.
+	HeldLogins func(ctx context.Context) map[string]string
 	// Timeout bounds the command on one host, Timeout unless set; Wait
 	// bounds finding the logins, ten seconds unless set.
 	Timeout time.Duration
@@ -103,6 +106,26 @@ func (s *Starter) Resolve(ctx context.Context, targets []string) ([]string, map[
 		wait = 10 * time.Second
 	}
 	logins := s.SSH.Logins(ctx, hosts, wait)
+	stored := map[string]string{}
+	if s.HeldLogins != nil {
+		stored = s.HeldLogins(ctx)
+	}
+	for _, host := range hosts {
+		if logins[host] != "" {
+			continue
+		}
+		login := stored[host]
+		if login == "" {
+			continue
+		}
+		user := login
+		if at := strings.LastIndex(login, "@"); at > 0 {
+			user = login[:at]
+		}
+		if found := s.SSH.LoginsAs(ctx, []string{host}, []string{user}, wait)[host]; found != "" {
+			logins[host] = found
+		}
+	}
 	if every {
 		var reachable []string
 		for _, host := range hosts {
@@ -167,6 +190,7 @@ func (s *Starter) Start(ctx context.Context, user *model.User, req Request) (str
 	for _, host := range hosts {
 		job := root.HostJob(host)
 		job.Command = s.command(host, logins[host], command)
+		job.Interactive = req.Interactive
 		session, err := s.Runner.Start(ctx, runner.Request{
 			Folder: root, Job: job, User: user, Target: host, BatchID: batch, Args: []string{command}, Timeout: timeout, Queue: true,
 			Scheduled: req.Scheduled, Force: req.Force, Reason: req.Reason, Cols: req.Cols, Rows: req.Rows,

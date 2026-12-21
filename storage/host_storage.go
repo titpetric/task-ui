@@ -42,3 +42,18 @@ func (s *HostStorage) Names(ctx context.Context) map[string]string {
 	}
 	return out
 }
+
+// Logins returns the stored ssh login of each host by the address it answers on.
+func (s *HostStorage) Logins(ctx context.Context) map[string]string {
+	hosts, err := s.List(ctx)
+	if err != nil {
+		return nil
+	}
+	out := make(map[string]string, len(hosts))
+	for _, host := range hosts {
+		if host.Login != "" {
+			out[host.Address] = host.Login
+		}
+	}
+	return out
+}

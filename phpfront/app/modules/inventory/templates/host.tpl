@@ -5,7 +5,7 @@
 		<span><code>{data.host}</code></span>{if $data.login}<span>ssh <code>{data.login}</code></span>{else}<span>no ssh login</span>{/if}{if $data.cpus}<span>{data.cpus} cores</span>{/if}{if $data.up}<span>up {data.uptime}</span>{else}<span class="bad">{data.status}</span>{/if}{if $data.agent}<span>Beszel agent {data.agent}</span>{/if}{if $data.read}<span>read over ssh {data.read}</span>{/if}
 	</p>
 
-	<h4 class="section-title">Containers <small>{data.count}{if $data.measured}, measures from Beszel{/if}{if $data.sized}, sizes from docker ps{/if}</small></h4>
+	<h4 class="section-title">Containers <small>{data.count}{if $data.measured && $data.ssh}, measures from Beszel and ssh{elseif $data.measured}, measures from Beszel{elseif $data.ssh}, measures from ssh{/if}{if $data.sized}, sizes from docker ps{/if}</small></h4>
 {if $data.containers}	<div class="table-wrap">
 	<table class="table host-containers" data-sortable>
 		<thead><tr>
@@ -27,7 +27,7 @@
 {/if}{if $row.sized}				<td class="num nowrap" data-v="{row.sizeV}">{row.size}<span class="faint under">of {row.virtual}</span></td>
 {else}				<td class="num faint" data-v="-1" title="{data.sizeNote}">-</td>
 {/if}{if $row.traffic}				<td class="num nowrap" data-v="{row.netV}">{row.net}</td>
-{else}				<td class="num faint" data-v="-1" title="{if $row.measured}Beszel reports no traffic of the container{else}{data.measureNote}{/if}">-</td>
+{else}				<td class="num faint" data-v="-1" title="{if $row.measured}no traffic measured{else}{data.measureNote}{/if}">-</td>
 {/if}			</tr>
 {/foreach}		</tbody>
 	</table>
@@ -52,5 +52,4 @@
 {else}	<p class="empty-state">Neither df over ssh nor Beszel reports the host's filesystems{if !$data.login}: task-ui has no ssh login to it, and Beszel no measures{/if}.</p>
 {/if}{if $data.charts}	<h4 class="section-title">The last 30 days <small>Beszel's records</small></h4>
 	<div class="charts">{foreach $data.charts as $chart}{eval $data_line_chart = $chart}{include components/line-chart.tpl}{/foreach}	</div>
-{else}	<p class="empty-state">Beszel holds no records of the host in the last 30 days.</p>
 {/if}</div>
