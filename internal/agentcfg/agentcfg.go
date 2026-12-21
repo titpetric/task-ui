@@ -51,6 +51,26 @@ func ValidResourceProvider(name string) bool {
 	return slices.Contains(ResourceProviders, name)
 }
 
+// claudeModel sets the selected model and the aliases Claude Code resolves its subagents and defaults through.
+func claudeModel(vars map[string]string, model string) {
+	if model == "" {
+		return
+	}
+	vars["ANTHROPIC_MODEL"] = model
+	vars["ANTHROPIC_DEFAULT_FABLE_MODEL"] = model
+	vars["ANTHROPIC_DEFAULT_OPUS_MODEL"] = model
+	vars["ANTHROPIC_DEFAULT_SONNET_MODEL"] = model
+	vars["ANTHROPIC_DEFAULT_HAIKU_MODEL"] = model
+	vars["CLAUDE_CODE_SUBAGENT_MODEL"] = model
+	vars["CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY"] = "1"
+}
+
+// claudeAuth clears conflicting Claude credentials so only the selected endpoint authenticates.
+func claudeAuth(vars map[string]string) {
+	vars["CLAUDE_CODE_OAUTH_TOKEN"] = ""
+	vars["ANTHROPIC_API_KEY"] = ""
+}
+
 // ProxyEnv maps an endpoint to the task-ui model proxy, authenticating with the run token instead of the remote key.
 func ProxyEnv(e Endpoint, apiURL, token string) map[string]string {
 	base := strings.TrimRight(apiURL, "/")
@@ -63,12 +83,10 @@ func ProxyEnv(e Endpoint, apiURL, token string) map[string]string {
 	}
 	claude := e.Harness == "" || e.Harness == "claude"
 	if claude {
-		vars["CLAUDE_CODE_OAUTH_TOKEN"] = ""
+		claudeAuth(vars)
 		vars["ANTHROPIC_BASE_URL"] = base + "/api/agent/anthropic"
 		vars["ANTHROPIC_AUTH_TOKEN"] = token
-		if e.Model != "" {
-			vars["ANTHROPIC_MODEL"] = e.Model
-		}
+		claudeModel(vars, e.Model)
 		return vars
 	}
 	vars["OPENAI_BASE_URL"] = base + "/api/agent/openai/v1"
@@ -101,13 +119,11 @@ func Env(e Endpoint) map[string]string {
 			key = "local"
 		}
 		if claude {
-			vars["CLAUDE_CODE_OAUTH_TOKEN"] = ""
+			claudeAuth(vars)
 			if e.BaseURL != "" {
 				vars["ANTHROPIC_BASE_URL"] = e.BaseURL
 			}
-			if e.Model != "" {
-				vars["ANTHROPIC_MODEL"] = e.Model
-			}
+			claudeModel(vars, e.Model)
 			vars["ANTHROPIC_AUTH_TOKEN"] = key
 		}
 		if e.BaseURL != "" {
@@ -118,13 +134,11 @@ func Env(e Endpoint) map[string]string {
 		}
 		vars["OPENAI_API_KEY"] = key
 	case ProviderAnthropic:
-		vars["CLAUDE_CODE_OAUTH_TOKEN"] = ""
+		claudeAuth(vars)
 		if e.BaseURL != "" {
 			vars["ANTHROPIC_BASE_URL"] = e.BaseURL
 		}
-		if e.Model != "" {
-			vars["ANTHROPIC_MODEL"] = e.Model
-		}
+		claudeModel(vars, e.Model)
 		if e.Key != "" {
 			vars["ANTHROPIC_AUTH_TOKEN"] = e.Key
 		}
@@ -134,11 +148,9 @@ func Env(e Endpoint) map[string]string {
 			if base == "" {
 				base = "https://openrouter.ai/api/v1"
 			}
-			vars["CLAUDE_CODE_OAUTH_TOKEN"] = ""
+			claudeAuth(vars)
 			vars["ANTHROPIC_BASE_URL"] = base
-			if e.Model != "" {
-				vars["ANTHROPIC_MODEL"] = e.Model
-			}
+			claudeModel(vars, e.Model)
 			if e.Key != "" {
 				vars["ANTHROPIC_AUTH_TOKEN"] = e.Key
 			}

@@ -37,7 +37,7 @@ Claude live threads use Claude Code's stream-json protocol and keep one process 
 
 ## The proxy
 
-When a user profile has a model resource configured, task-ui keeps the remote key out of the harness. Claude gets `ANTHROPIC_BASE_URL` and OpenAI-compatible harnesses get `OPENAI_BASE_URL` pointing at the task-ui agent proxy, with the run token as their API key.
+When a user profile has a model resource configured, task-ui keeps the remote key out of the harness. Claude gets `ANTHROPIC_BASE_URL` and OpenAI-compatible harnesses get `OPENAI_BASE_URL` pointing at the task-ui agent proxy, with the run token as their API key. For Claude Code, the environment also sets the configured model on its default and subagent aliases and enables gateway model discovery, so a non-Claude model ID is recognized.
 
 - `POST /api/agent/anthropic/v1/messages` proxies Anthropic-format requests.
 - `POST /api/agent/openai/v1/chat/completions` proxies OpenAI-compatible requests.
