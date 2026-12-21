@@ -21,7 +21,7 @@ func TestEnv(t *testing.T) {
 	assert.Equal(t, "local", Env(Endpoint{Harness: "claude", Provider: ProviderOpenAI})["ANTHROPIC_AUTH_TOKEN"])
 	assert.Equal(t, "k", Env(Endpoint{Harness: "pi", Provider: ProviderOpenAPI, BaseURL: "http://gpu:8080/v1", Model: "qwen3-coder", Key: "k"})["OPENAI_API_KEY"])
 	assert.Equal(t, "qwen3-coder", Env(Endpoint{Harness: "pi", Provider: ProviderOpenAPI, BaseURL: "http://gpu:8080/v1", Model: "qwen3-coder"})["OPENAI_MODEL"])
-	proxy := ProxyEnv(Endpoint{Harness: "claude", Provider: ProviderOpenRouter, Model: "deepseek/deepseek-v4.1-flash-1214"}, "https://task.example", "tui_run")
+	proxy := ProxyEnv(Endpoint{Harness: "claude", Provider: ProviderOpenRouter, Model: "deepseek/deepseek-v4.1-flash-1214"}, "https://task.example/api", "tui_run")
 	assert.Equal(t, "https://task.example/api/agent/anthropic", proxy["ANTHROPIC_BASE_URL"])
 	assert.Equal(t, "deepseek/deepseek-v4.1-flash-1214", proxy["ANTHROPIC_DEFAULT_HAIKU_MODEL"])
 	assert.Equal(t, "1", proxy["CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY"])

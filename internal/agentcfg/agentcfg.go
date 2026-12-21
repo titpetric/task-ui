@@ -73,7 +73,10 @@ func claudeAuth(vars map[string]string) {
 
 // ProxyEnv maps an endpoint to the task-ui model proxy, authenticating with the run token instead of the remote key.
 func ProxyEnv(e Endpoint, apiURL, token string) map[string]string {
-	base := strings.TrimRight(apiURL, "/")
+	base := strings.TrimRight(strings.TrimSpace(apiURL), "/")
+	if strings.HasSuffix(base, "/api") {
+		base = strings.TrimSuffix(base, "/api")
+	}
 	vars := map[string]string{}
 	if e.Harness != "" {
 		vars["TASK_UI_HARNESS"] = e.Harness
