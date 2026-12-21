@@ -28,6 +28,30 @@
   --tree-2: calc(var(--tree-1) + var(--tree-icon) + var(--tree-gap));
 }
 
+.folders div.project {
+  display: flex;
+  align-items: center;
+}
+
+.folders div.project > a.section {
+  flex: 1;
+}
+
+.folders div.project.untracked > a.section,
+.folders div.project.untracked > a.section .ic {
+  color: var(--signal);
+}
+
+.folders .sidebar-hide {
+  flex-shrink: 0;
+  margin-inline-end: 0.35rem;
+  color: var(--text-faint);
+
+  &:hover {
+    color: var(--signal);
+  }
+}
+
 .folders details.project > summary {
   display: flex;
   align-items: center;

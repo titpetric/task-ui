@@ -1,6 +1,7 @@
 <?php $_v=&$this->vars;?>
 				<div class="project<?php if($_v['data_project']['active']){?>
- active<?php }?>" data-project="<?php echo htmlspecialchars($_v['data_project']['id'], ENT_QUOTES);?>
+ active<?php }?><?php if($_v['data_project']['untracked']){?>
+ untracked<?php }?>" data-project="<?php echo htmlspecialchars($_v['data_project']['id'], ENT_QUOTES);?>
 "<?php if($_v['data_project']['hidden']){?>
  hidden<?php }?>>
 					<a class="section<?php if($_v['data_project']['here']){?>
@@ -21,4 +22,10 @@
 <small><?php echo htmlspecialchars($_v['data_project']['count'], ENT_QUOTES);?>
 </small><?php }?>
 					</a>
-				</div>
+<?php if($_v['data_project']['canHide']){?>
+					<button type="button" class="btn-icon sidebar-hide" data-api="<?php echo htmlspecialchars($_v['data_project']['hideApi'], ENT_QUOTES);?>
+" data-method="PUT" data-body="<?php echo htmlspecialchars($_v['data_project']['hideBody'], ENT_QUOTES);?>
+" data-confirm="Remove <?php echo htmlspecialchars($_v['data_project']['name'], ENT_QUOTES);?>
+ from the sidebar? The folder stays on disk." data-confirm-ok="Remove" data-next="reload" data-notice="Removed from sidebar" title="Remove from sidebar" aria-label="Remove <?php echo htmlspecialchars($_v['data_project']['name'], ENT_QUOTES);?>
+ from the sidebar"><i class="ic ic-x" aria-hidden="true"></i></button>
+<?php }?>				</div>

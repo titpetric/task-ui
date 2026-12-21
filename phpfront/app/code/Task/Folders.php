@@ -36,6 +36,9 @@ class Folders {
 	/** dirs is the directory of a folder, asked of the host once for each. */
 	var $dirs = [];
 
+	/** tracked is the folder of every project row, read once a request. */
+	var $tracked = null;
+
 	static function HOME() {
 		return "agent-data";
 	}
@@ -124,6 +127,20 @@ class Folders {
 	/** workspaceHome reports an ID naming a workspace's home, agent-data at the root and <workspace>/agent-data. */
 	static function workspaceHome($id) {
 		return $id === self::HOME() || (substr_count($id, "/") === 1 && substr($id, -strlen("/" . self::HOME())) === "/" . self::HOME());
+	}
+
+	/** tracked is the folder of every project row, keyed by folder. */
+	function tracked() {
+		if ($this->tracked === null) {
+			$this->tracked = [];
+			$projects = new Project($this->db);
+
+			foreach ($projects->folders() as $folder) {
+				$this->tracked[$folder] = true;
+			}
+		}
+
+		return $this->tracked;
 	}
 
 	/**
@@ -463,6 +480,13 @@ class Folders {
 		$own = count(Row::items($folder, "jobs"));
 		$badge = "!";
 		$said = $error;
+		$project = $this->projectOf($id);
+		$untracked = $project !== "" && !isset($this->tracked()[$project]);
+		$title = $id . "/" . implode(", ", Row::items($folder, "sources"));
+
+		if ($untracked) {
+			$title .= " · not listed in Projects";
+		}
 
 		if (count($errors) > 0) {
 			$badge = "!" . count($errors);
@@ -473,7 +497,7 @@ class Folders {
 			"id" => $id,
 			"name" => self::nameOf($id),
 			"href" => Route::folderHref($id, $this->workspaces),
-			"title" => $id . "/" . implode(", ", Row::items($folder, "sources")),
+			"title" => $title,
 			"active" => $this->here === $id || strpos($this->here, $id . "/") === 0,
 			"here" => $this->here === $id,
 			"open" => true,
@@ -487,6 +511,10 @@ class Folders {
 			"count" => $own,
 			"counted" => $own > 0,
 			"hidden" => false,
+			"untracked" => $untracked,
+			"canHide" => $untracked && $this->access !== null && $this->access->allowed("project/edit"),
+			"hideApi" => "/api/projects/" . $id,
+			"hideBody" => '{"sidebar":false}',
 		];
 	}
 
