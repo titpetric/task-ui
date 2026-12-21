@@ -371,7 +371,7 @@ func (r *Runner) step(ctx context.Context, step Step, user *model.User, flowRun 
 			<-session.Done()
 		}
 		ended := session.Snapshot()
-		return ended.State, ended.ID, ""
+		return ended.State, ended.ID, ended.Message
 	}
 }
 
@@ -404,6 +404,9 @@ func (r *Runner) hosts(ctx context.Context, step Step, user *model.User, flowRun
 		ended := session.Snapshot()
 		if state == model.StateOK && ended.State != model.StateOK {
 			state, message = ended.State, "on "+ended.Target
+			if ended.Message != "" {
+				message = ended.Message + " " + message
+			}
 		}
 	}
 	return state, sessions[0].ID(), message

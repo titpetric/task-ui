@@ -327,7 +327,7 @@ func (m *Manager) settle(ctx context.Context, session *Session, status Status) {
 	// sees the row ended and then reads the session, as the API does while
 	// the manager keeps the session, must not find it still running.
 	session.mu.Lock()
-	session.Run.State, session.Run.ExitCode = status.State, int64(status.ExitCode)
+	session.Run.State, session.Run.ExitCode, session.Run.Message = status.State, int64(status.ExitCode), status.Message
 	session.mu.Unlock()
 	run := session.Snapshot()
 	if err := m.opts.Runs.Finish(ctx, &run); err != nil {

@@ -349,6 +349,7 @@ func (s *Session) finish(status Status) {
 	s.status = status
 	s.Run.State = status.State
 	s.Run.ExitCode = int64(status.ExitCode)
+	s.Run.Message = status.Message
 	s.proc = nil
 	subs := s.subs
 	s.subs = map[*Subscriber]struct{}{}
