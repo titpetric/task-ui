@@ -1,6 +1,7 @@
 <?php
 
 // @route GET /settings/users/new
+// @route GET /settings/users/{id}
 
 require "ext/autoload.php";
 
@@ -8,12 +9,12 @@ require "ext/autoload.php";
 // an alias and leaves the import behind, so a file writes what the formatter
 // would leave.
 
-// mod_user_new is the form that adds a user to the password file: their name,
-// their first password and their role.
+// mod_user_form adds a user to the password file, and sends a link that names
+// a user by ID to the page that holds their settings.
 //
 // The page reads and does not write. The form puts to the API, which gates the
 // change again and hashes the password.
-class mod_user_new implements Module {
+class mod_user_form implements Module {
 	/**
 	 * NAME is what a user name may be, as the Name field's pattern.
 	 *
@@ -23,6 +24,11 @@ class mod_user_new implements Module {
 	 */
 	static function NAME() {
 		return "[a-z0-9][a-z0-9\\-]{0,31}";
+	}
+
+	/** GONE is what the page says for an ID no user holds. */
+	static function GONE() {
+		return "No user with that ID.";
 	}
 
 	function name() {
@@ -40,6 +46,33 @@ class mod_user_new implements Module {
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);
+		$id = Task\Route::param("id");
+
+		if ($id !== "") {
+			$reader = $chrome->user;
+			$own = $reader !== null && $reader->getId() === $id;
+
+			if (!$own && !$chrome->allowed("user/view")) {
+				$view->refused();
+
+				return;
+			}
+
+			$users = new Task\User($chrome->db);
+			$user = $users->get($id);
+
+			if ($user === null) {
+				$view->missing(self::GONE());
+
+				return;
+			}
+
+			$name = Task\Route::pathEscape($user->getName());
+
+			Task\Route::found("/users/" . $name . "/edit");
+
+			return;
+		}
 
 		if (!$chrome->allowed("user/edit")) {
 			$view->refused();
@@ -78,6 +111,6 @@ class mod_user_new implements Module {
 // under the http SAPI and a fixture does not, so a fixture requires this file
 // for the class and nothing answers.
 if (PHP_SAPI === "http") {
-	$mod = new mod_user_new;
+	$mod = new mod_user_form;
 	$mod->serve();
 }

@@ -1,5 +1,6 @@
 <?php
 
+// @route GET /settings/secrets/new
 // @route GET /settings/secrets/edit
 
 require "ext/autoload.php";
@@ -8,37 +9,19 @@ require "ext/autoload.php";
 // an alias and leaves the import behind, so a file writes what the formatter
 // would leave.
 
-// mod_secret_edit is the form that changes a variable of the run environment:
-// what it is called, which workspace its runs are in, its value and whether
-// the value is kept encrypted.
+// mod_secret is the form that adds or changes a variable of the run
+// environment: a secret, whose value is encrypted with the instance's key and
+// never shown again, or an env entry, whose value the Secrets page lists.
 //
-// A secret's value is not drawn: the form says blank keeps it, and the API
-// leaves the stored value alone where the field is empty. An env value is
-// drawn, which the vault opens: Task\Host::variable() answers it by row ID,
-// and a value the vault will not open is the shared 404 rather than a form
-// that would save armour over armour.
-class mod_secret_edit implements Module {
-	/** TITLE is what the heading and the tab say before the variable's name. */
-	static function TITLE() {
-		return "Edit ";
-	}
-
+// The page reads and does not write. The form posts to /api/secrets, which
+// gates it again and encrypts the value; the key does not enter PHP.
+class mod_secret implements Module {
 	/** LEAD is the sentence under the heading, which both forms share. */
 	static function LEAD() {
 		return "A variable for the environment of runs. A secret's value is encrypted with the instance's encryption key and never shown again; an env value is listed on the Secrets page. One applies to every workspace, or to one workspace. Saving an existing name replaces its value.";
 	}
 
-	/** NEXT is where the script goes once the variable is saved. */
-	static function NEXT() {
-		return "/settings/secrets?notice=Variable+saved";
-	}
-
-	/** SUBMIT is what the button of the form says. */
-	static function SUBMIT() {
-		return "Save";
-	}
-
-	/** HINT is what the Value field says of a value that is drawn. */
+	/** HINT is what the Value field says the value is for. */
 	static function HINT() {
 		return "what runs get; may be empty";
 	}
@@ -63,11 +46,52 @@ class mod_secret_edit implements Module {
 	function serve() {
 		$chrome = new Task\Chrome;
 		$view = new Task\View($this, $chrome);
+		$editing = Task\Route::path() === "settings/secrets/edit";
 
-		// The gate is secret/view and not secret/edit: the form is a page of
-		// the variable, and what saves it is the API, which gates again.
-		if (!$chrome->allowed("secret/view")) {
+		if (!$editing && !$chrome->allowed("secret/edit")) {
 			$view->refused();
+
+			return;
+		}
+
+		if ($editing && !$chrome->allowed("secret/view")) {
+			$view->refused();
+
+			return;
+		}
+
+		$workspaces = new Task\Workspace($chrome->db);
+		$steps = Task\Setup::steps($chrome, Task\Setup::SECRETS());
+
+		if (!$editing) {
+			$scope = Task\Route::input("scope");
+
+			if ($scope === "") {
+				$scope = Task\Workspace::EVERY();
+			}
+
+			$title = "Add variable";
+			$chrome->heading($title, [
+				["text" => "Settings", "href" => "/settings"],
+				["text" => Task\Setup::SECRETS(), "href" => Task\Secret::PAGE()],
+				["text" => $title, "href" => ""],
+			]);
+
+			$head = new Task\Head($title, self::LEAD());
+			$view->page([
+				"head" => $head->data(),
+				"id" => "",
+				"name" => "",
+				"next" => "/settings/secrets?notice=Variable+added",
+				"submit" => "Add variable",
+				"hint" => self::HINT(),
+				"blank" => false,
+				"secret" => true,
+				"content" => "",
+				"options" => Task\Secret::options($scope, $workspaces->all()),
+				"cancel" => Task\Route::href(Task\Secret::PAGE()),
+				"trail" => Task\Setup::trail($steps),
+			], "secret_form.tpl");
 
 			return;
 		}
@@ -93,22 +117,20 @@ class mod_secret_edit implements Module {
 		}
 
 		$secret = $row->getIsSecret() !== 0;
-		$title = self::TITLE() . $row->getName();
+		$title = "Edit " . $row->getName();
 		$chrome->heading($title, [
 			["text" => "Settings", "href" => "/settings"],
 			["text" => Task\Setup::SECRETS(), "href" => Task\Secret::PAGE()],
 			["text" => $row->getName(), "href" => ""],
 		]);
 
-		$workspaces = new Task\Workspace($chrome->db);
 		$head = new Task\Head($title, self::LEAD());
-		$steps = Task\Setup::steps($chrome, Task\Setup::SECRETS());
 		$view->page([
 			"head" => $head->data(),
 			"id" => $row->getId(),
 			"name" => $row->getName(),
-			"next" => self::NEXT(),
-			"submit" => self::SUBMIT(),
+			"next" => "/settings/secrets?notice=Variable+saved",
+			"submit" => "Save",
 			"hint" => $secret ? self::KEEPS() : self::HINT(),
 			"blank" => $secret,
 			"secret" => $secret,
@@ -124,6 +146,6 @@ class mod_secret_edit implements Module {
 // under the http SAPI and a fixture does not, so a fixture requires this file
 // for the class and nothing answers.
 if (PHP_SAPI === "http") {
-	$mod = new mod_secret_edit;
+	$mod = new mod_secret;
 	$mod->serve();
 }
