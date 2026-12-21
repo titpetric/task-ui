@@ -4,8 +4,8 @@ import (
 	"github.com/titpetric/task-ui/app/model"
 )
 
-// NoteView is a note with its replies, oldest first.
-type NoteView struct {
+// ThreadView is a thread with its replies, oldest first.
+type ThreadView struct {
 	model.Note
 	Replies []model.Note `json:"replies"`
 }

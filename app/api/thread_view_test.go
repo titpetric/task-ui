@@ -9,10 +9,10 @@ import (
 	"github.com/titpetric/task-ui/internal/assert"
 )
 
-// A note's view carries the note's fields and its replies.
-func TestNoteView(t *testing.T) {
+// A thread's view carries the thread's fields and its replies.
+func TestThreadView(t *testing.T) {
 	t.Parallel()
-	view := api.NoteView{Note: model.Note{ID: "n1", Body: "hi"}, Replies: []model.Note{{ID: "r1", Body: "hello"}}}
+	view := api.ThreadView{Note: model.Note{ID: "n1", Body: "hi"}, Replies: []model.Note{{ID: "r1", Body: "hello"}}}
 	data, err := json.Marshal(view)
 	assert.NoError(t, err)
 	assert.Contains(t, string(data), `"id":"n1"`)

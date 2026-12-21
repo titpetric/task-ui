@@ -5,12 +5,12 @@ description: Task\Threads\Conversation::title heads a thread with its opening's 
 
 require "ext/autoload.php";
 
-$heading = new Task\Model\Note();
+$heading = new Task\Threads\Note();
 $heading->setId("fx-title-n1");
 $heading->setUserName("fx-title-ann");
 $heading->setBody("# Placement check\n\na second paragraph that is not the title");
 
-$plain = new Task\Model\Note();
+$plain = new Task\Threads\Note();
 $plain->setId("fx-title-n2");
 $plain->setUserName("fx-title-ann");
 $plain->setBody("why did the build fail");

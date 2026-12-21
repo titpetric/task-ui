@@ -23,6 +23,7 @@ rules:
         - "**"
       exclude:
         - "code/Task/DB.php"
+        - "code/Task/Threads/Notes.php"
         - "modules/*/storage/**"
         - "stubs/**"
         - "ext/**"
@@ -98,6 +99,7 @@ rules:
         - "**/*.php"
       exclude:
         - "code/Task/DB.php"
+        - "code/Task/Threads/Notes.php"
         - "modules/*/storage/**"
         - "stubs/**"
         - "ext/**"

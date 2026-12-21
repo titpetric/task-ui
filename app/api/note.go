@@ -48,15 +48,15 @@ func (h *Handlers) writeThreads(w http.ResponseWriter, r *http.Request, filter s
 		failErr(w, err)
 		return
 	}
-	views := make([]NoteView, 0, len(notes))
+	views := make([]ThreadView, 0, len(notes))
 	for _, note := range notes {
-		views = append(views, NoteView{Note: note, Replies: append(replies[note.ID][:0:0], replies[note.ID]...)})
+		views = append(views, ThreadView{Note: note, Replies: append(replies[note.ID][:0:0], replies[note.ID]...)})
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"notes": views})
+	writeJSON(w, http.StatusOK, map[string]any{"threads": views})
 }
 
-// commentNote replies to a note, a run's token in its own thread alone, and moves its instruction.
-func (h *Handlers) commentNote(w http.ResponseWriter, r *http.Request) {
+// commentThread replies in a thread, a run's token in its own thread alone, and moves its instruction.
+func (h *Handlers) commentThread(w http.ResponseWriter, r *http.Request) {
 	thread := access.RunThread(r.Context())
 	if thread != "" && param(r, "id") != thread {
 		fail(w, http.StatusForbidden, "a prompt's run replies in its own thread, note "+thread+", alone")
@@ -88,8 +88,8 @@ func (h *Handlers) commentNote(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, note)
 }
 
-// deleteNote removes a note and its replies, and refuses one a run is working.
-func (h *Handlers) deleteNote(w http.ResponseWriter, r *http.Request) {
+// deleteThread removes a thread and its replies, and refuses one a run is working.
+func (h *Handlers) deleteThread(w http.ResponseWriter, r *http.Request) {
 	if !h.board(w) {
 		return
 	}
@@ -128,8 +128,8 @@ func (h *Handlers) deleteNote(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// restartNote rolls a thread back to an agent's reply and asks the question that reply answered again.
-func (h *Handlers) restartNote(w http.ResponseWriter, r *http.Request) {
+// restartThread rolls a thread back to an agent's reply and asks the question that reply answered again.
+func (h *Handlers) restartThread(w http.ResponseWriter, r *http.Request) {
 	if !h.board(w) {
 		return
 	}

@@ -72,7 +72,7 @@ type notesArgs struct {
 }
 
 type noteList struct {
-	Notes []api.NoteView `json:"notes"`
+	Threads []api.ThreadView `json:"threads"`
 }
 
 func listNotes(ctx context.Context, c *client, args json.RawMessage) (string, error) {
@@ -96,18 +96,18 @@ func listNotes(ctx context.Context, c *client, args json.RawMessage) (string, er
 	if err := c.get(ctx, "/threads?"+q.Encode(), &out); err != nil {
 		return "", err
 	}
-	if len(out.Notes) == 0 {
+	if len(out.Threads) == 0 {
 		return "No notes.", nil
 	}
-	shown := make([]string, 0, len(out.Notes))
-	for _, view := range out.Notes {
+	shown := make([]string, 0, len(out.Threads))
+	for _, view := range out.Threads {
 		shown = append(shown, showNote(view))
 	}
 	return strings.Join(shown, "\n"), nil
 }
 
-// showNote is a note with its replies, as text.
-func showNote(view api.NoteView) string {
+// showNote is a thread with its replies, as text.
+func showNote(view api.ThreadView) string {
 	var b strings.Builder
 	state := view.State
 	if state == "" {

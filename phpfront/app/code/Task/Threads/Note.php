@@ -1,46 +1,10 @@
 <?php
 
-// Code generated from schema/schema.yml by tools/models.php. DO NOT EDIT.
+namespace Task\Threads;
 
-namespace Task\Model;
-
-// Note is a row of the note table.
+// Note is a thread's opening comment or a reply, projected from thread and
+// comment as the pages read it.
 class Note {
-	/** TABLE is the table a row of this model comes from. */
-
-	/** fields is every column, in the order the schema declares them. */
-	public static $fields = [
-		"id",
-		"channel",
-		"parent_id",
-		"user_id",
-		"user_name",
-		"body",
-		"mentions",
-		"state",
-		"run_id",
-		"created_at",
-		"updated_at",
-		"about_run_id",
-		"about_workflow_run_id",
-		"agent",
-		"area",
-		"edited_at",
-		"fork_of",
-		"origin",
-		"deleted_at",
-		"audio_path",
-		"spoken",
-		"workspace_id",
-		"dir",
-	];
-
-	/** primary is the primary key columns. */
-	public static $primary = ["id"];
-
-	/** stamps is the timestamp columns, which are written null when empty. */
-	public static $stamps = ["created_at", "updated_at", "edited_at", "deleted_at"];
-	/** ID */
 	var $id = "";
 	/** Channel */
 	var $channel = "";
@@ -86,10 +50,6 @@ class Note {
 	var $workspace_id = "";
 	/** Dir */
 	var $dir = "";
-
-	static function TABLE() {
-		return "note";
-	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");
@@ -370,12 +330,7 @@ class Note {
 		return $this;
 	}
 
-	/** values is this row as the database takes it, keyed by column. */
-	function values() {
-		return \Task\Row::values($this, self::$stamps);
-	}
-
-	/** rows turns what the database answered into models. */
+	/** rows turns what the database answered into notes. */
 	static function rows($found) {
 		$out = [];
 

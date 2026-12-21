@@ -5511,7 +5511,7 @@
     // settle reads the thread's last reply once the run has ended.
     var settle = function (place, id) {
       return api("GET", threadsURL(place)).then(function (res) {
-        var thread = ((res.data && res.data.notes) || []).filter(function (n) { return n.id === id; })[0];
+        var thread = ((res.data && res.data.threads) || []).filter(function (n) { return n.id === id; })[0];
         if (!thread) return;
         var replies = thread.replies || [];
         if (replies.length) answer(replies[replies.length - 1]);

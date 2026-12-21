@@ -6,9 +6,9 @@ import (
 	"time"
 )
 
-// Note is a thread or one of its comments as the board's readers see it: the
-// opening comment of a thread or a reply under it. The storage reads it from
-// thread and comment; the API keeps its field names until the front end moves.
+// Note is the read model of a thread's opening comment or one of its replies.
+// Storage reads it from thread and comment; the API and pages keep its field
+// names for compatibility.
 type Note struct {
 	// ID
 	ID string `db:"id" json:"id"`

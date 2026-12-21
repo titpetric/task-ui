@@ -2,12 +2,11 @@
 
 namespace Task;
 
-// Note draws a note: the card of a thread, the replies under it, what an
-// author wrote and who the body mentions.
+// Note draws a thread's opening comment, its replies and the cards that show
+// an instruction and the run it started.
 //
-// A note of a channel is a board note. A note with a workspace is a prompt,
-// which belongs to the page the prompt was asked from and not to the board.
-// The rows are the threads module's, in Task\Threads\Notes.
+// A thread's kind is a board note or a prompt: a prompt belongs to the page it
+// was asked from and not to the board. The rows are in Task\Threads\Notes.
 class Note {
 	/** NOTES is the channel the board's own notes carry. */
 	static function NOTES() {

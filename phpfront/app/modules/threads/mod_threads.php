@@ -12,19 +12,19 @@ require "ext/autoload.php";
 // mod_threads is the messenger: every thread the reader may see down the left,
 // newest first, and the selected conversation on the right.
 //
-// A thread is a note of the board, a prompt asked from a page, or a chat with
+// A thread is a message on the board, a prompt asked from a page, or a chat with
 // another user: one table, one split. The selection
 // is the `id` parameter, and a reader with none gets the box that starts a
 // thread. The right pane is the same template the thread page draws, and the
 // script swaps it through /threads/{id}?pane=1 without leaving the page.
 //
-// The box is components/composer.tpl, which asks Claude or writes a note, and
+// The box is components/composer.tpl, which asks Claude or starts a thread, and
 // a chat's reply posts to /api/threads; the script refreshes the list and the
 // pane in place.
 class mod_threads implements Module {
 	/** LEAD is the sentence under the heading, as HTML: it names a tag. */
 	static function LEAD() {
-		return 'Everything said on this instance: a note to someone with <code>@name</code>, a prompt asked from a page, and a chat with another user. If you can run jobs, a note is an instruction to the people it names, and naming several splits one request between them.';
+		return 'Everything said on this instance: a message to someone with <code>@name</code>, a prompt asked from a page, and a chat with another user. If you can run jobs, a message naming people is an instruction to them, and naming several splits one request between them.';
 	}
 
 	/** AGENT is what the sentence says further where an agent answers notes. */
@@ -167,9 +167,48 @@ class mod_threads implements Module {
 			"href" => Task\Route::href("/threads"),
 			"label" => "Clear",
 		] : ["tag" => "li", "text" => "No threads yet: ask Claude in the box beside this list."];
+		$href = Task\Route::href("/threads");
+		$filters = new Task\Filters($href, "chat-filters", "Filter");
+		$filters->classes("chat-filters-more", "chat-filter-fields", "chat-filter-actions");
+		$filters->field([
+			"name" => "q",
+			"type" => "search",
+			"class" => "chat-search",
+			"value" => $form["q"],
+			"placeholder" => "Search threads",
+			"aria" => "Words of a thread",
+			"shortcut" => "/",
+			"title" => "Press / to search",
+		]);
+		$filters->advanced([
+			"name" => "place",
+			"label" => "Place",
+			"value" => $form["place"],
+			"list" => "threads-places",
+		]);
+		$filters->advanced([
+			"name" => "state",
+			"label" => "State",
+			"type" => "select",
+			"id" => "threads-state",
+			"empty" => "any state",
+			"options" => Task\Filters::choices(["open", "working", "done", "failed"], $form["state"]),
+		]);
+		$filters->advanced([
+			"name" => "user",
+			"label" => "By",
+			"value" => $form["user"],
+		]);
+		$filters->fold("Filters", $detailed, $detailed);
+		if ($filtered) {
+			$filters->clear($href, "Clear");
+		}
+
+		$filters->datalist("threads-places", Task\Composer::places($chrome));
 		$view->page([
 			"head" => $head->data(),
-			"href" => Task\Route::href("/threads"),
+			"href" => $href,
+			"filters" => $filters->data(),
 			"agent" => $agent,
 			"editor" => self::field(),
 			"form" => $form,
@@ -188,7 +227,7 @@ class mod_threads implements Module {
 	static function field() {
 		return Task\Composer::field([
 			"rows" => 3,
-			"label" => "A new note",
+			"label" => "A new thread",
 			"toolbar" => "full",
 		]);
 	}

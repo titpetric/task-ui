@@ -4,7 +4,7 @@ description: The threads module names itself and its icon, and implements the wh
 <?php
 
 require "modules/threads/mod_threads.php";
-require "modules/threads/storage/Notes.php";
+require "code/Task/Threads/Notes.php";
 
 $mod = new mod_threads;
 

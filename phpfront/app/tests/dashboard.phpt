@@ -47,7 +47,7 @@ class DashNotes {
 }
 
 $threads = new DashNotes;
-$threads->threads["fx-dash-prompt-1"] = new Task\Model\Note(["id" => "fx-dash-note-1", "body" => "why is the build red", "parent_id" => ""]);
+$threads->threads["fx-dash-prompt-1"] = new Task\Threads\Note(["id" => "fx-dash-note-1", "body" => "why is the build red", "parent_id" => ""]);
 $access = new Task\Access(null);
 $who = new Task\Who($access, ["fx-dash-ann" => "runner"]);
 
