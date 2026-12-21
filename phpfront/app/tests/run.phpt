@@ -92,7 +92,7 @@ echo ids($runs->find(["folder" => $folder, "job" => "build"])), "\n";
 echo ids($runs->find(["folder" => $folder, "job" => "build", "dir" => "sub"])), "\n";
 
 // @host:* is every command on a host and not a job by that name.
-echo ids($runs->find(["folder" => $folder, "job" => Task\Run::HOST_ALL])), "\n";
+echo ids($runs->find(["folder" => $folder, "job" => Task\Run::HOST_ALL()])), "\n";
 echo "[", ids($runs->find(["folder" => $folder, "job" => "@host:web9"])), "]\n";
 
 // The rest of the conditions: a state, the user who started it, and the

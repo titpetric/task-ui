@@ -11,7 +11,9 @@ namespace Task;
 // and its rows. The rows are the schedules module's, in Task\Schedules\Schedules.
 class Schedule {
 	/** HOST starts the job of a schedule that runs a command on a host. */
-	const HOST = "@host:";
+	static function HOST() {
+		return "@host:";
+	}
 
 	/** enabled reports whether a row is on. */
 	static function enabled($schedule) {
@@ -30,7 +32,7 @@ class Schedule {
 
 	/** instance reports whether a row names a job of the instance itself, which has no page to link. */
 	static function instance($schedule) {
-		return $schedule !== null && $schedule->getFolder() === Route::INTERNAL && strpos($schedule->getJob(), "@") === 0;
+		return $schedule !== null && $schedule->getFolder() === Route::INTERNAL() && strpos($schedule->getJob(), "@") === 0;
 	}
 
 	/**
@@ -125,7 +127,7 @@ class Schedule {
 	static function argLine($job, $args) {
 		$list = Text::items($args);
 
-		if (strpos($job, self::HOST) === 0) {
+		if (strpos($job, self::HOST()) === 0) {
 			return implode(" ", $list);
 		}
 

@@ -7,7 +7,6 @@ namespace Task\Model;
 // UserSetting is a row of the user_setting table.
 class UserSetting {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "user_setting";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["user_id", "name", "value", "updated_at"];
@@ -25,6 +24,10 @@ class UserSetting {
 	var $value = "";
 	/** Updated At */
 	var $updated_at = "";
+
+	static function TABLE() {
+		return "user_setting";
+	}
 
 	function __construct($row = []) {
 		$this->user_id = \Task\Row::text($row, "user_id");

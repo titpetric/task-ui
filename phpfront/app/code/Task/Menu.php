@@ -10,11 +10,13 @@ namespace Task;
 // this escapes an attribute value, so the component draws the attributes raw.
 class Menu {
 	/** ATTRS is the attributes an item may carry besides its own fields. */
-	const ATTRS = '/^(data-[a-z0-9-]+|aria-[a-z]+|title)$/';
-
 	var $label = "";
 	var $details = [];
 	var $items = [];
+
+	static function ATTRS() {
+		return '/^(data-[a-z0-9-]+|aria-[a-z]+|title)$/';
+	}
 
 	function __construct($label) {
 		$this->label = $label;
@@ -189,7 +191,7 @@ class Menu {
 
 					break;
 				default:
-					if (preg_match(self::ATTRS, $name) !== 1) {
+					if (preg_match(self::ATTRS(), $name) !== 1) {
 						throw new \Exception("menu item " . $label . ": attribute " . $name . " is not data-*, aria-* or title");
 					}
 

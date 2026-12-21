@@ -7,7 +7,6 @@ namespace Task\Model;
 // AskRoot is a row of the ask_root table.
 class AskRoot {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "ask_root";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "workspace", "project", "path"];
@@ -25,6 +24,10 @@ class AskRoot {
 	var $project = "";
 	/** Path */
 	var $path = "";
+
+	static function TABLE() {
+		return "ask_root";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::number($row, "id");

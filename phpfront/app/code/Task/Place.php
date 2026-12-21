@@ -12,11 +12,8 @@ namespace Task;
 // ID decides, against the named workspaces.
 class Place {
 	/** SECRETS and SCHEDULES are the instance pages the actions open. */
-	const SECRETS = "/settings/secrets";
-	const SCHEDULES = "/schedules";
 
 	/** GIT is the kind of the Jobs table group of the git skill, which pulls. */
-	const GIT = "@git";
 
 	/** id is the folder's, internal for the root. */
 	var $id = "";
@@ -27,6 +24,18 @@ class Place {
 
 	/** allow is who the place lets run its jobs, beyond admin and runner. */
 	var $allow = [];
+
+	static function SECRETS() {
+		return "/settings/secrets";
+	}
+
+	static function SCHEDULES() {
+		return "/schedules";
+	}
+
+	static function GIT() {
+		return "@git";
+	}
 
 	/**
 	 * of is the place a folder's ID names, read against the named workspaces:
@@ -59,7 +68,7 @@ class Place {
 	 */
 	static function root() {
 		$place = new Place;
-		$place->id = Route::INTERNAL;
+		$place->id = Route::INTERNAL();
 		$place->workspace = true;
 
 		return $place;
@@ -86,7 +95,7 @@ class Place {
 
 		if ($this->project) {
 			$parts = explode("/", $this->id);
-			$space = count($parts) > 1 ? $parts[0] : Route::INTERNAL;
+			$space = count($parts) > 1 ? $parts[0] : Route::INTERNAL();
 			$rest = count($parts) > 1 ? substr($this->id, strlen($space) + 1) : $this->id;
 
 			return Route::href("/w/" . $space . "/settings/projects/" . $rest);
@@ -107,7 +116,7 @@ class Place {
 
 	/** schedulesPage is the schedules page, narrowed to the place. */
 	function schedulesPage() {
-		return Route::href(self::SCHEDULES) . "?folder=" . Route::queryEscape($this->id);
+		return Route::href(self::SCHEDULES()) . "?folder=" . Route::queryEscape($this->id);
 	}
 
 	/**

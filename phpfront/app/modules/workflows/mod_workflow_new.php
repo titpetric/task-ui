@@ -16,7 +16,9 @@ require "ext/autoload.php";
 // static segment winning over a parameter, so new is never read as an ID.
 class mod_workflow_new implements Module {
 	/** LEAD is the paragraph under the heading. */
-	const LEAD = "Name the workflow, then add its steps in the order they run: commands, prompts for Claude and a summary. Each step starts when the one before it ends ok.";
+	static function LEAD() {
+		return "Name the workflow, then add its steps in the order they run: commands, prompts for Claude and a summary. Each step starts when the one before it ends ok.";
+	}
 
 	function name() {
 		return "workflows";
@@ -53,7 +55,7 @@ class mod_workflow_new implements Module {
 		$flows = $store->visible($chrome);
 		$space = new Task\StepSpace($chrome);
 		$editor = new Task\Editor($chrome, $space, $flows);
-		$head = new Task\Head("Add workflow", self::LEAD);
+		$head = new Task\Head("Add workflow", self::LEAD());
 		$view->page([
 			"head" => $head->data(),
 			"editor" => $editor->data(null, "/api/workflows", "POST", Task\Route::scoped("/workflows"), "Add workflow"),

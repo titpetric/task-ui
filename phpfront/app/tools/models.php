@@ -9,11 +9,15 @@
 
 require "phpfront/app/ext/autoload.php";
 
-/** TREE is this application, from the repository root. */
-const TREE = "phpfront/app";
+/** tree is this application, from the repository root. */
+function tree() {
+	return "phpfront/app";
+}
 
-/** SCHEMA is what mig docs --yaml wrote. */
-const SCHEMA = "schema/schema.yml";
+/** schema is what mig docs --yaml wrote. */
+function schema() {
+	return "schema/schema.yml";
+}
 
 /** studly turns a snake_case name into StudlyCase. */
 function studly($name) {
@@ -108,14 +112,14 @@ function columns($table) {
 	return $out;
 }
 
-$schema = yaml_decode(file_get_contents(SCHEMA));
+$schema = yaml_decode(file_get_contents(schema()));
 
 if (!is_array($schema)) {
-	echo "cannot read ", SCHEMA, "\n";
+	echo "cannot read ", schema(), "\n";
 	exit(1);
 }
 
-$templates = TREE . "/tools/templates/";
+$templates = tree() . "/tools/templates/";
 $tpl = new MiniTPL\Template($templates);
 $names = [];
 
@@ -138,7 +142,7 @@ foreach ($schema as $table) {
 	$tpl->assign("stamps", quoted(stamps($table)));
 	$tpl->assign("columns", columns($table));
 
-	$target = TREE . "/code/Task/Model/" . $class . ".php";
+	$target = tree() . "/code/Task/Model/" . $class . ".php";
 	file_put_contents($target, $tpl->get());
 	$names[] = $class;
 }
@@ -146,6 +150,6 @@ foreach ($schema as $table) {
 // The schema travels into the tree, because the tree is rooted at itself: a
 // script run with the app as its root cannot read a path above it, and
 // tools/docs.php needs the columns to draw a module's data model.
-file_put_contents(TREE . "/tools/schema.json", json_encode($schema));
+file_put_contents(tree() . "/tools/schema.json", json_encode($schema));
 
 echo count($names), " models: ", implode(", ", $names), "\n";

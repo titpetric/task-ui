@@ -39,7 +39,7 @@ echo "[", Task\Route::heldHref("fx-prompt-private/x", $folders, $workspaces), "]
 // without a workspace of its own.
 echo said(Task\Prompt::root()), "\n";
 echo said(Task\Prompt::at("", "", $folders, $workspaces)), "\n";
-echo said(Task\Prompt::at(Task\Route::INTERNAL, "", $folders, $workspaces)), "\n";
+echo said(Task\Prompt::at(Task\Route::INTERNAL(), "", $folders, $workspaces)), "\n";
 
 // A folder's page asks in the folder, a directory's and a job's of one in the
 // directory inside it, and a workspace's settings in its folder.
@@ -60,8 +60,8 @@ echo Task\Prompt::short("06gp9t19"), " ", Task\Prompt::short("06gp"), " [", Task
 
 // A run of Claude's own is the thread and not something to ask about: a
 // prompt's run asks in its place, and one of the root asks in the root.
-$prompt = new Task\Model\Run(["id" => "06gp9t19", "folder" => "fx-prompt-malta", "job" => Task\Run::PROMPT_JOB]);
-$claude = new Task\Model\Run(["id" => "06gp9t19", "folder" => Task\Route::INTERNAL, "job" => "claude"]);
+$prompt = new Task\Model\Run(["id" => "06gp9t19", "folder" => "fx-prompt-malta", "job" => Task\Run::PROMPT_JOB()]);
+$claude = new Task\Model\Run(["id" => "06gp9t19", "folder" => Task\Route::INTERNAL(), "job" => "claude"]);
 
 echo said(Task\Prompt::ofRun($prompt, $folders, $workspaces)), "\n";
 echo said(Task\Prompt::ofRun($claude, $folders, $workspaces)), "\n";

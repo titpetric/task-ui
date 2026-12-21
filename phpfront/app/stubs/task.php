@@ -5,10 +5,15 @@
 //
 // Keep it in step with phpfront/module_bind.go.
 class Task {
-	const VERSION = "";
-	const PREFIX = "/m";
-
 	public static $registered = [];
+
+	static function VERSION() {
+		return "";
+	}
+
+	static function PREFIX() {
+		return "/m";
+	}
 
 	public static function register($module) {
 		self::$registered[] = $module;

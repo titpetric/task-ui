@@ -12,25 +12,51 @@ namespace Task\Threads;
 // Task\Note.
 class Notes {
 	/** NOTES is the channel the board's own notes carry. */
-	const NOTES = "notes";
 
 	/** CHAT is the channel a private chat thread carries. */
-	const CHAT = "chat";
 
 	/** LIVE is what a listing adds to its WHERE: a deleted thread is read by nothing. */
-	const LIVE = "t.deleted_at IS NULL";
 
 	/** LIMIT is how many threads the board lists. */
-	const LIMIT = 100;
 
 	/** PROMPTS is how many prompt threads a run page lists. */
-	const PROMPTS = 20;
 
 	/** PROFILE is how many notes and prompts of a user a profile lists. */
-	const PROFILE = 10;
 
 	/** COLUMNS reads a thread's view of one comment, the opening comment when c.id is t.id. */
-	const COLUMNS = "c.id AS id,
+
+	/** FROM joins the comment to its thread, for COLUMNS. */
+	var $db;
+
+	/** workspace is the workspace the rows are read in, "" for the instance. */
+	var $workspace;
+
+	static function NOTES() {
+		return "notes";
+	}
+
+	static function CHAT() {
+		return "chat";
+	}
+
+	static function LIVE() {
+		return "t.deleted_at IS NULL";
+	}
+
+	static function LIMIT() {
+		return 100;
+	}
+
+	static function PROMPTS() {
+		return 20;
+	}
+
+	static function PROFILE() {
+		return 10;
+	}
+
+	static function COLUMNS() {
+		return "c.id AS id,
 		CASE WHEN t.kind = 'chat' THEN 'chat' ELSE 'notes' END AS channel,
 		CASE WHEN c.id = t.id THEN '' ELSE c.thread_id END AS parent_id,
 		c.user_id AS user_id, c.user_name AS user_name, c.body AS body, c.mentions AS mentions,
@@ -43,14 +69,11 @@ class Notes {
 		t.area AS area, c.edited_at AS edited_at, t.fork_of AS fork_of, t.origin AS origin,
 		t.deleted_at AS deleted_at, c.audio_path AS audio_path, c.spoken AS spoken,
 		t.workspace_id AS workspace_id, t.folder AS dir";
+	}
 
-	/** FROM joins the comment to its thread, for COLUMNS. */
-	const FROM = " FROM comment c JOIN thread t ON t.id = c.thread_id";
-
-	var $db;
-
-	/** workspace is the workspace the rows are read in, "" for the instance. */
-	var $workspace;
+	static function FROM() {
+		return " FROM comment c JOIN thread t ON t.id = c.thread_id";
+	}
 
 	function __construct($db = null, $workspace = null) {
 		$this->db = $db === null ? \Task\DB::reader() : $db;
@@ -74,33 +97,33 @@ class Notes {
 	}
 
 	/** threads is the notes that start a thread of a channel, newest first. */
-	function threads($channel, $limit = self::LIMIT) {
-		if ($channel === self::CHAT) {
-			return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.kind = ? AND " . self::LIVE . " ORDER BY t.rowid DESC LIMIT ?", [self::CHAT, $limit]));
+	function threads($channel, $limit = self::LIMIT()) {
+		if ($channel === self::CHAT()) {
+			return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS() . self::FROM() . " WHERE c.id = t.id AND t.kind = ? AND " . self::LIVE() . " ORDER BY t.rowid DESC LIMIT ?", [self::CHAT(), $limit]));
 		}
 
 		$board = $this->workspace === "" ? "t.workspace_id = ''" : "t.workspace_id = ?";
-		$args = [self::CHAT];
+		$args = [self::CHAT()];
 		if ($this->workspace !== "") {
 			$args[] = $this->workspace;
 		}
 
 		$args[] = $limit;
 
-		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.kind <> ? AND " . $board . " AND " . self::LIVE . " ORDER BY t.rowid DESC LIMIT ?", $args));
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS() . self::FROM() . " WHERE c.id = t.id AND t.kind <> ? AND " . $board . " AND " . self::LIVE() . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/** timeline is every board thread, newest first; a chat is listed by chats(). */
-	function timeline($limit = self::LIMIT) {
+	function timeline($limit = self::LIMIT()) {
 		$board = $this->workspace === "" ? "t.workspace_id = ''" : "t.workspace_id = ?";
-		$args = [self::CHAT];
+		$args = [self::CHAT()];
 		if ($this->workspace !== "") {
 			$args[] = $this->workspace;
 		}
 
 		$args[] = $limit;
 
-		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.kind <> ? AND " . $board . " AND " . self::LIVE . " ORDER BY t.rowid DESC LIMIT ?", $args));
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS() . self::FROM() . " WHERE c.id = t.id AND t.kind <> ? AND " . $board . " AND " . self::LIVE() . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/**
@@ -108,7 +131,7 @@ class Notes {
 	 * last first, narrowed by a place and the directories under it, a user, a
 	 * state, an origin or words of the body. A chat is listed by chats().
 	 */
-	function feed($filter = [], $limit = self::LIMIT) {
+	function feed($filter = [], $limit = self::LIMIT()) {
 		$where = "c.id = t.id";
 		$args = [];
 
@@ -146,35 +169,35 @@ class Notes {
 			$where .= " AND t.workspace_id = ''";
 		}
 
-		$args[] = self::CHAT;
+		$args[] = self::CHAT();
 		$args[] = $limit;
 
-		$sql = "SELECT " . self::COLUMNS . ", COALESCE((SELECT MAX(r.created_at) FROM comment r WHERE r.thread_id = t.id AND r.id <> t.id), t.updated_at, t.created_at) AS last_at" . self::FROM . " WHERE " . $where . " AND t.kind <> ? AND " . self::LIVE . " ORDER BY last_at DESC, t.rowid DESC LIMIT ?";
+		$sql = "SELECT " . self::COLUMNS() . ", COALESCE((SELECT MAX(r.created_at) FROM comment r WHERE r.thread_id = t.id AND r.id <> t.id), t.updated_at, t.created_at) AS last_at" . self::FROM() . " WHERE " . $where . " AND t.kind <> ? AND " . self::LIVE() . " ORDER BY last_at DESC, t.rowid DESC LIMIT ?";
 
 		return \Task\Model\Note::rows(\Task\DB::all($this->db, $sql, $args));
 	}
 
 	/** live is the board threads and prompts the agent is working on, newest first. */
-	function live($limit = self::LIMIT) {
+	function live($limit = self::LIMIT()) {
 		list($where, $args) = $this->scope("AND");
-		$args = array_merge([self::CHAT], $args, [$limit]);
+		$args = array_merge([self::CHAT()], $args, [$limit]);
 
-		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.kind <> ? AND t.state IN ('open', 'working') AND " . self::LIVE . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS() . self::FROM() . " WHERE c.id = t.id AND t.kind <> ? AND t.state IN ('open', 'working') AND " . self::LIVE() . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/** recent is the live threads and the ones that moved in the last hour, newest first. */
-	function recent($limit = self::LIMIT) {
+	function recent($limit = self::LIMIT()) {
 		list($where, $args) = $this->scope("AND");
-		$args = array_merge([self::CHAT], $args, [$limit]);
+		$args = array_merge([self::CHAT()], $args, [$limit]);
 
-		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.kind <> ? AND (t.state IN ('open', 'working') OR t.updated_at >= datetime('now', '-1 hour')) AND " . self::LIVE . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS() . self::FROM() . " WHERE c.id = t.id AND t.kind <> ? AND (t.state IN ('open', 'working') OR t.updated_at >= datetime('now', '-1 hour')) AND " . self::LIVE() . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/**
 	 * chats is the chat threads a user is in, newest message first, each with
 	 * its peer, its last message and how much of it the user has not read.
 	 */
-	function chats($userID, $limit = self::LIMIT) {
+	function chats($userID, $limit = self::LIMIT()) {
 		return $this->db->get_all("SELECT p.thread_id AS id, p.last_read_at AS last_read_at,
 			m.id AS last_id, m.user_id AS last_user_id, m.user_name AS last_user_name,
 			m.body AS last_body, m.audio_path AS last_audio_path, m.created_at AS last_at,
@@ -188,7 +211,7 @@ class Notes {
 			JOIN thread n ON n.id = p.thread_id AND n.kind = ? AND n.deleted_at IS NULL
 			JOIN comment m ON m.rowid = (SELECT MAX(rowid) FROM comment WHERE thread_id = p.thread_id)
 			WHERE p.user_id = ?
-			ORDER BY m.rowid DESC LIMIT ?", self::CHAT, $userID, $limit);
+			ORDER BY m.rowid DESC LIMIT ?", self::CHAT(), $userID, $limit);
 	}
 
 	/** participant reports whether a user is in a chat thread. */
@@ -233,9 +256,9 @@ class Notes {
 	 * The replies they wrote under someone else's note are not theirs to list:
 	 * a profile lists threads, as the board does.
 	 */
-	function byUser($channel, $name, $limit = self::PROFILE) {
+	function byUser($channel, $name, $limit = self::PROFILE()) {
 		$board = $this->workspace === "" ? "t.workspace_id = ''" : "t.workspace_id = ?";
-		$args = [self::CHAT];
+		$args = [self::CHAT()];
 		if ($this->workspace !== "") {
 			$args[] = $this->workspace;
 		}
@@ -243,39 +266,39 @@ class Notes {
 		$args[] = $name;
 		$args[] = $limit;
 
-		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.kind <> ? AND " . $board . " AND t.user_name = ? AND " . self::LIVE . " ORDER BY t.rowid DESC LIMIT ?", $args));
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS() . self::FROM() . " WHERE c.id = t.id AND t.kind <> ? AND " . $board . " AND t.user_name = ? AND " . self::LIVE() . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/** promptsByUser is the prompts one user asked, newest first. */
-	function promptsByUser($name, $limit = self::PROFILE) {
+	function promptsByUser($name, $limit = self::PROFILE()) {
 		list($where, $args) = $this->scope("AND");
 		$args = array_merge([$name], $args, [$limit]);
 
-		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.user_name = ? AND " . self::LIVE . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS() . self::FROM() . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.user_name = ? AND " . self::LIVE() . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/** prompts is the prompt threads asked about one run, newest first. */
-	function prompts($runID, $limit = self::PROMPTS) {
+	function prompts($runID, $limit = self::PROMPTS()) {
 		list($where, $args) = $this->scope("AND");
 		$args = array_merge([$runID], $args, [$limit]);
 
-		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.about_run_id = ? AND " . self::LIVE . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS() . self::FROM() . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.about_run_id = ? AND " . self::LIVE() . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/** inPlace is the prompts asked from one directory, about no run and no area. */
-	function inPlace($dir, $limit = self::PROMPTS) {
+	function inPlace($dir, $limit = self::PROMPTS()) {
 		list($where, $args) = $this->scope("AND");
 		$args = array_merge([$dir], $args, [$limit]);
 
-		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.folder = ? AND " . self::LIVE . " AND t.about_run_id = '' AND t.about_workflow_run_id = '' AND t.area = ''" . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS() . self::FROM() . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.folder = ? AND " . self::LIVE() . " AND t.about_run_id = '' AND t.about_workflow_run_id = '' AND t.area = ''" . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/** ofArea is the prompts asked from one page of the instance. */
-	function ofArea($area, $limit = self::PROMPTS) {
+	function ofArea($area, $limit = self::PROMPTS()) {
 		list($where, $args) = $this->scope("AND");
 		$args = array_merge([$area], $args, [$limit]);
 
-		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.area = ? AND " . self::LIVE . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS() . self::FROM() . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.area = ? AND " . self::LIVE() . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/** ofWorkflowRun is the prompts asked about one workflow run. */
@@ -283,7 +306,7 @@ class Notes {
 		list($where, $args) = $this->scope("AND");
 		$args = array_merge([$runID], $args, [$limit]);
 
-		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.about_workflow_run_id = ? AND " . self::LIVE . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
+		return \Task\Model\Note::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS() . self::FROM() . " WHERE c.id = t.id AND t.workspace_id <> '' AND t.about_workflow_run_id = ? AND " . self::LIVE() . $where . " ORDER BY t.rowid DESC LIMIT ?", $args));
 	}
 
 	/** promptsAbout is the prompts asked about many runs at once, newest first. */
@@ -293,7 +316,7 @@ class Notes {
 		}
 
 		list($where, $args) = $this->scope("AND");
-		$sql = "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND t.workspace_id <> '' AND " . self::LIVE . " AND t.about_run_id IN (" . \Task\Row::placeholders($runIDs) . ")" . $where . " ORDER BY t.rowid DESC";
+		$sql = "SELECT " . self::COLUMNS() . self::FROM() . " WHERE c.id = t.id AND t.workspace_id <> '' AND " . self::LIVE() . " AND t.about_run_id IN (" . \Task\Row::placeholders($runIDs) . ")" . $where . " ORDER BY t.rowid DESC";
 
 		return \Task\Model\Note::rows(\Task\DB::all($this->db, $sql, array_merge($runIDs, $args)));
 	}
@@ -301,7 +324,7 @@ class Notes {
 	/** get is one note by ID, or null for one that is gone. */
 	function get($id) {
 		list($where, $args) = $this->scope("AND");
-		$row = \Task\DB::row($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = ? AND " . self::LIVE . $where, array_merge([$id], $args));
+		$row = \Task\DB::row($this->db, "SELECT " . self::COLUMNS() . self::FROM() . " WHERE c.id = ? AND " . self::LIVE() . $where, array_merge([$id], $args));
 
 		if (!is_array($row)) {
 			return null;
@@ -317,7 +340,7 @@ class Notes {
 		}
 
 		list($where, $args) = $this->scope("AND");
-		$row = \Task\DB::row($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.id = t.id AND (t.run_id = ? OR EXISTS (SELECT 1 FROM comment r WHERE r.thread_id = t.id AND r.run_id = ?)) AND " . self::LIVE . $where . " ORDER BY t.rowid LIMIT 1", array_merge([$runID, $runID], $args));
+		$row = \Task\DB::row($this->db, "SELECT " . self::COLUMNS() . self::FROM() . " WHERE c.id = t.id AND (t.run_id = ? OR EXISTS (SELECT 1 FROM comment r WHERE r.thread_id = t.id AND r.run_id = ?)) AND " . self::LIVE() . $where . " ORDER BY t.rowid LIMIT 1", array_merge([$runID, $runID], $args));
 
 		if (!is_array($row)) {
 			return null;
@@ -397,7 +420,7 @@ class Notes {
 			return $out;
 		}
 
-		$rows = \Task\DB::all($this->db, "SELECT " . self::COLUMNS . self::FROM . " WHERE c.thread_id IN (" . \Task\Row::placeholders($ids) . ") AND c.id <> c.thread_id AND " . self::LIVE . " ORDER BY c.rowid", $ids);
+		$rows = \Task\DB::all($this->db, "SELECT " . self::COLUMNS() . self::FROM() . " WHERE c.thread_id IN (" . \Task\Row::placeholders($ids) . ") AND c.id <> c.thread_id AND " . self::LIVE() . " ORDER BY c.rowid", $ids);
 
 		foreach (\Task\Model\Note::rows($rows) as $note) {
 			$parent = $note->getParentId();
@@ -432,7 +455,7 @@ class Notes {
 			$thread->setCreatedAt($now);
 			$thread->setUpdatedAt($now);
 
-			$this->db->insert(\Task\Model\Thread::TABLE, $thread->values());
+			$this->db->insert(\Task\Model\Thread::TABLE(), $thread->values());
 		}
 
 		$comment = new \Task\Model\Comment;
@@ -443,7 +466,7 @@ class Notes {
 		$comment->setMentions(\Task\Note::mentions($body));
 		$comment->setCreatedAt($now);
 
-		$this->db->insert(\Task\Model\Comment::TABLE, $comment->values());
+		$this->db->insert(\Task\Model\Comment::TABLE(), $comment->values());
 
 		return $this->get($id);
 	}

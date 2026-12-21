@@ -17,13 +17,19 @@ require "ext/autoload.php";
 // keystore holds it and it does not enter PHP.
 class mod_keys implements Module {
 	/** LEAD is the sentence under the heading, as HTML: it emphasises the two kinds. */
-	const LEAD = "There are two kinds of key, and a key can't be both. The <b>encryption key</b> protects secrets: the instance has one, and it encrypts every secret, the workspaces' and the integrations'. <b>SSH keys</b> let runs and git connect to hosts and remotes; git runs over ssh. Instance SSH keys go to the runs of the roles and users they link; a workspace's SSH keys go to every run of that workspace, with nothing to link.";
+	static function LEAD() {
+		return "There are two kinds of key, and a key can't be both. The <b>encryption key</b> protects secrets: the instance has one, and it encrypts every secret, the workspaces' and the integrations'. <b>SSH keys</b> let runs and git connect to hosts and remotes; git runs over ssh. Instance SSH keys go to the runs of the roles and users they link; a workspace's SSH keys go to every run of that workspace, with nothing to link.";
+	}
 
 	/** PAGE is this page, which a change made in a key's menu returns to. */
-	const PAGE = "/settings/keys";
+	static function PAGE() {
+		return "/settings/keys";
+	}
 
 	/** EMPTY_LINE is what the Every key head says where the folder holds none. */
-	const EMPTY_LINE = "No keys added.";
+	static function EMPTY_LINE() {
+		return "No keys added.";
+	}
 
 	function name() {
 		return "settings";
@@ -47,21 +53,21 @@ class mod_keys implements Module {
 			return;
 		}
 
-		$chrome->heading(Task\Setup::KEYS, [
+		$chrome->heading(Task\Setup::KEYS(), [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::KEYS, "href" => ""],
+			["text" => Task\Setup::KEYS(), "href" => ""],
 		]);
 
 		$folder = Task\Key::folder();
 		$keys = $folder["keys"];
-		$steps = Task\Setup::steps($chrome, Task\Setup::KEYS);
+		$steps = Task\Setup::steps($chrome, Task\Setup::KEYS());
 		$users = new Task\User($chrome->db);
 		$everyone = $users->all();
 		$view->page([
 			"head" => $this->head($chrome),
 			"scopes" => $this->scopes($chrome, $folder),
 			"block" => $this->block($folder, $keys),
-			"keys" => Task\Key::rows($chrome, $keys, self::PAGE),
+			"keys" => Task\Key::rows($chrome, $keys, self::PAGE()),
 			"holders" => $this->holders($chrome, $keys, $everyone),
 			"folders" => $this->folders(),
 			"trail" => Task\Setup::trail($steps),
@@ -71,7 +77,7 @@ class mod_keys implements Module {
 	/** head is the page head: the heading, the lead and the two add buttons. */
 	function head($chrome) {
 		$buttons = new Task\Buttons;
-		$head = new Task\Head(Task\Setup::KEYS, self::LEAD);
+		$head = new Task\Head(Task\Setup::KEYS(), self::LEAD());
 
 		if ($chrome->allowed("key/edit")) {
 			$buttons->item("upload", "Upload key", ["href" => Task\Route::href("/settings/keys/upload")]);
@@ -92,7 +98,7 @@ class mod_keys implements Module {
 		return [
 			"title" => "Every key",
 			"note" => Task\Row::text($folder, "dir"),
-			"empty" => count($keys) === 0 ? self::EMPTY_LINE : "",
+			"empty" => count($keys) === 0 ? self::EMPTY_LINE() : "",
 			"buttons" => [],
 		];
 	}
@@ -176,11 +182,11 @@ class mod_keys implements Module {
 		$folder = $row->getFolder();
 		$title = $row->getTitle();
 		$base = Task\Workspace::pageHref($folder);
-		$scope = Task\Workspace::SCOPE . $row->getId();
+		$scope = Task\Workspace::SCOPE() . $row->getId();
 		$ssh = [];
 
 		foreach ($keys as $key) {
-			if ($key["purpose"] !== Task\Key::SSH || $key["scope"] !== $scope) {
+			if ($key["purpose"] !== Task\Key::SSH() || $key["scope"] !== $scope) {
 				continue;
 			}
 
@@ -245,7 +251,7 @@ class mod_keys implements Module {
 	 * named workspace itself for the default one.
 	 */
 	static function project($id, $depth, $workspace, $index) {
-		if ($workspace !== Task\Route::INTERNAL) {
+		if ($workspace !== Task\Route::INTERNAL()) {
 			return $depth === 1;
 		}
 
@@ -288,7 +294,7 @@ class mod_keys implements Module {
 		$who = $chrome->who();
 		$out = [];
 
-		foreach (Task\User::ROLES as $role) {
+		foreach (Task\User::ROLES() as $role) {
 			$brought = self::ofRole($keys, $role);
 
 			$out[] = [
@@ -321,7 +327,7 @@ class mod_keys implements Module {
 		$out = [];
 
 		foreach ($keys as $key) {
-			if ($key["purpose"] === Task\Key::SSH && $key["workspace"] === "" && in_array($role, $key["roles"], true)) {
+			if ($key["purpose"] === Task\Key::SSH() && $key["workspace"] === "" && in_array($role, $key["roles"], true)) {
 				$out[] = $key;
 			}
 		}
@@ -334,7 +340,7 @@ class mod_keys implements Module {
 		$out = [];
 
 		foreach ($keys as $key) {
-			if ($key["purpose"] === Task\Key::SSH && $key["workspace"] === "" && in_array($name, $key["users"], true)) {
+			if ($key["purpose"] === Task\Key::SSH() && $key["workspace"] === "" && in_array($name, $key["users"], true)) {
 				$out[] = $key;
 			}
 		}

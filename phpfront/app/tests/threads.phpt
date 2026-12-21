@@ -15,9 +15,9 @@ echo var_export($mod instanceof Module, true), "\n";
 // tag. An instance with no agent says the first part alone; one with an agent
 // says who to name, and the name is escaped where the prose around it is not,
 // because a user name is what a reader typed.
-echo var_export(mod_threads::lead("") === mod_threads::LEAD, true), "\n";
-echo substr(mod_threads::lead("claude"), strlen(mod_threads::LEAD)), "\n";
-echo substr(mod_threads::lead("a<b"), strlen(mod_threads::LEAD)), "\n";
+echo var_export(mod_threads::lead("") === mod_threads::LEAD(), true), "\n";
+echo substr(mod_threads::lead("claude"), strlen(mod_threads::LEAD())), "\n";
+echo substr(mod_threads::lead("a<b"), strlen(mod_threads::LEAD())), "\n";
 
 // A thread's live session is read by its ID; the list of working threads is
 // the same word elsewhere and reads no session.

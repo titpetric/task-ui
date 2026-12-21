@@ -10,13 +10,10 @@ namespace Task;
 // the settings module's, in Task\Settings\Keys.
 class Key {
 	/** SSH is the purpose of a key a run gets, as keystore writes the column. */
-	const SSH = Settings\Keys::SSH;
 
 	/** WORKSPACE starts the scope of a key of one workspace, which no run of another gets. */
-	const WORKSPACE = Settings\Keys::WORKSPACE;
 
 	/** SCOPE_USER starts the scope of a user's key. */
-	const SCOPE_USER = "user:";
 
 	/**
 	 * NAME is what a key name may be, as the Name field's pattern, which the
@@ -26,10 +23,25 @@ class Key {
 	 * one: a template cannot write the literal, so it arrives as a field of
 	 * the scope the component reads.
 	 */
-	const NAME = "[a-z0-9][a-z0-9_\\-]{0,63}";
 
 	/** store is the settings module, which owns the statements over the key tables. */
 	var $store;
+
+	static function SSH() {
+		return Settings\Keys::SSH();
+	}
+
+	static function WORKSPACE() {
+		return Settings\Keys::WORKSPACE();
+	}
+
+	static function SCOPE_USER() {
+		return "user:";
+	}
+
+	static function NAME() {
+		return "[a-z0-9][a-z0-9_\\-]{0,63}";
+	}
 
 	function __construct($db = null) {
 		$this->store = new Settings\Keys($db);
@@ -115,7 +127,7 @@ class Key {
 	 * opens with, and the pattern a name must match.
 	 */
 	static function nameField($value) {
-		return ["value" => $value, "pattern" => self::NAME];
+		return ["value" => $value, "pattern" => self::NAME()];
 	}
 
 	/**
@@ -159,7 +171,7 @@ class Key {
 		$out = [];
 
 		foreach ($keys as $key) {
-			if ($key["purpose"] !== self::SSH || $key["workspace"] !== "") {
+			if ($key["purpose"] !== self::SSH() || $key["workspace"] !== "") {
 				continue;
 			}
 
@@ -179,11 +191,11 @@ class Key {
 	 * renamed keeps its keys, which is keystore.ScopeWorkspace.
 	 */
 	static function ofWorkspace($keys, $id) {
-		$scope = Workspace::SCOPE . $id;
+		$scope = Workspace::SCOPE() . $id;
 		$out = [];
 
 		foreach ($keys as $key) {
-			if ($key["purpose"] === self::SSH && $key["scope"] === $scope) {
+			if ($key["purpose"] === self::SSH() && $key["scope"] === $scope) {
 				$out[] = $key;
 			}
 		}
@@ -302,11 +314,11 @@ class Key {
 	 * the order the key folder answered them.
 	 */
 	static function ofUserScope($keys, $id) {
-		$scope = self::SCOPE_USER . $id;
+		$scope = self::SCOPE_USER() . $id;
 		$out = [];
 
 		foreach ($keys as $key) {
-			if ($key["purpose"] === self::SSH && $key["scope"] === $scope) {
+			if ($key["purpose"] === self::SSH() && $key["scope"] === $scope) {
 				$out[] = $key;
 			}
 		}

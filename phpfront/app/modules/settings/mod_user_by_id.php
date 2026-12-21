@@ -16,7 +16,9 @@ require "ext/autoload.php";
 // your profile does, and an ID no user holds answers Not found.
 class mod_user_by_id implements Module {
 	/** GONE is what the page says for an ID no user holds. */
-	const GONE = "No user with that ID.";
+	static function GONE() {
+		return "No user with that ID.";
+	}
 
 	function name() {
 		return "settings";
@@ -47,7 +49,7 @@ class mod_user_by_id implements Module {
 		$user = $users->get($id);
 
 		if ($user === null) {
-			$view->missing(self::GONE);
+			$view->missing(self::GONE());
 
 			return;
 		}

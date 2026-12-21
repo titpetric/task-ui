@@ -10,10 +10,14 @@ namespace Task;
 // written there.
 class Id {
 	/** ALPHABET is Crockford base32, lower case. */
-	const ALPHABET = "0123456789abcdefghjkmnpqrstvwxyz";
+	static function ALPHABET() {
+		return "0123456789abcdefghjkmnpqrstvwxyz";
+	}
 
 	/** LENGTH is how long an identifier is. */
-	const LENGTH = 26;
+	static function LENGTH() {
+		return 26;
+	}
 
 	/** make is a new identifier, as of now. */
 	static function make() {
@@ -27,7 +31,7 @@ class Id {
 
 	/** valid reports whether an identifier is one make could have returned. */
 	static function valid($id) {
-		return is_string($id) && preg_match('/^[0-9a-z]{' . self::LENGTH . '}$/', $id) === 1;
+		return is_string($id) && preg_match('/^[0-9a-z]{' . self::LENGTH() . '}$/', $id) === 1;
 	}
 
 	/** encode writes a number in the alphabet, padded to width. */
@@ -35,7 +39,7 @@ class Id {
 		$out = "";
 
 		for ($i = 0; $i < $width; $i++) {
-			$out = substr(self::ALPHABET, $number % 32, 1) . $out;
+			$out = substr(self::ALPHABET(), $number % 32, 1) . $out;
 			$number = (int)($number / 32);
 		}
 
@@ -47,7 +51,7 @@ class Id {
 		$out = "";
 
 		for ($i = 0; $i < $width; $i++) {
-			$out .= substr(self::ALPHABET, random_int(0, 31), 1);
+			$out .= substr(self::ALPHABET(), random_int(0, 31), 1);
 		}
 
 		return $out;

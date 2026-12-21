@@ -15,15 +15,17 @@ namespace Task;
 // thread from it: a panel opened on a page of this front end stays on it.
 class Prompt {
 	/** API is where a prompt box posts, at the root with the rest of the API. */
-	const API = "/api/prompts";
+	static function API() {
+		return "/api/prompts";
+	}
 
 	/** root is where the prompt asks on a page of no folder, which is the root's. */
 	static function root() {
 		return [
-			"folder" => Route::INTERNAL,
+			"folder" => Route::INTERNAL(),
 			"dir" => "",
 			"run" => "",
-			"label" => Setup::INSTANCE,
+			"label" => Setup::INSTANCE(),
 			"href" => Route::href("/f"),
 		];
 	}
@@ -49,7 +51,7 @@ class Prompt {
 	 * is even where there is no page to open.
 	 */
 	static function at($folder, $dir, $folders, $workspaces) {
-		if ($folder === Route::INTERNAL && $dir === "" || $folder === "") {
+		if ($folder === Route::INTERNAL() && $dir === "" || $folder === "") {
 			return self::root();
 		}
 
@@ -164,7 +166,7 @@ class Prompt {
 			["name" => "dir", "value" => $dir],
 		];
 
-		return self::asked($chrome, self::API, $place, $place . "/", $fields, $open, $seen, "folder");
+		return self::asked($chrome, self::API(), $place, $place . "/", $fields, $open, $seen, "folder");
 	}
 
 	/**
@@ -181,9 +183,9 @@ class Prompt {
 			return null;
 		}
 
-		$api = "/api/workspaces/" . Route::INTERNAL . "/prompt";
+		$api = "/api/workspaces/" . Route::INTERNAL() . "/prompt";
 
-		return self::asked($chrome, $api, Route::INTERNAL, "the root", [], true, $seen, "root");
+		return self::asked($chrome, $api, Route::INTERNAL(), "the root", [], true, $seen, "root");
 	}
 
 	/**
@@ -254,7 +256,7 @@ class Prompt {
 		$runs = new Runs\Runs;
 		$about = $runs->root($run);
 		$where = Run::where($run);
-		$running = $run->getState() === Run::RUNNING;
+		$running = $run->getState() === Run::RUNNING();
 		$roots = $notes->prompts($about);
 		$asks = !$running && $chrome->allowed("prompt/edit") && Host::claude();
 
@@ -271,7 +273,7 @@ class Prompt {
 			"open" => true,
 			"hidden" => !$asks && count($threads) === 0,
 			"watch" => !$asks,
-			"api" => self::API,
+			"api" => self::API(),
 			"fields" => [["name" => "run", "value" => $about]],
 			"editor" => self::field("why did this run end the way it did"),
 			"lead" => "Runs @claude-prompt as ",
@@ -314,7 +316,7 @@ class Prompt {
 
 		$notes = new Threads\Notes($chrome->db);
 		$roots = $notes->ofWorkflowRun($run->getId());
-		$running = $run->getState() === Run::RUNNING;
+		$running = $run->getState() === Run::RUNNING();
 
 		if (count($roots) === 0 && !($flow["prompted"] && $running)) {
 			return null;

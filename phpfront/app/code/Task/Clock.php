@@ -21,23 +21,33 @@ namespace Task;
 // has no gmdate, and date() reads the process timezone.
 class Clock {
 	/** READ is the shape a timestamp column arrives in. */
-	const READ = "2006-01-02 15:04:05";
+	static function READ() {
+		return "2006-01-02 15:04:05";
+	}
 
 	/** STORED is the shape a write leaves in the column. */
-	const STORED = "2006-01-02 15:04:05.999 -0700 MST";
+	static function STORED() {
+		return "2006-01-02 15:04:05.999 -0700 MST";
+	}
 
 	/** DAY is the layout a page shows a date in. */
-	const DAY = "2006-01-02";
+	static function DAY() {
+		return "2006-01-02";
+	}
 
 	/** NANO is how many nanoseconds a second holds, which ago counts in. */
-	const NANO = 1000000000;
+	static function NANO() {
+		return 1000000000;
+	}
 
 	/**
 	 * CLOCK is the shape the host answers this moment in: RFC 3339, to the
 	 * nanosecond, which is the one layout a Go time round trips through text
 	 * with its zone intact.
 	 */
-	const CLOCK = "2006-01-02T15:04:05.999999999Z07:00";
+	static function CLOCK() {
+		return "2006-01-02T15:04:05.999999999Z07:00";
+	}
 
 	/**
 	 * stamp is now, as a write leaves it in the column: UTC, whatever zone the
@@ -47,7 +57,7 @@ class Clock {
 	static function stamp() {
 		$at = self::now();
 
-		return $at->in(\Time\Location::utc())->format(self::STORED);
+		return $at->in(\Time\Location::utc())->format(self::STORED());
 	}
 
 	/**
@@ -75,7 +85,7 @@ class Clock {
 			return self::real();
 		}
 
-		return \DateTime::parse(self::CLOCK, $stamp);
+		return \DateTime::parse(self::CLOCK(), $stamp);
 	}
 
 	/**
@@ -107,11 +117,11 @@ class Clock {
 			return null;
 		}
 
-		$layout = self::READ;
+		$layout = self::READ();
 		$shape = '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/';
 
 		if (strpos($stamp, " +") !== false || strpos($stamp, " -") !== false) {
-			$layout = self::STORED;
+			$layout = self::STORED();
 			$shape = '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)? [+-]\d{4} \S+$/';
 		}
 
@@ -154,7 +164,7 @@ class Clock {
 	static function read($stamp) {
 		$at = self::parse($stamp);
 
-		return $at === null ? "-" : $at->in(\Time\Location::local())->format(self::READ);
+		return $at === null ? "-" : $at->in(\Time\Location::local())->format(self::READ());
 	}
 
 	/** format shows a timestamp column in a layout of its own. */
@@ -183,7 +193,7 @@ class Clock {
 			return "-";
 		}
 
-		$minute = 60 * self::NANO;
+		$minute = 60 * self::NANO();
 		$hour = 60 * $minute;
 		$since = self::real()->unixnano() - $at;
 

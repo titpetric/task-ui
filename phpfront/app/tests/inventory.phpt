@@ -10,13 +10,13 @@ $store = new Task\Inventory\Hosts($db);
 
 // Two hosts of this fixture: one a person entered over an ssh login, one the
 // hub reported. The suite shares a connection, so both addresses are its own.
-$manual = $store->add("fx-inv-box", "10.77.0.2", Task\Inventory\Hosts::MANUAL, "debian@10.77.0.2", "fx-inv-ann");
+$manual = $store->add("fx-inv-box", "10.77.0.2", Task\Inventory\Hosts::MANUAL(), "debian@10.77.0.2", "fx-inv-ann");
 $hub = $store->seen("fx-inv-web", "10.77.0.3");
 
 echo var_export($manual !== "", true), " ", var_export($hub !== "", true), "\n";
 
 // The address is the key: the same machine goes in once, whoever asks.
-echo var_export($store->add("fx-inv-again", "10.77.0.2", Task\Inventory\Hosts::MANUAL, "", ""), true), "\n";
+echo var_export($store->add("fx-inv-again", "10.77.0.2", Task\Inventory\Hosts::MANUAL(), "", ""), true), "\n";
 echo var_export($store->seen("fx-inv-renamed", "10.77.0.2"), true), "\n";
 
 $row = $store->find("10.77.0.2");
@@ -25,7 +25,7 @@ echo $row["name"], " ", $row["source"], " ", $row["login"], " ", $row["added_by"
 echo var_export($store->find("10.77.0.9"), true), "\n";
 
 // A name goes in empty and reads as the address.
-$store->add("", "10.77.0.4", Task\Inventory\Hosts::MANUAL, "root@10.77.0.4", "fx-inv-ann");
+$store->add("", "10.77.0.4", Task\Inventory\Hosts::MANUAL(), "root@10.77.0.4", "fx-inv-ann");
 
 $named = $store->find("10.77.0.4");
 

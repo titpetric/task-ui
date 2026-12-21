@@ -7,7 +7,6 @@ namespace Task\Model;
 // LiveTurn is a row of the live_turn table.
 class LiveTurn {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "live_turn";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -54,6 +53,10 @@ class LiveTurn {
 	var $sent_at = "";
 	/** Answered At */
 	var $answered_at = "";
+
+	static function TABLE() {
+		return "live_turn";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

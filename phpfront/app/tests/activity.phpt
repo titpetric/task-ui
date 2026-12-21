@@ -34,7 +34,7 @@ $runs = [
 	one(moment($zone, 20, 7, 0), 0, "ok"),
 ];
 
-$a = new Task\Activity($runs, $now, Task\Activity::DAYS);
+$a = new Task\Activity($runs, $now, Task\Activity::DAYS());
 $data = $a->data();
 
 // The columns of the three charts, and the runs of the window.
@@ -117,10 +117,10 @@ echo $line["points"][3]["style"], " | ", $line["points"][3]["title"], " | ", var
 
 // No run in the window draws nothing at all. The duration line is one job's
 // own, so a page of many jobs leaves it out and keeps the rest.
-$none = new Task\Activity([], $now, Task\Activity::DAYS);
+$none = new Task\Activity([], $now, Task\Activity::DAYS());
 $tail = array_slice($runs, 5);
-$some = new Task\Activity($tail, $now, Task\Activity::DAYS);
-$jobs = new Task\Activity($runs, $now, Task\Activity::DAYS, false);
+$some = new Task\Activity($tail, $now, Task\Activity::DAYS());
+$jobs = new Task\Activity($runs, $now, Task\Activity::DAYS(), false);
 
 echo count($none->data()), "\n";
 echo count($some->data()), "\n";
@@ -161,10 +161,10 @@ $db->replace("run", [
 // of() reads the rows a filter listed: when each run started, how long it took
 // and how it ended. A row that never started is on no chart.
 $table = new Task\Runs\Runs;
-$found = $table->find(["folder" => "fx-activity", "limit" => Task\Activity::LIMIT]);
+$found = $table->find(["folder" => "fx-activity", "limit" => Task\Activity::LIMIT()]);
 $read = Task\Activity::of($found);
 
-echo count($found), " ", count($read), " ", $read[0]["elapsed"], " ", $read[0]["state"], " ", $read[0]["at"]->format(Task\Clock::READ), "\n";
+echo count($found), " ", count($read), " ", $read[0]["elapsed"], " ", $read[0]["state"], " ", $read[0]["at"]->format(Task\Clock::READ()), "\n";
 
 // The rows of a folder nobody ran in are no chart at all.
 $empty = $table->find(["folder" => "fx-activity-none"]);
@@ -178,11 +178,11 @@ echo count(Task\Activity::of($empty)), "\n";
 $charted = $table->charted(["folder" => "fx-activity"]);
 $rows = Task\Activity::rows($charted);
 
-echo count($charted), " ", count($rows), " ", $rows[0]["elapsed"], " ", $rows[0]["state"], " ", $rows[0]["at"]->format(Task\Clock::READ), "\n";
+echo count($charted), " ", count($rows), " ", $rows[0]["elapsed"], " ", $rows[0]["state"], " ", $rows[0]["at"]->format(Task\Clock::READ()), "\n";
 echo var_export($rows[0]["unix"] === $read[0]["unix"], true), " ", var_export($rows[0]["nano"] === $read[0]["nano"], true), "\n";
 
-$one = new Task\Activity($read, $now, Task\Activity::DAYS);
-$other = new Task\Activity($rows, $now, Task\Activity::DAYS);
+$one = new Task\Activity($read, $now, Task\Activity::DAYS());
+$other = new Task\Activity($rows, $now, Task\Activity::DAYS());
 
 echo var_export($one->data() === $other->data(), true), "\n";
 

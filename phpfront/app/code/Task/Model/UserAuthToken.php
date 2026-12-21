@@ -7,7 +7,6 @@ namespace Task\Model;
 // UserAuthToken is a row of the user_auth_token table.
 class UserAuthToken {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "user_auth_token";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -45,6 +44,10 @@ class UserAuthToken {
 	var $expires_at = "";
 	/** Kind */
 	var $kind = "";
+
+	static function TABLE() {
+		return "user_auth_token";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

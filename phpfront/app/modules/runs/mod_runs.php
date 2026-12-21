@@ -13,7 +13,9 @@ require "ext/autoload.php";
 // that starts goes on top and one that ends changes in place.
 class mod_runs implements Module {
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "Every run, by anyone, newest first. Attach to a running job from here; closing the window doesn't stop it.";
+	static function LEAD() {
+		return "Every run, by anyone, newest first. Attach to a running job from here; closing the window doesn't stop it.";
+	}
 
 	function name() {
 		return "runs";
@@ -80,14 +82,14 @@ class mod_runs implements Module {
 			$rows[] = $this->row($run, $chrome, $workspaces, $summarize);
 		}
 
-		$head = new Task\Head("Runs", self::LEAD);
+		$head = new Task\Head("Runs", self::LEAD());
 		$data = [
 			"head" => $head->data(),
 			"form" => $form,
 			"folders" => $named,
 			"states" => Task\Run::states(),
 			"users" => $this->users($chrome),
-			"sizes" => Task\Pager::SIZES,
+			"sizes" => Task\Pager::SIZES(),
 			"fold" => ["id" => "runs-activity", "label" => "Activity"],
 			"activity" => $this->activity($seen, $runs, $filter),
 			"toolFold" => ["id" => "runs-tooling", "label" => "Tooling"],
@@ -138,13 +140,13 @@ class mod_runs implements Module {
 		$filter["after"] = "";
 		$filter["from"] = "";
 		$filter["to"] = "";
-		$filter["limit"] = Task\Activity::LIMIT;
+		$filter["limit"] = Task\Activity::LIMIT();
 
 		$matched = $runs->charted($filter);
 		$found = $seen->rows($matched);
 		$days = Task\Activity::rows($found);
 		$now = Task\Clock::now();
-		$charts = new Task\Activity($days, $now, Task\Activity::DAYS, false, "/runs", $query, $window, "#runs-view");
+		$charts = new Task\Activity($days, $now, Task\Activity::DAYS(), false, "/runs", $query, $window, "#runs-view");
 
 		return $charts->data();
 	}
@@ -220,7 +222,7 @@ class mod_runs implements Module {
 		$menu->when($live && !$ended, "stop", "Stop", ["data-stop" => $id]);
 		$menu->whenDanger($live && !$ended, "trash", "Kill", ["data-kill" => $id]);
 		$space = Task\Workspace::split($workspaces, $run->getFolder())[0];
-		$root = $space === Task\Route::INTERNAL;
+		$root = $space === Task\Route::INTERNAL();
 
 		return [
 			"id" => $id,
@@ -234,7 +236,7 @@ class mod_runs implements Module {
 			"started" => Task\Run::started($run->getStartedAt()),
 			"duration" => Task\Run::duration(Task\Run::elapsed($run)),
 			"state" => Task\Run::label($run),
-			"message" => $state === Task\Run::QUEUED ? $message : "",
+			"message" => $state === Task\Run::QUEUED() ? $message : "",
 			"title" => $run->getTitle(),
 			"watching" => Task\Row::number($session, "attached"),
 			"attach" => $ended ? "View" : "Attach",

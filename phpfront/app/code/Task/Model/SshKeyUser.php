@@ -7,7 +7,6 @@ namespace Task\Model;
 // SshKeyUser is a row of the ssh_key_user table.
 class SshKeyUser {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "ssh_key_user";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "key_name", "user_name", "created_at"];
@@ -25,6 +24,10 @@ class SshKeyUser {
 	var $user_name = "";
 	/** Created At */
 	var $created_at = "";
+
+	static function TABLE() {
+		return "ssh_key_user";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

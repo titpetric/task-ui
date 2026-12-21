@@ -12,7 +12,9 @@ require "ext/autoload.php";
 // a host for good is removing it in Beszel as well.
 class mod_host_drop implements Module {
 	/** PAGE is the inventory, where the reader lands. */
-	const PAGE = "/inventory";
+	static function PAGE() {
+		return "/inventory";
+	}
 
 	function name() {
 		return "inventory";
@@ -45,7 +47,7 @@ class mod_host_drop implements Module {
 
 		$store = new Task\Inventory\Hosts($db);
 		$store->drop(Task\Route::param("id"));
-		Task\Route::notice(self::PAGE, "The host is out of the inventory.");
+		Task\Route::notice(self::PAGE(), "The host is out of the inventory.");
 	}
 }
 

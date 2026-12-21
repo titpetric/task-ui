@@ -22,7 +22,7 @@ echo var_export($runner->profile("nobody"), true), " a name nobody holds\n";
 echo implode(",", $runner->linkable()), "\n";
 
 // Granted user/view, every known name links.
-$sees = new Task\Policy(["user/view" => Task\Policy::ALLOW]);
+$sees = new Task\Policy(["user/view" => Task\Policy::ALLOW()]);
 $granted = new Task\Access($ops, $sees);
 $seer = new Task\Who($granted, $roles);
 

@@ -69,7 +69,7 @@ echo hrefs(Task\Recent::merge($later, $earlier, 50)), "\n";
 // The heading of an entry: whole hours, then whole days, and the hour it
 // started in for anything under one. The since is nanoseconds, as a
 // time.Duration is, so a second short of an hour is still the last hour.
-$second = Task\Clock::NANO;
+$second = Task\Clock::NANO();
 
 foreach ([0, 3599, 3600, 7200, 86399, 86400, 172800] as $since) {
 	echo Task\Recent::hoursAgo($since * $second), "\n";
@@ -168,7 +168,7 @@ echo "[", Task\Recent::role($roles, "nobody"), "]\n";
 // Where the rail's own link goes, and how many entries it lists.
 $data = $rail->data($access, $roles, []);
 
-echo $data["href"], " ", Task\Recent::COUNT, "\n";
+echo $data["href"], " ", Task\Recent::COUNT(), "\n";
 ---
 /runs/a,/workflows/x,/runs/b,/workflows/y,/runs/c
 /runs/a,/workflows/x

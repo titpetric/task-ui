@@ -70,7 +70,7 @@ function mine($items) {
 // are the open one, Runs and the module. The hidden row is nobody's, and a
 // module that never enabled a row is never listed.
 $runner = new Task\Model\User(["id" => "fx-sb-u1", "name" => "fx-sb-ann", "role" => "runner"]);
-$role = new Task\Policy(["run" => Task\Policy::ALLOW]);
+$role = new Task\Policy(["run" => Task\Policy::ALLOW()]);
 $access = new Task\Access($runner, $role);
 $items = $sidebar->items($access, "/fx-sb/runs");
 
@@ -78,7 +78,7 @@ echo implode(",", mine($items)), "\n";
 
 // A reader who may read a section of the settings sees the settings row,
 // which is the one rule that is not a permission path.
-$reads = new Task\Policy(["run" => Task\Policy::ALLOW, "user/view" => Task\Policy::ALLOW]);
+$reads = new Task\Policy(["run" => Task\Policy::ALLOW(), "user/view" => Task\Policy::ALLOW()]);
 $keeper = new Task\Access($runner, $reads);
 
 echo implode(",", mine($sidebar->items($keeper, "/fx-sb/runs"))), "\n";

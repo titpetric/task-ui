@@ -15,10 +15,6 @@ namespace Task;
 // is read here, once, however many jobs the page lists.
 class Control {
 	/** NEVER, OK and BAD are the colour a button takes from the last run. */
-	const NEVER = "never";
-	const OK = "ok";
-	const BAD = "bad";
-
 	var $db;
 	var $chrome;
 	var $access;
@@ -35,6 +31,18 @@ class Control {
 
 	/** summarizing says whether a Run offers Claude's summary beside it. */
 	var $summarizing = false;
+
+	static function NEVER() {
+		return "never";
+	}
+
+	static function OK() {
+		return "ok";
+	}
+
+	static function BAD() {
+		return "bad";
+	}
 
 	function __construct($chrome) {
 		$this->chrome = $chrome;
@@ -222,10 +230,10 @@ class Control {
 	 */
 	function colour($key) {
 		if (!isset($this->last[$key])) {
-			return self::NEVER;
+			return self::NEVER();
 		}
 
-		return $this->last[$key]->getState() === Run::OK ? self::OK : self::BAD;
+		return $this->last[$key]->getState() === Run::OK() ? self::OK() : self::BAD();
 	}
 
 	/**
@@ -408,11 +416,11 @@ class Control {
 		// A prompt's job and the Notes agent's are Claude's own and summarize
 		// nothing: the two are the ID and the convention together, as the
 		// folder package names them.
-		if ($id === Run::PROMPT_JOB && $kind === "prompt") {
+		if ($id === Run::PROMPT_JOB() && $kind === "prompt") {
 			return false;
 		}
 
-		return !($id === Run::NOTE_JOB && $kind === "note");
+		return !($id === Run::NOTE_JOB() && $kind === "note");
 	}
 
 	/**

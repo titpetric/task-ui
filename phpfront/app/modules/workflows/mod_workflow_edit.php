@@ -17,39 +17,65 @@ require "ext/autoload.php";
 // and the notice says how much of it did not land.
 class mod_workflow_edit implements Module {
 	/** LEAD is the paragraph under the heading. */
-	const LEAD = "Change the name and the steps: fold a step open to edit it, drag it by its grip to move it. Earlier runs keep the steps they ran with.";
+	static function LEAD() {
+		return "Change the name and the steps: fold a step open to edit it, drag it by its grip to move it. Earlier runs keep the steps they ran with.";
+	}
 
 	/** MISSING is what the page says for an ID no workflow the reader sees holds. */
-	const MISSING = "No workflow with that ID.";
+	static function MISSING() {
+		return "No workflow with that ID.";
+	}
 
 	/** NOT_YOURS heads the refusal of a workflow that is someone else's. */
-	const NOT_YOURS = "Not yours";
+	static function NOT_YOURS() {
+		return "Not yours";
+	}
 
 	/** DENIED is why the refusal happened, and ADMIN what the theme's own page adds to it. */
-	const DENIED = "Its owner or an admin changes a workflow.";
+	static function DENIED() {
+		return "Its owner or an admin changes a workflow.";
+	}
 
-	const ADMIN = " An admin grants permissions under Settings.";
+	static function ADMIN() {
+		return " An admin grants permissions under Settings.";
+	}
 
 	/** ANYONE and OWNER name who the schedules run as, in the Schedule note. */
-	const ANYONE = "the user who adds the schedule";
+	static function ANYONE() {
+		return "the user who adds the schedule";
+	}
 
-	const OWNER = ", the user set on the workflow";
+	static function OWNER() {
+		return ", the user set on the workflow";
+	}
 
 	/** SCHEDULE is the note after the Schedule heading, around who the runs are as. */
-	const SCHEDULE = "Runs the workflow on a cron expression, as ";
+	static function SCHEDULE() {
+		return "Runs the workflow on a cron expression, as ";
+	}
 
-	const TIMELY = ". Each run needs permission to run every step at that time.";
+	static function TIMELY() {
+		return ". Each run needs permission to run every step at that time.";
+	}
 
 	/** NONE is what the Schedule block says with no schedule. */
-	const NONE = "Not scheduled.";
+	static function NONE() {
+		return "Not scheduled.";
+	}
 
 	/** MOVED is what the page says once the steps moved to another workspace. */
-	const MOVED = "The steps moved to another workspace; Save keeps it.";
+	static function MOVED() {
+		return "The steps moved to another workspace; Save keeps it.";
+	}
 
 	/** MISSED says the same where a step lost its place, around how many did. */
-	const MISSED = "The steps moved to another workspace; ";
+	static function MISSED() {
+		return "The steps moved to another workspace; ";
+	}
 
-	const LACKS = " of them say under their card what it lacks. Save keeps it.";
+	static function LACKS() {
+		return " of them say under their card what it lacks. Save keeps it.";
+	}
 
 	function name() {
 		return "workflows";
@@ -82,7 +108,7 @@ class mod_workflow_edit implements Module {
 		$row = $store->get($id);
 
 		if ($row === null) {
-			$view->missing(self::MISSING);
+			$view->missing(self::MISSING());
 
 			return;
 		}
@@ -91,7 +117,7 @@ class mod_workflow_edit implements Module {
 		$flow = $store->view($chrome, $row, $names);
 
 		if ($flow === null) {
-			$view->missing(self::MISSING);
+			$view->missing(self::MISSING());
 
 			return;
 		}
@@ -109,7 +135,7 @@ class mod_workflow_edit implements Module {
 		]);
 
 		$space = new Task\StepSpace($chrome);
-		$head = new Task\Head("Edit " . $flow["name"], self::LEAD);
+		$head = new Task\Head("Edit " . $flow["name"], self::LEAD());
 		$menu = $this->menu($space, $flow);
 		$flows = $this->steppable($store, $chrome, $id);
 		$editor = new Task\Editor($chrome, $space, $flows);
@@ -133,8 +159,8 @@ class mod_workflow_edit implements Module {
 			"id" => $id,
 			"block" => [
 				"title" => "Schedule",
-				"note" => self::SCHEDULE . $this->runsAs($flow) . self::TIMELY,
-				"empty" => count($rows) === 0 ? self::NONE : "",
+				"note" => self::SCHEDULE() . $this->runsAs($flow) . self::TIMELY(),
+				"empty" => count($rows) === 0 ? self::NONE() : "",
 				"buttons" => $buttons->data(),
 			],
 			"schedules" => $this->rows($chrome, $rows, $flow, $canSchedule),
@@ -151,14 +177,14 @@ class mod_workflow_edit implements Module {
 	 * still leads back to it and the heading names what was refused.
 	 */
 	function denied($chrome, $view, $flow) {
-		$head = new Task\Head(self::NOT_YOURS, self::DENIED . self::ADMIN);
+		$head = new Task\Head(self::NOT_YOURS(), self::DENIED() . self::ADMIN());
 
 		Task\Route::refused();
 		$chrome->heading($flow["name"], [
 			["text" => "Workflows", "href" => Task\Route::scoped("/workflows")],
 			["text" => $flow["name"], "href" => ""],
 		]);
-		$chrome->reports(self::DENIED);
+		$chrome->reports(self::DENIED());
 		$view->page(["head" => $head->data()], "forbidden.tpl");
 	}
 
@@ -195,7 +221,7 @@ class mod_workflow_edit implements Module {
 
 		$move = $space->move($flow["steps"], $ws);
 		$flow["steps"] = $move["steps"];
-		$chrome->notes($move["missed"] === 0 ? self::MOVED : self::MISSED . $move["missed"] . self::LACKS);
+		$chrome->notes($move["missed"] === 0 ? self::MOVED() : self::MISSED() . $move["missed"] . self::LACKS());
 
 		return $flow;
 	}
@@ -221,7 +247,7 @@ class mod_workflow_edit implements Module {
 
 	/** runsAs names who the schedules run as, which the Schedule note says. */
 	function runsAs($flow) {
-		return $flow["runAs"] === "" ? self::ANYONE : $flow["runAs"] . self::OWNER;
+		return $flow["runAs"] === "" ? self::ANYONE() : $flow["runAs"] . self::OWNER();
 	}
 
 	/**

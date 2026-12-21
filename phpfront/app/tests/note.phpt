@@ -69,7 +69,7 @@ function mine($found) {
 // The threads of a channel, newest first. The prompt is not among them: it
 // holds a workspace, so it belongs to the page it was asked from and not to
 // the board.
-$roots = $notes->threads(Task\Note::NOTES);
+$roots = $notes->threads(Task\Note::NOTES());
 
 echo mine($roots), "\n";
 echo mine($notes->threads("chat")), "\n";

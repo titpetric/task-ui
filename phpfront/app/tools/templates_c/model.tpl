@@ -11,8 +11,8 @@ namespace Task\Model;
 class <?php echo $_v['class'];?>
  {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "<?php echo $_v['table'];?>
-";
+	static function TABLE() { return "<?php echo $_v['table'];?>
+"; }
 
 	/** fields is every column, in the order the schema declares them. */
 	static $fields = array(<?php echo $_v['fields'];?>

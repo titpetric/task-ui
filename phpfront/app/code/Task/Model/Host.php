@@ -7,7 +7,6 @@ namespace Task\Model;
 // Host is a row of the host table.
 class Host {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "host";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "name", "address", "source", "login", "added_by", "created_at"];
@@ -31,6 +30,10 @@ class Host {
 	var $added_by = "";
 	/** Created At */
 	var $created_at = "";
+
+	static function TABLE() {
+		return "host";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

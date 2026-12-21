@@ -12,47 +12,64 @@ class Route {
 	 * INTERNAL is the root folder: the page of a place outside a named
 	 * workspace sits under it, and the instance's own jobs run in it.
 	 */
-	const INTERNAL = "internal";
 
 	/**
 	 * LEGACY is the name the root folder had. Every path of it moved, for
 	 * good, to the one it has, so a link that spells it redirects.
 	 */
-	const LEGACY = "_";
 
 	/** NAV is the main pages a workspace groups under /w/<folder>. */
-	const NAV = ["/", "/inventory", "/workflows", "/threads", "/artifacts", "/schedules", "/ask"];
 
 	/** workspace is the folder a nav link is prefixed with, "" for none. */
 
 	/** UNRESERVED is the bytes RFC 3986 says a URL producer leaves literal. */
-	const UNRESERVED = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
 
 	/**
 	 * SAFE is the bytes a whole link keeps literal: the unreserved ones and
 	 * the delimiters a URL is built out of, which linked() leaves alone.
 	 */
-	const SAFE = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!#$&*+,/:;=?@[]";
 
 	/** HEX is the digits an escape in a link already spells itself with. */
-	const HEX = "0123456789abcdefABCDEF";
-
 	public static $workspace = "";
+
+	static function INTERNAL() {
+		return "internal";
+	}
+
+	static function LEGACY() {
+		return "_";
+	}
+
+	static function NAV() {
+		return ["/", "/inventory", "/workflows", "/threads", "/artifacts", "/schedules", "/ask"];
+	}
+
+	static function UNRESERVED() {
+		return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+	}
+
+	static function SAFE() {
+		return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!#$&*+,/:;=?@[]";
+	}
+
+	static function HEX() {
+		return "0123456789abcdefABCDEF";
+	}
 
 	/**
 	 * canonical is a folder ID with the name the root had rewritten to the one
 	 * it has, and any other ID as it was written.
 	 */
 	static function canonical($id) {
-		if ($id === self::LEGACY) {
-			return self::INTERNAL;
+		if ($id === self::LEGACY()) {
+			return self::INTERNAL();
 		}
 
-		if (strpos($id, self::LEGACY . "/") !== 0) {
+		if (strpos($id, self::LEGACY() . "/") !== 0) {
 			return $id;
 		}
 
-		return self::INTERNAL . substr($id, strlen(self::LEGACY));
+		return self::INTERNAL() . substr($id, strlen(self::LEGACY()));
 	}
 
 	/** root reports whether a folder ID is the root's own, outside every named workspace. */
@@ -64,7 +81,7 @@ class Route {
 	static function reserved($id) {
 		$parts = explode("/", $id);
 
-		return $parts[0] === self::INTERNAL || $parts[0] === self::LEGACY;
+		return $parts[0] === self::INTERNAL() || $parts[0] === self::LEGACY();
 	}
 
 	/** method is the request method. */
@@ -148,7 +165,7 @@ class Route {
 
 		$trimmed = ltrim($path, "/");
 
-		if (!in_array("/" . explode("/", $trimmed)[0], self::NAV, true)) {
+		if (!in_array("/" . explode("/", $trimmed)[0], self::NAV(), true)) {
 			return $path . $query;
 		}
 
@@ -232,7 +249,7 @@ class Route {
 	 * the named workspace its ID starts with. The root is /f itself.
 	 */
 	static function folderHref($id, $workspaces) {
-		if ($id === self::INTERNAL || $id === "") {
+		if ($id === self::INTERNAL() || $id === "") {
 			return "/f";
 		}
 
@@ -260,8 +277,8 @@ class Route {
 
 		if (self::root($id, $workspaces)) {
 			$out[] = [
-				"text" => Setup::INSTANCE,
-				"href" => self::folderHref(self::INTERNAL, $workspaces),
+				"text" => Setup::INSTANCE(),
+				"href" => self::folderHref(self::INTERNAL(), $workspaces),
 			];
 		}
 
@@ -296,7 +313,7 @@ class Route {
 
 	/** crumbName is what a step of the trail says, the root being the instance. */
 	static function crumbName($segment) {
-		return $segment === self::INTERNAL || $segment === "" ? Setup::INSTANCE : $segment;
+		return $segment === self::INTERNAL() || $segment === "" ? Setup::INSTANCE() : $segment;
 	}
 
 	/** place is what a title names a folder and a directory inside it by. */
@@ -316,7 +333,7 @@ class Route {
 	 * narrowed to what the reader sees, and the workspaces the named ones.
 	 */
 	static function heldHref($place, $folders, $workspaces) {
-		if ($place === self::INTERNAL || $place === "") {
+		if ($place === self::INTERNAL() || $place === "") {
 			return "/f";
 		}
 
@@ -404,7 +421,7 @@ class Route {
 		for ($at = 0; $at < $length; $at++) {
 			$char = $value[$at];
 
-			if (strpos(self::UNRESERVED, $char) !== false) {
+			if (strpos(self::UNRESERVED(), $char) !== false) {
 				$out .= $char;
 
 				continue;
@@ -438,7 +455,7 @@ class Route {
 		for ($at = 0; $at < $length; $at++) {
 			$char = $url[$at];
 
-			if (strpos(self::SAFE, $char) !== false) {
+			if (strpos(self::SAFE(), $char) !== false) {
 				$out .= $char;
 
 				continue;
@@ -468,11 +485,11 @@ class Route {
 			return false;
 		}
 
-		if (strpos(self::HEX, $url[$at + 1]) === false) {
+		if (strpos(self::HEX(), $url[$at + 1]) === false) {
 			return false;
 		}
 
-		return strpos(self::HEX, $url[$at + 2]) !== false;
+		return strpos(self::HEX(), $url[$at + 2]) !== false;
 	}
 
 	/**

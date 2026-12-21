@@ -16,26 +16,45 @@ namespace Task;
 // query.
 class Retention {
 	/** The ages a rule keeps an item for, shortest first. */
-	const DAY = "24h";
-
-	const WEEK = "7d";
-
-	const MONTH = "31d";
-
-	const QUARTER = "90d";
-
-	const YEAR = "365d";
-
-	const NEVER = "never";
 
 	/** PREFIX starts the name of the two setting rows a kind's rule is kept as. */
-	const PREFIX = "retention.";
 
 	/** SIGNINS is the one area no rule governs: removed every cleanup. */
-	const SIGNINS = "signins";
 
 	/** store is the settings module, which owns the table the rules are in. */
 	var $store;
+
+	static function DAY() {
+		return "24h";
+	}
+
+	static function WEEK() {
+		return "7d";
+	}
+
+	static function MONTH() {
+		return "31d";
+	}
+
+	static function QUARTER() {
+		return "90d";
+	}
+
+	static function YEAR() {
+		return "365d";
+	}
+
+	static function NEVER() {
+		return "never";
+	}
+
+	static function PREFIX() {
+		return "retention.";
+	}
+
+	static function SIGNINS() {
+		return "signins";
+	}
 
 	function __construct($db = null) {
 		$this->store = new Settings\Settings($db);
@@ -115,7 +134,7 @@ class Retention {
 				"fixed" => "",
 			],
 			[
-				"kind" => self::SIGNINS,
+				"kind" => self::SIGNINS(),
 				"title" => "Expired sign-ins",
 				"what" => "Tokens and browser sessions past their expiry, which no longer sign in.",
 				"one" => "row",
@@ -139,18 +158,25 @@ class Retention {
 
 	/** ages are the ages a rule takes, shortest first. */
 	static function ages() {
-		return [self::DAY, self::WEEK, self::MONTH, self::QUARTER, self::YEAR, self::NEVER];
+		return [
+			self::DAY(),
+			self::WEEK(),
+			self::MONTH(),
+			self::QUARTER(),
+			self::YEAR(),
+			self::NEVER(),
+		];
 	}
 
 	/** label names an age as the page lists it: "31 days", "Never". */
 	static function label($age) {
 		$labels = [
-			self::DAY => "24 hours",
-			self::WEEK => "7 days",
-			self::MONTH => "31 days",
-			self::QUARTER => "90 days",
-			self::YEAR => "365 days",
-			self::NEVER => "Never",
+			self::DAY() => "24 hours",
+			self::WEEK() => "7 days",
+			self::MONTH() => "31 days",
+			self::QUARTER() => "90 days",
+			self::YEAR() => "365 days",
+			self::NEVER() => "Never",
 		];
 
 		return isset($labels[$age]) ? $labels[$age] : "";
@@ -203,7 +229,7 @@ class Retention {
 
 	/** blank is the rule a kind keeps with nothing stored: 31 days, no size limit. */
 	static function blank() {
-		return ["age" => self::MONTH, "limit" => 0];
+		return ["age" => self::MONTH(), "limit" => 0];
 	}
 
 	/**
@@ -227,8 +253,8 @@ class Retention {
 
 		foreach (self::kinds() as $kind) {
 			$rule = self::blank();
-			$age = isset($values[self::PREFIX . $kind . ".age"]) ? $values[self::PREFIX . $kind . ".age"] : "";
-			$limit = isset($values[self::PREFIX . $kind . ".limit"]) ? $values[self::PREFIX . $kind . ".limit"] : "";
+			$age = isset($values[self::PREFIX() . $kind . ".age"]) ? $values[self::PREFIX() . $kind . ".age"] : "";
+			$limit = isset($values[self::PREFIX() . $kind . ".limit"]) ? $values[self::PREFIX() . $kind . ".limit"] : "";
 
 			if ($age !== "") {
 				$rule["age"] = $age;

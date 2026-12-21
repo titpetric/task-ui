@@ -18,15 +18,23 @@ require "ext/autoload.php";
 // it once.
 class mod_workflows implements Module {
 	/** LEAD is the paragraph under the heading. */
-	const LEAD = "Chains of steps: commands from any folders, prompts to Claude and summaries. Each step starts when the one before ends ok; a failure stops the rest, but for a summary. Running one needs permission to run every step.";
+	static function LEAD() {
+		return "Chains of steps: commands from any folders, prompts to Claude and summaries. Each step starts when the one before ends ok; a failure stops the rest, but for a summary. Running one needs permission to run every step.";
+	}
 
 	/** RECENT is how many runs the Recent runs block lists. */
-	const RECENT = 15;
+	static function RECENT() {
+		return 15;
+	}
 
 	/** NONE is what each block says with nothing in it. */
-	const NONE = "No workflows yet. Add one with a name and its steps, in order.";
+	static function NONE() {
+		return "No workflows yet. Add one with a name and its steps, in order.";
+	}
 
-	const NEVER = "No workflow has run yet.";
+	static function NEVER() {
+		return "No workflow has run yet.";
+	}
 
 	function name() {
 		return "workflows";
@@ -68,16 +76,16 @@ class mod_workflows implements Module {
 
 		$runs = $this->recent($chrome, $flows);
 		$buttons = new Task\Buttons;
-		$head = new Task\Head("Workflows", self::LEAD);
+		$head = new Task\Head("Workflows", self::LEAD());
 		$buttons->primary("plus", "Add workflow", ["href" => Task\Route::href("/workflows/new")]);
 		$head->buttons($buttons->data());
 
 		$view->page([
 			"head" => $head->data(),
 			"prompt" => $this->prompt($chrome),
-			"block" => $this->block("Workflows", count($rows) === 0 ? self::NONE : ""),
+			"block" => $this->block("Workflows", count($rows) === 0 ? self::NONE() : ""),
 			"rows" => $rows,
-			"runsBlock" => $this->block("Recent runs", count($runs) === 0 ? self::NEVER : ""),
+			"runsBlock" => $this->block("Recent runs", count($runs) === 0 ? self::NEVER() : ""),
 			"runs" => $runs,
 		]);
 	}
@@ -185,8 +193,8 @@ class mod_workflows implements Module {
 		$store = new Task\Workflows\Runs($chrome->db);
 		$out = [];
 
-		foreach ($store->latest(4 * self::RECENT) as $run) {
-			if (count($out) === self::RECENT) {
+		foreach ($store->latest(4 * self::RECENT()) as $run) {
+			if (count($out) === self::RECENT()) {
 				break;
 			}
 
@@ -250,7 +258,7 @@ class mod_workflows implements Module {
 
 		$notes = new Task\Threads\Notes($chrome->db);
 		$users = new Task\User($chrome->db);
-		$roots = $notes->ofArea(Task\Note::AREA_WORKFLOWS);
+		$roots = $notes->ofArea(Task\Note::AREA_WORKFLOWS());
 		$replies = $notes->replies(Task\Note::ids($roots));
 		$agents = $users->agents();
 		$pick = Task\Prompt::agents($chrome);
@@ -271,8 +279,8 @@ class mod_workflows implements Module {
 			"open" => true,
 			"hidden" => false,
 			"watch" => false,
-			"api" => Task\Prompt::API,
-			"fields" => [["name" => "area", "value" => Task\Note::AREA_WORKFLOWS]],
+			"api" => Task\Prompt::API(),
+			"fields" => [["name" => "area", "value" => Task\Note::AREA_WORKFLOWS()]],
 			"editor" => Task\Prompt::field("Describe a workflow to build or change"),
 			"lead" => "Runs @claude-prompt as ",
 			"tail" => " in ",
@@ -283,7 +291,7 @@ class mod_workflows implements Module {
 			"next" => Task\Route::href("/threads/{id}"),
 			"options" => $chrome->runAs(),
 			"place" => $chrome->workspace(),
-			"area" => Task\Note::AREA_WORKFLOWS,
+			"area" => Task\Note::AREA_WORKFLOWS(),
 			"threads" => $threads,
 		];
 	}
@@ -298,7 +306,7 @@ class mod_workflows implements Module {
 	 * folder list does not read.
 	 */
 	static function seesPlace($chrome, $place) {
-		if ($place === Task\Route::INTERNAL) {
+		if ($place === Task\Route::INTERNAL()) {
 			return count(Task\User::folders($chrome->user)) === 0;
 		}
 

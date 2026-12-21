@@ -14,7 +14,7 @@ echo var_export(Task\Threads\Timeline::awaiting($thread, [$ask]), true), "\n";
 echo var_export(Task\Threads\Timeline::awaiting($thread, [$ask, $answer]), true), "\n";
 echo var_export(Task\Threads\Timeline::awaiting($thread, []), true), "\n";
 
-$thread->setState(Task\Note::WORKING);
+$thread->setState(Task\Note::WORKING());
 echo var_export(Task\Threads\Timeline::awaiting($thread, [$ask]), true), "\n";
 $thread->setState("done");
 

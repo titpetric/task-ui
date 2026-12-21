@@ -16,10 +16,14 @@ require "ext/autoload.php";
 // takes key/edit and gates it again.
 class mod_key_edit implements Module {
 	/** PAGE is the Keys page, where the form goes by itself. */
-	const PAGE = "/settings/keys";
+	static function PAGE() {
+		return "/settings/keys";
+	}
 
 	/** LEAD is the rest of the sentence under the heading, after the key's own line. */
-	const LEAD = ". Choose whose runs get it: runs started by a checked user, or by anyone with a checked role, have it in their ssh agent. Users see their keys under SSH keys in their menu.";
+	static function LEAD() {
+		return ". Choose whose runs get it: runs started by a checked user, or by anyone with a checked role, have it in their ssh agent. Users see their keys under SSH keys in their menu.";
+	}
 
 	function name() {
 		return "settings";
@@ -57,13 +61,13 @@ class mod_key_edit implements Module {
 		$next = self::next();
 		$chrome->heading("Edit " . $name, [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::KEYS, "href" => self::PAGE],
-			["text" => $name, "href" => self::PAGE . "#key-" . $name],
+			["text" => Task\Setup::KEYS(), "href" => self::PAGE()],
+			["text" => $name, "href" => self::PAGE() . "#key-" . $name],
 			["text" => "Edit", "href" => ""],
 		]);
 
 		$head = new Task\Head("Edit " . $name, self::lead($key));
-		$steps = Task\Setup::steps($chrome, Task\Setup::KEYS);
+		$steps = Task\Setup::steps($chrome, Task\Setup::KEYS());
 		$users = new Task\User($chrome->db);
 		$everyone = $users->all();
 		$field = Task\Key::policies($key["roles"], $key["users"], $everyone);
@@ -98,7 +102,7 @@ class mod_key_edit implements Module {
 		$asked = Task\Route::param("next");
 
 		if (strpos($asked, "/") !== 0 || strpos($asked, "//") === 0) {
-			return self::PAGE;
+			return self::PAGE();
 		}
 
 		return $asked;
@@ -123,7 +127,7 @@ class mod_key_edit implements Module {
 		$kind = htmlspecialchars(Task\Key::kind($key), ENT_QUOTES);
 		$print = htmlspecialchars($key["fingerprint"], ENT_QUOTES);
 
-		return $said . '<span class="dim">' . $kind . "</span> " . $print . self::LEAD;
+		return $said . '<span class="dim">' . $kind . "</span> " . $print . self::LEAD();
 	}
 }
 

@@ -34,7 +34,7 @@ class Policies {
 	 * effect so the path inherits again.
 	 */
 	function put($kind, $subject, $path, $effect) {
-		if ($kind !== \Task\Policy::ROLE && $kind !== \Task\Policy::USER) {
+		if ($kind !== \Task\Policy::ROLE() && $kind !== \Task\Policy::USER()) {
 			throw new \Exception("no subject kind " . $kind);
 		}
 
@@ -42,7 +42,7 @@ class Policies {
 			throw new \Exception("a policy needs a subject");
 		}
 
-		if ($kind === \Task\Policy::ROLE && $subject === \Task\User::ADMIN) {
+		if ($kind === \Task\Policy::ROLE() && $subject === \Task\User::ADMIN()) {
 			throw new \Exception("the admin role can do everything and has no policy to change");
 		}
 
@@ -50,7 +50,7 @@ class Policies {
 			throw new \Exception("no such permission: " . $path);
 		}
 
-		if ($effect !== "" && $effect !== \Task\Policy::ALLOW && $effect !== \Task\Policy::DENY) {
+		if ($effect !== "" && $effect !== \Task\Policy::ALLOW() && $effect !== \Task\Policy::DENY()) {
 			throw new \Exception("no effect " . $effect . ": allow, deny or none");
 		}
 
@@ -68,7 +68,7 @@ class Policies {
 		$row->setEffect($effect);
 		$row->setCreatedAt(\Task\Clock::stamp());
 
-		$this->db->insert(\Task\Model\PermissionPolicy::TABLE, $row->values());
+		$this->db->insert(\Task\Model\PermissionPolicy::TABLE(), $row->values());
 
 		return true;
 	}

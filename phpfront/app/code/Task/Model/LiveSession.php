@@ -7,7 +7,6 @@ namespace Task\Model;
 // LiveSession is a row of the live_session table.
 class LiveSession {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "live_session";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -57,6 +56,10 @@ class LiveSession {
 	var $created_at = "";
 	/** Updated At */
 	var $updated_at = "";
+
+	static function TABLE() {
+		return "live_session";
+	}
 
 	function __construct($row = []) {
 		$this->thread_id = \Task\Row::text($row, "thread_id");

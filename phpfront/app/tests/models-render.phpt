@@ -21,7 +21,7 @@ $store = new Task\Settings\Models;
 $resources = $store->resources();
 
 $mod = new mod_models;
-$head = new Task\Head(Task\Setup::MODELS, "Lead");
+$head = new Task\Head(Task\Setup::MODELS(), "Lead");
 $html = render("models.tpl", [
 	"head" => $head->data(),
 	"resources" => $mod->resources($resources, $store->keyed(), true),

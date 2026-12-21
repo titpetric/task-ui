@@ -23,13 +23,19 @@ require "ext/autoload.php";
 // pane in place.
 class mod_threads implements Module {
 	/** LEAD is the sentence under the heading, as HTML: it names a tag. */
-	const LEAD = 'Everything said on this instance: a note to someone with <code>@name</code>, a prompt asked from a page, and a chat with another user. If you can run jobs, a note is an instruction to the people it names, and naming several splits one request between them.';
+	static function LEAD() {
+		return 'Everything said on this instance: a note to someone with <code>@name</code>, a prompt asked from a page, and a chat with another user. If you can run jobs, a note is an instruction to the people it names, and naming several splits one request between them.';
+	}
 
 	/** AGENT is what the sentence says further where an agent answers notes. */
-	const AGENT = ' Name <span class="mention">@%s</span> to start the agent on a thread, and reply to follow up: a reply goes to it without naming it again.';
+	static function AGENT() {
+		return ' Name <span class="mention">@%s</span> to start the agent on a thread, and reply to follow up: a reply goes to it without naming it again.';
+	}
 
 	/** USAGE is the sentence of the usage table. */
-	const USAGE = 'What every thread asked for: its replies, tool calls, the context it read and what it cost.';
+	static function USAGE() {
+		return 'What every thread asked for: its replies, tool calls, the context it read and what it cost.';
+	}
 
 	function name() {
 		return "threads";
@@ -85,7 +91,7 @@ class mod_threads implements Module {
 			"state" => $form["state"],
 			"user" => $form["user"],
 			"workspace_id" => $workspaceID,
-			"board" => $folder === Task\Route::INTERNAL,
+			"board" => $folder === Task\Route::INTERNAL(),
 		];
 		$roots = [];
 		foreach ($store->feed($filter) as $note) {
@@ -120,7 +126,7 @@ class mod_threads implements Module {
 				$cost += (float)str_replace("$", "", $row["cost"]);
 			}
 
-			$usageHead = new Task\Head("Prompt usage", self::USAGE);
+			$usageHead = new Task\Head("Prompt usage", self::USAGE());
 			$back = new Task\Buttons;
 			$back->item("note", "Threads", ["href" => Task\Route::href("/threads")]);
 			$usageHead->buttons($back->data());
@@ -198,10 +204,10 @@ class mod_threads implements Module {
 	 */
 	static function lead($agent) {
 		if ($agent === "") {
-			return self::LEAD;
+			return self::LEAD();
 		}
 
-		return self::LEAD . sprintf(self::AGENT, htmlspecialchars($agent, ENT_QUOTES));
+		return self::LEAD() . sprintf(self::AGENT(), htmlspecialchars($agent, ENT_QUOTES));
 	}
 }
 

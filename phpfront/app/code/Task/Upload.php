@@ -11,10 +11,14 @@ namespace Task;
 // which is the one the reader is editing in.
 class Upload {
 	/** PROMPTS is the directory every field but the artifact window's writes under. */
-	const PROMPTS = "prompts";
+	static function PROMPTS() {
+		return "prompts";
+	}
 
 	/** DEPTH is how many steps of a place name the directory: the workspace and the project. */
-	const DEPTH = 2;
+	static function DEPTH() {
+		return 2;
+	}
 
 	/**
 	 * ofPlace is the directory of the artifact tree a field writes into on a
@@ -28,7 +32,7 @@ class Upload {
 	static function ofPlace($place) {
 		$steps = [];
 
-		foreach (array_slice(explode("/", $place), 0, self::DEPTH) as $step) {
+		foreach (array_slice(explode("/", $place), 0, self::DEPTH()) as $step) {
 			$slug = self::slug($step);
 
 			if ($slug !== "") {
@@ -37,10 +41,10 @@ class Upload {
 		}
 
 		if (count($steps) === 0) {
-			return self::PROMPTS . "/instance";
+			return self::PROMPTS() . "/instance";
 		}
 
-		return self::PROMPTS . "/" . implode("-", $steps);
+		return self::PROMPTS() . "/" . implode("-", $steps);
 	}
 
 	/**

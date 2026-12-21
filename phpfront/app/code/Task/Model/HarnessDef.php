@@ -7,7 +7,6 @@ namespace Task\Model;
 // HarnessDef is a row of the harness_def table.
 class HarnessDef {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "harness_def";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -54,6 +53,10 @@ class HarnessDef {
 	var $resume_args = "";
 	/** Enabled */
 	var $enabled = 0;
+
+	static function TABLE() {
+		return "harness_def";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

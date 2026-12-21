@@ -7,7 +7,6 @@ namespace Task\Model;
 // UserAuthPassword is a row of the user_auth_password table.
 class UserAuthPassword {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "user_auth_password";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "user_id", "hash", "kind", "used_at", "created_at", "updated_at"];
@@ -31,6 +30,10 @@ class UserAuthPassword {
 	var $created_at = "";
 	/** Updated At */
 	var $updated_at = "";
+
+	static function TABLE() {
+		return "user_auth_password";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

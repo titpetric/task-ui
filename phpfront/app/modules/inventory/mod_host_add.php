@@ -16,16 +16,24 @@ require "ext/autoload.php";
 // Every path here redirects to the page, so a reload enters nothing twice.
 class mod_host_add implements Module {
 	/** PAGE is the inventory, where the form posted from and where a reader lands. */
-	const PAGE = "/inventory";
+	static function PAGE() {
+		return "/inventory";
+	}
 
 	/** WANTED is the question for a post with no address on it. */
-	const WANTED = "A host goes in by the address ssh signs in to: a name or an IP.";
+	static function WANTED() {
+		return "A host goes in by the address ssh signs in to: a name or an IP.";
+	}
 
 	/** HELD is what an address the inventory already holds is told. */
-	const HELD = "The inventory holds that address already.";
+	static function HELD() {
+		return "The inventory holds that address already.";
+	}
 
 	/** CLOSED is what an address no login reaches is told. */
-	const CLOSED = "No ssh login of the instance signs in to that address. task-ui tried debian and root with every key under Settings, Keys; check that the host accepts one of those users.";
+	static function CLOSED() {
+		return "No ssh login of the instance signs in to that address. task-ui tried debian and root with every key under Settings, Keys; check that the host accepts one of those users.";
+	}
 
 	function name() {
 		return "inventory";
@@ -61,7 +69,7 @@ class mod_host_add implements Module {
 		$name = trim(Task\Route::input("name"));
 
 		if ($address === "") {
-			Task\Route::fail(self::PAGE, self::WANTED);
+			Task\Route::fail(self::PAGE(), self::WANTED());
 
 			return;
 		}
@@ -80,7 +88,7 @@ class mod_host_add implements Module {
 		$store = new Task\Inventory\Hosts($db);
 
 		if (is_array($store->find($host))) {
-			Task\Route::fail(self::PAGE, self::HELD);
+			Task\Route::fail(self::PAGE(), self::HELD());
 
 			return;
 		}
@@ -88,13 +96,13 @@ class mod_host_add implements Module {
 		$login = $user === "" ? Task\Host::reach($host) : Task\Host::reachAs($host, $user);
 
 		if ($login === "") {
-			Task\Route::fail(self::PAGE, self::CLOSED);
+			Task\Route::fail(self::PAGE(), self::CLOSED());
 
 			return;
 		}
 
-		$store->add($name, $host, Task\Inventory\Hosts::MANUAL, $login, $chrome->name());
-		Task\Route::notice(self::PAGE, "Host added");
+		$store->add($name, $host, Task\Inventory\Hosts::MANUAL(), $login, $chrome->name());
+		Task\Route::notice(self::PAGE(), "Host added");
 	}
 }
 

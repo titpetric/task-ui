@@ -304,7 +304,7 @@ class Chrome {
 
 		$folder = Folders::workspaceIn($this->folder, $this->workspaces());
 
-		return $folder === Route::INTERNAL ? "" : $folder;
+		return $folder === Route::INTERNAL() ? "" : $folder;
 	}
 
 	/**
@@ -371,7 +371,7 @@ class Chrome {
 		$path = Route::unscoped($path);
 		$section = "/" . explode("/", trim($path, "/"))[0];
 
-		if (in_array($section, Route::NAV, true)) {
+		if (in_array($section, Route::NAV(), true)) {
 			return $section === "/" ? "/" : $section;
 		}
 

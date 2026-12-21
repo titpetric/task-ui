@@ -14,16 +14,24 @@ require "ext/autoload.php";
 // which gates the change again.
 class mod_harness_edit implements Module {
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "A CLI task-ui runs for an agent profile. The command is found on the run's PATH; the arguments template says how the task and system instructions reach it, and the session templates name or resume a thread's session.";
+	static function LEAD() {
+		return "A CLI task-ui runs for an agent profile. The command is found on the run's PATH; the arguments template says how the task and system instructions reach it, and the session templates name or resume a thread's session.";
+	}
 
 	/** NEXT is where the script goes once the harness is saved. */
-	const NEXT = "/settings/harnesses?notice=Harness+saved";
+	static function NEXT() {
+		return "/settings/harnesses?notice=Harness+saved";
+	}
 
 	/** SUBMIT is what the button of the form says. */
-	const SUBMIT = "Save";
+	static function SUBMIT() {
+		return "Save";
+	}
 
 	/** MISSING is what an ID that names no harness answers. */
-	const MISSING = "No harness with that ID.";
+	static function MISSING() {
+		return "No harness with that ID.";
+	}
 
 	function name() {
 		return "settings";
@@ -51,7 +59,7 @@ class mod_harness_edit implements Module {
 		$row = $store->row(Task\Route::param("id"));
 
 		if ($row === null) {
-			$view->missing(self::MISSING);
+			$view->missing(self::MISSING());
 
 			return;
 		}
@@ -61,11 +69,11 @@ class mod_harness_edit implements Module {
 		$title = "Edit " . $name;
 		$chrome->heading($title, [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::HARNESSES, "href" => "/settings/harnesses"],
+			["text" => Task\Setup::HARNESSES(), "href" => "/settings/harnesses"],
 			["text" => $name, "href" => ""],
 		]);
 
-		$head = new Task\Head($title, self::LEAD);
+		$head = new Task\Head($title, self::LEAD());
 		$view->page([
 			"head" => $head->data(),
 			"editing" => true,
@@ -80,8 +88,8 @@ class mod_harness_edit implements Module {
 			"install" => $row->getInstall(),
 			"description" => $row->getDescription(),
 			"enabled" => $row->getEnabled() != 0,
-			"submit" => self::SUBMIT,
-			"next" => self::NEXT,
+			"submit" => self::SUBMIT(),
+			"next" => self::NEXT(),
 			"cancel" => Task\Route::href("/settings/harnesses"),
 		], "harness_form.tpl");
 	}

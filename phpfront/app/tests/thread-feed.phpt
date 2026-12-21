@@ -9,7 +9,7 @@ $db = Task\DB::writer();
 $folder = "fx-feed";
 $place = $folder . "/app";
 $stamp = function($ago) {
-	return Task\Clock::real()->add(\Time\Duration::parse("-" . $ago . "s"))->format(Task\Clock::STORED);
+	return Task\Clock::real()->add(\Time\Duration::parse("-" . $ago . "s"))->format(Task\Clock::STORED());
 };
 
 // A prompt thread in a working run, with one reply, then a board note and a
@@ -117,7 +117,7 @@ echo var_export(isset($found["/runs/fx-feed-run"]), true), " ", var_export(isset
 
 // Without prompt/view the thread is not listed; the board note and the run are.
 $viewerUser = new Task\Model\User(["id" => "fx-feed-v", "name" => "viewer", "role" => "viewer"]);
-$noteView = new Task\Policy(["note/view" => Task\Policy::ALLOW]);
+$noteView = new Task\Policy(["note/view" => Task\Policy::ALLOW()]);
 $viewer = new Task\Access($viewerUser, $noteView);
 $seen = array_column($rail->entries($viewer, [], $known, []), "href");
 
@@ -127,7 +127,7 @@ echo var_export(in_array("/threads/fx-feed-thread", $seen, true), true), " ", va
 $listed = new Task\Model\User(["id" => "fx-feed-l", "name" => "lister", "role" => "runner", "folders" => '["fx-feed/app"]']);
 $lister = new Task\Access($listed);
 
-echo var_export(Task\Recent::seesPlace($access, Task\Route::INTERNAL, $known, []), true), "\n";
+echo var_export(Task\Recent::seesPlace($access, Task\Route::INTERNAL(), $known, []), true), "\n";
 echo var_export(Task\Recent::seesPlace($lister, $place, $known, []), true), "\n";
 echo var_export(Task\Recent::seesPlace($lister, "other/app", $known, []), true), "\n";
 echo var_export(Task\Recent::threadState("working"), true), " ", var_export(Task\Recent::threadState("open"), true), " ", var_export(Task\Recent::threadState("done"), true), " ", Task\Recent::threadState("failed"), "\n";

@@ -212,11 +212,11 @@ echo count($runs->find(["workspace" => "fx-runs-now", "limit" => 10])), " ", cou
 // A selected window marks the bar it covers and links it back to the page
 // without a window; a bar outside the window links to its own.
 $now = Task\Clock::now();
-$midnight = DateTime::parse_in_location(Task\Clock::DAY, $now->format(Task\Clock::DAY), $now->location());
+$midnight = DateTime::parse_in_location(Task\Clock::DAY(), $now->format(Task\Clock::DAY()), $now->location());
 $picked = $mod->activity($seen, $runs, [
 	"folder" => "fx-runs-now",
-	"from" => $midnight->in(Time\Location::utc())->format(Task\Clock::READ),
-	"to" => $midnight->addDate(0, 0, 1)->in(Time\Location::utc())->format(Task\Clock::READ),
+	"from" => $midnight->in(Time\Location::utc())->format(Task\Clock::READ()),
+	"to" => $midnight->addDate(0, 0, 1)->in(Time\Location::utc())->format(Task\Clock::READ()),
 ]);
 $today = $picked["charts"][0]["bars"][29];
 $before = $picked["charts"][0]["bars"][28];

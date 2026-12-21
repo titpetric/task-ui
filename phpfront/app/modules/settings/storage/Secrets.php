@@ -18,7 +18,7 @@ class Secrets {
 
 	/** count is how many variables the settings list, the internal scopes apart. */
 	function count() {
-		$row = $this->db->get("SELECT COUNT(*) AS found FROM secret WHERE scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ?", \Task\Secret::OWNED, \Task\Secret::PERSONAL, \Task\Secret::AGENT, \Task\Secret::MODEL);
+		$row = $this->db->get("SELECT COUNT(*) AS found FROM secret WHERE scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ?", \Task\Secret::OWNED(), \Task\Secret::PERSONAL(), \Task\Secret::AGENT(), \Task\Secret::MODEL());
 
 		return \Task\Row::number($row, "found");
 	}
@@ -30,7 +30,7 @@ class Secrets {
 	function scopes() {
 		$out = [];
 
-		foreach ($this->db->get_all("SELECT scope FROM secret WHERE scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ?", \Task\Secret::OWNED, \Task\Secret::PERSONAL, \Task\Secret::AGENT, \Task\Secret::MODEL) as $row) {
+		foreach ($this->db->get_all("SELECT scope FROM secret WHERE scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ?", \Task\Secret::OWNED(), \Task\Secret::PERSONAL(), \Task\Secret::AGENT(), \Task\Secret::MODEL()) as $row) {
 			$out[] = \Task\Row::text($row, "scope");
 		}
 
@@ -45,7 +45,7 @@ class Secrets {
 	function all() {
 		$sql = "SELECT * FROM secret WHERE scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ? ORDER BY CASE WHEN scope = ? THEN 0 WHEN scope LIKE ? THEN 1 ELSE 2 END, scope, name";
 
-		return \Task\Model\Secret::rows($this->db->get_all($sql, \Task\Secret::OWNED, \Task\Secret::PERSONAL, \Task\Secret::AGENT, \Task\Secret::MODEL, \Task\Workspace::EVERY, \Task\Workspace::SCOPE . "%"));
+		return \Task\Model\Secret::rows($this->db->get_all($sql, \Task\Secret::OWNED(), \Task\Secret::PERSONAL(), \Task\Secret::AGENT(), \Task\Secret::MODEL(), \Task\Workspace::EVERY(), \Task\Workspace::SCOPE() . "%"));
 	}
 
 	/** counts is how many runs got each variable, by its ID. */
@@ -83,7 +83,7 @@ class Secrets {
 	 * that names one answers as an ID that names nothing.
 	 */
 	function byId($id) {
-		$row = $this->db->get("SELECT * FROM secret WHERE id = ? AND scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ?", $id, \Task\Secret::OWNED, \Task\Secret::PERSONAL, \Task\Secret::AGENT, \Task\Secret::MODEL);
+		$row = $this->db->get("SELECT * FROM secret WHERE id = ? AND scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ? AND scope NOT LIKE ?", $id, \Task\Secret::OWNED(), \Task\Secret::PERSONAL(), \Task\Secret::AGENT(), \Task\Secret::MODEL());
 
 		if (!is_array($row)) {
 			return null;

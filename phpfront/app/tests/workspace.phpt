@@ -69,7 +69,7 @@ echo Task\Text::object([]), "\n";
 
 // A folder's page sits under its workspace where the workspace is named, and
 // under the root where it is not. The root itself is its own page.
-echo Task\Route::folderHref(Task\Route::INTERNAL, $order), "\n";
+echo Task\Route::folderHref(Task\Route::INTERNAL(), $order), "\n";
 echo Task\Route::folderHref("fx-ws-alpha", $order), "\n";
 echo Task\Route::folderHref("fx-ws-alpha/deploy", $order), "\n";
 echo Task\Route::folderHref("fx-ws-elsewhere", $order), "\n";

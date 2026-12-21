@@ -19,7 +19,9 @@ require "ext/autoload.php";
 // the rest.
 class mod_profile implements Module {
 	/** COUNT is how many of each kind of activity the page lists. */
-	const COUNT = 10;
+	static function COUNT() {
+		return 10;
+	}
 
 	/**
 	 * WINDOW is how many times the list the prompts are read in: a prompt
@@ -27,7 +29,9 @@ class mod_profile implements Module {
 	 * the query reads more than the block draws and the block fills from what
 	 * is left.
 	 */
-	const WINDOW = 5;
+	static function WINDOW() {
+		return 5;
+	}
 
 	function name() {
 		return "user";
@@ -176,7 +180,7 @@ class mod_profile implements Module {
 		$filter = [
 			"user" => $name,
 			"folders" => Task\User::folders($chrome->user),
-			"limit" => self::COUNT,
+			"limit" => self::COUNT(),
 		];
 		$found = $seen->of($store->find($filter));
 		$rows = [];
@@ -252,7 +256,7 @@ class mod_profile implements Module {
 		$store = new Task\Workflows\Runs($chrome->db);
 		$rows = [];
 
-		foreach ($store->byUser($chrome->user, $name, self::COUNT) as $run) {
+		foreach ($store->byUser($chrome->user, $name, self::COUNT()) as $run) {
 			$flow = $run->getWorkflowId();
 
 			$rows[] = [
@@ -285,7 +289,7 @@ class mod_profile implements Module {
 		if ($chrome->allowed("note/view")) {
 			$store = new Task\Threads\Notes($chrome->db);
 
-			foreach ($store->byUser(Task\Note::NOTES, $name, self::COUNT) as $note) {
+			foreach ($store->byUser(Task\Note::NOTES(), $name, self::COUNT()) as $note) {
 				$rows[] = $this->note($note, Task\Route::href("/threads"));
 			}
 		}
@@ -323,8 +327,8 @@ class mod_profile implements Module {
 		$store = new Task\Threads\Notes($chrome->db);
 		$rows = [];
 
-		foreach ($store->promptsByUser($name, self::WINDOW * self::COUNT) as $note) {
-			if (count($rows) === self::COUNT) {
+		foreach ($store->promptsByUser($name, self::WINDOW() * self::COUNT()) as $note) {
+			if (count($rows) === self::COUNT()) {
 				return $rows;
 			}
 
@@ -391,7 +395,7 @@ class mod_profile implements Module {
 	 * checkout inside it pass as the parent's.
 	 */
 	static function seesPlace($chrome, $place) {
-		if ($place === Task\Route::INTERNAL) {
+		if ($place === Task\Route::INTERNAL()) {
 			return true;
 		}
 

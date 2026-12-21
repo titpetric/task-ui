@@ -10,7 +10,7 @@ Task\Host::$rules = [
 ];
 
 $ops = new Task\Model\User(["id" => "01", "name" => "ops", "role" => "runner"]);
-$role = new Task\Policy(["note/all" => Task\Policy::ALLOW, "run" => Task\Policy::ALLOW]);
+$role = new Task\Policy(["note/all" => Task\Policy::ALLOW(), "run" => Task\Policy::ALLOW()]);
 
 $set = new Task\Access($ops, $role);
 
@@ -18,14 +18,14 @@ echo var_export($set->allowed("note/edit"), true), " all stands for every rule\n
 echo var_export($set->allowed("run"), true), "\n";
 echo var_export($set->allowed("secret/view"), true), " what nobody sets is denied\n";
 
-$own = new Task\Policy(["note/delete" => Task\Policy::DENY, "secret/view" => Task\Policy::ALLOW]);
+$own = new Task\Policy(["note/delete" => Task\Policy::DENY(), "secret/view" => Task\Policy::ALLOW()]);
 $set = new Task\Access($ops, $role, $own);
 
 echo var_export($set->allowed("note/delete"), true), " the user's deny beats the role's allow\n";
 echo var_export($set->allowed("note/edit"), true), "\n";
 echo var_export($set->allowed("secret/view"), true), " the user's allow adds to the role\n";
 
-$secrets = new Task\Policy(["secret/all" => Task\Policy::DENY]);
+$secrets = new Task\Policy(["secret/all" => Task\Policy::DENY()]);
 $denied = new Task\Access($ops, $secrets, $own);
 
 echo var_export($denied->allowed("secret/view"), true), " the user's allow overrides the role's deny\n";
@@ -35,14 +35,14 @@ $inherits = new Task\Access($ops, $secrets);
 echo var_export($inherits->allowed("secret/view"), true), " without an entry the user inherits the deny\n";
 
 // A deny of all beats an allow of the rule.
-$both = new Task\Policy(["note/all" => Task\Policy::DENY, "note/view" => Task\Policy::ALLOW]);
+$both = new Task\Policy(["note/all" => Task\Policy::DENY(), "note/view" => Task\Policy::ALLOW()]);
 
 echo $both->effect("note/view"), " a deny of all decides\n";
 
 // An admin may do everything, and the policies leave it as is.
 $root = new Task\Model\User(["id" => "02", "name" => "root", "role" => "admin"]);
 $nothing = new Task\Policy();
-$noRun = new Task\Policy(["run" => Task\Policy::DENY]);
+$noRun = new Task\Policy(["run" => Task\Policy::DENY()]);
 $admin = new Task\Access($root, $nothing, $noRun);
 
 echo var_export($admin->allowed("run"), true), var_export($admin->allowed("secret/delete"), true), "\n";

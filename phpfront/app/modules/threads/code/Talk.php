@@ -12,13 +12,19 @@ namespace Task\Threads;
 // read and listened to the same way it happened.
 class Talk {
 	/** FILES is where a recording of the artifact tree is played from. */
-	const FILES = "/artifacts/files/";
+	static function FILES() {
+		return "/artifacts/files/";
+	}
 
 	/** RECORDING is the body a clip without a transcript carries. */
-	const RECORDING = "A recording.";
+	static function RECORDING() {
+		return "A recording.";
+	}
 
 	/** ASK is what a live text says in place of the form it ends with. */
-	const ASK = "A form follows when the answer ends.";
+	static function ASK() {
+		return "A form follows when the answer ends.";
+	}
 
 	/**
 	 * messages is the thread and its replies, oldest first, as the template
@@ -72,7 +78,7 @@ class Talk {
 			$said = $out[$at];
 			$mine = $out[$at - 1];
 
-			if ($said["agent"] && !$said["working"] && $said["state"] === \Task\Note::FAILED && !$mine["agent"] && $mine["mine"]) {
+			if ($said["agent"] && !$said["working"] && $said["state"] === \Task\Note::FAILED() && !$mine["agent"] && $mine["mine"]) {
 				$out[$at - 1]["can_continue"] = true;
 				$out[$at - 1]["continue_id"] = $said["id"];
 			}
@@ -153,7 +159,7 @@ class Talk {
 
 		if ($at !== false) {
 			$said = rtrim(substr($text, 0, $at));
-			$text = $said === "" ? self::ASK : $said . "\n\n" . self::ASK;
+			$text = $said === "" ? self::ASK() : $said . "\n\n" . self::ASK();
 		}
 
 		return \Task\Host::message("> " . str_replace("\n", "\n> ", trim($text)), "", []);
@@ -161,7 +167,7 @@ class Talk {
 
 	/** joins reports whether a note and the reply after it are one recording. */
 	static function joins($note, $reply) {
-		return $note->getAudioPath() !== "" && $note->getSpoken() === "" && $note->getBody() === self::RECORDING && $reply->getAudioPath() === "" && $reply->getSpoken() !== "" && $reply->getUserId() === $note->getUserId();
+		return $note->getAudioPath() !== "" && $note->getSpoken() === "" && $note->getBody() === self::RECORDING() && $reply->getAudioPath() === "" && $reply->getSpoken() !== "" && $reply->getUserId() === $note->getUserId();
 	}
 
 	/** opening is what a thread is read as: the transcript of its first message. */
@@ -240,7 +246,7 @@ class Talk {
 		$mine = self::authored($note, $chrome);
 		$agent = $note->getParentId() !== "" && $note->getAgent() !== "";
 		// A question carries the working state of the run it started; only the agent's answer is written by it.
-		$working = $agent && $note->getState() === \Task\Note::WORKING;
+		$working = $agent && $note->getState() === \Task\Note::WORKING();
 
 		if ($seen !== null && !$seen->run($run)) {
 			$run = "";
@@ -302,6 +308,6 @@ class Talk {
 
 	/** url is a file of the artifact tree as the player reads it, by byte range. */
 	static function url($path) {
-		return self::FILES . implode("/", array_map("rawurlencode", explode("/", $path))) . "?raw";
+		return self::FILES() . implode("/", array_map("rawurlencode", explode("/", $path))) . "?raw";
 	}
 }

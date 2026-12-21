@@ -22,7 +22,7 @@ function sample($zone, $day, $hour, $minute, $command, $tool, $job, $ms, $exit) 
 	$at = moment($zone, $day, $hour, $minute);
 
 	return [
-		"at" => $at->in(Time\Location::utc())->format(Task\Clock::STORED),
+		"at" => $at->in(Time\Location::utc())->format(Task\Clock::STORED()),
 		"at_unix" => $at->unix(),
 		"command" => $command,
 		"tool" => $tool,

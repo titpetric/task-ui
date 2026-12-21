@@ -17,44 +17,48 @@ namespace Task;
 // a directory anyway.
 class Files {
 	/** FILES is where a file of a checkout answers, at the root and outside the mount. */
-	const FILES = "/files/";
+	static function FILES() {
+		return "/files/";
+	}
 
 	/** EDITABLE is the extensions a checkout file opens in the editor. */
-	const EDITABLE = [
-		"md",
-		"markdown",
-		"txt",
-		"go",
-		"php",
-		"js",
-		"mjs",
-		"ts",
-		"css",
-		"html",
-		"htm",
-		"json",
-		"yml",
-		"yaml",
-		"toml",
-		"ini",
-		"conf",
-		"sh",
-		"bash",
-		"py",
-		"rb",
-		"rs",
-		"java",
-		"c",
-		"h",
-		"hpp",
-		"cpp",
-		"sql",
-		"xml",
-		"svg",
-		"mod",
-		"sum",
-		"lock",
-	];
+	static function EDITABLE() {
+		return [
+			"md",
+			"markdown",
+			"txt",
+			"go",
+			"php",
+			"js",
+			"mjs",
+			"ts",
+			"css",
+			"html",
+			"htm",
+			"json",
+			"yml",
+			"yaml",
+			"toml",
+			"ini",
+			"conf",
+			"sh",
+			"bash",
+			"py",
+			"rb",
+			"rs",
+			"java",
+			"c",
+			"h",
+			"hpp",
+			"cpp",
+			"sql",
+			"xml",
+			"svg",
+			"mod",
+			"sum",
+			"lock",
+		];
+	}
 
 	/**
 	 * panel is the table of a place: a folder's own directory, or a directory
@@ -201,7 +205,7 @@ class Files {
 		} elseif ($path !== "" && $dir) {
 			$href = Route::href(Route::folderHref($id, $workspaces)) . "/" . Route::escapePath($path);
 		} elseif ($path !== "") {
-			$href = self::FILES . Route::escapePath($id . "/" . $path);
+			$href = self::FILES() . Route::escapePath($id . "/" . $path);
 		}
 
 		$row = [
@@ -232,7 +236,7 @@ class Files {
 		$at = strrpos($name, ".");
 
 		if ($at !== false) {
-			return in_array(strtolower(substr($name, $at + 1)), self::EDITABLE, true);
+			return in_array(strtolower(substr($name, $at + 1)), self::EDITABLE(), true);
 		}
 
 		return in_array($name, ["Makefile", "Dockerfile", "LICENSE", "README", "Taskfile", "atkins"], true);

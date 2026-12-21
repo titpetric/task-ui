@@ -16,14 +16,10 @@ namespace Task;
 // would leave.
 class Editor {
 	/** BLANK is what the fields of a new workflow are named by, where there is no ID. */
-	const BLANK = "new";
 
 	/** NOBODY is what the Runs as field reads for a workflow that runs as whoever starts it. */
-	const NOBODY = "Whoever starts it";
 
 	/** FLOWS is the workspace of a step that runs another workflow, which belongs to none. */
-	const FLOWS = "workflow:";
-
 	var $chrome;
 
 	/** space is what a step picks a place from, read once a page. */
@@ -39,6 +35,18 @@ class Editor {
 	var $asks = false;
 
 	var $shell = false;
+
+	static function BLANK() {
+		return "new";
+	}
+
+	static function NOBODY() {
+		return "Whoever starts it";
+	}
+
+	static function FLOWS() {
+		return "workflow:";
+	}
 
 	function __construct($chrome, $space, $flows) {
 		$this->chrome = $chrome;
@@ -71,7 +79,7 @@ class Editor {
 			"method" => $method,
 			"next" => $next,
 			"label" => $label,
-			"id" => $flow === null ? self::BLANK : $flow["id"],
+			"id" => $flow === null ? self::BLANK() : $flow["id"],
 			"name" => $flow === null ? "" : $flow["name"],
 			"description" => $flow === null ? "" : $flow["description"],
 			"sidebar" => $flow === null || !$flow["sidebarHidden"],
@@ -80,7 +88,7 @@ class Editor {
 				"selected" => $runAs,
 				"short" => false,
 			],
-			"runAs" => $runAs === "" ? self::NOBODY : $runAs,
+			"runAs" => $runAs === "" ? self::NOBODY() : $runAs,
 			"runAsValue" => $runAs,
 			"isNew" => $flow === null,
 			"overNone" => $over === "",
@@ -89,11 +97,11 @@ class Editor {
 			"shell" => $this->shell,
 			"steps" => $cards,
 			"emptyHidden" => $flow !== null && count($cards) > 0,
-			"blankJob" => $this->blank(Step::JOB),
-			"blankScript" => $this->blank(Step::SCRIPT),
-			"blankPrompt" => $this->blank(Step::PROMPT),
-			"blankSummary" => $this->blank(Step::SUMMARY),
-			"blankCheck" => $this->blank(Step::CHECK),
+			"blankJob" => $this->blank(Step::JOB()),
+			"blankScript" => $this->blank(Step::SCRIPT()),
+			"blankPrompt" => $this->blank(Step::PROMPT()),
+			"blankSummary" => $this->blank(Step::SUMMARY()),
+			"blankCheck" => $this->blank(Step::CHECK()),
 		];
 	}
 
@@ -146,9 +154,9 @@ class Editor {
 	function card($step, $open) {
 		$kind = Step::kind($step);
 		$folder = $step["folder"];
-		$runs = $kind === Step::JOB || $kind === Step::WORKFLOW;
+		$runs = $kind === Step::JOB() || $kind === Step::WORKFLOW();
 		$places = $this->places($folder);
-		$found = $folder === Route::INTERNAL;
+		$found = $folder === Route::INTERNAL();
 
 		foreach ($places as $place) {
 			if ($place["selected"]) {
@@ -167,31 +175,31 @@ class Editor {
 			"menu" => $this->menu($step["disabled"]),
 			"missing" => $step["missing"],
 			"runs" => $runs,
-			"script" => $kind === Step::SCRIPT,
-			"check" => $kind === Step::CHECK,
-			"asks" => $kind === Step::PROMPT,
-			"sums" => $kind === Step::SUMMARY,
-			"folderLabel" => $kind === Step::WORKFLOW ? "Workflow" : "Folder",
+			"script" => $kind === Step::SCRIPT(),
+			"check" => $kind === Step::CHECK(),
+			"asks" => $kind === Step::PROMPT(),
+			"sums" => $kind === Step::SUMMARY(),
+			"folderLabel" => $kind === Step::WORKFLOW() ? "Workflow" : "Folder",
 			"pickNone" => $folder === "" && $step["workflow_id"] === "",
 			"places" => $places,
 			"hosts" => count($this->space->hostJobs) > 0,
-			"rootSelected" => $folder === Route::INTERNAL,
+			"rootSelected" => $folder === Route::INTERNAL(),
 			"flows" => $this->flowOptions($step["workflow_id"]),
 			"jobs" => $this->jobs($step),
 			"hostJobs" => HostJobs::of($this->chrome, $step["job"]),
 			"args" => Schedule::argLine($step["job"], $step["args"]),
 			"command" => Step::command($step),
 			"prompt" => $step["prompt"],
-			"none" => !$runs && $kind !== Step::SCRIPT && $this->space->none,
+			"none" => !$runs && $kind !== Step::SCRIPT() && $this->space->none,
 			"noneSelected" => $folder === "",
 			"extra" => $found ? null : $this->extra($folder),
 			"dir" => $step["dir"],
 			"markers" => $step["markers"],
 			"tries" => Step::passes($step["tries"]),
-			"least" => Step::LEAST_PASSES,
-			"most" => Step::MOST_PASSES,
-			"question" => Step::SUMMARY_QUESTION,
-			"instruction" => Step::SUMMARY_PROMPT,
+			"least" => Step::LEAST_PASSES(),
+			"most" => Step::MOST_PASSES(),
+			"question" => Step::SUMMARY_QUESTION(),
+			"instruction" => Step::SUMMARY_PROMPT(),
 			"space" => $this->spaceOf($kind, $folder),
 		];
 	}
@@ -202,14 +210,14 @@ class Editor {
 	 * prompt or a summary that asks at the workspaces root.
 	 */
 	function spaceOf($kind, $folder) {
-		$runs = $kind === Step::JOB || $kind === Step::WORKFLOW;
+		$runs = $kind === Step::JOB() || $kind === Step::WORKFLOW();
 		$sel = $this->space->spaceOf($folder);
 
-		if ($kind === Step::WORKFLOW) {
-			$sel = self::FLOWS;
+		if ($kind === Step::WORKFLOW()) {
+			$sel = self::FLOWS();
 		}
 
-		if (!$runs && $kind !== Step::SCRIPT && $folder === "") {
+		if (!$runs && $kind !== Step::SCRIPT() && $folder === "") {
 			$sel = "";
 		}
 
@@ -224,11 +232,11 @@ class Editor {
 		}
 
 		return [
-			"none" => !$runs && $kind !== Step::SCRIPT && $this->space->none,
+			"none" => !$runs && $kind !== Step::SCRIPT() && $this->space->none,
 			"noneSelected" => $sel === "",
 			"spaces" => $spaces,
 			"flows" => $runs && count($this->flows) > 0,
-			"flowsSelected" => $sel === self::FLOWS,
+			"flowsSelected" => $sel === self::FLOWS(),
 		];
 	}
 

@@ -15,22 +15,34 @@ require "ext/autoload.php";
 // field keeps it. The form puts to the API, which gates the change again.
 class mod_model_resource_edit implements Module {
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "A named endpoint and the model it serves. Its API key is encrypted with the instance key and never shown again; an empty field keeps the current key.";
+	static function LEAD() {
+		return "A named endpoint and the model it serves. Its API key is encrypted with the instance key and never shown again; an empty field keeps the current key.";
+	}
 
 	/** NEXT is where the script goes once the resource is saved. */
-	const NEXT = "/settings/models?notice=Model+resource+saved";
+	static function NEXT() {
+		return "/settings/models?notice=Model+resource+saved";
+	}
 
 	/** SUBMIT is what the button of the form says. */
-	const SUBMIT = "Save";
+	static function SUBMIT() {
+		return "Save";
+	}
 
 	/** KEEPS is what the key field says where a key is stored. */
-	const KEEPS = "leave empty to keep the current key";
+	static function KEEPS() {
+		return "leave empty to keep the current key";
+	}
 
 	/** HINT is what it says where none is stored. */
-	const HINT = "optional for local endpoints";
+	static function HINT() {
+		return "optional for local endpoints";
+	}
 
 	/** MISSING is what an ID that names no resource answers. */
-	const MISSING = "No model resource with that ID.";
+	static function MISSING() {
+		return "No model resource with that ID.";
+	}
 
 	function name() {
 		return "settings";
@@ -58,7 +70,7 @@ class mod_model_resource_edit implements Module {
 		$row = $store->resource(Task\Route::param("id"));
 
 		if ($row === null) {
-			$view->missing(self::MISSING);
+			$view->missing(self::MISSING());
 
 			return;
 		}
@@ -69,11 +81,11 @@ class mod_model_resource_edit implements Module {
 		$hasKey = isset($keyed[$row->getId()]);
 		$chrome->heading($title, [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::MODELS, "href" => "/settings/models"],
+			["text" => Task\Setup::MODELS(), "href" => "/settings/models"],
 			["text" => $name, "href" => ""],
 		]);
 
-		$head = new Task\Head($title, self::LEAD);
+		$head = new Task\Head($title, self::LEAD());
 		$view->page([
 			"head" => $head->data(),
 			"id" => $row->getId(),
@@ -85,10 +97,10 @@ class mod_model_resource_edit implements Module {
 			"model" => $row->getModel(),
 			"default_resource" => $row->getDefaultResource(),
 			"has_key" => $hasKey,
-			"key_hint" => $hasKey ? self::KEEPS : self::HINT,
+			"key_hint" => $hasKey ? self::KEEPS() : self::HINT(),
 			"key_placeholder" => $hasKey ? "unchanged" : "",
-			"submit" => self::SUBMIT,
-			"next" => self::NEXT,
+			"submit" => self::SUBMIT(),
+			"next" => self::NEXT(),
 			"cancel" => Task\Route::href("/settings/models"),
 		], "model_resource_form.tpl");
 	}

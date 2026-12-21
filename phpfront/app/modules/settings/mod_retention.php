@@ -17,28 +17,44 @@ require "ext/autoload.php";
 // table with the selects turned off, and an admin saves it.
 class mod_retention implements Module {
 	/** LEAD is the sentence under the heading, as HTML: it names a job in code. */
-	const LEAD = "How long task-ui keeps what it records, one row per area. <code>@cleanup</code> applies the rows in this order every midnight, oldest first: run history takes a run's recording, summary and threads with it.";
+	static function LEAD() {
+		return "How long task-ui keeps what it records, one row per area. <code>@cleanup</code> applies the rows in this order every midnight, oldest first: run history takes a run's recording, summary and threads with it.";
+	}
 
 	/** CHANGES is what the sentence says further to a reader who may not save. */
-	const CHANGES = " An admin changes the rules.";
+	static function CHANGES() {
+		return " An admin changes the rules.";
+	}
 
 	/** CLEANUP is the job that applies the rules, of the root. */
-	const CLEANUP = "@cleanup";
+	static function CLEANUP() {
+		return "@cleanup";
+	}
 
 	/** WHAT titles the run the button starts, as the run list names it. */
-	const WHAT = "the root / cleanup";
+	static function WHAT() {
+		return "the root / cleanup";
+	}
 
 	/** STARTS is the hover of the button that starts it now. */
-	const STARTS = "Run @cleanup now, with the saved rules";
+	static function STARTS() {
+		return "Run @cleanup now, with the saved rules";
+	}
 
 	/** SAVED is the notice the page lands with after the rules are stored. */
-	const SAVED = "Data retention saved";
+	static function SAVED() {
+		return "Data retention saved";
+	}
 
 	/** PAGE is this page, which the form returns to. */
-	const PAGE = "/settings/retention";
+	static function PAGE() {
+		return "/settings/retention";
+	}
 
 	/** FAILED starts what the page answers when the walk of the disk failed. */
-	const FAILED = "measuring the data failed: ";
+	static function FAILED() {
+		return "measuring the data failed: ";
+	}
 
 	function name() {
 		return "settings";
@@ -70,13 +86,13 @@ class mod_retention implements Module {
 			return;
 		}
 
-		$chrome->heading(Task\Setup::RETENTION, [
+		$chrome->heading(Task\Setup::RETENTION(), [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::RETENTION, "href" => ""],
+			["text" => Task\Setup::RETENTION(), "href" => ""],
 		]);
 
 		$admin = Task\User::admin($chrome->user);
-		$head = new Task\Head(Task\Setup::RETENTION, self::lead($admin));
+		$head = new Task\Head(Task\Setup::RETENTION(), self::lead($admin));
 
 		if ($admin) {
 			$buttons = new Task\Buttons;
@@ -84,12 +100,12 @@ class mod_retention implements Module {
 			$head->buttons($buttons->data());
 		}
 
-		$steps = Task\Setup::steps($chrome, Task\Setup::RETENTION);
+		$steps = Task\Setup::steps($chrome, Task\Setup::RETENTION());
 		$view->page([
 			"head" => $head->data(),
 			"admin" => $admin,
-			"next" => Task\Route::href(self::PAGE) . "?notice=" . Task\Route::queryEscape(self::SAVED),
-			"runs" => Task\Route::href("/runs") . "?folder=" . Task\Route::INTERNAL . "&job=" . self::CLEANUP,
+			"next" => Task\Route::href(self::PAGE()) . "?notice=" . Task\Route::queryEscape(self::SAVED()),
+			"runs" => Task\Route::href("/runs") . "?folder=" . Task\Route::INTERNAL() . "&job=" . self::CLEANUP(),
 			"last" => $this->last(),
 			"rows" => $this->rows($usage),
 			"trail" => Task\Setup::trail($steps),
@@ -103,7 +119,7 @@ class mod_retention implements Module {
 	 */
 	function failed($why) {
 		http_response_code(500);
-		echo self::FAILED . $why . "\n";
+		echo self::FAILED() . $why . "\n";
 	}
 
 	/**
@@ -127,8 +143,8 @@ class mod_retention implements Module {
 	function last() {
 		$runs = new Task\Runs\Runs;
 		$found = $runs->find([
-			"folder" => Task\Route::INTERNAL,
-			"job" => self::CLEANUP,
+			"folder" => Task\Route::INTERNAL(),
+			"job" => self::CLEANUP(),
 			"limit" => 1,
 		]);
 
@@ -160,7 +176,7 @@ class mod_retention implements Module {
 	 * sentence cut across branches arrives cut. See docs/phpfront.md.
 	 */
 	static function lead($admin) {
-		return $admin ? self::LEAD : self::LEAD . self::CHANGES;
+		return $admin ? self::LEAD() : self::LEAD() . self::CHANGES();
 	}
 
 	/**
@@ -173,10 +189,10 @@ class mod_retention implements Module {
 	static function cleans() {
 		return [
 			"data-run" => null,
-			"data-folder" => Task\Route::INTERNAL,
-			"data-job" => self::CLEANUP,
-			"data-title" => self::WHAT,
-			"title" => self::STARTS,
+			"data-folder" => Task\Route::INTERNAL(),
+			"data-job" => self::CLEANUP(),
+			"data-title" => self::WHAT(),
+			"title" => self::STARTS(),
 		];
 	}
 }

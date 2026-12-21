@@ -16,10 +16,14 @@ namespace Task;
 // the answer.
 class HostJobs {
 	/** ALL is the host of the job that runs on every host with an ssh login. */
-	const ALL = "*";
+	static function ALL() {
+		return "*";
+	}
 
 	/** PREFIX starts the ID of a job of the root that runs a command on a host. */
-	const PREFIX = "@host:";
+	static function PREFIX() {
+		return "@host:";
+	}
 
 	/**
 	 * of is the jobs as components/host-jobs.tpl reads them, an empty list
@@ -38,7 +42,7 @@ class HostJobs {
 			return $jobs;
 		}
 
-		$jobs[] = self::job(self::ALL, $selected);
+		$jobs[] = self::job(self::ALL(), $selected);
 
 		foreach ($hosts as $host) {
 			$jobs[] = self::job($host, $selected);
@@ -49,17 +53,17 @@ class HostJobs {
 
 	/** job is the one job that runs a command on a host, which it is named by. */
 	static function job($host, $selected = "") {
-		$id = self::PREFIX . $host;
+		$id = self::PREFIX() . $host;
 		$said = "A command on " . $host . " over ssh";
 
-		if ($host === self::ALL) {
+		if ($host === self::ALL()) {
 			$said = "A command on every host with an ssh login, a run a host";
 		}
 
 		return [
 			"id" => $id,
 			"name" => $id,
-			"folder" => Route::INTERNAL,
+			"folder" => Route::INTERNAL(),
 			"title" => $said,
 			"selected" => $id === $selected,
 		];

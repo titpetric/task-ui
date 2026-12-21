@@ -11,7 +11,9 @@ namespace Task;
 // reads a file or a database.
 class Findings {
 	/** ROWS is how many findings the alert shows before it folds the rest. */
-	const ROWS = 5;
+	static function ROWS() {
+		return 5;
+	}
 
 	/**
 	 * alert is the findings of the folders in a place, null where there are
@@ -37,7 +39,7 @@ class Findings {
 				$pipelines[$id . "\x00" . Row::text($finding, "path")] = true;
 				$row = self::row($id, $finding, $workspaces);
 
-				if (count($shown) < self::ROWS) {
+				if (count($shown) < self::ROWS()) {
 					$shown[] = $row;
 
 					continue;
@@ -135,8 +137,8 @@ class Findings {
 			return true;
 		}
 
-		if ($place === Route::INTERNAL) {
-			return Folders::workspaceIn($id, $workspaces) === Route::INTERNAL;
+		if ($place === Route::INTERNAL()) {
+			return Folders::workspaceIn($id, $workspaces) === Route::INTERNAL();
 		}
 
 		return $id === $place || strpos($id, $place . "/") === 0;

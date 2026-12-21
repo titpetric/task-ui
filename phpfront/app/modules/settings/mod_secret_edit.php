@@ -19,22 +19,34 @@ require "ext/autoload.php";
 // that would save armour over armour.
 class mod_secret_edit implements Module {
 	/** TITLE is what the heading and the tab say before the variable's name. */
-	const TITLE = "Edit ";
+	static function TITLE() {
+		return "Edit ";
+	}
 
 	/** LEAD is the sentence under the heading, which both forms share. */
-	const LEAD = "A variable for the environment of runs. A secret's value is encrypted with the instance's encryption key and never shown again; an env value is listed on the Secrets page. One applies to every workspace, or to one workspace. Saving an existing name replaces its value.";
+	static function LEAD() {
+		return "A variable for the environment of runs. A secret's value is encrypted with the instance's encryption key and never shown again; an env value is listed on the Secrets page. One applies to every workspace, or to one workspace. Saving an existing name replaces its value.";
+	}
 
 	/** NEXT is where the script goes once the variable is saved. */
-	const NEXT = "/settings/secrets?notice=Variable+saved";
+	static function NEXT() {
+		return "/settings/secrets?notice=Variable+saved";
+	}
 
 	/** SUBMIT is what the button of the form says. */
-	const SUBMIT = "Save";
+	static function SUBMIT() {
+		return "Save";
+	}
 
 	/** HINT is what the Value field says of a value that is drawn. */
-	const HINT = "what runs get; may be empty";
+	static function HINT() {
+		return "what runs get; may be empty";
+	}
 
 	/** KEEPS is what it says of a secret's, which the form never draws. */
-	const KEEPS = "blank keeps the current value";
+	static function KEEPS() {
+		return "blank keeps the current value";
+	}
 
 	function name() {
 		return "settings";
@@ -81,28 +93,28 @@ class mod_secret_edit implements Module {
 		}
 
 		$secret = $row->getIsSecret() !== 0;
-		$title = self::TITLE . $row->getName();
+		$title = self::TITLE() . $row->getName();
 		$chrome->heading($title, [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::SECRETS, "href" => Task\Secret::PAGE],
+			["text" => Task\Setup::SECRETS(), "href" => Task\Secret::PAGE()],
 			["text" => $row->getName(), "href" => ""],
 		]);
 
 		$workspaces = new Task\Workspace($chrome->db);
-		$head = new Task\Head($title, self::LEAD);
-		$steps = Task\Setup::steps($chrome, Task\Setup::SECRETS);
+		$head = new Task\Head($title, self::LEAD());
+		$steps = Task\Setup::steps($chrome, Task\Setup::SECRETS());
 		$view->page([
 			"head" => $head->data(),
 			"id" => $row->getId(),
 			"name" => $row->getName(),
-			"next" => self::NEXT,
-			"submit" => self::SUBMIT,
-			"hint" => $secret ? self::KEEPS : self::HINT,
+			"next" => self::NEXT(),
+			"submit" => self::SUBMIT(),
+			"hint" => $secret ? self::KEEPS() : self::HINT(),
 			"blank" => $secret,
 			"secret" => $secret,
 			"content" => Task\Row::text($opened, "content"),
 			"options" => Task\Secret::options($row->getScope(), $workspaces->all()),
-			"cancel" => Task\Route::href(Task\Secret::PAGE),
+			"cancel" => Task\Route::href(Task\Secret::PAGE()),
 			"trail" => Task\Setup::trail($steps),
 		], "secret_form.tpl");
 	}

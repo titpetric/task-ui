@@ -7,7 +7,6 @@ namespace Task\Model;
 // KeyUser is a row of the key_user table.
 class KeyUser {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "key_user";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "key_name", "user_name", "created_at"];
@@ -25,6 +24,10 @@ class KeyUser {
 	var $user_name = "";
 	/** Created At */
 	var $created_at = "";
+
+	static function TABLE() {
+		return "key_user";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

@@ -23,14 +23,19 @@ require "ext/autoload.php";
 // discovered from, and its page lists the projects in it.
 class mod_folder implements Module {
 	/** ROOT is what the Files panel of the root's page is titled by. */
-	const ROOT = "the root";
 
 	/** HOME words the home of a workspace, which is the $HOME of every run in it. */
-	const HOME = "/, the \$HOME of every run in the workspace";
-
 	var $chrome;
 	var $view;
 	var $workspaces;
+
+	static function ROOT() {
+		return "the root";
+	}
+
+	static function HOME() {
+		return "/, the \$HOME of every run in the workspace";
+	}
 
 	function name() {
 		return "folders";
@@ -70,7 +75,7 @@ class mod_folder implements Module {
 		$cut = strpos($path, "/");
 		$top = $cut === false ? $path : substr($path, 0, $cut);
 
-		if ($top === Task\Route::INTERNAL || $top === Task\Route::LEGACY) {
+		if ($top === Task\Route::INTERNAL() || $top === Task\Route::LEGACY()) {
 			$this->view->missing("There is nothing at /" . Task\Route::path() . ".");
 
 			return;
@@ -97,10 +102,10 @@ class mod_folder implements Module {
 		$rest = "";
 
 		if ($folder === null && strpos($path, "/") === false) {
-			$root = Task\Host::job(Task\Route::INTERNAL, "", $path);
+			$root = Task\Host::job(Task\Route::INTERNAL(), "", $path);
 
 			if (Task\Row::flag($root, "found")) {
-				$folder = Task\Folders::bare(Task\Route::INTERNAL);
+				$folder = Task\Folders::bare(Task\Route::INTERNAL());
 				$rest = $path;
 			}
 		}
@@ -190,11 +195,11 @@ class mod_folder implements Module {
 	 * checkout with no pipeline file is in no catalogue.
 	 */
 	function root() {
-		$id = Task\Route::INTERNAL;
+		$id = Task\Route::INTERNAL();
 		$store = new Task\Workspace($this->chrome->db);
 		$row = $store->row($id);
 		$named = $row !== null;
-		$title = Task\Setup::INSTANCE;
+		$title = Task\Setup::INSTANCE();
 		$description = $named ? Task\Row::text($row, "description") : "";
 		$this->chrome->heading($title);
 		$this->chrome->at($id);
@@ -219,7 +224,7 @@ class mod_folder implements Module {
 		$buttons = new Task\Buttons(true);
 		$filesBlock = [
 			"title" => "Files",
-			"note" => self::ROOT,
+			"note" => self::ROOT(),
 			"empty" => "",
 			"buttons" => $buttons->data(),
 		];
@@ -326,7 +331,7 @@ class mod_folder implements Module {
 	 * what the home holds and not what the catalogue holds.
 	 */
 	function home($workspace, $folders) {
-		$id = $workspace === Task\Route::INTERNAL ? Task\Folders::HOME : $workspace . "/" . Task\Folders::HOME;
+		$id = $workspace === Task\Route::INTERNAL() ? Task\Folders::HOME() : $workspace . "/" . Task\Folders::HOME();
 		$found = null;
 
 		foreach ($folders as $folder) {
@@ -344,7 +349,7 @@ class mod_folder implements Module {
 
 		return [
 			"folder" => $id,
-			"note" => $id . self::HOME,
+			"note" => $id . self::HOME(),
 			"panel" => $panel,
 		];
 	}
@@ -544,7 +549,7 @@ class mod_folder implements Module {
 
 			$rest = substr($child, strlen($prefix));
 
-			if (strpos($rest, "/") !== false || $rest === Task\Folders::HOME) {
+			if (strpos($rest, "/") !== false || $rest === Task\Folders::HOME()) {
 				continue;
 			}
 
@@ -630,7 +635,7 @@ class mod_folder implements Module {
 			"includes" => $includes,
 			"count" => $count,
 			"schedules" => $count === 1 ? "schedule" : "schedules",
-			"page" => Task\Route::href(Task\Place::SCHEDULES) . "?folder=" . Task\Route::urlEscape($id),
+			"page" => Task\Route::href(Task\Place::SCHEDULES()) . "?folder=" . Task\Route::urlEscape($id),
 		];
 	}
 

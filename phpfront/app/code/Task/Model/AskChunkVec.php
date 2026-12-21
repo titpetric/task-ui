@@ -7,7 +7,6 @@ namespace Task\Model;
 // AskChunkVec is a row of the ask_chunk_vec table.
 class AskChunkVec {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "ask_chunk_vec";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["chunk_id", "vec"];
@@ -21,6 +20,10 @@ class AskChunkVec {
 	var $chunk_id = 0;
 	/** Vec */
 	var $vec = "";
+
+	static function TABLE() {
+		return "ask_chunk_vec";
+	}
 
 	function __construct($row = []) {
 		$this->chunk_id = \Task\Row::number($row, "chunk_id");

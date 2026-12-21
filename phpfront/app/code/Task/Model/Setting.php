@@ -7,7 +7,6 @@ namespace Task\Model;
 // Setting is a row of the setting table.
 class Setting {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "setting";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["name", "value", "updated_at"];
@@ -23,6 +22,10 @@ class Setting {
 	var $value = "";
 	/** Updated At */
 	var $updated_at = "";
+
+	static function TABLE() {
+		return "setting";
+	}
 
 	function __construct($row = []) {
 		$this->name = \Task\Row::text($row, "name");

@@ -131,7 +131,7 @@ $db = Task\DB::writer();
 
 // The page names no place, so its links carry the default workspace, which
 // another fixture may already have written.
-$db->query("INSERT OR IGNORE INTO workspace (id, folder, sort) VALUES (?, ?, 0)", "fx-sch-ws", Task\Route::INTERNAL);
+$db->query("INSERT OR IGNORE INTO workspace (id, folder, sort) VALUES (?, ?, 0)", "fx-sch-ws", Task\Route::INTERNAL());
 
 $db->replace("user", ["id" => "fx-sch-u1", "name" => "fx-sched-ann", "role" => "admin", "admin" => 1]);
 $db->replace("user", ["id" => "fx-sch-u2", "name" => "fx-sched-bob", "role" => "runner", "folders" => '["fx-sched/seen"]']);
@@ -189,7 +189,7 @@ echo offers($catalogue), "\n";
 // does, and a folder left with nothing is offered no more than one that
 // declares nothing at all.
 $cat = new Task\Model\User(["id" => "fx-sch-u3", "name" => "fx-sched-cat", "role" => "runner", "folders" => '["fx-sched/seen","fx-sched/shut"]']);
-$runs = new Task\Policy(["run" => Task\Policy::ALLOW]);
+$runs = new Task\Policy(["run" => Task\Policy::ALLOW()]);
 $runner = new Task\Chrome;
 $runner->user = $cat;
 $runner->access = new Task\Access($cat, $runs);

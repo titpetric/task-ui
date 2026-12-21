@@ -17,10 +17,8 @@ namespace Task;
 // would leave.
 class StepSpace {
 	/** TITLE is what the picker shows for the root workspace with no title of its own. */
-	const TITLE = Setup::INSTANCE;
 
 	/** ROOT is what a picker shows for the root of a workspace. */
-	const ROOT = "the root";
 
 	/** folders are the folders with a job the reader sees, which a step picks from. */
 	var $folders = [];
@@ -42,6 +40,14 @@ class StepSpace {
 
 	/** spaces is the workspace picker's list, built once. */
 	var $spaces = null;
+
+	static function TITLE() {
+		return Setup::INSTANCE();
+	}
+
+	static function ROOT() {
+		return "the root";
+	}
 
 	function __construct($chrome) {
 		$store = new Workspace($chrome->db);
@@ -76,7 +82,7 @@ class StepSpace {
 		foreach ($this->folders as $folder) {
 			$ws = $this->spaceOf(Row::text($folder, "id"));
 
-			if ($ws !== Route::INTERNAL) {
+			if ($ws !== Route::INTERNAL()) {
 				$seen[$ws] = true;
 			}
 		}
@@ -88,7 +94,10 @@ class StepSpace {
 		});
 
 		$out = [
-			["id" => Route::INTERNAL, "title" => $this->titleOf(Route::INTERNAL, self::TITLE)],
+			[
+				"id" => Route::INTERNAL(),
+				"title" => $this->titleOf(Route::INTERNAL(), self::TITLE()),
+			],
 		];
 
 		foreach ($named as $ws) {
@@ -117,7 +126,7 @@ class StepSpace {
 			return $parts[0];
 		}
 
-		return Route::INTERNAL;
+		return Route::INTERNAL();
 	}
 
 	/**
@@ -129,8 +138,8 @@ class StepSpace {
 	function rel($id) {
 		$ws = $this->spaceOf($id);
 
-		if ($ws === Route::INTERNAL) {
-			if ($id === Route::INTERNAL || $id === "") {
+		if ($ws === Route::INTERNAL()) {
+			if ($id === Route::INTERNAL() || $id === "") {
 				return ".";
 			}
 
@@ -150,20 +159,20 @@ class StepSpace {
 	function label($id) {
 		$rel = $this->rel($id);
 
-		return $rel === "." ? self::ROOT : $rel;
+		return $rel === "." ? self::ROOT() : $rel;
 	}
 
 	/** folderIn is the folder ID a relative folder has in a workspace. */
 	static function folderIn($ws, $rel) {
-		if ($rel === "." && $ws === Route::INTERNAL) {
-			return Route::INTERNAL;
+		if ($rel === "." && $ws === Route::INTERNAL()) {
+			return Route::INTERNAL();
 		}
 
 		if ($rel === ".") {
 			return $ws;
 		}
 
-		if ($ws === Route::INTERNAL) {
+		if ($ws === Route::INTERNAL()) {
 			return $rel;
 		}
 
@@ -186,7 +195,7 @@ class StepSpace {
 	 * root's are its host jobs.
 	 */
 	function hasJob($id, $job) {
-		if ($id === Route::INTERNAL) {
+		if ($id === Route::INTERNAL()) {
 			foreach ($this->hostJobs as $one) {
 				if ($one["id"] === $job) {
 					return true;
@@ -254,7 +263,7 @@ class StepSpace {
 			$step["missing"] = "";
 			$kind = Step::kind($step);
 
-			if ($kind === Step::WORKFLOW || $step["folder"] === "") {
+			if ($kind === Step::WORKFLOW() || $step["folder"] === "") {
 				$moved[] = $step;
 
 				continue;
@@ -264,14 +273,14 @@ class StepSpace {
 			$to = self::folderIn($ws, $rel);
 			$name = $this->label($step["folder"]);
 
-			if ($kind !== Step::JOB) {
+			if ($kind !== Step::JOB()) {
 				if ($rel !== "." && $this->folder($to) === null) {
 					$step["missing"] = $name . " is not in " . $title . ".";
 					$to = self::folderIn($ws, ".");
 				}
 
 				$step["folder"] = $to;
-			} elseif ($to !== Route::INTERNAL && $this->folder($to) === null) {
+			} elseif ($to !== Route::INTERNAL() && $this->folder($to) === null) {
 				$step["missing"] = $name . " is not in " . $title . ".";
 				$step["folder"] = "";
 				$step["job"] = "";

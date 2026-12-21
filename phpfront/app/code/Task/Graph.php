@@ -12,13 +12,31 @@ namespace Task;
 // button that acts on the workflow names them.
 class Graph {
 	/** KINDS are the sources whose targets are a graph: the two pipeline conventions. */
-	const KINDS = ["atkins", "task"];
+	static function KINDS() {
+		return ["atkins", "task"];
+	}
 
 	/** SHOWN is how many actions a workflow's button prints before the [...]. */
-	const SHOWN = 4;
+	static function SHOWN() {
+		return 4;
+	}
 
 	/** KNOWN are the prefixes whose actions task-ui gives a place of their own. */
-	const KNOWN = ["bench", "ci", "compose", "db", "docker", "gen", "go", "mdox", "release", "sca", "test"];
+	static function KNOWN() {
+		return [
+			"bench",
+			"ci",
+			"compose",
+			"db",
+			"docker",
+			"gen",
+			"go",
+			"mdox",
+			"release",
+			"sca",
+			"test",
+		];
+	}
 
 	/** of is the one graph of a place's pipeline sources, or none for a place with none. */
 	static function of($groups, $workspaces, $access = null) {
@@ -61,7 +79,7 @@ class Graph {
 		$parts = [];
 
 		foreach ($groups as $index => $group) {
-			if (!Row::flag($group, "targets") || !in_array(Row::text($group, "kind"), self::KINDS, true)) {
+			if (!Row::flag($group, "targets") || !in_array(Row::text($group, "kind"), self::KINDS(), true)) {
 				continue;
 			}
 
@@ -221,8 +239,8 @@ class Graph {
 			"file" => $source,
 			"href" => $page,
 			"jobs" => $list,
-			"shown" => array_slice($items, 0, self::SHOWN),
-			"more" => array_slice($items, self::SHOWN),
+			"shown" => array_slice($items, 0, self::SHOWN()),
+			"more" => array_slice($items, self::SHOWN()),
 		];
 
 		return $part;
@@ -287,7 +305,7 @@ class Graph {
 		ksort($groups);
 
 		foreach ($groups as $prefix => $children) {
-			$out[] = self::action($prefix, $children[0], $children, in_array($prefix, self::KNOWN, true));
+			$out[] = self::action($prefix, $children[0], $children, in_array($prefix, self::KNOWN(), true));
 		}
 
 		return $out;

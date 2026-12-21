@@ -7,7 +7,6 @@ namespace Task\Model;
 // WorkspaceKeyGrant is a row of the workspace_key_grant table.
 class WorkspaceKeyGrant {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "workspace_key_grant";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "workspace_id", "key_name", "role", "user_name", "created_at"];
@@ -29,6 +28,10 @@ class WorkspaceKeyGrant {
 	var $user_name = "";
 	/** Created At */
 	var $created_at = "";
+
+	static function TABLE() {
+		return "workspace_key_grant";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

@@ -13,16 +13,24 @@ require "ext/autoload.php";
 // file editor, which commits the change as the reader.
 class mod_wiki implements Module {
 	/** LEAD is the sentence under the heading of the list. */
-	const LEAD = "The agent-written knowledge base of this workspace. Each page is a file under <code>agent-data/wiki</code>, versioned with the workspace's context.";
+	static function LEAD() {
+		return "The agent-written knowledge base of this workspace. Each page is a file under <code>agent-data/wiki</code>, versioned with the workspace's context.";
+	}
 
 	/** NONE is the line of a workspace with no pages yet. */
-	const NONE = "No pages yet. An agent writes one as it learns the workspace.";
+	static function NONE() {
+		return "No pages yet. An agent writes one as it learns the workspace.";
+	}
 
 	/** ROOT is the directory under agent-data the pages are in. */
-	const ROOT = "wiki";
+	static function ROOT() {
+		return "wiki";
+	}
 
 	/** SIZE bounds one page, in bytes. */
-	const SIZE = 1048576;
+	static function SIZE() {
+		return 1048576;
+	}
 
 	function name() {
 		return "wiki";
@@ -70,11 +78,11 @@ class mod_wiki implements Module {
 			["text" => Task\Route::crumbName($folder), "href" => Task\Route::scoped("/")],
 			["text" => "Wiki", "href" => ""],
 		]);
-		$head = new Task\Head("Wiki", self::LEAD);
+		$head = new Task\Head("Wiki", self::LEAD());
 		$view->page([
 			"head" => $head->data(),
-			"pages" => self::pages(Task\Host::listing($id, self::ROOT, []), $id, $workspaces, $folder),
-			"none" => self::NONE,
+			"pages" => self::pages(Task\Host::listing($id, self::ROOT(), []), $id, $workspaces, $folder),
+			"none" => self::NONE(),
 		], "wiki.tpl");
 	}
 
@@ -86,9 +94,9 @@ class mod_wiki implements Module {
 			return;
 		}
 
-		$body = Task\Host::read($id, self::ROOT . "/" . $rest);
+		$body = Task\Host::read($id, self::ROOT() . "/" . $rest);
 
-		if ($body === "" || strlen($body) > self::SIZE) {
+		if ($body === "" || strlen($body) > self::SIZE()) {
 			$view->missing("No wiki page at " . $rest . ".");
 
 			return;
@@ -100,7 +108,10 @@ class mod_wiki implements Module {
 		$git = Task\Host::checkout($dir);
 		$chrome->heading($title, [
 			["text" => Task\Route::crumbName($folder), "href" => Task\Route::scoped("/")],
-			["text" => "Wiki", "href" => Task\Route::href("/w/" . $folder . "/" . self::ROOT)],
+			[
+				"text" => "Wiki",
+				"href" => Task\Route::href("/w/" . $folder . "/" . self::ROOT()),
+			],
 			["text" => $rest, "href" => ""],
 		]);
 		$head = new Task\Head($title);
@@ -109,7 +120,7 @@ class mod_wiki implements Module {
 			"body" => Task\Host::markdown(self::relink($body, "/w/" . $folder . "/wiki/"), ""),
 			"path" => $rest,
 			"git" => $git,
-			"back" => Task\Route::href("/w/" . $folder . "/" . self::ROOT),
+			"back" => Task\Route::href("/w/" . $folder . "/" . self::ROOT()),
 		], "wiki.tpl");
 	}
 
@@ -117,7 +128,7 @@ class mod_wiki implements Module {
 	static function rest() {
 		$segments = Task\Route::segments();
 
-		if (count($segments) < 3 || $segments[0] !== "w" || $segments[2] !== self::ROOT) {
+		if (count($segments) < 3 || $segments[0] !== "w" || $segments[2] !== self::ROOT()) {
 			return "";
 		}
 
@@ -179,7 +190,7 @@ class mod_wiki implements Module {
 			$path = $sub === "" ? $name : $sub . "/" . $name;
 
 			if (Task\Row::flag($entry, "dir")) {
-				foreach (self::pages(Task\Host::listing($id, self::ROOT . "/" . $path, []), $id, $workspaces, $folder, $path) as $row) {
+				foreach (self::pages(Task\Host::listing($id, self::ROOT() . "/" . $path, []), $id, $workspaces, $folder, $path) as $row) {
 					$out[] = $row;
 				}
 
@@ -194,7 +205,7 @@ class mod_wiki implements Module {
 			$out[] = [
 				"name" => preg_replace('/\.md$/i', "", $path),
 				"path" => $path,
-				"href" => Task\Route::href("/w/" . $folder . "/" . self::ROOT . "/" . $path),
+				"href" => Task\Route::href("/w/" . $folder . "/" . self::ROOT() . "/" . $path),
 				"size" => Task\Size::bytes(Task\Row::number($entry, "size")),
 				"stamp" => Task\Clock::read($stamp),
 				"ago" => Task\Clock::ago($stamp),

@@ -12,7 +12,7 @@ require "modules/dashboard/mod_dashboard.php";
 
 $mod = new mod_dashboard;
 $stats = new Task\Dashboard\Stats(null, "fx-dash-none");
-$calendar = $stats->calendar(mod_dashboard::DAYS);
+$calendar = $stats->calendar(mod_dashboard::DAYS());
 
 echo count($calendar), " ", $calendar[0] < $calendar[1] ? "asc" : "desc", "\n";
 

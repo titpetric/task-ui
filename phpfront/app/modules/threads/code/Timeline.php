@@ -10,14 +10,22 @@ namespace Task\Threads;
 // is Talk, on the thread's own page.
 class Timeline {
 	/** NOTE, PROMPT and VOICE are what started a thread, which the row names. */
-	const NOTE = "note";
+	static function NOTE() {
+		return "note";
+	}
 
-	const PROMPT = "prompt";
+	static function PROMPT() {
+		return "prompt";
+	}
 
-	const VOICE = "voice";
+	static function VOICE() {
+		return "voice";
+	}
 
 	/** FAILURE is the origin of a thread opened for a failed run. */
-	const FAILURE = "failure";
+	static function FAILURE() {
+		return "failure";
+	}
 
 	/** row is one thread as components/thread-row.tpl reads it. */
 	static function row($note, $replies, $chrome, $seen = null, $selectedID = "", $usage = null) {
@@ -54,11 +62,11 @@ class Timeline {
 			"person" => $chrome->who()->of($note->getUserName()),
 			"said" => Conversation::title($note, $replies),
 			"state" => $note->getState(),
-			"working" => $note->getState() === \Task\Note::WORKING,
+			"working" => $note->getState() === \Task\Note::WORKING(),
 			"place" => $note->getDir(),
 			"run" => $run,
 			"short" => substr($run, 0, 8),
-			"can_end" => $run !== "" && $note->getState() === \Task\Note::WORKING && self::ends($chrome, $run),
+			"can_end" => $run !== "" && $note->getState() === \Task\Note::WORKING() && self::ends($chrome, $run),
 			"ago" => \Task\Clock::ago($at),
 			"stamp" => \Task\Clock::read($at),
 			"messages" => $count + 1,
@@ -76,7 +84,7 @@ class Timeline {
 
 	/** awaiting reports whether a failed-run triage waits for its starter's reply. */
 	static function awaiting($note, $replies) {
-		if ($note->getOrigin() !== self::FAILURE || $note->getState() === \Task\Note::WORKING || !count($replies)) {
+		if ($note->getOrigin() !== self::FAILURE() || $note->getState() === \Task\Note::WORKING() || !count($replies)) {
 			return false;
 		}
 
@@ -148,10 +156,10 @@ class Timeline {
 	/** kind names what started the thread: a recording, a prompt asked from a page, or a note. */
 	static function kind($note) {
 		if ($note->getAudioPath() !== "") {
-			return self::VOICE;
+			return self::VOICE();
 		}
 
-		return \Task\Note::isPrompt($note) ? self::PROMPT : self::NOTE;
+		return \Task\Note::isPrompt($note) ? self::PROMPT() : self::NOTE();
 	}
 
 	/** heard reports whether any message of the thread was spoken or read out. */

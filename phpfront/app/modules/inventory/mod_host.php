@@ -25,13 +25,19 @@ require "ext/autoload.php";
 // page opens only for a reader who has it.
 class mod_host implements Module {
 	/** LEAD is the sentence under the heading, as HTML: it links back to the page the host is a line of. */
-	const LEAD = 'A host of the <a href="%s">inventory</a>, as its line on the Inventory page opens: its containers, its durable filesystems and its month in charts.';
+	static function LEAD() {
+		return 'A host of the <a href="%s">inventory</a>, as its line on the Inventory page opens: its containers, its durable filesystems and its month in charts.';
+	}
 
 	/** MISSING is what the page of a host Beszel does not monitor says. */
-	const MISSING = "Beszel monitors no host ";
+	static function MISSING() {
+		return "Beszel monitors no host ";
+	}
 
 	/** COLORS is how many colours the series of a chart take turns at, which is hostinfo's count. */
-	const COLORS = 6;
+	static function COLORS() {
+		return 6;
+	}
 
 	function name() {
 		return "inventory";
@@ -77,7 +83,7 @@ class mod_host implements Module {
 		}
 
 		if (!$facts["found"]) {
-			$view->missing(self::MISSING . $name . ".");
+			$view->missing(self::MISSING() . $name . ".");
 
 			return;
 		}
@@ -118,7 +124,7 @@ class mod_host implements Module {
 		}
 
 		$charts = array_merge($this->charts($facts, $now), $this->containerCharts($facts, $now));
-		$head = new Task\Head($system["name"], sprintf(self::LEAD, Task\Route::href("/inventory")));
+		$head = new Task\Head($system["name"], sprintf(self::LEAD(), Task\Route::href("/inventory")));
 
 		return [
 			"head" => $head->data(),
@@ -269,7 +275,7 @@ class mod_host implements Module {
 		$series = [];
 
 		foreach ($names as $i => $name) {
-			$series[] = Task\Chart::series($name, $i % self::COLORS, $disks[$name]);
+			$series[] = Task\Chart::series($name, $i % self::COLORS(), $disks[$name]);
 		}
 
 		return $series;

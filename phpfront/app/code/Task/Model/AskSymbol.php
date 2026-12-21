@@ -7,7 +7,6 @@ namespace Task\Model;
 // AskSymbol is a row of the ask_symbol table.
 class AskSymbol {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "ask_symbol";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "doc_id", "name", "kind", "line", "signature", "parent"];
@@ -31,6 +30,10 @@ class AskSymbol {
 	var $signature = "";
 	/** Parent */
 	var $parent = "";
+
+	static function TABLE() {
+		return "ask_symbol";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::number($row, "id");

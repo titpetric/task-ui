@@ -18,16 +18,24 @@ require "ext/autoload.php";
 // which gates it again.
 class mod_schedule_edit implements Module {
 	/** TITLE is the heading, the last crumb and what the button says. */
-	const TITLE = "Edit schedule";
+	static function TITLE() {
+		return "Edit schedule";
+	}
 
 	/** LEAD is the paragraph under the heading. */
-	const LEAD = "When the schedule runs, who it runs as, and whether it runs. What it starts cannot change here: delete it and add another.";
+	static function LEAD() {
+		return "When the schedule runs, who it runs as, and whether it runs. What it starts cannot change here: delete it and add another.";
+	}
 
 	/** MISSING is what the page says for an ID no schedule the reader sees holds. */
-	const MISSING = "No schedule with that ID. Someone may have deleted it.";
+	static function MISSING() {
+		return "No schedule with that ID. Someone may have deleted it.";
+	}
 
 	/** NEXT is where the form goes once the schedule is saved. */
-	const NEXT = "?notice=Schedule+saved";
+	static function NEXT() {
+		return "?notice=Schedule+saved";
+	}
 
 	function name() {
 		return "schedules";
@@ -59,7 +67,7 @@ class mod_schedule_edit implements Module {
 		$schedule = $store->get(Task\Route::param("id"));
 
 		if ($schedule === null) {
-			$view->missing(self::MISSING);
+			$view->missing(self::MISSING());
 
 			return;
 		}
@@ -77,19 +85,19 @@ class mod_schedule_edit implements Module {
 			return;
 		}
 
-		$chrome->heading(self::TITLE, [
+		$chrome->heading(self::TITLE(), [
 			["text" => "Scheduled", "href" => Task\Route::scoped("/schedules")],
-			["text" => self::TITLE, "href" => ""],
+			["text" => self::TITLE(), "href" => ""],
 		]);
 
-		$head = new Task\Head(self::TITLE, self::LEAD);
+		$head = new Task\Head(self::TITLE(), self::LEAD());
 		$view->page([
 			"head" => $head->data(),
 			"edit" => true,
 			"target" => $target["target"],
 			"api" => "/api/schedules/" . rawurlencode($schedule->getId()),
 			"method" => "PUT",
-			"next" => Task\Route::href("/schedules") . self::NEXT,
+			"next" => Task\Route::href("/schedules") . self::NEXT(),
 			"back" => Task\Route::href("/schedules"),
 			"label" => "Save schedule",
 			"folder" => $schedule->getFolder(),
@@ -129,7 +137,7 @@ class mod_schedule_edit implements Module {
 		$id = $schedule->getWorkflowId();
 
 		if (!isset($flows[$id]) || !Task\Schedules\Catalogue::visible($chrome, [$id => $flows[$id]])) {
-			$view->missing(self::MISSING);
+			$view->missing(self::MISSING());
 
 			return null;
 		}
@@ -158,7 +166,7 @@ class mod_schedule_edit implements Module {
 	 */
 	function job($chrome, $view, $schedule, $workspaces) {
 		if (!Task\User::sees($chrome->user, $schedule->getFolder())) {
-			$view->missing(self::MISSING);
+			$view->missing(self::MISSING());
 
 			return null;
 		}

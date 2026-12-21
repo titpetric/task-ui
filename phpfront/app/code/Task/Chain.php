@@ -50,22 +50,22 @@ class Chain {
 			$link["run_id"] = $step["run_id"];
 			$link["disabled"] = $step["disabled"];
 
-			if ($kind === Step::SUMMARY) {
+			if ($kind === Step::SUMMARY()) {
 				$link["summary"] = true;
 				$link["text"] = "summary in " . Step::place($step);
 				$link["href"] = Route::folderHref($step["folder"], $workspaces);
 				$last = "";
-			} elseif ($kind === Step::PROMPT) {
+			} elseif ($kind === Step::PROMPT()) {
 				$link["prompt"] = $step["prompt"];
 				$link["text"] = "prompt in " . Step::place($step);
 				$link["href"] = Route::folderHref($step["folder"], $workspaces);
 				$last = "";
-			} elseif ($kind === Step::CHECK) {
+			} elseif ($kind === Step::CHECK()) {
 				$link["check"] = true;
 				$link["text"] = "check for " . $step["markers"];
 				$link["href"] = Route::href("/workflows");
 				$last = "";
-			} elseif ($kind === Step::WORKFLOW) {
+			} elseif ($kind === Step::WORKFLOW()) {
 				$link["workflow"] = true;
 				$link["text"] = $step["workflow_name"] === "" ? "a workflow that is gone" : $step["workflow_name"];
 				$link["href"] = Route::href("/workflows/" . $step["workflow_id"]);

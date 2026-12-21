@@ -7,7 +7,6 @@ namespace Task\Model;
 // SearchDocument is a row of the search_document table.
 class SearchDocument {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "search_document";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -63,6 +62,10 @@ class SearchDocument {
 	var $modified_at = "";
 	/** Indexed At */
 	var $indexed_at = "";
+
+	static function TABLE() {
+		return "search_document";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

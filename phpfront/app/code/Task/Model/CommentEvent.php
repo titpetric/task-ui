@@ -7,7 +7,6 @@ namespace Task\Model;
 // CommentEvent is a row of the comment_event table.
 class CommentEvent {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "comment_event";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -48,6 +47,10 @@ class CommentEvent {
 	var $data = "";
 	/** Created At */
 	var $created_at = "";
+
+	static function TABLE() {
+		return "comment_event";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

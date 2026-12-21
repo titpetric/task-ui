@@ -7,9 +7,13 @@ namespace Task;
 // fields it has, and components/composer.tpl draws it.
 class Composer {
 	/** ASK and NOTE are the two ways the Threads box starts a thread. */
-	const ASK = "ask";
+	static function ASK() {
+		return "ask";
+	}
 
-	const NOTE = "note";
+	static function NOTE() {
+		return "note";
+	}
 
 	/** field is the markdown box components/editor.tpl draws, with the caller's own laid over it. */
 	static function field($over = []) {
@@ -26,12 +30,12 @@ class Composer {
 
 	/** reply is the box under a conversation, in the mode its thread takes. */
 	static function reply($pane) {
-		$mode = self::NOTE;
+		$mode = self::NOTE();
 
 		if ($pane["chat_thread"]) {
 			$mode = "chat";
 		} elseif (!empty($pane["prompt"])) {
-			$mode = self::ASK;
+			$mode = self::ASK();
 		}
 
 		return self::scope($mode, $pane["editor"], [
@@ -74,15 +78,15 @@ class Composer {
 		}
 
 		if ($folder === "") {
-			$folder = Route::INTERNAL;
+			$folder = Route::INTERNAL();
 		}
 
-		return self::scope(self::ASK, Prompt::field("what should we work on?"), [
+		return self::scope(self::ASK(), Prompt::field("what should we work on?"), [
 			"places" => self::places($chrome),
 			"agents" => $agents["names"],
 			"agent" => $agent === "" ? $agents["current"] : $agent,
 			"folder" => $folder,
-			"place" => $folder === Route::INTERNAL ? "" : $folder,
+			"place" => $folder === Route::INTERNAL() ? "" : $folder,
 			"show_place" => true,
 			"mic" => true,
 			"origin" => "threads",
@@ -104,7 +108,7 @@ class Composer {
 			}
 		}
 
-		return self::scope(self::ASK, $panel["editor"], [
+		return self::scope(self::ASK(), $panel["editor"], [
 			"id" => "{id}",
 			"agents" => $panel["agents"],
 			"agent" => $panel["agent"],
@@ -139,7 +143,7 @@ class Composer {
 			"show_place" => false,
 			"mic" => false,
 			"pane" => false,
-			"url" => Prompt::API,
+			"url" => Prompt::API(),
 			"next" => "",
 		], $over);
 	}

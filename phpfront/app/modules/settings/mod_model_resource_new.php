@@ -15,22 +15,34 @@ require "ext/autoload.php";
 // which gates it again and encrypts the key.
 class mod_model_resource_new implements Module {
 	/** TITLE is the heading, the last crumb and what the browser tab says. */
-	const TITLE = "Add model resource";
+	static function TITLE() {
+		return "Add model resource";
+	}
 
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "A named endpoint and the model it serves. Its API key is encrypted with the instance key and never shown again.";
+	static function LEAD() {
+		return "A named endpoint and the model it serves. Its API key is encrypted with the instance key and never shown again.";
+	}
 
 	/** NEXT is where the script goes once the resource is added. */
-	const NEXT = "/settings/models?notice=Model+resource+added";
+	static function NEXT() {
+		return "/settings/models?notice=Model+resource+added";
+	}
 
 	/** SUBMIT is what the button of the form says. */
-	const SUBMIT = "Add resource";
+	static function SUBMIT() {
+		return "Add resource";
+	}
 
 	/** PROVIDER is the provider the form opens on. */
-	const PROVIDER = "openai";
+	static function PROVIDER() {
+		return "openai";
+	}
 
 	/** HINT is what the key field says on a resource that has none. */
-	const HINT = "optional for local endpoints";
+	static function HINT() {
+		return "optional for local endpoints";
+	}
 
 	function name() {
 		return "settings";
@@ -54,28 +66,28 @@ class mod_model_resource_new implements Module {
 			return;
 		}
 
-		$chrome->heading(self::TITLE, [
+		$chrome->heading(self::TITLE(), [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::MODELS, "href" => "/settings/models"],
-			["text" => self::TITLE, "href" => ""],
+			["text" => Task\Setup::MODELS(), "href" => "/settings/models"],
+			["text" => self::TITLE(), "href" => ""],
 		]);
 
-		$head = new Task\Head(self::TITLE, self::LEAD);
+		$head = new Task\Head(self::TITLE(), self::LEAD());
 		$view->page([
 			"head" => $head->data(),
 			"id" => "",
 			"action" => "/api/model-resources",
 			"method" => "POST",
 			"name" => "",
-			"providers" => Task\Agent::choices(Task\Settings\Models::resourceProviders(), self::PROVIDER),
+			"providers" => Task\Agent::choices(Task\Settings\Models::resourceProviders(), self::PROVIDER()),
 			"base_url" => "",
 			"model" => "",
 			"default_resource" => false,
 			"has_key" => false,
-			"key_hint" => self::HINT,
+			"key_hint" => self::HINT(),
 			"key_placeholder" => "",
-			"submit" => self::SUBMIT,
-			"next" => self::NEXT,
+			"submit" => self::SUBMIT(),
+			"next" => self::NEXT(),
 			"cancel" => Task\Route::href("/settings/models"),
 		], "model_resource_form.tpl");
 	}

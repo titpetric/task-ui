@@ -14,7 +14,7 @@ foreach ([
 	"2026-11-02 10:32:12.42 +0000 UTC",
 	"2026-11-02 10:32:12 +0000 UTC",
 ] as $stamp) {
-	echo Task\Clock::seconds($stamp), " ", Task\Clock::format($stamp, Task\Clock::READ), "\n";
+	echo Task\Clock::seconds($stamp), " ", Task\Clock::format($stamp, Task\Clock::READ()), "\n";
 }
 
 // stamp writes the stored shape and reads back as the moment it names.
@@ -29,9 +29,9 @@ echo var_export("2026-11-02 10:32:12 +0000 UTC" < "2026-11-02 10:32:12.414 +0000
 echo var_export("2026-11-02 10:32:12.414 +0000 UTC" < "2026-11-02 10:32:12.42 +0000 UTC", true), "\n";
 
 // An empty column is no time, not the epoch.
-echo "[", Task\Clock::format("", Task\Clock::DAY), "]", Task\Clock::seconds(""), "\n";
+echo "[", Task\Clock::format("", Task\Clock::DAY()), "]", Task\Clock::seconds(""), "\n";
 echo "[", Task\Clock::ago(""), "]\n";
-echo Task\Clock::format("2026-11-02 10:32:12.414 +0000 UTC", Task\Clock::DAY), "\n";
+echo Task\Clock::format("2026-11-02 10:32:12.414 +0000 UTC", Task\Clock::DAY()), "\n";
 
 // read is the cell every page draws a timestamp in: the server's own zone to
 // the second, and a dash for an empty column. The zone is the machine's, so
@@ -43,18 +43,18 @@ echo strlen(Task\Clock::read("2026-11-02 23:00:00")), "\n";
 $now = Task\Clock::real()->unix();
 
 foreach ([0, 30, 300, 7200, 400000] as $since) {
-	echo Task\Clock::ago(\DateTime::unix($now - $since, 0)->in(\Time\Location::utc())->format(Task\Clock::READ)), "\n";
+	echo Task\Clock::ago(\DateTime::unix($now - $since, 0)->in(\Time\Location::utc())->format(Task\Clock::READ())), "\n";
 }
 
 // The clock is the instance's and not the runtime's: the host answers this
 // moment, and a pinned one is what every page of a screenshot run reads.
 Task\Host::$now = "2025-06-01T12:00:00+02:00";
 
-echo Task\Clock::now()->format(Task\Clock::READ), "\n";
+echo Task\Clock::now()->format(Task\Clock::READ()), "\n";
 
 // The zone arrives with it and is not converted away, because Task\Activity
 // counts a chart's days in the zone of the clock it was handed.
-echo Task\Clock::now()->format(Task\Clock::CLOCK), "\n";
+echo Task\Clock::now()->format(Task\Clock::CLOCK()), "\n";
 
 // A write still stores UTC, whatever zone the clock reads in, because one
 // column holds one format.

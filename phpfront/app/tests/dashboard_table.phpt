@@ -12,7 +12,7 @@ require "modules/dashboard/mod_dashboard.php";
 $mod = new mod_dashboard;
 $db = Task\DB::reader();
 $stats = new Task\Dashboard\Stats($db, "fx-dash-none");
-$calendar = $stats->calendar(mod_dashboard::DAYS);
+$calendar = $stats->calendar(mod_dashboard::DAYS());
 $today = $calendar[count($calendar) - 1];
 $week = $stats->shift($today, -6);
 $day = $today;

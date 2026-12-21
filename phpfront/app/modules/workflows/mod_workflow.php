@@ -18,13 +18,19 @@ require "ext/autoload.php";
 // the same thing for an ID nobody holds.
 class mod_workflow implements Module {
 	/** GONE is what the page says for an ID no workflow the reader sees holds. */
-	const GONE = "No workflow with that ID.";
+	static function GONE() {
+		return "No workflow with that ID.";
+	}
 
 	/** COLUMNS is how wide the runs table is, which an answer row spans. */
-	const COLUMNS = 4;
+	static function COLUMNS() {
+		return 4;
+	}
 
 	/** SUMMARY is the hover on the menu entry that asks Claude for one. */
-	const SUMMARY = "Claude's summary of every step's output";
+	static function SUMMARY() {
+		return "Claude's summary of every step's output";
+	}
 
 	function name() {
 		return "workflows";
@@ -57,7 +63,7 @@ class mod_workflow implements Module {
 		$row = $store->get($id);
 
 		if ($row === null) {
-			$view->missing(self::GONE);
+			$view->missing(self::GONE());
 
 			return;
 		}
@@ -66,7 +72,7 @@ class mod_workflow implements Module {
 		$flow = $store->view($chrome, $row, $names);
 
 		if ($flow === null) {
-			$view->missing(self::GONE);
+			$view->missing(self::GONE());
 
 			return;
 		}
@@ -104,7 +110,7 @@ class mod_workflow implements Module {
 		// it answers, and the answer when it ends.
 		$thread = null;
 
-		if ($flow["prompted"] && $flow["last"] !== null && $flow["last"]->getState() === Task\Run::RUNNING) {
+		if ($flow["prompted"] && $flow["last"] !== null && $flow["last"]->getState() === Task\Run::RUNNING()) {
 			$ran = Task\Step::ofRun($runs->steps($flow["last"]->getId()), $names);
 			$thread = Task\Pipeline::thread($chrome, $flow["last"], Task\Step::seen($seen, $ran));
 		}
@@ -119,7 +125,7 @@ class mod_workflow implements Module {
 			"pipeline" => $this->pipeline($chrome, $flow, $runs, $names, $workspaces, $seen),
 			"activity" => $this->activity($id, $runs),
 			"form" => ["n" => (string)$size],
-			"sizes" => Task\Pager::SIZES,
+			"sizes" => Task\Pager::SIZES(),
 			"summarize" => $summarize,
 			"rows" => $rows,
 			"pager" => Task\Pager::of(Task\Route::scoped("/workflows/" . $id), $page["prev"], $page["next"]),
@@ -206,7 +212,7 @@ class mod_workflow implements Module {
 		$last = $flow["last"];
 		$latest = [];
 
-		if ($last !== null && $last->getState() === Task\Run::RUNNING) {
+		if ($last !== null && $last->getState() === Task\Run::RUNNING()) {
 			$steps = Task\Step::ofRun($runs->steps($last->getId()), $names);
 			$latest = Task\Step::seen($seen, $steps);
 		}
@@ -226,10 +232,10 @@ class mod_workflow implements Module {
 	 * are of one workflow, so their durations are of the same work.
 	 */
 	function activity($id, $runs) {
-		$found = $runs->listByWorkflow($id, ["limit" => Task\Activity::LIMIT]);
+		$found = $runs->listByWorkflow($id, ["limit" => Task\Activity::LIMIT()]);
 		$days = Task\Activity::of($found);
 		$now = Task\Clock::now();
-		$charts = new Task\Activity($days, $now, Task\Activity::DAYS);
+		$charts = new Task\Activity($days, $now, Task\Activity::DAYS());
 
 		return $charts->data();
 	}
@@ -256,11 +262,11 @@ class mod_workflow implements Module {
 		$menu->item("file", "Open the run's page", ["href" => Task\Route::href($href)]);
 		// The summary is read from the API at the root and not under the
 		// theme's mount, as every data-* endpoint of a page is.
-		$menu->when($summarize && $state !== Task\Run::RUNNING, "note", "Summary", [
+		$menu->when($summarize && $state !== Task\Run::RUNNING(), "note", "Summary", [
 			"data-summary" => "/api/workflow-runs/" . $id . "/summary",
 			"data-summary-page" => Task\Route::href($href),
 			"data-summary-title" => $flow["name"],
-			"title" => self::SUMMARY,
+			"title" => self::SUMMARY(),
 		]);
 
 		$chain = Task\Chain::of($steps, $workspaces);
@@ -282,7 +288,7 @@ class mod_workflow implements Module {
 			"answer" => [
 				"id" => $id,
 				"body" => $answer === "" ? "" : $chrome->message($answer),
-				"cols" => self::COLUMNS,
+				"cols" => self::COLUMNS(),
 				"open" => false,
 			],
 			"menu" => $menu->data(),

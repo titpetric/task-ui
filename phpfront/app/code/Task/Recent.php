@@ -10,12 +10,14 @@ namespace Task;
 // the runs module reads and handed to the recents component as one scope.
 class Recent {
 	/** COUNT is how many entries the rail lists; the rail scrolls. */
-	const COUNT = 50;
-
 	var $db;
 	var $runs = null;
 	var $flows = null;
 	var $notes = null;
+
+	static function COUNT() {
+		return 50;
+	}
 
 	function __construct($db = null) {
 		$this->db = $db === null ? DB::reader() : $db;
@@ -90,7 +92,7 @@ class Recent {
 		$rows = [];
 		$threads = [];
 
-		foreach ($this->notes->recent(2 * self::COUNT) as $note) {
+		foreach ($this->notes->recent(2 * self::COUNT()) as $note) {
 			if (Note::isPrompt($note)) {
 				if ($prompts && self::seesPlace($access, $note->getDir(), $folders, $workspaces)) {
 					$threads[$note->getId()] = $note;
@@ -107,7 +109,7 @@ class Recent {
 		$replies = $this->notes->replies(array_keys($threads));
 		$owned = $this->owned($threads, $replies);
 
-		foreach ($this->runs->find(["roots" => true, "limit" => 2 * self::COUNT]) as $run) {
+		foreach ($this->runs->find(["roots" => true, "limit" => 2 * self::COUNT()]) as $run) {
 			if (Run::isPrompt($run) || Run::isNote($run) || isset($owned[$run->getId()])) {
 				continue;
 			}
@@ -131,7 +133,7 @@ class Recent {
 			$runs[] = $this->ofThread($note, $under, $roles, isset($usage[$id]) ? $usage[$id] : null);
 		}
 
-		foreach ($this->flows->visible($user, self::COUNT) as $flow) {
+		foreach ($this->flows->visible($user, self::COUNT()) as $flow) {
 			$flows[] = $this->ofFlow($flow, $roles);
 		}
 
@@ -139,7 +141,7 @@ class Recent {
 			return Clock::nanos($other["at"]) <=> Clock::nanos($one["at"]);
 		});
 
-		return self::merge($runs, $flows, self::COUNT);
+		return self::merge($runs, $flows, self::COUNT());
 	}
 
 	/** owned is the runs a thread and its replies answer, by run ID. */
@@ -163,7 +165,7 @@ class Recent {
 
 	/** seesPlace reports whether the reader sees the place a prompt was asked in. */
 	static function seesPlace($access, $place, $folders, $workspaces) {
-		if ($place === Route::INTERNAL || $place === "") {
+		if ($place === Route::INTERNAL() || $place === "") {
 			return $access === null || count(User::folders($access->user)) === 0;
 		}
 
@@ -203,13 +205,13 @@ class Recent {
 	/** threadState is how a thread's state draws in the rail, as a run's state does. */
 	static function threadState($state) {
 		switch ($state) {
-			case Note::WORKING:
+			case Note::WORKING():
 				return "running";
 			case "open":
 				return "queued";
-			case Note::DONE:
+			case Note::DONE():
 				return "ok";
-			case Note::FAILED:
+			case Note::FAILED():
 				return "failed";
 		}
 
@@ -383,7 +385,7 @@ class Recent {
 	 * view.HoursAgo takes a time.Duration and divides it whole.
 	 */
 	static function hoursAgo($since) {
-		$hours = intdiv($since, 3600 * Clock::NANO);
+		$hours = intdiv($since, 3600 * Clock::NANO());
 
 		if ($hours < 1) {
 			return "In the last hour";

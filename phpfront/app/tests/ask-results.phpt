@@ -36,7 +36,7 @@ $empty = mod_ask::fragment("fx-wp-alpha", "", [], "");
 $out = $view->partial("ask_results.tpl", ["data" => $empty]);
 echo "empty=", trim($out) != "" ? "bad" : "ok", " ";
 
-$none = mod_ask::fragment("fx-wp-alpha", "zzz", [], mod_ask::NONE);
+$none = mod_ask::fragment("fx-wp-alpha", "zzz", [], mod_ask::NONE());
 echo strpos($view->partial("ask_results.tpl", ["data" => $none]), "supports that question") !== false ? "none" : "bad", "\n";
 ---
 path snippet one-line

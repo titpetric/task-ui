@@ -18,7 +18,7 @@ $db->replace("user", ["id" => "fx-rp-u1", "name" => "fx-rp-ann", "role" => "admi
 
 // The page names no place, so its links carry the default workspace, which
 // another fixture may already have written.
-$db->query("INSERT OR IGNORE INTO workspace (id, folder, sort) VALUES (?, ?, 0)", "fx-rp-ws", Task\Route::INTERNAL);
+$db->query("INSERT OR IGNORE INTO workspace (id, folder, sort) VALUES (?, ?, 0)", "fx-rp-ws", Task\Route::INTERNAL());
 
 // at is a moment of the day the rows record, in the shape a write leaves.
 function at($time) {
@@ -153,7 +153,7 @@ seed_note($db,[
 	"channel" => "notes",
 	"parent_id" => "",
 	"user_name" => "fx-rp-ann",
-	"body" => Task\Report::SUMMARY,
+	"body" => Task\Report::SUMMARY(),
 	"mentions" => "",
 	"state" => "working",
 	"run_id" => "",
@@ -457,7 +457,7 @@ echo var_export($mod->can($chrome, $shell), true), " ", var_export($mod->can($ch
 // come with the job, because the page holds neither the folder nor the
 // directory inside it. The reader here is a runner: an admin runs everything
 // they see, whatever either list says.
-$runner = new Task\Policy(["run" => Task\Policy::ALLOW]);
+$runner = new Task\Policy(["run" => Task\Policy::ALLOW()]);
 $bob = new Task\Model\User(["id" => "fx-rp-u2", "name" => "fx-rp-bob", "role" => "runner"]);
 $plain = new Task\Chrome;
 $plain->user = $bob;

@@ -74,7 +74,7 @@ class Workflow {
 		$flat = [];
 
 		foreach ($steps as $step) {
-			if (Step::kind($step) !== Step::WORKFLOW) {
+			if (Step::kind($step) !== Step::WORKFLOW()) {
 				$flat[] = $step;
 
 				continue;
@@ -398,7 +398,7 @@ class Workflow {
 		foreach ($steps as $step) {
 			$kind = Step::kind($step);
 
-			if ($kind === Step::WORKFLOW) {
+			if ($kind === Step::WORKFLOW()) {
 				$refused = $this->nested($access, $step, $index, $seen);
 
 				if ($refused !== "") {
@@ -483,7 +483,7 @@ class Workflow {
 
 		// The script job is the folder's own, synthesised for any folder
 		// there is, which is why it is answered before the catalogue is asked.
-		if ($step["job"] === Step::SCRIPT_JOB) {
+		if ($step["job"] === Step::SCRIPT_JOB()) {
 			return $access->allowed("shell");
 		}
 
@@ -593,7 +593,7 @@ class Workflow {
 			foreach ($steps as $step) {
 				$split = self::projectOf($step["folder"], $workspace);
 
-				if ($split[2] && isset($listed[$split[0]]) && Step::kind($step) !== Step::WORKFLOW) {
+				if ($split[2] && isset($listed[$split[0]]) && Step::kind($step) !== Step::WORKFLOW()) {
 					$step["folder"] = self::join($workspace, $project . $split[1]);
 				} elseif (Step::asks($step) && self::atRoot($step["folder"], $workspace)) {
 					$step["folder"] = self::join($workspace, $project);
@@ -623,7 +623,7 @@ class Workflow {
 	static function projectOf($id, $workspace) {
 		$rel = $id;
 
-		if ($workspace !== "" && $workspace !== Route::INTERNAL) {
+		if ($workspace !== "" && $workspace !== Route::INTERNAL()) {
 			$prefix = $workspace . "/";
 
 			if (strpos($id, $prefix) !== 0) {
@@ -633,7 +633,7 @@ class Workflow {
 			$rel = substr($id, strlen($prefix));
 		}
 
-		if ($rel === "" || $rel === Route::INTERNAL) {
+		if ($rel === "" || $rel === Route::INTERNAL()) {
 			return ["", "", false];
 		}
 
@@ -650,8 +650,8 @@ class Workflow {
 
 	/** join is the folder ID of a path inside a workspace, the root's names dropped. */
 	static function join($workspace, $rel) {
-		if ($workspace === "" || $workspace === Route::INTERNAL) {
-			return $rel === "" ? Route::INTERNAL : $rel;
+		if ($workspace === "" || $workspace === Route::INTERNAL()) {
+			return $rel === "" ? Route::INTERNAL() : $rel;
 		}
 
 		return $rel === "" ? $workspace : $workspace . "/" . $rel;
@@ -702,6 +702,6 @@ class Workflow {
 			}
 		}
 
-		return Route::INTERNAL;
+		return Route::INTERNAL();
 	}
 }

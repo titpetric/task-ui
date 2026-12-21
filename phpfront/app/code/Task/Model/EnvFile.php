@@ -7,7 +7,6 @@ namespace Task\Model;
 // EnvFile is a row of the env_file table.
 class EnvFile {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "env_file";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "folder", "path", "content", "created_at", "updated_at"];
@@ -29,6 +28,10 @@ class EnvFile {
 	var $created_at = "";
 	/** Updated At */
 	var $updated_at = "";
+
+	static function TABLE() {
+		return "env_file";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

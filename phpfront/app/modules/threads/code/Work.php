@@ -6,7 +6,9 @@ namespace Task\Threads;
 // tool calls and results, grouped by the message that started the run.
 class Work {
 	/** CUT is how many bytes of a tool's input or result a card shows. */
-	const CUT = 4000;
+	static function CUT() {
+		return 4000;
+	}
 
 	/** byQuestion is the thread's runs, by the ID of the message that started each. */
 	static function byQuestion($events, $chrome) {
@@ -615,10 +617,10 @@ class Work {
 
 	/** cut is text as a card holds it, marked where it was cut. */
 	static function cut($text) {
-		if (strlen($text) <= self::CUT) {
+		if (strlen($text) <= self::CUT()) {
 			return $text;
 		}
 
-		return substr($text, 0, self::CUT) . "\n... (truncated)";
+		return substr($text, 0, self::CUT()) . "\n... (truncated)";
 	}
 }

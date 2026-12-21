@@ -7,7 +7,6 @@ namespace Task\Model;
 // KeyRead is a row of the key_read table.
 class KeyRead {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "key_read";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "key_name", "user_name", "token_id", "via", "created_at"];
@@ -29,6 +28,10 @@ class KeyRead {
 	var $via = "";
 	/** Created At */
 	var $created_at = "";
+
+	static function TABLE() {
+		return "key_read";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

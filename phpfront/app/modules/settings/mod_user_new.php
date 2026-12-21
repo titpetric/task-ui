@@ -21,7 +21,9 @@ class mod_user_new implements Module {
 	 * one: a template cannot write the literal, so it arrives as a field of
 	 * the scope.
 	 */
-	const NAME = "[a-z0-9][a-z0-9\\-]{0,31}";
+	static function NAME() {
+		return "[a-z0-9][a-z0-9\\-]{0,31}";
+	}
 
 	function name() {
 		return "settings";
@@ -56,17 +58,17 @@ class mod_user_new implements Module {
 
 		$chrome->heading("Add user", [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::USERS, "href" => "/settings/users"],
+			["text" => Task\Setup::USERS(), "href" => "/settings/users"],
 			["text" => "Add user", "href" => ""],
 		]);
 
 		$head = new Task\Head("Add user");
-		$steps = Task\Setup::steps($chrome, Task\Setup::USERS);
+		$steps = Task\Setup::steps($chrome, Task\Setup::USERS());
 		$view->page([
 			"head" => $head->data(),
-			"pattern" => self::NAME,
+			"pattern" => self::NAME(),
 			"cancel" => Task\Route::href("/settings/users"),
-			"role" => Task\RolePicker::field(Task\User::VIEWER),
+			"role" => Task\RolePicker::field(Task\User::VIEWER()),
 			"trail" => Task\Setup::trail($steps),
 		], "user_form.tpl");
 	}

@@ -22,38 +22,62 @@ require "ext/autoload.php";
 // and never as its value.
 class mod_integrations implements Module {
 	/** LEAD opens the sentence under the heading and KEPT closes it, the key between them. */
-	const LEAD = "Tokens are encrypted with the instance key ";
+	static function LEAD() {
+		return "Tokens are encrypted with the instance key ";
+	}
 
-	const KEPT = "; leave a secret field empty to keep it.";
+	static function KEPT() {
+		return "; leave a secret field empty to keep it.";
+	}
 
 	/** NONE stands where the instance has no encryption key yet. */
-	const NONE = '<span class="badge bad">none yet</span>';
+	static function NONE() {
+		return '<span class="badge bad">none yet</span>';
+	}
 
 	/**
 	 * FORGEJO is the one card with a sync behind it: the hook its token
 	 * installs, the buttons that run the job and the line on its last run.
 	 */
-	const FORGEJO = "forgejo";
+	static function FORGEJO() {
+		return "forgejo";
+	}
 
 	/** SYNC is the job that syncs the git host, in the default workspace. */
-	const SYNC = "@forgejo-sync";
+	static function SYNC() {
+		return "@forgejo-sync";
+	}
 
 	/** The kinds of field, which the field component draws one branch each for. */
-	const SECRET = "secret";
+	static function SECRET() {
+		return "secret";
+	}
 
-	const SELECT = "select";
+	static function SELECT() {
+		return "select";
+	}
 
-	const TEXT = "text";
+	static function TEXT() {
+		return "text";
+	}
 
 	/** KEEPS is the placeholder of a secret that has a value. */
-	const KEEPS = "leave empty to keep it";
+	static function KEEPS() {
+		return "leave empty to keep it";
+	}
 
 	/** HOOK says where a sync installs the push hook, and NOHOOK that it installs none. */
-	const HOOK = "Sync installs the push hook <code>";
+	static function HOOK() {
+		return "Sync installs the push hook <code>";
+	}
 
-	const HOOKED = "/api/webhooks/forgejo</code> on every repository it syncs.";
+	static function HOOKED() {
+		return "/api/webhooks/forgejo</code> on every repository it syncs.";
+	}
 
-	const NOHOOK = "The instance has no public URL (<code>TASK_UI_URL</code>), so sync installs no push hook.";
+	static function NOHOOK() {
+		return "The instance has no public URL (<code>TASK_UI_URL</code>), so sync installs no push hook.";
+	}
 
 	function name() {
 		return "settings";
@@ -77,16 +101,16 @@ class mod_integrations implements Module {
 			return;
 		}
 
-		$chrome->heading(Task\Setup::INTEGRATIONS, [
+		$chrome->heading(Task\Setup::INTEGRATIONS(), [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::INTEGRATIONS, "href" => ""],
+			["text" => Task\Setup::INTEGRATIONS(), "href" => ""],
 		]);
 
 		$instance = Task\Host::instance(false);
 		$url = Task\Row::text($instance, "url");
 		$admin = Task\User::admin($chrome->user);
 		$last = $this->sync($chrome);
-		$steps = Task\Setup::steps($chrome, Task\Setup::INTEGRATIONS);
+		$steps = Task\Setup::steps($chrome, Task\Setup::INTEGRATIONS());
 		$cards = [];
 
 		foreach (Task\Host::integrations() as $at => $service) {
@@ -103,7 +127,7 @@ class mod_integrations implements Module {
 	/** head is the page head: the heading and the key the settings are stored on. */
 	function head() {
 		$folder = Task\Key::folder();
-		$head = new Task\Head(Task\Setup::INTEGRATIONS, self::lead($folder));
+		$head = new Task\Head(Task\Setup::INTEGRATIONS(), self::lead($folder));
 
 		return $head->data();
 	}
@@ -117,7 +141,7 @@ class mod_integrations implements Module {
 	 */
 	static function lead($folder) {
 		$named = Task\Row::text($folder, "instance");
-		$key = self::NONE;
+		$key = self::NONE();
 
 		foreach ($folder["keys"] as $row) {
 			if ($row["name"] === $named) {
@@ -125,7 +149,7 @@ class mod_integrations implements Module {
 			}
 		}
 
-		return self::LEAD . $key . self::KEPT;
+		return self::LEAD() . $key . self::KEPT();
 	}
 
 	/**
@@ -137,7 +161,7 @@ class mod_integrations implements Module {
 		$id = $service["id"];
 		$title = $service["title"];
 		$menu = $this->menu($service);
-		$sync = $id === self::FORGEJO;
+		$sync = $id === self::FORGEJO();
 
 		return [
 			"id" => $id,
@@ -189,7 +213,7 @@ class mod_integrations implements Module {
 		$kind = self::kind($field);
 		$set = isset($service["set"][$name]) && $service["set"][$name];
 		$value = self::value($service, $field);
-		$secret = $kind === self::SECRET;
+		$secret = $kind === self::SECRET();
 
 		return [
 			"kind" => $kind,
@@ -200,7 +224,7 @@ class mod_integrations implements Module {
 			"badge" => $secret ? ($set ? "set" : "empty") : "",
 			"tone" => $secret && $set ? "ok" : "",
 			"help" => $field["help"],
-			"placeholder" => $secret && $set ? self::KEEPS : $field["placeholder"],
+			"placeholder" => $secret && $set ? self::KEEPS() : $field["placeholder"],
 			"value" => $value,
 			"options" => self::options($field, $value),
 		];
@@ -209,14 +233,14 @@ class mod_integrations implements Module {
 	/** kind is which branch of the form draws the field. */
 	static function kind($field) {
 		if ($field["secret"]) {
-			return self::SECRET;
+			return self::SECRET();
 		}
 
 		if (count($field["options"]) > 0) {
-			return self::SELECT;
+			return self::SELECT();
 		}
 
-		return self::TEXT;
+		return self::TEXT();
 	}
 
 	/**
@@ -274,10 +298,10 @@ class mod_integrations implements Module {
 	 */
 	static function hook($url) {
 		if ($url === "") {
-			return self::NOHOOK;
+			return self::NOHOOK();
 		}
 
-		return self::HOOK . htmlspecialchars($url, ENT_QUOTES) . self::HOOKED;
+		return self::HOOK() . htmlspecialchars($url, ENT_QUOTES) . self::HOOKED();
 	}
 
 	/**
@@ -291,8 +315,8 @@ class mod_integrations implements Module {
 	function sync($chrome) {
 		$runs = new Task\Runs\Runs($chrome->db);
 		$found = $runs->find([
-			"folder" => Task\Route::INTERNAL,
-			"job" => self::SYNC,
+			"folder" => Task\Route::INTERNAL(),
+			"job" => self::SYNC(),
 			"limit" => 1,
 		]);
 

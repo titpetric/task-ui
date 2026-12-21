@@ -18,31 +18,49 @@ require "ext/autoload.php";
 // keeps about a project outlives the directory a failed clone never made.
 class mod_project_edit implements Module {
 	/** CRUMB is the last step of the trail, which links nowhere. */
-	const CRUMB = "Edit";
+	static function CRUMB() {
+		return "Edit";
+	}
 
 	/** LEAD is the sentence under the heading, as HTML. */
-	const LEAD = "Settings task-ui keeps for the folder: a title, who can run it, and which sources to read. task-ui doesn't change the files in the folder.";
+	static function LEAD() {
+		return "Settings task-ui keeps for the folder: a title, who can run it, and which sources to read. task-ui doesn't change the files in the folder.";
+	}
 
 	/** TITLE is what the heading says before the folder's ID. */
-	const TITLE = "Edit ";
+	static function TITLE() {
+		return "Edit ";
+	}
 
 	/** SAVED is where the form goes when the save worked. */
-	const SAVED = "?notice=Project+saved";
+	static function SAVED() {
+		return "?notice=Project+saved";
+	}
 
 	/** FIELD is the id of the Recursive toggle, which its label names. */
-	const FIELD = "pe-recursive";
+	static function FIELD() {
+		return "pe-recursive";
+	}
 
 	/** ALLOW is what nothing checked in Who can run means. */
-	const ALLOW = "everyone who may run can";
+	static function ALLOW() {
+		return "everyone who may run can";
+	}
 
 	/** JOBS is what nothing checked in a job's own Who can run means. */
-	const JOBS = "the folder's Who can run applies";
+	static function JOBS() {
+		return "the folder's Who can run applies";
+	}
 
 	/** DOT is what stands between a workspace's folder and what it is called. */
-	const DOT = " · ";
+	static function DOT() {
+		return " · ";
+	}
 
 	/** ROOT is what the option of the default workspace says it is. */
-	const ROOT = "the root";
+	static function ROOT() {
+		return "the root";
+	}
 
 	function name() {
 		return "settings";
@@ -73,7 +91,7 @@ class mod_project_edit implements Module {
 		$space = Task\WorkspaceNav::asked();
 		$id = self::id($space, self::asked());
 		$found = self::held($chrome->all(), $id);
-		$want = $space === "" ? Task\Route::INTERNAL : $space;
+		$want = $space === "" ? Task\Route::INTERNAL() : $space;
 
 		if ($id === "" || Task\Project::workspace($id, $chrome->workspaces()) !== $want) {
 			$view->missing(Task\Project::says($id));
@@ -88,7 +106,7 @@ class mod_project_edit implements Module {
 		}
 
 		$named = $chrome->workspaces();
-		$chrome->heading(self::TITLE . $id, Task\Project::crumbs($id, $named, self::CRUMB));
+		$chrome->heading(self::TITLE() . $id, Task\Project::crumbs($id, $named, self::CRUMB()));
 		$chrome->at($id);
 		$chrome->asks($id);
 
@@ -102,12 +120,12 @@ class mod_project_edit implements Module {
 		$view->page([
 			"head" => $this->head($id),
 			"api" => "/api/projects/" . $id,
-			"next" => $here . self::SAVED,
+			"next" => $here . self::SAVED(),
 			"back" => Task\Route::href(Task\Project::settingsPath($space)),
 			"form" => self::form($row),
-			"allow" => self::who("allow", $allow, $users, self::ALLOW),
+			"allow" => self::who("allow", $allow, $users, self::ALLOW()),
 			"move" => $this->move($projects, $workspaces, $id, $named),
-			"recursive" => ["id" => self::FIELD, "checked" => !Task\Row::flag($row, "shallow")],
+			"recursive" => ["id" => self::FIELD(), "checked" => !Task\Row::flag($row, "shallow")],
 			"sidebar" => !Task\Row::flag($row, "sidebar_hidden"),
 			"jobs" => self::perJob($found, $jobs, $users, $id, $workspaces),
 		], "project_edit.tpl");
@@ -122,12 +140,12 @@ class mod_project_edit implements Module {
 			return "";
 		}
 
-		return $space === "" || $space === Task\Route::INTERNAL ? $rest : $space . "/" . $rest;
+		return $space === "" || $space === Task\Route::INTERNAL() ? $rest : $space . "/" . $rest;
 	}
 
 	/** head is the page head: the heading and the lead. */
 	function head($id) {
-		$head = new Task\Head(self::TITLE . $id, self::LEAD);
+		$head = new Task\Head(self::TITLE() . $id, self::LEAD());
 
 		return $head->data();
 	}
@@ -145,7 +163,7 @@ class mod_project_edit implements Module {
 	static function asked() {
 		$path = Task\Route::unscoped("/" . Task\Route::path());
 
-		foreach ([Task\Project::SETTINGS . "/", "/settings/workspaces/projects/"] as $under) {
+		foreach ([Task\Project::SETTINGS() . "/", "/settings/workspaces/projects/"] as $under) {
 			if (strpos($path, $under) !== 0) {
 				continue;
 			}
@@ -213,7 +231,7 @@ class mod_project_edit implements Module {
 		foreach (Task\Row::items($found, "jobs") as $job) {
 			$id = Task\Row::text($job, "id");
 			$named = isset($allow[$id]) ? $allow[$id] : [];
-			$who = new Task\WhoField("job_allow." . $id, "set", $named, $named, $users, self::JOBS);
+			$who = new Task\WhoField("job_allow." . $id, "set", $named, $named, $users, self::JOBS());
 			$who->tight();
 
 			$out[] = [
@@ -259,12 +277,12 @@ class mod_project_edit implements Module {
 	 * Workspaces page calls it too.
 	 */
 	static function options($rows, $from) {
-		$root = Task\Route::INTERNAL;
+		$root = Task\Route::INTERNAL();
 		$out = [];
 
 		$out[] = [
 			"value" => $root,
-			"label" => $root . self::DOT . self::ROOT,
+			"label" => $root . self::DOT() . self::ROOT(),
 			"selected" => $from === $root,
 		];
 
@@ -279,7 +297,7 @@ class mod_project_edit implements Module {
 
 			$out[] = [
 				"value" => $folder,
-				"label" => $title === "" ? $folder : $folder . self::DOT . $title,
+				"label" => $title === "" ? $folder : $folder . self::DOT() . $title,
 				"selected" => $folder === $from,
 			];
 		}

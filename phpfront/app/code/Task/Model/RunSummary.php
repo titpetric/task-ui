@@ -7,7 +7,6 @@ namespace Task\Model;
 // RunSummary is a row of the run_summary table.
 class RunSummary {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "run_summary";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["run_id", "summary", "user_name", "created_at"];
@@ -25,6 +24,10 @@ class RunSummary {
 	var $user_name = "";
 	/** Created At */
 	var $created_at = "";
+
+	static function TABLE() {
+		return "run_summary";
+	}
 
 	function __construct($row = []) {
 		$this->run_id = \Task\Row::text($row, "run_id");

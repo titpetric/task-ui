@@ -17,12 +17,18 @@ require "ext/autoload.php";
 // nothing here writes.
 class mod_schedules implements Module {
 	/** LEAD is the paragraph under the heading. */
-	const LEAD = "Jobs and workflows that run in the background on a cron expression. Each schedule runs as its user: whoever created it, or the user an admin picks under Run as. The scheduler skips a job if it's still running when its time comes, or if its user can't run it at that time.";
+	static function LEAD() {
+		return "Jobs and workflows that run in the background on a cron expression. Each schedule runs as its user: whoever created it, or the user an admin picks under Run as. The scheduler skips a job if it's still running when its time comes, or if its user can't run it at that time.";
+	}
 
 	/** NONE is what the block says with no schedules, and MORE what it adds where one can be added. */
-	const NONE = "No schedules yet.";
+	static function NONE() {
+		return "No schedules yet.";
+	}
 
-	const MORE = " Add one to run a job or a workflow on a schedule.";
+	static function MORE() {
+		return " Add one to run a job or a workflow on a schedule.";
+	}
 
 	function name() {
 		return "schedules";
@@ -60,7 +66,7 @@ class mod_schedules implements Module {
 		$any = $edits && (count($catalogue["jobs"]) > 0 || count($catalogue["hosts"]) > 0 || count($workflows) > 0);
 		$rows = $this->rows($chrome, $lookup, $users, $edits, $workflows);
 		$buttons = new Task\Buttons(true);
-		$head = new Task\Head("Scheduled", self::LEAD);
+		$head = new Task\Head("Scheduled", self::LEAD());
 		$add = new Task\Buttons;
 
 		if ($edits && $any) {
@@ -88,7 +94,7 @@ class mod_schedules implements Module {
 			return "";
 		}
 
-		return $any ? self::NONE . self::MORE : self::NONE;
+		return $any ? self::NONE() . self::MORE() : self::NONE();
 	}
 
 	/** catalogue is what the add page offers, with the folder a query named selected. */

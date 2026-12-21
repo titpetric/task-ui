@@ -7,7 +7,6 @@ namespace Task\Model;
 // WorkflowRunStep is a row of the workflow_run_step table.
 class WorkflowRunStep {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "workflow_run_step";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -63,6 +62,10 @@ class WorkflowRunStep {
 	var $kind = "";
 	/** Markers */
 	var $markers = "";
+
+	static function TABLE() {
+		return "workflow_run_step";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

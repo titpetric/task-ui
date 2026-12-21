@@ -152,7 +152,7 @@ echo said(mod_report::lead($plain, $answer, false), $plain), "\n";
 $bare = ["run" => "fx-doc-1", "about" => "fx-doc-1", "thread" => "", "question" => "", "by" => "", "body" => "nothing asked", "at" => "", "pending" => false];
 $live = $runs->get("fx-doc-1");
 
-$live->setState(Task\Run::RUNNING);
+$live->setState(Task\Run::RUNNING());
 
 echo said(mod_report::lead($live, $bare, true), $live), "\n";
 

@@ -6,7 +6,7 @@ description: A check step looks for its markers in the step before it and sends 
 // A blank card of the kind the Add step menu offers, which the template clones:
 // a check starts with the marker a reader most often wants and the default
 // passes.
-$card = Task\Step::added(Task\Step::CHECK);
+$card = Task\Step::added(Task\Step::CHECK());
 
 echo $card["kind"], " ", $card["markers"], " ", $card["tries"], "\n";
 echo Task\Step::kindLabel($card), " ", Task\Step::icon($card), "\n";

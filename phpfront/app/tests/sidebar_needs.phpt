@@ -31,7 +31,7 @@ $modules = [
 
 $sidebar = new Task\Sidebar(null, $modules);
 $runner = new Task\Model\User(["id" => "fx-sn-u1", "name" => "fx-sn-ann", "role" => "runner"]);
-$policy = new Task\Policy(["module" => Task\Policy::ALLOW]);
+$policy = new Task\Policy(["module" => Task\Policy::ALLOW()]);
 $access = new Task\Access($runner, $policy);
 
 function shown($sidebar, $access) {

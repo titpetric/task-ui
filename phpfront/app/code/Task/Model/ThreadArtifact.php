@@ -7,7 +7,6 @@ namespace Task\Model;
 // ThreadArtifact is a row of the thread_artifact table.
 class ThreadArtifact {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "thread_artifact";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["thread_id", "comment_id", "path", "kind", "created_at"];
@@ -27,6 +26,10 @@ class ThreadArtifact {
 	var $kind = "";
 	/** Created At */
 	var $created_at = "";
+
+	static function TABLE() {
+		return "thread_artifact";
+	}
 
 	function __construct($row = []) {
 		$this->thread_id = \Task\Row::text($row, "thread_id");

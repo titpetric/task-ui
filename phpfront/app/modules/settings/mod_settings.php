@@ -16,7 +16,9 @@ require "ext/autoload.php";
 // walk and every row is a way into it.
 class mod_settings implements Module {
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "Set up the instance in this order: each step builds on the ones before it. Every page ends with links to the step before and the step after.";
+	static function LEAD() {
+		return "Set up the instance in this order: each step builds on the ones before it. Every page ends with links to the step before and the step after.";
+	}
 
 	function name() {
 		return "settings";
@@ -42,7 +44,7 @@ class mod_settings implements Module {
 
 		$chrome->heading("Settings", [["text" => "Settings", "href" => ""]]);
 
-		$head = new Task\Head("Settings", self::LEAD);
+		$head = new Task\Head("Settings", self::LEAD());
 		$steps = Task\Setup::steps($chrome, "");
 		$counts = $this->counts($chrome);
 		$rows = [];
@@ -70,32 +72,32 @@ class mod_settings implements Module {
 
 		if ($chrome->allowed("key/view")) {
 			$keystore = Task\Key::folder();
-			$out[Task\Setup::KEYS] = Task\Setup::says(count($keystore["keys"]), "key", "keys");
+			$out[Task\Setup::KEYS()] = Task\Setup::says(count($keystore["keys"]), "key", "keys");
 		}
 
 		if ($chrome->allowed("secret/view")) {
 			$secrets = new Task\Secret;
-			$out[Task\Setup::SECRETS] = Task\Setup::says($secrets->count(), "variable", "variables");
+			$out[Task\Setup::SECRETS()] = Task\Setup::says($secrets->count(), "variable", "variables");
 		}
 
 		if ($chrome->allowed("integration/view")) {
 			$harnesses = new Task\Settings\Harnesses;
-			$out[Task\Setup::HARNESSES] = Task\Setup::says(count($harnesses->all()), "harness", "harnesses");
+			$out[Task\Setup::HARNESSES()] = Task\Setup::says(count($harnesses->all()), "harness", "harnesses");
 			$models = new Task\Settings\Models;
-			$out[Task\Setup::MODELS] = Task\Setup::says(count($models->resources()), "model resource", "model resources");
+			$out[Task\Setup::MODELS()] = Task\Setup::says(count($models->resources()), "model resource", "model resources");
 		}
 
 		if ($chrome->allowed("user/view")) {
 			$users = new Task\User;
-			$out[Task\Setup::USERS] = Task\Setup::says($users->count(), "user", "users");
-			$roles = count(Task\User::ROLES);
-			$out[Task\Setup::PERMISSIONS] = Task\Setup::says($roles, "role", "roles");
+			$out[Task\Setup::USERS()] = Task\Setup::says($users->count(), "user", "users");
+			$roles = count(Task\User::ROLES());
+			$out[Task\Setup::PERMISSIONS()] = Task\Setup::says($roles, "role", "roles");
 		}
 
 		$workspaces = new Task\Workspace;
 
 		if ($chrome->allowed("workspace/view")) {
-			$out[Task\Setup::WORKSPACES] = Task\Setup::says(count($workspaces->names()), "workspace", "workspaces");
+			$out[Task\Setup::WORKSPACES()] = Task\Setup::says(count($workspaces->names()), "workspace", "workspaces");
 		}
 
 		return $out;

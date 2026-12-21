@@ -21,7 +21,9 @@ class Pager {
 	 * size() is the number behind the pick. Go holds one pageSizes for every
 	 * list that pages, so this is one list and not one per module.
 	 */
-	const SIZES = ["15", "50", "100"];
+	static function SIZES() {
+		return ["15", "50", "100"];
+	}
 
 	/**
 	 * size is the rows a page holds: ?n= when it names one, else the first.
@@ -34,7 +36,7 @@ class Pager {
 	 */
 	static function size() {
 		$asked = Route::input("n");
-		$size = in_array($asked, self::SIZES, true) ? $asked : self::SIZES[0];
+		$size = in_array($asked, self::SIZES(), true) ? $asked : self::SIZES()[0];
 		$_GET["n"] = $size;
 
 		return (int)$size;

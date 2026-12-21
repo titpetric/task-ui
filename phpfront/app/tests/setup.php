@@ -98,7 +98,7 @@ $runs = [
 ];
 
 foreach ($runs as $run) {
-	$run["started_at"] = \DateTime::now()->add(\Time\Duration::parse($run["ago"]))->format(Task\Clock::STORED);
+	$run["started_at"] = \DateTime::now()->add(\Time\Duration::parse($run["ago"]))->format(Task\Clock::STORED());
 	unset($run["ago"]);
 	$db->replace("run", $run);
 }
@@ -140,7 +140,7 @@ foreach ([
 	$run["folder"] = "fx-kill-ws/app";
 	$run["dir"] = "";
 	$run["user_name"] = $run["user_name"] ?? "fx-kill-ann";
-	$run["started_at"] = \DateTime::now()->add(\Time\Duration::parse($run["ago"]))->format(Task\Clock::STORED);
+	$run["started_at"] = \DateTime::now()->add(\Time\Duration::parse($run["ago"]))->format(Task\Clock::STORED());
 	unset($run["ago"]);
 	$db->replace("run", $run);
 }

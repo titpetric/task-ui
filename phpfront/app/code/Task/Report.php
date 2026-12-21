@@ -15,17 +15,25 @@ namespace Task;
 // waits on that reply.
 class Report {
 	/** SUMMARY is the question the summary of one run asks. */
-	const SUMMARY = "Summarize this run.";
 
 	/** BATCH is the question the summary of a batch of host runs asks. */
-	const BATCH = "Summarize the runs on these hosts.";
 
 	/** PREVIEW is how much of a summary a Jobs row shows on a hover, in characters. */
-	const PREVIEW = 240;
-
 	var $db;
 
 	var $notes;
+
+	static function SUMMARY() {
+		return "Summarize this run.";
+	}
+
+	static function BATCH() {
+		return "Summarize the runs on these hosts.";
+	}
+
+	static function PREVIEW() {
+		return 240;
+	}
 
 	function __construct($db = null) {
 		$this->db = $db === null ? DB::reader() : $db;
@@ -207,8 +215,8 @@ class Report {
 		$words = preg_split('/\s+/', $text, -1, PREG_SPLIT_NO_EMPTY);
 		$preview = implode(" ", $words);
 
-		if (mb_strlen($preview) > self::PREVIEW) {
-			$preview = mb_substr($preview, 0, self::PREVIEW) . "…";
+		if (mb_strlen($preview) > self::PREVIEW()) {
+			$preview = mb_substr($preview, 0, self::PREVIEW()) . "…";
 		}
 
 		return ["href" => "/runs/" . $runID . "/report", "preview" => $preview];
@@ -267,7 +275,7 @@ class Report {
 			return $report;
 		}
 
-		if ($thread->getState() === Note::FAILED) {
+		if ($thread->getState() === Note::FAILED()) {
 			return null;
 		}
 
@@ -288,7 +296,7 @@ class Report {
 		for ($i = count($replies) - 1; $i >= 0; $i--) {
 			$reply = $replies[$i];
 
-			if ($reply->getRunId() === $runID && $reply->getState() !== Note::WORKING && $reply->getBody() !== "") {
+			if ($reply->getRunId() === $runID && $reply->getState() !== Note::WORKING() && $reply->getBody() !== "") {
 				return $reply;
 			}
 		}
@@ -320,7 +328,7 @@ class Report {
 			return false;
 		}
 
-		return $thread->getBody() === self::SUMMARY || $thread->getBody() === self::BATCH;
+		return $thread->getBody() === self::SUMMARY() || $thread->getBody() === self::BATCH();
 	}
 
 	/**
@@ -344,7 +352,7 @@ class Report {
 			return true;
 		}
 
-		return $report["question"] === self::SUMMARY || $report["question"] === self::BATCH;
+		return $report["question"] === self::SUMMARY() || $report["question"] === self::BATCH();
 	}
 
 	/** href is the report page of the run. */

@@ -7,7 +7,6 @@ namespace Task\Model;
 // SearchSection is a row of the search_section table.
 class SearchSection {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "search_section";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["document_id", "ordinal", "level", "heading", "breadcrumb", "line", "body"];
@@ -31,6 +30,10 @@ class SearchSection {
 	var $line = 0;
 	/** Body */
 	var $body = "";
+
+	static function TABLE() {
+		return "search_section";
+	}
 
 	function __construct($row = []) {
 		$this->document_id = \Task\Row::text($row, "document_id");

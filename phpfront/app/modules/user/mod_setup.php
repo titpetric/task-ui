@@ -11,7 +11,9 @@ require "ext/autoload.php";
 // password file, removes the default admin and issues the new session.
 class mod_setup implements Module {
 	/** NAME is what a user name may be, as the form field's pattern. */
-	const NAME = "[a-z0-9][a-z0-9\\-]{0,31}";
+	static function NAME() {
+		return "[a-z0-9][a-z0-9\\-]{0,31}";
+	}
 
 	function name() {
 		return "user";
@@ -57,7 +59,7 @@ class mod_setup implements Module {
 		$chrome->heading("Set up task-ui");
 
 		$view = new Task\View($this, $chrome);
-		$view->page(["pattern" => self::NAME, "error" => $this->error(Task\Route::input("error"))], "setup.tpl");
+		$view->page(["pattern" => self::NAME(), "error" => $this->error(Task\Route::input("error"))], "setup.tpl");
 	}
 }
 

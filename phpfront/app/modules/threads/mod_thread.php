@@ -56,7 +56,7 @@ class mod_thread implements Module {
 		// The root's page lists every thread, and its notes are any of them; a
 		// workspace's page lists its own alone.
 		if ($note === null || $note->getParentId() !== "" || ($workspace !== "" && !Task\Note::isChat($note) && $note->getWorkspaceId() !== $workspace)) {
-			$this->problem($view, $pane, Task\Threads\Conversation::MISSING);
+			$this->problem($view, $pane, Task\Threads\Conversation::MISSING());
 
 			return;
 		}
@@ -93,7 +93,7 @@ class mod_thread implements Module {
 			return;
 		}
 
-		if ($why === Task\Threads\Conversation::MISSING) {
+		if ($why === Task\Threads\Conversation::MISSING()) {
 			$view->missing($why);
 
 			return;

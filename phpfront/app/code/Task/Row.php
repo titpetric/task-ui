@@ -78,7 +78,7 @@ class Row {
 		$value = $row[$column];
 
 		if (is_object($value) && method_exists($value, "format")) {
-			return $value->in(\Time\Location::utc())->format(Clock::STORED);
+			return $value->in(\Time\Location::utc())->format(Clock::STORED());
 		}
 
 		return (string)$value;

@@ -7,7 +7,6 @@ namespace Task\Model;
 // NoteParticipant is a row of the note_participant table.
 class NoteParticipant {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "note_participant";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["note_id", "user_id", "user_name", "last_read_at", "created_at"];
@@ -27,6 +26,10 @@ class NoteParticipant {
 	var $last_read_at = "";
 	/** Created At */
 	var $created_at = "";
+
+	static function TABLE() {
+		return "note_participant";
+	}
 
 	function __construct($row = []) {
 		$this->note_id = \Task\Row::text($row, "note_id");

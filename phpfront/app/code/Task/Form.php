@@ -15,92 +15,139 @@ namespace Task;
 // binding crosses a parsed form: see docs/phpfront.md.
 class Form {
 	/** COMPONENTS are the inputs the dialect names; a field names one of them. */
-	const COMPONENTS = [
-		"text",
-		"textarea",
-		"number",
-		"bool",
-		"hidden",
-		"choice",
-		"multi",
-		"checklist",
-		"folder",
-		"job",
-		"role",
-		"user",
-		"key",
-		"workspace",
-	];
+	static function COMPONENTS() {
+		return [
+			"text",
+			"textarea",
+			"number",
+			"bool",
+			"hidden",
+			"choice",
+			"multi",
+			"checklist",
+			"folder",
+			"job",
+			"role",
+			"user",
+			"key",
+			"workspace",
+		];
+	}
 
 	/** KINDS are the askhuman question kinds a field names instead of a component. */
-	const KINDS = ["free_text", "qcm_free_text", "boolean_checklist"];
+	static function KINDS() {
+		return ["free_text", "qcm_free_text", "boolean_checklist"];
+	}
 
 	/** FREE_TEXT is the max bytes a reason beside a qcm takes when the field names none. */
-	const FREE_TEXT = 32768;
+	static function FREE_TEXT() {
+		return 32768;
+	}
 
 	/** PICKERS are the components that take their options from a source of their own name. */
-	const PICKERS = ["folder", "job", "role", "user", "key", "workspace"];
+	static function PICKERS() {
+		return ["folder", "job", "role", "user", "key", "workspace"];
+	}
 
 	/** TRUTHS are the defaults a bool field reads as a yes. */
-	const TRUTHS = ["1", "t", "y", "on", "yes", "true"];
+	static function TRUTHS() {
+		return ["1", "t", "y", "on", "yes", "true"];
+	}
 
 	/** LABEL is the button's label a form that names none takes. */
-	const LABEL = "Run";
+	static function LABEL() {
+		return "Run";
+	}
 
 	/** TICKS is the least backticks a fence opens with, and WORD the first word after them. */
-	const TICKS = 3;
-	const WORD = "ask";
+	static function TICKS() {
+		return 3;
+	}
+
+	static function WORD() {
+		return "ask";
+	}
 
 	/** YAML is the info word of a fence whose body may open with WORD instead. */
-	const YAML = ["yaml", "yml"];
+	static function YAML() {
+		return ["yaml", "yml"];
+	}
 
 	/** KEYS are the keys each level of the dialect takes, and nothing else. */
-	const FORM_KEYS = [
-		"id",
-		"project",
-		"workflow_id",
-		"workstep_id",
-		"title",
-		"subtitle",
-		"context",
-		"context_summary",
-		"prerequisites",
-		"sections",
-		"table",
-		"fields",
-		"questions",
-		"submit",
-	];
-	const FIELD_KEYS = [
-		"key",
-		"id",
-		"label",
-		"title",
-		"component",
-		"kind",
-		"axis",
-		"section",
-		"help",
-		"context",
-		"placeholder",
-		"default",
-		"source",
-		"when",
-		"required",
-		"multi_select",
-		"free_text",
-		"free_text_label",
-		"free_text_placeholder",
-		"max_free_text_bytes",
-		"options",
-	];
-	const OPTION_KEYS = ["value", "id", "label", "title", "rationale", "recommended", "default_checked", "next"];
-	const SECTION_KEYS = ["id", "title", "description"];
-	const SUBMIT_KEYS = ["label", "job", "folder", "dir", "prompt"];
+	static function FORM_KEYS() {
+		return [
+			"id",
+			"project",
+			"workflow_id",
+			"workstep_id",
+			"title",
+			"subtitle",
+			"context",
+			"context_summary",
+			"prerequisites",
+			"sections",
+			"table",
+			"fields",
+			"questions",
+			"submit",
+		];
+	}
+
+	static function FIELD_KEYS() {
+		return [
+			"key",
+			"id",
+			"label",
+			"title",
+			"component",
+			"kind",
+			"axis",
+			"section",
+			"help",
+			"context",
+			"placeholder",
+			"default",
+			"source",
+			"when",
+			"required",
+			"multi_select",
+			"free_text",
+			"free_text_label",
+			"free_text_placeholder",
+			"max_free_text_bytes",
+			"options",
+		];
+	}
+
+	static function OPTION_KEYS() {
+		return [
+			"value",
+			"id",
+			"label",
+			"title",
+			"rationale",
+			"recommended",
+			"default_checked",
+			"next",
+		];
+	}
+
+	static function SECTION_KEYS() {
+		return ["id", "title", "description"];
+	}
+
+	static function SUBMIT_KEYS() {
+		return ["label", "job", "folder", "dir", "prompt"];
+	}
 
 	/** KEY_PATTERN is the word a field's key is, and PROMPT_PATTERN a placeholder of a prompt. */
-	const KEY_PATTERN = '/^[a-z0-9_-]+$/';
-	const PROMPT_PATTERN = '/\{\{([^{}]*)\}\}/';
+	static function KEY_PATTERN() {
+		return '/^[a-z0-9_-]+$/';
+	}
+
+	static function PROMPT_PATTERN() {
+		return '/\{\{([^{}]*)\}\}/';
+	}
 
 	/**
 	 * blocks is every form fence of a body in order: the offset it opens at,
@@ -123,10 +170,10 @@ class Form {
 
 			$block = self::scan($body, $fence, $pos, $line["next"]);
 
-			if (!$fence["form"] && in_array($fence["info"], self::YAML, true) && $block["body"] !== "") {
+			if (!$fence["form"] && in_array($fence["info"], self::YAML(), true) && $block["body"] !== "") {
 				$first = self::lineAt($block["body"], 0);
 
-				if (trim($first["text"]) === self::WORD) {
+				if (trim($first["text"]) === self::WORD()) {
 					$block["body"] = substr($block["body"], $first["next"]);
 					$fence["form"] = true;
 				}
@@ -225,7 +272,7 @@ class Form {
 			"table" => self::scalar($document, "table"),
 			"fields" => $fields,
 			"submit" => [
-				"label" => self::scalar($submit, "label") === "" ? self::LABEL : self::scalar($submit, "label"),
+				"label" => self::scalar($submit, "label") === "" ? self::LABEL() : self::scalar($submit, "label"),
 				"job" => self::scalar($submit, "job"),
 				"folder" => self::scalar($submit, "folder"),
 				"dir" => self::scalar($submit, "dir"),
@@ -301,7 +348,7 @@ class Form {
 			"free_text" => Row::flag($declared, "free_text"),
 			"free_text_label" => self::scalar($declared, "free_text_label"),
 			"free_text_placeholder" => self::scalar($declared, "free_text_placeholder"),
-			"max_free_text_bytes" => Row::number($declared, "max_free_text_bytes", self::FREE_TEXT),
+			"max_free_text_bytes" => Row::number($declared, "max_free_text_bytes", self::FREE_TEXT()),
 			"options" => $options,
 		];
 	}
@@ -407,20 +454,20 @@ class Form {
 			return "ask: field " . ($index + 1) . ": it has no key";
 		}
 
-		if (preg_match(self::KEY_PATTERN, $field["key"]) !== 1) {
+		if (preg_match(self::KEY_PATTERN(), $field["key"]) !== 1) {
 			return "ask: field " . ($index + 1) . ": key " . self::quote($field["key"]) . " is no [a-z0-9_-] word";
 		}
 
-		if ($field["kind"] !== "" && !in_array($field["kind"], self::KINDS, true)) {
-			return "ask: field " . self::quote($field["key"]) . ": no kind " . self::quote($field["kind"]) . "; one of " . implode(", ", self::KINDS);
+		if ($field["kind"] !== "" && !in_array($field["kind"], self::KINDS(), true)) {
+			return "ask: field " . self::quote($field["key"]) . ": no kind " . self::quote($field["kind"]) . "; one of " . implode(", ", self::KINDS());
 		}
 
 		if ($field["component"] === "") {
 			return "ask: field " . self::quote($field["key"]) . ": it names no component";
 		}
 
-		if (!in_array($field["component"], self::COMPONENTS, true)) {
-			return "ask: field " . self::quote($field["key"]) . ": no component " . self::quote($field["component"]) . "; one of " . implode(", ", self::COMPONENTS);
+		if (!in_array($field["component"], self::COMPONENTS(), true)) {
+			return "ask: field " . self::quote($field["key"]) . ": no component " . self::quote($field["component"]) . "; one of " . implode(", ", self::COMPONENTS());
 		}
 
 		if ($field["free_text"] && $field["component"] !== "choice" && $field["component"] !== "multi") {
@@ -505,7 +552,7 @@ class Form {
 
 	/** validatePrompt is the first placeholder of the prompt that names no field. */
 	static function validatePrompt($form, $keys) {
-		$count = preg_match_all(self::PROMPT_PATTERN, $form["submit"]["prompt"], $found);
+		$count = preg_match_all(self::PROMPT_PATTERN(), $form["submit"]["prompt"], $found);
 
 		if ($count < 1) {
 			return "";
@@ -531,13 +578,13 @@ class Form {
 	 * docs/phpfront.md.
 	 */
 	static function unknown($document, $form) {
-		$err = self::unknownIn($document, self::FORM_KEYS, "form");
+		$err = self::unknownIn($document, self::FORM_KEYS(), "form");
 
 		if ($err !== "") {
 			return $err;
 		}
 
-		$err = self::unknownIn(Row::items($document, "submit"), self::SUBMIT_KEYS, "submit");
+		$err = self::unknownIn(Row::items($document, "submit"), self::SUBMIT_KEYS(), "submit");
 
 		if ($err !== "") {
 			return $err;
@@ -550,14 +597,14 @@ class Form {
 		}
 
 		foreach ($declared as $index => $field) {
-			$err = self::unknownIn($field, self::FIELD_KEYS, "field " . ($index + 1));
+			$err = self::unknownIn($field, self::FIELD_KEYS(), "field " . ($index + 1));
 
 			if ($err !== "") {
 				return $err;
 			}
 
 			foreach (Row::items($field, "options") as $at => $option) {
-				$err = self::unknownIn($option, self::OPTION_KEYS, "field " . ($index + 1) . ", option " . ($at + 1));
+				$err = self::unknownIn($option, self::OPTION_KEYS(), "field " . ($index + 1) . ", option " . ($at + 1));
 
 				if ($err !== "") {
 					return $err;
@@ -566,7 +613,7 @@ class Form {
 		}
 
 		foreach (Row::items($document, "sections") as $index => $section) {
-			$err = self::unknownIn($section, self::SECTION_KEYS, "section " . ($index + 1));
+			$err = self::unknownIn($section, self::SECTION_KEYS(), "section " . ($index + 1));
 
 			if ($err !== "") {
 				return $err;
@@ -625,7 +672,7 @@ class Form {
 	/** placeholders is each placeholder of a prompt as written, by the field it names. */
 	static function placeholders($prompt) {
 		$out = [];
-		$count = preg_match_all(self::PROMPT_PATTERN, $prompt, $found);
+		$count = preg_match_all(self::PROMPT_PATTERN(), $prompt, $found);
 
 		if ($count < 1) {
 			return $out;
@@ -640,7 +687,7 @@ class Form {
 
 	/** html is a fence as the body holds it: the form it declares, or the error it failed to parse with. */
 	static function html($block, $chrome, $note = "", $index = 0) {
-		$paths = [View::THEME];
+		$paths = [View::THEME()];
 		$tpl = new \MiniTPL\Template($paths);
 		$tpl->load("components/markdown_ask.tpl");
 		$tpl->assign("data_form", self::block($block, $chrome, $note, $index));
@@ -761,7 +808,7 @@ class Form {
 			"when" => $field["when"],
 			"required" => $field["required"],
 			"hidden" => $hidden,
-			"checked" => in_array(strtolower(trim($field["default"])), self::TRUTHS, true),
+			"checked" => in_array(strtolower(trim($field["default"])), self::TRUTHS(), true),
 			"free_text" => $field["free_text"],
 			"free_text_label" => $field["free_text_label"] === "" ? "Why?" : $field["free_text_label"],
 			"free_text_placeholder" => $field["free_text_placeholder"],
@@ -776,7 +823,7 @@ class Form {
 			return $field["source"];
 		}
 
-		return in_array($field["component"], self::PICKERS, true) ? $field["component"] : "";
+		return in_array($field["component"], self::PICKERS(), true) ? $field["component"] : "";
 	}
 
 	/** sourced is the options of a source, the one the default names selected. */
@@ -806,7 +853,7 @@ class Form {
 	 */
 	static function source($source, $chrome) {
 		if ($source === "role") {
-			return User::ROLES;
+			return User::ROLES();
 		}
 
 		if ($chrome === null) {
@@ -904,7 +951,7 @@ class Form {
 	static function fenceOf($line) {
 		$parts = self::fenceParts($line);
 
-		if ($parts["ticks"] < self::TICKS || strpos($parts["rest"], "`") !== false) {
+		if ($parts["ticks"] < self::TICKS() || strpos($parts["rest"], "`") !== false) {
 			return null;
 		}
 
@@ -914,7 +961,7 @@ class Form {
 			"indent" => $parts["indent"],
 			"ticks" => $parts["ticks"],
 			"info" => $info,
-			"form" => $info === self::WORD,
+			"form" => $info === self::WORD(),
 		];
 	}
 

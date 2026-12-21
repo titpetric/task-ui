@@ -17,13 +17,19 @@ require "ext/autoload.php";
 // write: the form posts to /api/schedules, which gates it again.
 class mod_schedule_add implements Module {
 	/** TITLE is the heading, the last crumb and what the button says. */
-	const TITLE = "Add schedule";
+	static function TITLE() {
+		return "Add schedule";
+	}
 
 	/** LEAD is the paragraph under the heading. */
-	const LEAD = "A schedule for a job or a workflow, run on a cron expression. A job's runs as its user, whoever adds it or one an admin picks; a workflow's runs as the workflow's user, or the caller when it has none. The scheduler skips a job still running when its time comes, or a user who cannot run it then.";
+	static function LEAD() {
+		return "A schedule for a job or a workflow, run on a cron expression. A job's runs as its user, whoever adds it or one an admin picks; a workflow's runs as the workflow's user, or the caller when it has none. The scheduler skips a job still running when its time comes, or a user who cannot run it then.";
+	}
 
 	/** NEXT is where the form goes once the schedule is added. */
-	const NEXT = "?notice=Schedule+added";
+	static function NEXT() {
+		return "?notice=Schedule+added";
+	}
 
 	function name() {
 		return "schedules";
@@ -57,21 +63,21 @@ class mod_schedule_add implements Module {
 		$catalogue = Task\Schedules\Catalogue::of($chrome, $folder, $job);
 		$workflows = Task\Schedules\Catalogue::workflows($chrome);
 		$users = $chrome->runAsUsers();
-		$chrome->heading(self::TITLE, [
+		$chrome->heading(self::TITLE(), [
 			["text" => "Scheduled", "href" => Task\Route::scoped("/schedules")],
-			["text" => self::TITLE, "href" => ""],
+			["text" => self::TITLE(), "href" => ""],
 		]);
 
-		$head = new Task\Head(self::TITLE, self::LEAD);
+		$head = new Task\Head(self::TITLE(), self::LEAD());
 		$view->page([
 			"head" => $head->data(),
 			"edit" => false,
 			"target" => "",
 			"api" => "/api/schedules",
 			"method" => "POST",
-			"next" => Task\Route::href("/schedules") . self::NEXT,
+			"next" => Task\Route::href("/schedules") . self::NEXT(),
 			"back" => Task\Route::href("/schedules"),
-			"label" => self::TITLE,
+			"label" => self::TITLE(),
 			"folders" => $catalogue["folders"],
 			"jobs" => $catalogue["jobs"],
 			"hosts" => $catalogue["hosts"],

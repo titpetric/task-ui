@@ -16,16 +16,24 @@ require "ext/autoload.php";
 // secret's value stays where it was encrypted.
 class mod_secret_reads implements Module {
 	/** HEADING is what the block above the table is called. */
-	const HEADING = "Reads";
+	static function HEADING() {
+		return "Reads";
+	}
 
 	/** ORDER is the faint note beside the heading, which the order is. */
-	const ORDER = "newest first";
+	static function ORDER() {
+		return "newest first";
+	}
 
 	/** BACK is the button on the right of the head, back to the list. */
-	const BACK = "Secrets";
+	static function BACK() {
+		return "Secrets";
+	}
 
 	/** SHORT is how much of a run's ID the cell shows, the rest in its title. */
-	const SHORT = 8;
+	static function SHORT() {
+		return 8;
+	}
 
 	function name() {
 		return "settings";
@@ -54,7 +62,7 @@ class mod_secret_reads implements Module {
 		$secret = $secrets->byId($id);
 
 		if ($secret === null) {
-			$view->missing(Task\Secret::MISSING);
+			$view->missing(Task\Secret::MISSING());
 
 			return;
 		}
@@ -63,7 +71,7 @@ class mod_secret_reads implements Module {
 		$title = "Reads of " . $name;
 		$chrome->heading($title, [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::SECRETS, "href" => Task\Secret::PAGE],
+			["text" => Task\Setup::SECRETS(), "href" => Task\Secret::PAGE()],
 			["text" => $name, "href" => ""],
 		]);
 
@@ -71,8 +79,8 @@ class mod_secret_reads implements Module {
 		// goes on, which paging drops again.
 		$before = Task\Route::input("before");
 		$after = Task\Route::input("after");
-		$found = $secrets->reads($id, $before, $after, Task\Secret::READS + 1);
-		$page = Task\Pager::paged($found, Task\Secret::READS, $before, $after);
+		$found = $secrets->reads($id, $before, $after, Task\Secret::READS() + 1);
+		$page = Task\Pager::paged($found, Task\Secret::READS(), $before, $after);
 		$who = $chrome->who();
 		$rows = [];
 
@@ -84,15 +92,15 @@ class mod_secret_reads implements Module {
 		$buttons = new Task\Buttons;
 		$head->badge($secret->getScope());
 		$head->said(self::said($name));
-		$buttons->item("", self::BACK, ["href" => Task\Route::href(Task\Secret::PAGE)]);
+		$buttons->item("", self::BACK(), ["href" => Task\Route::href(Task\Secret::PAGE())]);
 		$head->buttons($buttons->data());
 
-		$steps = Task\Setup::steps($chrome, Task\Setup::SECRETS);
-		$path = Task\Secret::PAGE . "/" . $id . "/reads";
+		$steps = Task\Setup::steps($chrome, Task\Setup::SECRETS());
+		$path = Task\Secret::PAGE() . "/" . $id . "/reads";
 		$view->page([
 			"head" => $head->data(),
-			"heading" => self::HEADING,
-			"order" => self::ORDER,
+			"heading" => self::HEADING(),
+			"order" => self::ORDER(),
 			"name" => $name,
 			"rows" => $rows,
 			"pager" => Task\Pager::of($path, $page["prev"], $page["next"]),
@@ -128,7 +136,7 @@ class mod_secret_reads implements Module {
 			"stamp" => Task\Clock::read($at),
 			"run" => $run,
 			"runHref" => Task\Route::href("/runs/" . $run),
-			"short" => substr($run, 0, self::SHORT),
+			"short" => substr($run, 0, self::SHORT()),
 			"key" => self::key($read),
 			"user" => $who->of($read->getUserName()),
 		];

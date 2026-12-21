@@ -18,27 +18,43 @@ require "ext/autoload.php";
 // record, with every one of them turned off.
 class mod_telemetry implements Module {
 	/** LEAD is the sentence under the heading, as HTML: it links to another step. */
-	const LEAD = "What the instance records of its own work. With it on, every sampled request becomes a trace: the handler's spans, the database calls under it and, on a <a href=\"%s\">module</a> page, the spans of the PHP that ran inside the request, in one trace.";
+	static function LEAD() {
+		return "What the instance records of its own work. With it on, every sampled request becomes a trace: the handler's spans, the database calls under it and, on a <a href=\"%s\">module</a> page, the spans of the PHP that ran inside the request, in one trace.";
+	}
 
 	/** CHANGES is what the sentence says further to a reader who may not save. */
-	const CHANGES = " An admin changes the settings.";
+	static function CHANGES() {
+		return " An admin changes the settings.";
+	}
 
 	/** DASHBOARD is the button that opens the traces, and what it says on hover. */
-	const DASHBOARD = "Open the dashboard";
+	static function DASHBOARD() {
+		return "Open the dashboard";
+	}
 
-	const TRACES = "The traces, for an admin";
+	static function TRACES() {
+		return "The traces, for an admin";
+	}
 
 	/** SAVED is the notice the page lands with after the options are stored. */
-	const SAVED = "Telemetry saved";
+	static function SAVED() {
+		return "Telemetry saved";
+	}
 
 	/** PAGE is this page, which the form returns to. */
-	const PAGE = "/settings/telemetry";
+	static function PAGE() {
+		return "/settings/telemetry";
+	}
 
 	/** MODULES is the part of a reader's settings that lists what a module page is. */
-	const MODULES = "/settings#sidebar";
+	static function MODULES() {
+		return "/settings#sidebar";
+	}
 
 	/** FAILED starts what the page answers when the stored options did not read. */
-	const FAILED = "reading the telemetry settings failed: ";
+	static function FAILED() {
+		return "reading the telemetry settings failed: ";
+	}
 
 	function name() {
 		return "settings";
@@ -70,25 +86,25 @@ class mod_telemetry implements Module {
 			return;
 		}
 
-		$chrome->heading(Task\Setup::TELEMETRY, [
+		$chrome->heading(Task\Setup::TELEMETRY(), [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::TELEMETRY, "href" => ""],
+			["text" => Task\Setup::TELEMETRY(), "href" => ""],
 		]);
 
 		// The dashboard is mounted on the instance's own router and not inside
 		// this application, so its path carries no prefix.
 		$path = Task\Row::text($opts, "path");
 		$admin = Task\User::admin($chrome->user) && Task\Row::flag($opts, "wired");
-		$head = new Task\Head(Task\Setup::TELEMETRY, self::lead($admin, $chrome->name()));
+		$head = new Task\Head(Task\Setup::TELEMETRY(), self::lead($admin, $chrome->name()));
 		$buttons = new Task\Buttons;
-		$buttons->item("", self::DASHBOARD, ["href" => $path, "title" => self::TRACES]);
+		$buttons->item("", self::DASHBOARD(), ["href" => $path, "title" => self::TRACES()]);
 		$head->buttons($buttons->data());
 
-		$steps = Task\Setup::steps($chrome, Task\Setup::TELEMETRY);
+		$steps = Task\Setup::steps($chrome, Task\Setup::TELEMETRY());
 		$view->page([
 			"head" => $head->data(),
 			"admin" => $admin,
-			"next" => Task\Route::href(self::PAGE) . "?notice=" . Task\Route::queryEscape(self::SAVED),
+			"next" => Task\Route::href(self::PAGE()) . "?notice=" . Task\Route::queryEscape(self::SAVED()),
 			"path" => $path,
 			"rate" => self::rate(Task\Row::text($opts, "sample_rate")),
 			"ignore" => self::lines(Task\Row::items($opts, "ignore_paths")),
@@ -105,7 +121,7 @@ class mod_telemetry implements Module {
 	 */
 	function failed($why) {
 		http_response_code(500);
-		echo self::FAILED . $why . "\n";
+		echo self::FAILED() . $why . "\n";
 	}
 
 	/**
@@ -114,10 +130,10 @@ class mod_telemetry implements Module {
 	 * sentence cut across branches arrives cut. See docs/phpfront.md.
 	 */
 	static function lead($admin, $name) {
-		$module = $name === "" ? "" : Task\Route::href("/users/" . $name . self::MODULES);
-		$said = sprintf(self::LEAD, $module);
+		$module = $name === "" ? "" : Task\Route::href("/users/" . $name . self::MODULES());
+		$said = sprintf(self::LEAD(), $module);
 
-		return $admin ? $said : $said . self::CHANGES;
+		return $admin ? $said : $said . self::CHANGES();
 	}
 
 	/** lines is a list field as the textarea that edits it spells it: one per line. */

@@ -23,19 +23,29 @@ require "ext/autoload.php";
 // arrives holding the whole link and the template adds no {base}.
 class mod_artifacts implements Module {
 	/** LEAD is the sentence under the heading, as HTML: it names the variable a run writes to. */
-	const LEAD = 'Files that runs write to <code>$TASK_UI_ARTIFACTS</code>, collected into one tree. When a run writes the same file again, the new file replaces it, and the history keeps the earlier version.';
+	static function LEAD() {
+		return 'Files that runs write to <code>$TASK_UI_ARTIFACTS</code>, collected into one tree. When a run writes the same file again, the new file replaces it, and the history keeps the earlier version.';
+	}
 
 	/** LIMIT is how many versions the history lists. */
-	const LIMIT = 200;
+	static function LIMIT() {
+		return 200;
+	}
 
 	/** FILES is where a file of the tree answers, at the root and outside the mount. */
-	const FILES = "/artifacts/files/";
+	static function FILES() {
+		return "/artifacts/files/";
+	}
 
 	/** API is where the page's data- endpoints answer, at the root as every page's do. */
-	const API = "/api/artifacts";
+	static function API() {
+		return "/api/artifacts";
+	}
 
 	/** COPY is the hover and the label of the icon that copies the .tgz link. */
-	const COPY = "Copy the link to the .tgz";
+	static function COPY() {
+		return "Copy the link to the .tgz";
+	}
 
 	function name() {
 		return "artifacts";
@@ -69,7 +79,7 @@ class mod_artifacts implements Module {
 		$chrome->heading("Artifacts", self::crumbs($dir));
 
 		$artifacts = new Task\Artifacts\Artifacts;
-		$head = new Task\Head("Artifacts", self::LEAD);
+		$head = new Task\Head("Artifacts", self::LEAD());
 		$edits = $chrome->allowed("artifact/edit");
 
 		if ($chrome->allowed("artifact/delete")) {
@@ -114,8 +124,8 @@ class mod_artifacts implements Module {
 		$buttons->item("download", ($browse === "" ? "Everything" : "This folder") . " as .tgz", ["href" => $archive, "download" => ""]);
 		$buttons->icon("copy", [
 			"data-copy" => $archive,
-			"title" => self::COPY,
-			"aria-label" => self::COPY,
+			"title" => self::COPY(),
+			"aria-label" => self::COPY(),
 		]);
 		if ($edits) {
 			$buttons->item("upload", "Upload", [
@@ -150,7 +160,7 @@ class mod_artifacts implements Module {
 	static function actions() {
 		$menu = new Task\Menu("Actions on every artifact");
 		$menu->danger("trash", "Delete all", [
-			"data-delete" => self::API,
+			"data-delete" => self::API(),
 			"data-confirm" => "Delete all artifacts? This removes every file, its history and the record of every version.",
 			"data-confirm-ok" => "Delete all",
 			"data-next" => "reload",
@@ -209,19 +219,19 @@ class mod_artifacts implements Module {
 		$name = Task\Row::text($item, "name");
 		$stamp = Task\Row::text($item, "mod_time");
 		$archive = self::archive($path);
-		$href = $dir ? Task\Route::href("/artifacts?path=" . Task\Route::queryEscape($path)) : self::FILES . self::escape($path);
+		$href = $dir ? Task\Route::href("/artifacts?path=" . Task\Route::queryEscape($path)) : self::FILES() . self::escape($path);
 		$menu = new Task\Menu("Actions on " . $name);
 
 		if ($dir) {
 			$menu->item("download", "Download as .tgz", ["href" => $archive, "download" => ""]);
-			$menu->item("copy", self::COPY, ["data-copy" => $archive]);
+			$menu->item("copy", self::COPY(), ["data-copy" => $archive]);
 		} else {
 			$menu->item("eye", "View and versions", ["href" => $href, "data-artifact" => $path]);
 			$menu->item("copy", "Copy the link", ["data-copy" => $href]);
 		}
 
 		$menu->whenDanger($edits, "trash", "Delete from the tree", [
-			"data-delete" => "/api" . ($dir ? self::FILES . $path : $href),
+			"data-delete" => "/api" . ($dir ? self::FILES() . $path : $href),
 			"data-confirm" => "Delete " . $path . ($dir ? "/ and everything in it" : "") . " from the tree? The history keeps its versions.",
 			"data-confirm-ok" => "Delete",
 			"data-next" => "reload",
@@ -295,7 +305,7 @@ class mod_artifacts implements Module {
 		$filter = [
 			"folder" => $form["folder"],
 			"job" => $form["job"],
-			"limit" => self::LIMIT,
+			"limit" => self::LIMIT(),
 		];
 		$found = $artifacts->find($filter);
 		$workspaces = $chrome->workspaces();
@@ -341,11 +351,11 @@ class mod_artifacts implements Module {
 		$created = $artifact->getCreatedAt();
 		$place = Task\Route::folderHref($folder, $workspaces);
 		$claude = Task\Run::isPrompt($artifact) || Task\Run::isNote($artifact);
-		$download = self::API . "/" . $id;
+		$download = self::API() . "/" . $id;
 		// The path as the row holds it, which is how the Go page writes this
 		// link; the tree's own link to the same file is escaped a step at a
 		// time, because Go builds that one before the template sees it.
-		$version = self::FILES . $path . "?version=" . $commit;
+		$version = self::FILES() . $path . "?version=" . $commit;
 		$menu = new Task\Menu("Actions on " . $name);
 
 		if ($commit !== "") {

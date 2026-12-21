@@ -12,26 +12,42 @@ namespace Task;
 // names every field, so a reader of a step never tests for a key.
 class Step {
 	/** The kinds of a step, as model/workflow.go names them. */
-	const JOB = "job";
+	static function JOB() {
+		return "job";
+	}
 
-	const WORKFLOW = "workflow";
+	static function WORKFLOW() {
+		return "workflow";
+	}
 
-	const PROMPT = "prompt";
+	static function PROMPT() {
+		return "prompt";
+	}
 
-	const SUMMARY = "summary";
+	static function SUMMARY() {
+		return "summary";
+	}
 
-	const CHECK = "check";
+	static function CHECK() {
+		return "check";
+	}
 
 	/**
 	 * The passes a check lets the workflow's steps take, the first counted:
 	 * PASSES for a step naming none, and never fewer than LEAST or more than
 	 * MOST, as model/workflow_check.go holds them.
 	 */
-	const PASSES = 3;
+	static function PASSES() {
+		return 3;
+	}
 
-	const MOST_PASSES = 20;
+	static function MOST_PASSES() {
+		return 20;
+	}
 
-	const LEAST_PASSES = 2;
+	static function LEAST_PASSES() {
+		return 2;
+	}
 
 	/**
 	 * SCRIPT is the kind the editor shows a job step of SCRIPT_JOB as: a
@@ -39,19 +55,27 @@ class Step {
 	 * table keeps it as a job step and the editor keeps it apart, because
 	 * what it asks for is a command and not a job.
 	 */
-	const SCRIPT = "script";
+	static function SCRIPT() {
+		return "script";
+	}
 
-	const SCRIPT_JOB = "@script";
+	static function SCRIPT_JOB() {
+		return "@script";
+	}
 
 	/** SUMMARY_QUESTION is what a summary step asks Claude, as note/board_workflow.go writes it. */
-	const SUMMARY_QUESTION = "Summarize this workflow run.";
+	static function SUMMARY_QUESTION() {
+		return "Summarize this workflow run.";
+	}
 
 	/**
 	 * SUMMARY_PROMPT is the instruction beside it, claude.RunSummary. The
 	 * summary card quotes both under Claude gets, so an editor shows what the
 	 * step sends without a run of one.
 	 */
-	const SUMMARY_PROMPT = "Summarise the run in one or two short paragraphs: what it did and how it ended, and the cause if it failed. " . "Then, only if the output has values worth seeing at a glance (versions, images, counts, durations, failures per step, hosts), a markdown table of them. " . "No preamble, no headings, no advice unless it failed, don't explain the obvious. Change nothing.";
+	static function SUMMARY_PROMPT() {
+		return "Summarise the run in one or two short paragraphs: what it did and how it ended, and the cause if it failed. " . "Then, only if the output has values worth seeing at a glance (versions, images, counts, durations, failures per step, hosts), a markdown table of them. " . "No preamble, no headings, no advice unless it failed, don't explain the obvious. Change nothing.";
+	}
 
 	/** blank is a step with nothing set, which every field of one. */
 	static function blank() {
@@ -84,18 +108,18 @@ class Step {
 		$step = self::blank();
 		$step["kind"] = $kind;
 
-		if ($kind === self::PROMPT || $kind === self::SUMMARY) {
-			$step["folder"] = Route::INTERNAL;
+		if ($kind === self::PROMPT() || $kind === self::SUMMARY()) {
+			$step["folder"] = Route::INTERNAL();
 		}
 
-		if ($kind === self::CHECK) {
+		if ($kind === self::CHECK()) {
 			$step["markers"] = "Next:";
-			$step["tries"] = self::PASSES;
+			$step["tries"] = self::PASSES();
 		}
 
-		if ($kind === self::SCRIPT) {
-			$step["kind"] = self::JOB;
-			$step["job"] = self::SCRIPT_JOB;
+		if ($kind === self::SCRIPT()) {
+			$step["kind"] = self::JOB();
+			$step["job"] = self::SCRIPT_JOB();
 		}
 
 		return $step;
@@ -185,18 +209,18 @@ class Step {
 		}
 
 		if ($prompt !== "") {
-			return self::PROMPT;
+			return self::PROMPT();
 		}
 
-		return $ref === "" ? self::JOB : self::WORKFLOW;
+		return $ref === "" ? self::JOB() : self::WORKFLOW();
 	}
 
 	/** kind is what the step does, SCRIPT for a job step of SCRIPT_JOB. */
 	static function kind($step) {
 		$kind = self::resolve($step["kind"], $step["prompt"], $step["workflow_id"]);
 
-		if ($kind === self::JOB && $step["job"] === self::SCRIPT_JOB) {
-			return self::SCRIPT;
+		if ($kind === self::JOB() && $step["job"] === self::SCRIPT_JOB()) {
+			return self::SCRIPT();
 		}
 
 		return $kind;
@@ -206,7 +230,7 @@ class Step {
 	static function asks($step) {
 		$kind = self::kind($step);
 
-		return $kind === self::PROMPT || $kind === self::SUMMARY;
+		return $kind === self::PROMPT() || $kind === self::SUMMARY();
 	}
 
 	/**
@@ -219,14 +243,14 @@ class Step {
 		$tries = intval($tries);
 
 		if ($tries <= 0) {
-			return self::PASSES;
+			return self::PASSES();
 		}
 
-		if ($tries < self::LEAST_PASSES) {
-			return self::LEAST_PASSES;
+		if ($tries < self::LEAST_PASSES()) {
+			return self::LEAST_PASSES();
 		}
 
-		return $tries > self::MOST_PASSES ? self::MOST_PASSES : $tries;
+		return $tries > self::MOST_PASSES() ? self::MOST_PASSES() : $tries;
 	}
 
 	/** command is the command of a script step, its one argument. */
@@ -240,46 +264,46 @@ class Step {
 	static function kindLabel($step) {
 		$kind = self::kind($step);
 
-		if ($kind === self::WORKFLOW) {
+		if ($kind === self::WORKFLOW()) {
 			return "Workflow";
 		}
 
-		if ($kind === self::PROMPT) {
+		if ($kind === self::PROMPT()) {
 			return "Prompt";
 		}
 
-		if ($kind === self::SUMMARY) {
+		if ($kind === self::SUMMARY()) {
 			return "Summary";
 		}
 
-		if ($kind === self::CHECK) {
+		if ($kind === self::CHECK()) {
 			return "Check";
 		}
 
-		return $kind === self::SCRIPT ? "Script" : "Command";
+		return $kind === self::SCRIPT() ? "Script" : "Command";
 	}
 
 	/** icon is the icon name of the step's kind, a file in theme/assets/icons. */
 	static function icon($step) {
 		$kind = self::kind($step);
 
-		if ($kind === self::WORKFLOW) {
+		if ($kind === self::WORKFLOW()) {
 			return "flow";
 		}
 
-		if ($kind === self::PROMPT) {
+		if ($kind === self::PROMPT()) {
 			return "prompt";
 		}
 
-		if ($kind === self::SUMMARY) {
+		if ($kind === self::SUMMARY()) {
 			return "summary";
 		}
 
-		if ($kind === self::CHECK) {
+		if ($kind === self::CHECK()) {
 			return "rotate";
 		}
 
-		return $kind === self::SCRIPT ? "script" : "terminal";
+		return $kind === self::SCRIPT() ? "script" : "terminal";
 	}
 
 	/**
@@ -304,7 +328,7 @@ class Step {
 			return "the workspace root";
 		}
 
-		return $place === Route::INTERNAL ? "the root" : $place;
+		return $place === Route::INTERNAL() ? "the root" : $place;
 	}
 
 	/** place is where the step asks, as a reader reads it. */
@@ -320,19 +344,19 @@ class Step {
 	static function line($step) {
 		$kind = self::kind($step);
 
-		if ($kind === self::WORKFLOW) {
+		if ($kind === self::WORKFLOW()) {
 			return $step["workflow_name"] === "" ? "a workflow that is gone" : $step["workflow_name"];
 		}
 
-		if ($kind === self::PROMPT) {
+		if ($kind === self::PROMPT()) {
 			return self::first($step["prompt"]);
 		}
 
-		if ($kind === self::SUMMARY) {
+		if ($kind === self::SUMMARY()) {
 			return "of the steps before it, in " . self::place($step);
 		}
 
-		if ($kind === self::CHECK) {
+		if ($kind === self::CHECK()) {
 			if ($step["markers"] === "") {
 				return "";
 			}
@@ -340,7 +364,7 @@ class Step {
 			return "the steps go round again while the step before it writes " . $step["markers"];
 		}
 
-		if ($kind === self::SCRIPT) {
+		if ($kind === self::SCRIPT()) {
 			$line = self::first(self::command($step));
 
 			if ($step["folder"] === "" || $line === "") {

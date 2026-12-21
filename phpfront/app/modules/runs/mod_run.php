@@ -16,13 +16,19 @@ require "ext/autoload.php";
 // of runs does, so a run that ended a moment ago reads the same on both.
 class mod_run implements Module {
 	/** EXPIRED is what the Output block says of a recording the sweep removed. */
-	const EXPIRED = "The recording of this run expired under the Data retention settings: its output is gone. The run's details stay.";
+	static function EXPIRED() {
+		return "The recording of this run expired under the Data retention settings: its output is gone. The run's details stay.";
+	}
 
 	/** ARTIFACT_API is where a file of a run is read, at the root. */
-	const ARTIFACT_API = "/api/artifacts/";
+	static function ARTIFACT_API() {
+		return "/api/artifacts/";
+	}
 
 	/** SUMMARIZING stands where Summarize stood, while Claude writes the summary. */
-	const SUMMARIZING = "summarizing";
+	static function SUMMARIZING() {
+		return "summarizing";
+	}
 
 	function name() {
 		return "runs";
@@ -126,7 +132,7 @@ class mod_run implements Module {
 		$asks = $chrome->allowed("prompt/edit");
 		$thread = $this->thread($run);
 		$buttons = self::buttons($run, $report, $expired, $can, $session, $summarizes, $pending, $asks, $thread);
-		$code = $ended && $state !== Task\Run::OK ? (string)$run->getExitCode() : "";
+		$code = $ended && $state !== Task\Run::OK() ? (string)$run->getExitCode() : "";
 		$head = new Task\Head($name);
 		$head->said(self::lead($run, $expired, $can));
 		$head->badge($code === "" ? $state : $state . " " . $code, Task\Run::tone($state));
@@ -139,7 +145,7 @@ class mod_run implements Module {
 			"output" => [
 				"expired" => $expired,
 				"recording" => !$expired && $run->getCastPath() !== "" && $ended,
-				"text" => self::EXPIRED,
+				"text" => self::EXPIRED(),
 				"id" => $run->getId(),
 				"cols" => $run->getTermCols(),
 				"rows" => $run->getTermRows(),
@@ -188,12 +194,12 @@ class mod_run implements Module {
 		$buttons->when($href !== "", "", "Report", ["href" => $href]);
 		$buttons->when($summarizes, "", "Summarize", [
 			"data-summarize-run" => $id,
-			"data-question" => Task\Report::SUMMARY,
-			"title" => Task\Job::SUMMARIZE,
+			"data-question" => Task\Report::SUMMARY(),
+			"title" => Task\Job::SUMMARIZE(),
 		]);
 
 		if ($pending) {
-			$buttons->faint(self::SUMMARIZING);
+			$buttons->faint(self::SUMMARIZING());
 		}
 
 		$buttons->when($run->getCastPath() !== "" && $ended && !$expired, "", "|>", [
@@ -437,7 +443,7 @@ class mod_run implements Module {
 
 		foreach ($found as $file) {
 			$name = $file->getName();
-			$href = self::ARTIFACT_API . $file->getId();
+			$href = self::ARTIFACT_API() . $file->getId();
 			$menu = new Task\Menu("Actions on " . $name);
 			$menu->whenDanger($deletes, "trash", "Delete", [
 				"data-delete" => $href,
@@ -495,7 +501,7 @@ class mod_run implements Module {
 		$said .= ".";
 		$state = $run->getState();
 
-		if ($state === Task\Run::QUEUED) {
+		if ($state === Task\Run::QUEUED()) {
 			$said .= " It waits, queued, for the run of its job before it to end or for a free slot: attach to follow it once it starts";
 
 			return $said . ($can ? ", or stop it to take it out of the queue." : ".");

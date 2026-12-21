@@ -7,7 +7,6 @@ namespace Task\Model;
 // Note is a row of the note table.
 class Note {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "note";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -87,6 +86,10 @@ class Note {
 	var $workspace_id = "";
 	/** Dir */
 	var $dir = "";
+
+	static function TABLE() {
+		return "note";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

@@ -46,14 +46,16 @@ function api($dir) {
 }
 
 /**
- * MODIFIERS are the words that may stand between a docblock and the function
+ * modifiers are the words that may stand between a docblock and the function
  * it documents.
  *
  * They are matched by text and not by token: the runtime's tokenizer answers
  * T_STRING for each one and declares no T_STATIC, T_PUBLIC or T_ABSTRACT. See
  * docs/todo-correction.md.
  */
-const MODIFIERS = ["static", "public", "private", "protected", "final", "abstract"];
+function modifiers() {
+	return ["static", "public", "private", "protected", "final", "abstract"];
+}
 
 /**
  * classes reads the classes a source declares.
@@ -111,7 +113,7 @@ function classes($src) {
 
 		// A modifier keeps the prose: `static function` is two tokens and the
 		// comment belongs to the function, not to the word before it.
-		if ($token[0] === T_STRING && in_array($token[1], MODIFIERS, true)) {
+		if ($token[0] === T_STRING && in_array($token[1], modifiers(), true)) {
 			continue;
 		}
 

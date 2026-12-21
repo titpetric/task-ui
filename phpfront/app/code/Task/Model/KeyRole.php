@@ -7,7 +7,6 @@ namespace Task\Model;
 // KeyRole is a row of the key_role table.
 class KeyRole {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "key_role";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "key_name", "role", "created_at"];
@@ -25,6 +24,10 @@ class KeyRole {
 	var $role = "";
 	/** Created At */
 	var $created_at = "";
+
+	static function TABLE() {
+		return "key_role";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

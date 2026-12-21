@@ -42,19 +42,19 @@ echo $scope["workspace"], "\n";
 $scope = ["workspace" => "malta", "project" => "nginx", "limit" => 8, "query" => "deploy"];
 list($hits, $none, $answer, $problem) = mod_ask::answers($scope, true);
 
-echo count($hits), " ", $none === mod_ask::NONE ? "gap" : "bad", "\n";
+echo count($hits), " ", $none === mod_ask::NONE() ? "gap" : "bad", "\n";
 
 list($hits, $none, $answer, $problem) = mod_ask::answers(["workspace" => "malta", "project" => "", "limit" => 8, "query" => "kubernetes"], true);
 
-echo count($hits), " ", $none === mod_ask::NONE ? "gap" : "bad", "\n";
+echo count($hits), " ", $none === mod_ask::NONE() ? "gap" : "bad", "\n";
 
 list($hits, $none, $answer, $problem) = mod_ask::answers(["workspace" => "malta", "project" => "", "limit" => 8, "query" => ""], true);
 
-echo count($hits), " ", $none === mod_ask::EMPTY ? "empty" : "bad", "\n";
+echo count($hits), " ", $none === mod_ask::EMPTY() ? "empty" : "bad", "\n";
 
 list($hits, $none, $answer, $problem) = mod_ask::answers(["workspace" => "malta", "project" => "", "limit" => 8, "query" => "deploy"], false);
 
-echo count($hits), " ", $none === mod_ask::NOINDEX ? "noindex" : "bad", "\n";
+echo count($hits), " ", $none === mod_ask::NOINDEX() ? "noindex" : "bad", "\n";
 ---
 1 README.md:3 deploy answered
 /files/malta/deploy/README.md

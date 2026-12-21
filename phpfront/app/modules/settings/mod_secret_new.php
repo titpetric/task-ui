@@ -17,19 +17,29 @@ require "ext/autoload.php";
 // nothing of that is here.
 class mod_secret_new implements Module {
 	/** TITLE is the heading, the last crumb and what the browser tab says. */
-	const TITLE = "Add variable";
+	static function TITLE() {
+		return "Add variable";
+	}
 
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "A variable for the environment of runs. A secret's value is encrypted with the instance's encryption key and never shown again; an env value is listed on the Secrets page. One applies to every workspace, or to one workspace. Saving an existing name replaces its value.";
+	static function LEAD() {
+		return "A variable for the environment of runs. A secret's value is encrypted with the instance's encryption key and never shown again; an env value is listed on the Secrets page. One applies to every workspace, or to one workspace. Saving an existing name replaces its value.";
+	}
 
 	/** NEXT is where the script goes once the variable is added. */
-	const NEXT = "/settings/secrets?notice=Variable+added";
+	static function NEXT() {
+		return "/settings/secrets?notice=Variable+added";
+	}
 
 	/** SUBMIT is what the button of the form says. */
-	const SUBMIT = "Add variable";
+	static function SUBMIT() {
+		return "Add variable";
+	}
 
 	/** HINT is what the Value field says the value is for. */
-	const HINT = "what runs get; may be empty";
+	static function HINT() {
+		return "what runs get; may be empty";
+	}
 
 	function name() {
 		return "settings";
@@ -53,10 +63,10 @@ class mod_secret_new implements Module {
 			return;
 		}
 
-		$chrome->heading(self::TITLE, [
+		$chrome->heading(self::TITLE(), [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::SECRETS, "href" => Task\Secret::PAGE],
-			["text" => self::TITLE, "href" => ""],
+			["text" => Task\Setup::SECRETS(), "href" => Task\Secret::PAGE()],
+			["text" => self::TITLE(), "href" => ""],
 		]);
 
 		// ?scope= opens the form on one workspace, which the Secrets page
@@ -66,12 +76,12 @@ class mod_secret_new implements Module {
 		$scope = Task\Route::input("scope");
 
 		if ($scope === "") {
-			$scope = Task\Workspace::EVERY;
+			$scope = Task\Workspace::EVERY();
 		}
 
 		$workspaces = new Task\Workspace($chrome->db);
-		$head = new Task\Head(self::TITLE, self::LEAD);
-		$steps = Task\Setup::steps($chrome, Task\Setup::SECRETS);
+		$head = new Task\Head(self::TITLE(), self::LEAD());
+		$steps = Task\Setup::steps($chrome, Task\Setup::SECRETS());
 
 		// The form is shared with mod_secret_edit, so the keys of a row it
 		// opens are answered empty here: no ID to post back, no name to start
@@ -81,14 +91,14 @@ class mod_secret_new implements Module {
 			"head" => $head->data(),
 			"id" => "",
 			"name" => "",
-			"next" => self::NEXT,
-			"submit" => self::SUBMIT,
-			"hint" => self::HINT,
+			"next" => self::NEXT(),
+			"submit" => self::SUBMIT(),
+			"hint" => self::HINT(),
 			"blank" => false,
 			"secret" => true,
 			"content" => "",
 			"options" => Task\Secret::options($scope, $workspaces->all()),
-			"cancel" => Task\Route::href(Task\Secret::PAGE),
+			"cancel" => Task\Route::href(Task\Secret::PAGE()),
 			"trail" => Task\Setup::trail($steps),
 		], "secret_form.tpl");
 	}

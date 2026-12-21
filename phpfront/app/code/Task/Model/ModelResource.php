@@ -7,7 +7,6 @@ namespace Task\Model;
 // ModelResource is a row of the model_resource table.
 class ModelResource {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "model_resource";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -42,6 +41,10 @@ class ModelResource {
 	var $created_at = "";
 	/** Updated At */
 	var $updated_at = "";
+
+	static function TABLE() {
+		return "model_resource";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

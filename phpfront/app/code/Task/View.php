@@ -10,19 +10,30 @@ namespace Task;
 // each search path, which is the templates_c of the module and of the theme.
 class View {
 	/** THEME is the theme's template directory. */
-	const THEME = "theme/templates/";
 
 	/** MISSING is what the page of a thing that is not there says. */
-	const MISSING = "Someone may have renamed it in the pipeline file, or you don't have access to it. Pick a folder on the left.";
 
 	/** REFUSED is what the page a reader may not see says, which the alerts draw. */
-	const REFUSED = "You need permission to open this page.";
 
 	/** GRANTED is the rest of the refusal's lead, after what the alert said. */
-	const GRANTED = " An admin grants permissions under Settings.";
-
 	var $module;
 	var $chrome;
+
+	static function THEME() {
+		return "theme/templates/";
+	}
+
+	static function MISSING() {
+		return "Someone may have renamed it in the pipeline file, or you don't have access to it. Pick a folder on the left.";
+	}
+
+	static function REFUSED() {
+		return "You need permission to open this page.";
+	}
+
+	static function GRANTED() {
+		return " An admin grants permissions under Settings.";
+	}
 
 	function __construct($module, $chrome = null) {
 		if ($chrome === null) {
@@ -46,7 +57,7 @@ class View {
 	 * every workspace, which a trace of /runs put at 110ms of a 2s page.
 	 */
 	function body($template, $data, $chrome) {
-		$paths = [$this->templates(), self::THEME];
+		$paths = [$this->templates(), self::THEME()];
 		$tpl = new \MiniTPL\Template($paths);
 		$tpl->load($template);
 		$tpl->assign("base", Host::base());
@@ -58,7 +69,7 @@ class View {
 
 	/** partial renders one module template over named variables, for a pane a script swaps in. */
 	function partial($template, $vars) {
-		$paths = [$this->templates(), self::THEME];
+		$paths = [$this->templates(), self::THEME()];
 		$tpl = new \MiniTPL\Template($paths);
 		$tpl->load($template);
 		$tpl->assign("base", Host::base());
@@ -80,7 +91,7 @@ class View {
 	 * reader who may not see a run may not learn that the run exists either.
 	 */
 	function missing($why = "") {
-		$head = new Head("Not found", self::MISSING);
+		$head = new Head("Not found", self::MISSING());
 
 		Route::missing();
 		$this->chrome->heading("Not found", [["text" => "Not found", "href" => ""]]);
@@ -97,11 +108,11 @@ class View {
 	 * a row answers as missing() instead.
 	 */
 	function refused() {
-		$head = new Head("Not allowed", self::REFUSED . self::GRANTED);
+		$head = new Head("Not allowed", self::REFUSED() . self::GRANTED());
 
 		Route::refused();
 		$this->chrome->heading("Not allowed");
-		$this->chrome->reports(self::REFUSED);
+		$this->chrome->reports(self::REFUSED());
 		$this->page(["head" => $head->data()], "forbidden.tpl");
 	}
 
@@ -148,7 +159,7 @@ class View {
 		$chrome["styles"] = $assets["styles"];
 		$chrome["scripts"] = $assets["scripts"];
 
-		$paths = [self::THEME];
+		$paths = [self::THEME()];
 		$shell = new \MiniTPL\Template($paths);
 		$shell->load("index.tpl");
 		$shell->assign("base", $chrome["base"]);

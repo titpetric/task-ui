@@ -7,7 +7,6 @@ namespace Task\Model;
 // Secret is a row of the secret table.
 class Secret {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "secret";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "scope", "name", "content", "created_at", "updated_at", "is_secret", "workspace_id"];
@@ -33,6 +32,10 @@ class Secret {
 	var $is_secret = 0;
 	/** Workspace ID */
 	var $workspace_id = "";
+
+	static function TABLE() {
+		return "secret";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

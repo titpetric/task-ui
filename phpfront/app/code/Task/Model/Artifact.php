@@ -7,7 +7,6 @@ namespace Task\Model;
 // Artifact is a row of the artifact table.
 class Artifact {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "artifact";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -54,6 +53,10 @@ class Artifact {
 	var $user_name = "";
 	/** Workspace ID */
 	var $workspace_id = "";
+
+	static function TABLE() {
+		return "artifact";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

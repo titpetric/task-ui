@@ -7,7 +7,6 @@ namespace Task\Model;
 // Migrations is a row of the migrations table.
 class Migrations {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "migrations";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["project", "filename", "statement_index", "status"];
@@ -25,6 +24,10 @@ class Migrations {
 	var $statement_index = 0;
 	/** Status */
 	var $status = "";
+
+	static function TABLE() {
+		return "migrations";
+	}
 
 	function __construct($row = []) {
 		$this->project = \Task\Row::text($row, "project");

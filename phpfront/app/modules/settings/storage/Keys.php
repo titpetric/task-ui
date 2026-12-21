@@ -11,12 +11,17 @@ namespace Task\Settings;
 // material is here: the keystore holds it and it does not enter PHP.
 class Keys {
 	/** SSH is the purpose of a key a run gets, as keystore writes the column. */
-	const SSH = "ssh";
 
 	/** WORKSPACE starts the scope of a key of one workspace, which no run of another gets. */
-	const WORKSPACE = "workspace:%";
-
 	var $db;
+
+	static function SSH() {
+		return "ssh";
+	}
+
+	static function WORKSPACE() {
+		return "workspace:%";
+	}
 
 	function __construct($db = null) {
 		$this->db = $db === null ? \Task\DB::reader() : $db;
@@ -26,7 +31,7 @@ class Keys {
 	function ssh() {
 		$out = [];
 
-		foreach ($this->db->get_all("SELECT name FROM key_info WHERE purpose = ? AND scope NOT LIKE ? ORDER BY name", self::SSH, self::WORKSPACE) as $row) {
+		foreach ($this->db->get_all("SELECT name FROM key_info WHERE purpose = ? AND scope NOT LIKE ? ORDER BY name", self::SSH(), self::WORKSPACE()) as $row) {
 			$out[] = \Task\Row::text($row, "name");
 		}
 

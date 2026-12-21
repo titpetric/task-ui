@@ -15,25 +15,39 @@ require "ext/autoload.php";
 // every region htmx swaps: the dashboard, and the panel of one user.
 class mod_dashboard implements Module {
 	/** SIZE is how many runs a section of the instance page lists. */
-	const SIZE = 8;
+	static function SIZE() {
+		return 8;
+	}
 
 	/** SCAN is how many runs a section reads before the reader's own are dropped. */
-	const SCAN = 40;
+	static function SCAN() {
+		return 40;
+	}
 
 	/** DAYS is how many days the chart and the day navigation cover. */
-	const DAYS = 14;
+	static function DAYS() {
+		return 14;
+	}
 
 	/** ACTS is how many acts a user's panel lists. */
-	const ACTS = 100;
+	static function ACTS() {
+		return 100;
+	}
 
 	/** ACTIVITY is how many runs the project's job breakdown reads. */
-	const ACTIVITY = 400;
+	static function ACTIVITY() {
+		return 400;
+	}
 
 	/** KILLED is how many ended runs of each bad state the process list adds. */
-	const KILLED = 8;
+	static function KILLED() {
+		return 8;
+	}
 
 	/** JOBS is how many jobs the project's activity card lists. */
-	const JOBS = 12;
+	static function JOBS() {
+		return 12;
+	}
 
 	function name() {
 		return "dashboard";
@@ -100,7 +114,7 @@ class mod_dashboard implements Module {
 		$named = $chrome->workspaces();
 		$nav = new Task\WorkspaceNav($chrome->db, $chrome->user);
 		$stats = new Task\Dashboard\Stats($chrome->db, $nav->id($folder));
-		$calendar = $stats->calendar(self::DAYS);
+		$calendar = $stats->calendar(self::DAYS());
 		$today = count($calendar) === 0 ? "" : $calendar[count($calendar) - 1];
 		$day = self::pick(Task\Route::input("day"), $calendar, $today);
 		$mode = Task\Route::input("view") === "excel" ? "excel" : "table";
@@ -179,7 +193,7 @@ class mod_dashboard implements Module {
 	function readDays($stats, $chrome) {
 		$seen = new Task\Seen($chrome);
 
-		return $seen->rows($stats->daily(self::DAYS));
+		return $seen->rows($stats->daily(self::DAYS()));
 	}
 
 	/**
@@ -211,7 +225,7 @@ class mod_dashboard implements Module {
 				continue;
 			}
 
-			$root = $space === Task\Route::INTERNAL;
+			$root = $space === Task\Route::INTERNAL();
 			$out[] = [
 				"kind" => "run",
 				"id" => $run->getId(),
@@ -247,8 +261,8 @@ class mod_dashboard implements Module {
 				"id" => $thread,
 				"title" => Task\Note::excerpt(Task\Row::text($row, "question")),
 				"href" => Task\Route::href("/threads/" . Task\Route::pathEscape($thread)),
-				"workspace" => $space === Task\Route::INTERNAL ? "instance" : $space,
-				"workspaceHref" => $space === Task\Route::INTERNAL ? "" : Task\Route::href("/w/" . rawurlencode($space)),
+				"workspace" => $space === Task\Route::INTERNAL() ? "instance" : $space,
+				"workspaceHref" => $space === Task\Route::INTERNAL() ? "" : Task\Route::href("/w/" . rawurlencode($space)),
 				"who" => $chrome->who()->of(Task\Row::text($row, "user_name")),
 				"state" => $working ? "working" : "idle",
 				"tone" => $working ? "signal" : "",
@@ -277,8 +291,8 @@ class mod_dashboard implements Module {
 		$threadsOK = $chrome->allowed("prompt/view") || $chrome->allowed("note/view");
 		$found = [];
 
-		foreach ([Task\Run::FAILED, Task\Run::KILLED, Task\Run::STOPPED] as $state) {
-			$filter = ["state" => $state, "limit" => self::KILLED];
+		foreach ([Task\Run::FAILED(), Task\Run::KILLED(), Task\Run::STOPPED()] as $state) {
+			$filter = ["state" => $state, "limit" => self::KILLED()];
 
 			if ($folder !== "") {
 				$filter["workspace"] = $folder;
@@ -295,7 +309,7 @@ class mod_dashboard implements Module {
 
 		$out = [];
 
-		foreach (array_slice($found, 0, self::KILLED) as $run) {
+		foreach (array_slice($found, 0, self::KILLED()) as $run) {
 			$thread = $threads->byRun($run->getId());
 			$restart = $thread === null ? "" : self::replyOf($threads, $thread, $run->getId());
 			$space = Task\Workspace::split($named, $run->getFolder())[0];
@@ -307,8 +321,8 @@ class mod_dashboard implements Module {
 				"id" => $run->getId(),
 				"title" => $title === "" ? $run->getJob() : $title,
 				"href" => $threadsOK ? $where : "",
-				"workspace" => $space === Task\Route::INTERNAL ? "instance" : $space,
-				"workspaceHref" => $space === Task\Route::INTERNAL ? "" : Task\Route::href("/w/" . rawurlencode($space)),
+				"workspace" => $space === Task\Route::INTERNAL() ? "instance" : $space,
+				"workspaceHref" => $space === Task\Route::INTERNAL() ? "" : Task\Route::href("/w/" . rawurlencode($space)),
 				"who" => $chrome->who()->ofRun($run),
 				"state" => $run->getState(),
 				"tone" => "bad",
@@ -349,7 +363,7 @@ class mod_dashboard implements Module {
 		foreach ($seen->of($runs->find([
 			"folders" => $folders,
 			"from" => $from,
-			"limit" => self::ACTIVITY,
+			"limit" => self::ACTIVITY(),
 		])) as $run) {
 			$threaded = Task\Run::isPrompt($run) || Task\Run::isNote($run);
 			$key = $run->getJob() . "|" . ($threaded ? $run->getUserName() : "");
@@ -400,7 +414,7 @@ class mod_dashboard implements Module {
 		});
 
 		return [
-			"rows" => array_slice($out, 0, self::JOBS),
+			"rows" => array_slice($out, 0, self::JOBS()),
 			"total" => $total,
 			"failed" => $failed,
 			"empty" => count($out) === 0,
@@ -409,7 +423,7 @@ class mod_dashboard implements Module {
 
 	/** bad reports whether a state is one a run ended badly in. */
 	static function bad($state) {
-		return $state === Task\Run::FAILED || $state === Task\Run::KILLED || $state === Task\Run::STOPPED;
+		return $state === Task\Run::FAILED() || $state === Task\Run::KILLED() || $state === Task\Run::STOPPED();
 	}
 
 	/** tone is the colour a state's badge takes. */
@@ -418,7 +432,7 @@ class mod_dashboard implements Module {
 			return "bad";
 		}
 
-		return $state === Task\Run::RUNNING || $state === Task\Run::QUEUED ? "signal" : "";
+		return $state === Task\Run::RUNNING() || $state === Task\Run::QUEUED() ? "signal" : "";
 	}
 
 	/** replyOf is the reply a run wrote, the note a restart rolls the thread back to. */
@@ -441,9 +455,9 @@ class mod_dashboard implements Module {
 			return "-";
 		}
 
-		$at = DateTime::parse(Task\Clock::CLOCK, $stamp);
+		$at = DateTime::parse(Task\Clock::CLOCK(), $stamp);
 
-		return Task\Clock::ago($at->in(Time\Location::utc())->format(Task\Clock::STORED));
+		return Task\Clock::ago($at->in(Time\Location::utc())->format(Task\Clock::STORED()));
 	}
 
 	/**
@@ -592,7 +606,7 @@ class mod_dashboard implements Module {
 
 		$runs = new Task\Runs\Runs($chrome->db);
 		$seen = new Task\Seen($chrome);
-		$found = $seen->of($runs->find(["folders" => $folders, "limit" => self::SCAN]));
+		$found = $seen->of($runs->find(["folders" => $folders, "limit" => self::SCAN()]));
 
 		return $this->workrows($chrome, $found, $named, $space);
 	}
@@ -927,11 +941,11 @@ class mod_dashboard implements Module {
 			"user" => $name,
 			"from" => $day . " 00:00:00",
 			"to" => $stats->shift($day, 1) . " 00:00:00",
-			"limit" => self::ACTS,
+			"limit" => self::ACTS(),
 		]));
 		$acts = [];
 
-		foreach ($this->workrows($chrome, $found, $named, "", self::ACTS) as $row) {
+		foreach ($this->workrows($chrome, $found, $named, "", self::ACTS()) as $row) {
 			$acts[] = [
 				"id" => $row["id"],
 				"time" => substr(Task\Clock::read($row["started"]), 11, 5),
@@ -981,7 +995,7 @@ class mod_dashboard implements Module {
 	}
 
 	/** workrows is the newest runs of a list as the table reads them. */
-	function workrows($chrome, $found, $named, $space, $limit = self::SIZE) {
+	function workrows($chrome, $found, $named, $space, $limit = self::SIZE()) {
 		$threads = new Task\Threads\Notes($chrome->db);
 		$threadsOK = $chrome->allowed("prompt/view") || $chrome->allowed("note/view");
 		$who = $chrome->who();
@@ -1031,8 +1045,8 @@ class mod_dashboard implements Module {
 	static function place($run, $space) {
 		$place = Task\Run::place($run);
 
-		if ($space === "" || $space === Task\Route::INTERNAL) {
-			return $place === Task\Route::INTERNAL ? "" : $place;
+		if ($space === "" || $space === Task\Route::INTERNAL()) {
+			return $place === Task\Route::INTERNAL() ? "" : $place;
 		}
 
 		if ($place === $space) {
@@ -1057,9 +1071,9 @@ class mod_dashboard implements Module {
 		}
 
 		if (Task\Run::isHost($run)) {
-			$host = substr($run->getJob(), strlen(Task\Run::HOST_PREFIX));
+			$host = substr($run->getJob(), strlen(Task\Run::HOST_PREFIX()));
 
-			return Task\Route::href($host === Task\Run::HOST_ALL ? "/inventory" : "/inventory/hosts/" . rawurlencode($host));
+			return Task\Route::href($host === Task\Run::HOST_ALL() ? "/inventory" : "/inventory/hosts/" . rawurlencode($host));
 		}
 
 		$href = Task\Run::runJobHref($run, $workspaces);

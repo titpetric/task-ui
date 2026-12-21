@@ -7,7 +7,6 @@ namespace Task\Model;
 // SearchTerm is a row of the search_term table.
 class SearchTerm {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "search_term";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["document_id", "ordinal", "term", "weight"];
@@ -25,6 +24,10 @@ class SearchTerm {
 	var $term = "";
 	/** Weight */
 	var $weight = 0;
+
+	static function TABLE() {
+		return "search_term";
+	}
 
 	function __construct($row = []) {
 		$this->document_id = \Task\Row::text($row, "document_id");

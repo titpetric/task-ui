@@ -51,7 +51,7 @@ class Catalogue {
 		}
 
 		if (count($hosts) > 0) {
-			$internal = \Task\Route::INTERNAL;
+			$internal = \Task\Route::INTERNAL();
 			$folders[] = ["id" => $internal];
 		}
 
@@ -81,8 +81,8 @@ class Catalogue {
 			return $folder;
 		}
 
-		if (strpos($job, \Task\HostJobs::PREFIX) === 0) {
-			return \Task\Route::INTERNAL;
+		if (strpos($job, \Task\HostJobs::PREFIX()) === 0) {
+			return \Task\Route::INTERNAL();
 		}
 
 		foreach ($jobs as $offered) {

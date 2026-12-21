@@ -10,11 +10,6 @@ namespace Task;
 // inheritance, so one class owns the table and its rows.
 class User {
 	/** ADMIN, RUNNER and VIEWER are the roles. */
-	const ADMIN = "admin";
-
-	const RUNNER = "runner";
-
-	const VIEWER = "viewer";
 
 	/**
 	 * ROLES is every role, most permissive first: model.Roles().
@@ -28,15 +23,32 @@ class User {
 	 * mod_settings::ADMIN is what Task\User::ROLES asks for there. See
 	 * docs/todo-correction.md.
 	 */
-	const ROLES = ["admin", "runner", "viewer"];
 
 	/** ASSIGNABLE is the roles the role picker offers. */
-	const ASSIGNABLE = ["admin", "runner", "viewer"];
-
 	var $db;
 
 	/** store is the settings module, which owns the table. */
 	var $store;
+
+	static function ADMIN() {
+		return "admin";
+	}
+
+	static function RUNNER() {
+		return "runner";
+	}
+
+	static function VIEWER() {
+		return "viewer";
+	}
+
+	static function ROLES() {
+		return ["admin", "runner", "viewer"];
+	}
+
+	static function ASSIGNABLE() {
+		return ["admin", "runner", "viewer"];
+	}
 
 	function __construct($db = null) {
 		$this->db = $db === null ? DB::reader() : $db;
@@ -91,15 +103,15 @@ class User {
 		}
 
 		$policies = new Settings\Policies($this->db);
-		$role = $policies->policy(Policy::ROLE, $user->getRole());
-		$own = $policies->policy(Policy::USER, $user->getName());
+		$role = $policies->policy(Policy::ROLE(), $user->getRole());
+		$own = $policies->policy(Policy::USER(), $user->getName());
 
 		return new Access($user, $role, $own);
 	}
 
 	/** admin reports whether a row is an admin, by the flag or the role. */
 	static function admin($user) {
-		return $user !== null && ($user->getAdmin() || $user->getRole() === self::ADMIN);
+		return $user !== null && ($user->getAdmin() || $user->getRole() === self::ADMIN());
 	}
 
 	/** role is the role a row acts with: admin for an admin, else its column. */
@@ -108,7 +120,7 @@ class User {
 			return "";
 		}
 
-		return self::admin($user) ? self::ADMIN : $user->getRole();
+		return self::admin($user) ? self::ADMIN() : $user->getRole();
 	}
 
 	/** folders is the folders a row may see; an empty list means every one. */

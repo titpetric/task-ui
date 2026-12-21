@@ -16,22 +16,35 @@ namespace Task;
 // and the one job, and the job itself is the row the route already read.
 class Job {
 	/** HISTORY is how many runs the table lists, newest first. */
-	const HISTORY = 100;
 
 	/** NOTE is the note beside the Schedules heading. */
-	const NOTE = "cron expressions, in the server's time zone";
 
 	/** NONE is what the Schedules block says with none, and MORE what it says to a reader who may add one. */
-	const NONE = "Not scheduled.";
-
-	const MORE = "Not scheduled. Add one to run it on a schedule.";
 
 	/** SUMMARIZE is the hover of Summarize, in a run's [...] and in the head of its page. */
-	const SUMMARIZE = "Claude summarizes the run's output, in this window";
-
 	var $chrome;
 	var $view;
 	var $workspaces;
+
+	static function HISTORY() {
+		return 100;
+	}
+
+	static function NOTE() {
+		return "cron expressions, in the server's time zone";
+	}
+
+	static function NONE() {
+		return "Not scheduled.";
+	}
+
+	static function MORE() {
+		return "Not scheduled. Add one to run it on a schedule.";
+	}
+
+	static function SUMMARIZE() {
+		return "Claude summarizes the run's output, in this window";
+	}
 
 	function __construct($chrome, $view) {
 		$this->chrome = $chrome;
@@ -79,7 +92,7 @@ class Job {
 		];
 		$runs = new Runs\Runs($this->chrome->db);
 		$seen = new Seen($this->chrome);
-		$filter["limit"] = self::HISTORY;
+		$filter["limit"] = self::HISTORY();
 		$found = $seen->of($runs->find($filter));
 		$reports = $this->reports($found);
 		$users = $jobDir === "" ? $this->chrome->runAsUsers() : [];
@@ -275,13 +288,13 @@ class Job {
 	 * model per row for five numbers was the cost of the page.
 	 */
 	function activity($runs, $seen, $filter) {
-		$filter["limit"] = Activity::LIMIT;
+		$filter["limit"] = Activity::LIMIT();
 
 		$matched = $runs->charted($filter);
 		$found = $seen->rows($matched);
 		$days = Activity::rows($found);
 		$now = Clock::now();
-		$charts = new Activity($days, $now, Activity::DAYS, true);
+		$charts = new Activity($days, $now, Activity::DAYS(), true);
 
 		return $charts->data();
 	}
@@ -369,8 +382,8 @@ class Job {
 		// question goes on the item and not to an endpoint of its own.
 		$menu->when($this->summarizes($run, $job, $report, $control, $ended), "note", "Summarize", [
 			"data-summarize-run" => $id,
-			"data-question" => Report::SUMMARY,
-			"title" => self::SUMMARIZE,
+			"data-question" => Report::SUMMARY(),
+			"title" => self::SUMMARIZE(),
 		]);
 		$menu->whenDanger(!$ended && $can, "trash", "Kill", ["data-kill" => $id]);
 
@@ -419,7 +432,7 @@ class Job {
 		}
 
 		$buttons = new Buttons(true);
-		$said = $canSchedule ? self::MORE : self::NONE;
+		$said = $canSchedule ? self::MORE() : self::NONE();
 
 		if ($canSchedule) {
 			$buttons->primary("plus", "Add schedule", [
@@ -430,7 +443,7 @@ class Job {
 		return [
 			"block" => [
 				"title" => "Schedules",
-				"note" => self::NOTE,
+				"note" => self::NOTE(),
 				"empty" => count($rows) === 0 ? $said : "",
 				"buttons" => $buttons->data(),
 			],

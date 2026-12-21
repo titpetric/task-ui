@@ -7,7 +7,6 @@ namespace Task\Model;
 // Workflow is a row of the workflow table.
 class Workflow {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "workflow";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -57,6 +56,10 @@ class Workflow {
 	var $sidebar_hidden = false;
 	/** Workspace ID */
 	var $workspace_id = "";
+
+	static function TABLE() {
+		return "workflow";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

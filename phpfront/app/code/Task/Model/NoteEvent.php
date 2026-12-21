@@ -7,7 +7,6 @@ namespace Task\Model;
 // NoteEvent is a row of the note_event table.
 class NoteEvent {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "note_event";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -48,6 +47,10 @@ class NoteEvent {
 	var $data = "";
 	/** Created At */
 	var $created_at = "";
+
+	static function TABLE() {
+		return "note_event";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

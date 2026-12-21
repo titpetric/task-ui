@@ -6,11 +6,13 @@ namespace Task;
 // names, else the folder page's workspace, and "" for the index.
 class WorkspaceNav {
 	/** SEGMENT is the path segment a workspace's pages sit under. */
-	const SEGMENT = "w";
-
 	var $db;
 	var $user;
 	var $rows = null;
+
+	static function SEGMENT() {
+		return "w";
+	}
 
 	function __construct($db = null, $user = null) {
 		$this->db = $db === null ? DB::reader() : $db;
@@ -21,7 +23,7 @@ class WorkspaceNav {
 	static function asked() {
 		$segments = Route::segments();
 
-		if (count($segments) >= 2 && $segments[0] === self::SEGMENT) {
+		if (count($segments) >= 2 && $segments[0] === self::SEGMENT()) {
 			return $segments[1];
 		}
 
@@ -40,7 +42,7 @@ class WorkspaceNav {
 
 		// The root is no /w/ workspace: its pages carry no prefix, and a path
 		// that spells it under /w/ names one that is not there.
-		if ($asked === Route::INTERNAL || $asked === Route::LEGACY) {
+		if ($asked === Route::INTERNAL() || $asked === Route::LEGACY()) {
 			return "";
 		}
 
@@ -48,7 +50,7 @@ class WorkspaceNav {
 			return $asked;
 		}
 
-		if ($here !== "" && $here !== Route::INTERNAL && $this->row($here) !== null) {
+		if ($here !== "" && $here !== Route::INTERNAL() && $this->row($here) !== null) {
 			return $here;
 		}
 
@@ -77,7 +79,7 @@ class WorkspaceNav {
 		$settings = new Settings\UserSettings($this->db);
 		$folder = $settings->get($this->user->getId(), "workspace");
 
-		if ($folder === Route::INTERNAL || $folder === Route::LEGACY) {
+		if ($folder === Route::INTERNAL() || $folder === Route::LEGACY()) {
 			return "";
 		}
 
@@ -107,7 +109,7 @@ class WorkspaceNav {
 		foreach ($store->all() as $row) {
 			$folder = $row->getFolder();
 
-			if ($folder === Route::INTERNAL || $folder === Route::LEGACY) {
+			if ($folder === Route::INTERNAL() || $folder === Route::LEGACY()) {
 				continue;
 			}
 
@@ -123,7 +125,7 @@ class WorkspaceNav {
 
 	/** id is the row ID of the workspace a folder names, "" for the root. */
 	function id($folder) {
-		if ($folder === "" || $folder === Route::INTERNAL) {
+		if ($folder === "" || $folder === Route::INTERNAL()) {
 			return "";
 		}
 

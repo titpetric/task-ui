@@ -17,13 +17,19 @@ require "ext/autoload.php";
 // that posts a bundle; each gates the change again.
 class mod_workspaces implements Module {
 	/** LEAD is the sentence under the heading, as HTML: it names the directories. */
-	const LEAD = "Every workspace is a directory under the root, with <code>agent-data/</code>, the <code>HOME</code> of the workspace's runs and its home repository, and its projects side by side under <code>repo/</code>. The folder name is the projects' namespace.";
+	static function LEAD() {
+		return "Every workspace is a directory under the root, with <code>agent-data/</code>, the <code>HOME</code> of the workspace's runs and its home repository, and its projects side by side under <code>repo/</code>. The folder name is the projects' namespace.";
+	}
 
 	/** BLOCKED is what the Secrets count says a delete waits for. */
-	const BLOCKED = "delete them before deleting the workspace";
+	static function BLOCKED() {
+		return "delete them before deleting the workspace";
+	}
 
 	/** RELOAD is where Delete goes: the page it is read on, read again. */
-	const RELOAD = "reload";
+	static function RELOAD() {
+		return "reload";
+	}
 
 	function name() {
 		return "settings";
@@ -47,9 +53,9 @@ class mod_workspaces implements Module {
 			return;
 		}
 
-		$chrome->heading(Task\Setup::WORKSPACES, [
+		$chrome->heading(Task\Setup::WORKSPACES(), [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::WORKSPACES, "href" => ""],
+			["text" => Task\Setup::WORKSPACES(), "href" => ""],
 		]);
 
 		$workspaces = new Task\Workspace($chrome->db);
@@ -61,7 +67,7 @@ class mod_workspaces implements Module {
 		$nested = Task\Workspace::nested($entries, $projects->folders(), $named);
 		$counts = Task\Workspace::counts($secrets->scopes(), $named);
 		$homes = Task\Workspace::homes($rows);
-		$steps = Task\Setup::steps($chrome, Task\Setup::WORKSPACES);
+		$steps = Task\Setup::steps($chrome, Task\Setup::WORKSPACES());
 		$admin = Task\User::admin($chrome->user);
 		$view->page([
 			"head" => $this->head($admin),
@@ -81,9 +87,9 @@ class mod_workspaces implements Module {
 	 */
 	function head($admin) {
 		$buttons = new Task\Buttons;
-		$head = new Task\Head(Task\Setup::WORKSPACES, self::LEAD);
+		$head = new Task\Head(Task\Setup::WORKSPACES(), self::LEAD());
 		$buttons->when($admin, "upload", "Import", ["data-dialog-open" => "import-dialog"]);
-		$buttons->primary("plus", "Add workspace", ["href" => Task\Route::href(Task\Workspace::PAGE . "/new")]);
+		$buttons->primary("plus", "Add workspace", ["href" => Task\Route::href(Task\Workspace::PAGE() . "/new")]);
 		$head->buttons($buttons->data());
 
 		return $head->data();
@@ -121,7 +127,7 @@ class mod_workspaces implements Module {
 			"projects" => count($ids),
 			"names" => implode(", ", $ids),
 			"secrets" => $found,
-			"blocked" => self::BLOCKED,
+			"blocked" => self::BLOCKED(),
 			"menu" => $menu->data(),
 		];
 	}
@@ -150,7 +156,7 @@ class mod_workspaces implements Module {
 	 */
 	function menu($chrome, $folder, $ids, $found, $links, $at, $first, $last) {
 		$menu = new Task\Menu("Actions on " . $folder);
-		$default = $folder === Task\Route::INTERNAL;
+		$default = $folder === Task\Route::INTERNAL();
 		$deletes = $chrome->allowed("workspace/delete");
 		$menu->item("folder-open", "Open", ["href" => $links["href"]]);
 		$menu->item("edit", "Edit workspace", ["href" => $links["edit"]]);
@@ -164,7 +170,7 @@ class mod_workspaces implements Module {
 			"data-delete" => "/api/workspaces/" . $folder,
 			"data-confirm" => Task\Workspace::confirm($folder, $ids),
 			"data-confirm-ok" => "Delete",
-			"data-next" => self::RELOAD,
+			"data-next" => self::RELOAD(),
 		]);
 
 		return $menu;

@@ -22,17 +22,21 @@ require "ext/autoload.php";
 // task-ui read a host now rather than answer out of what the host last told.
 class mod_inventory implements Module {
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "The hosts task-ui keeps, largest first. For each host: whether it's up, the ssh login task-ui uses, its cores, and how busy its CPU, memory and disk are. Add a host by the address ssh signs in to and task-ui proves the login before keeping it; Beszel's hosts come in on their own, and every host stays until someone removes it. With Run on Hosts, you can run a command on many hosts at once, like pssh: each host gets a run of its own, with a recording, in Runs and the recents.";
+	static function LEAD() {
+		return "The hosts task-ui keeps, largest first. For each host: whether it's up, the ssh login task-ui uses, its cores, and how busy its CPU, memory and disk are. Add a host by the address ssh signs in to and task-ui proves the login before keeping it; Beszel's hosts come in on their own, and every host stays until someone removes it. With Run on Hosts, you can run a command on many hosts at once, like pssh: each host gets a run of its own, with a recording, in Runs and the recents.";
+	}
 
 	/** COMMANDS are the quick commands over the field, which a button fills it with. */
-	const COMMANDS = [
-		"uptime",
-		"df -h /",
-		"free -h",
-		"docker ps --format '{{.Names}}\t{{.Status}}'",
-		"uname -r",
-		"cat /etc/os-release | grep PRETTY",
-	];
+	static function COMMANDS() {
+		return [
+			"uptime",
+			"df -h /",
+			"free -h",
+			"docker ps --format '{{.Names}}\t{{.Status}}'",
+			"uname -r",
+			"cat /etc/os-release | grep PRETTY",
+		];
+	}
 
 	function name() {
 		return "inventory";
@@ -88,7 +92,7 @@ class mod_inventory implements Module {
 			$rows[] = $this->row($system, $logins, $hosts, isset($held[$system["host"]]) ? $held[$system["host"]] : null, $drops);
 		}
 
-		$head = new Task\Head("Inventory", self::LEAD);
+		$head = new Task\Head("Inventory", self::LEAD());
 
 		if ($chrome->allowed("inventory/edit")) {
 			$buttons = new Task\Buttons;
@@ -183,7 +187,7 @@ class mod_inventory implements Module {
 			$picks[] = ["host" => $host, "login" => $logins[$host]];
 		}
 
-		return ["commands" => self::COMMANDS, "picks" => $picks];
+		return ["commands" => self::COMMANDS(), "picks" => $picks];
 	}
 
 	/**
@@ -394,7 +398,7 @@ class mod_inventory implements Module {
 		$menu->detail("Status", $status);
 
 		if ($entry !== null) {
-			$menu->detail("Source", $entry->source === Task\Inventory\Hosts::BESZEL ? "Beszel" : "entered here");
+			$menu->detail("Source", $entry->source === Task\Inventory\Hosts::BESZEL() ? "Beszel" : "entered here");
 		}
 
 		$menu->when($open, "server", "Open the host's page", ["href" => $href]);

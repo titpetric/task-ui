@@ -15,16 +15,24 @@ require "ext/autoload.php";
 // gates the change again.
 class mod_harness_new implements Module {
 	/** TITLE is the heading, the last crumb and what the browser tab says. */
-	const TITLE = "Add harness";
+	static function TITLE() {
+		return "Add harness";
+	}
 
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "A CLI task-ui runs for an agent profile. The command is found on the run's PATH; the arguments template says how the task and system instructions reach it, and the session templates name or resume a thread's session.";
+	static function LEAD() {
+		return "A CLI task-ui runs for an agent profile. The command is found on the run's PATH; the arguments template says how the task and system instructions reach it, and the session templates name or resume a thread's session.";
+	}
 
 	/** NEXT is where the script goes once the harness is added. */
-	const NEXT = "/settings/harnesses?notice=Harness+added";
+	static function NEXT() {
+		return "/settings/harnesses?notice=Harness+added";
+	}
 
 	/** SUBMIT is what the button of the form says. */
-	const SUBMIT = "Add harness";
+	static function SUBMIT() {
+		return "Add harness";
+	}
 
 	function name() {
 		return "settings";
@@ -48,13 +56,13 @@ class mod_harness_new implements Module {
 			return;
 		}
 
-		$chrome->heading(self::TITLE, [
+		$chrome->heading(self::TITLE(), [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::HARNESSES, "href" => "/settings/harnesses"],
-			["text" => self::TITLE, "href" => ""],
+			["text" => Task\Setup::HARNESSES(), "href" => "/settings/harnesses"],
+			["text" => self::TITLE(), "href" => ""],
 		]);
 
-		$head = new Task\Head(self::TITLE, self::LEAD);
+		$head = new Task\Head(self::TITLE(), self::LEAD());
 		$view->page([
 			"head" => $head->data(),
 			"editing" => false,
@@ -69,8 +77,8 @@ class mod_harness_new implements Module {
 			"install" => "",
 			"description" => "",
 			"enabled" => true,
-			"submit" => self::SUBMIT,
-			"next" => self::NEXT,
+			"submit" => self::SUBMIT(),
+			"next" => self::NEXT(),
 			"cancel" => Task\Route::href("/settings/harnesses"),
 		], "harness_form.tpl");
 	}

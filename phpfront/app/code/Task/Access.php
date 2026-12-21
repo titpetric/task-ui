@@ -36,10 +36,10 @@ class Access {
 		$own = $this->own->effect($path);
 
 		if ($own !== "") {
-			return $own === Policy::ALLOW;
+			return $own === Policy::ALLOW();
 		}
 
-		return $this->role->effect($path) === Policy::ALLOW;
+		return $this->role->effect($path) === Policy::ALLOW();
 	}
 
 	/** effective is every checkable path and whether the user may. */

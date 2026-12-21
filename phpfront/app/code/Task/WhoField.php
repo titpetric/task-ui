@@ -63,7 +63,7 @@ class WhoField {
 		$roles = [];
 		$users = [];
 
-		foreach (User::ROLES as $role) {
+		foreach (User::ROLES() as $role) {
 			$roles[] = [
 				"name" => $role,
 				"checked" => in_array($role, $this->roles, true),
@@ -114,7 +114,7 @@ class WhoField {
 		$out = [];
 
 		foreach ($this->users as $name) {
-			if (in_array($name, User::ROLES, true) || in_array($name, $out, true)) {
+			if (in_array($name, User::ROLES(), true) || in_array($name, $out, true)) {
 				continue;
 			}
 

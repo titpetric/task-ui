@@ -7,7 +7,6 @@ namespace Task\Model;
 // UserSession is a row of the user_session table.
 class UserSession {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "user_session";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "user_id", "hash", "expires_at", "used_at", "created_at", "updated_at"];
@@ -31,6 +30,10 @@ class UserSession {
 	var $created_at = "";
 	/** Updated At */
 	var $updated_at = "";
+
+	static function TABLE() {
+		return "user_session";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

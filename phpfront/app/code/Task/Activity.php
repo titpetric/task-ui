@@ -21,28 +21,23 @@ namespace Task;
 // NANOS says why.
 class Activity {
 	/** DAYS is how many days the first chart covers, today the last. */
-	const DAYS = 30;
 
 	/** DURATIONS is how many of the latest finished runs the duration line draws. */
-	const DURATIONS = 30;
 
 	/**
 	 * LIMIT bounds how many of the latest runs a page reads for the charts:
 	 * more than the days of DAYS hold on a busy instance, read once per page.
 	 */
-	const LIMIT = 5000;
 
 	/**
 	 * STUB is the least height of a bar with runs, in percent, so a quiet day
 	 * beside a busy one still shows.
 	 */
-	const STUB = 4;
 
 	/**
 	 * HEADROOM keeps the slowest run off the top edge of a duration line, in
 	 * percent.
 	 */
-	const HEADROOM = 10;
 
 	/**
 	 * NANOS is how many nanoseconds a millisecond holds, which the duration
@@ -54,13 +49,10 @@ class Activity {
 	 * plot of exact milliseconds sits on it and rounds to even. One column of
 	 * one chart in a sweep of a hundred pages is enough to find it.
 	 */
-	const NANOS = 1000000;
 
 	/** HOUR is the layout of a whole clock hour of a day. */
-	const HOUR = "2006-01-02 15";
 
 	/** WHEN is the layout a run on the duration line names its moment in. */
-	const WHEN = "Mon 2006-01-02 15:04";
 
 	/** now is the moment the charts end at, and zone the zone they count in. */
 	var $now = null;
@@ -115,6 +107,38 @@ class Activity {
 	/** swap is the element a bar swaps in place, "" for a page that swaps none. */
 	var $swap = "";
 
+	static function DAYS() {
+		return 30;
+	}
+
+	static function DURATIONS() {
+		return 30;
+	}
+
+	static function LIMIT() {
+		return 5000;
+	}
+
+	static function STUB() {
+		return 4;
+	}
+
+	static function HEADROOM() {
+		return 10;
+	}
+
+	static function NANOS() {
+		return 1000000;
+	}
+
+	static function HOUR() {
+		return "2006-01-02 15";
+	}
+
+	static function WHEN() {
+		return "Mon 2006-01-02 15:04";
+	}
+
 	/**
 	 * The charts of the runs that started in a window of days up to now,
 	 * counted in the zone of now. data() is empty where none did.
@@ -126,7 +150,7 @@ class Activity {
 	function __construct($runs, $now, $days = 0, $durations = true, $path = "", $query = [], $window = [], $swap = "") {
 		$this->now = $now;
 		$this->zone = $now->location();
-		$this->days = $days < 1 ? self::DAYS : $days;
+		$this->days = $days < 1 ? self::DAYS() : $days;
 		$this->path = $path;
 		$this->query = $query;
 		$this->windowFrom = isset($window["from"]) ? $window["from"]->unix() : 0;
@@ -262,7 +286,7 @@ class Activity {
 
 			$state = $run["state"];
 			$broke = self::broke($state);
-			$ended = $state !== Run::RUNNING;
+			$ended = $state !== Run::RUNNING();
 			$elapsed = $run["elapsed"];
 
 			$this->total++;
@@ -283,7 +307,7 @@ class Activity {
 					continue;
 				}
 
-				if ($state === Run::OK) {
+				if ($state === Run::OK()) {
 					$bars[$c][$k]["ok"]++;
 				} elseif ($broke) {
 					$bars[$c][$k]["failed"]++;
@@ -393,7 +417,7 @@ class Activity {
 	 * in the zone of now, the day a page means by a day.
 	 */
 	static function edges($span, $now, $zone) {
-		$midnight = \DateTime::parse_in_location(Clock::DAY, $now->format(Clock::DAY), $zone);
+		$midnight = \DateTime::parse_in_location(Clock::DAY(), $now->format(Clock::DAY()), $zone);
 		$out = [];
 
 		if ($span["hours"] === 0) {
@@ -423,9 +447,9 @@ class Activity {
 	static function clock($midnight, $hour, $zone) {
 		$shift = (int)floor($hour / 24);
 		$day = $midnight->addDate(0, 0, $shift);
-		$stamp = $day->format(Clock::DAY) . " " . self::two($hour - $shift * 24);
+		$stamp = $day->format(Clock::DAY()) . " " . self::two($hour - $shift * 24);
 
-		return \DateTime::parse_in_location(self::HOUR, $stamp, $zone);
+		return \DateTime::parse_in_location(self::HOUR(), $stamp, $zone);
 	}
 
 	/** marks is each edge as a unix second, the number slot() searches. */
@@ -562,8 +586,8 @@ class Activity {
 
 			$unit = 100 / $busiest;
 
-			if ($total * $unit < self::STUB) {
-				$unit = self::STUB / $total;
+			if ($total * $unit < self::STUB()) {
+				$unit = self::STUB() / $total;
 			}
 
 			$bars[$i]["okStyle"] = self::height($bar["ok"] * $unit);
@@ -589,11 +613,11 @@ class Activity {
 		foreach ($bars as $i => $bar) {
 			if ($bar["finished"] > 0) {
 				$bars[$i]["average"] = $bar["spent"] / $bar["finished"];
-				$bars[$i]["averageNanos"] = intdiv($bar["spent"] * self::NANOS, $bar["finished"]);
+				$bars[$i]["averageNanos"] = intdiv($bar["spent"] * self::NANOS(), $bar["finished"]);
 			}
 
-			$bars[$i]["minNanos"] = $bar["min"] * self::NANOS;
-			$bars[$i]["maxNanos"] = $bar["max"] * self::NANOS;
+			$bars[$i]["minNanos"] = $bar["min"] * self::NANOS();
+			$bars[$i]["maxNanos"] = $bar["max"] * self::NANOS();
 		}
 
 		return $bars;
@@ -632,7 +656,7 @@ class Activity {
 			return [];
 		}
 
-		$top = $slowest * self::NANOS;
+		$top = $slowest * self::NANOS();
 
 		return [
 			"max" => self::path($bars, $smooth, "maxNanos", $top),
@@ -733,7 +757,7 @@ class Activity {
 			return 100;
 		}
 
-		return 100 - $nanos / $slowest * (100 - self::HEADROOM);
+		return 100 - $nanos / $slowest * (100 - self::HEADROOM());
 	}
 
 	/**
@@ -759,7 +783,7 @@ class Activity {
 
 		foreach ($runs as $i => $run) {
 			$xs[] = $n === 1 ? 50 : $i * 100 / ($n - 1);
-			$ys[] = $longest === 0 ? 100 : 100 - $run["elapsed"] / $longest * (100 - self::HEADROOM);
+			$ys[] = $longest === 0 ? 100 : 100 - $run["elapsed"] / $longest * (100 - self::HEADROOM());
 		}
 
 		if ($n === 1) {
@@ -797,7 +821,7 @@ class Activity {
 		foreach ($runs as $i => $run) {
 			$from = $i > 0 ? ($xs[$i - 1] + $xs[$i]) / 2 : 0;
 			$to = $i < $n - 1 ? ($xs[$i] + $xs[$i + 1]) / 2 : 100;
-			$title = Run::duration($run["elapsed"]) . ", " . $run["at"]->in($this->zone)->format(self::WHEN) . " · " . $run["state"];
+			$title = Run::duration($run["elapsed"]) . ", " . $run["at"]->in($this->zone)->format(self::WHEN()) . " · " . $run["state"];
 			$edge = self::edge($i, $n, 4);
 
 			$out[] = [
@@ -814,7 +838,7 @@ class Activity {
 
 	/** latest is the newest DURATIONS of the finished runs, which the line draws. */
 	static function latest($finished) {
-		return count($finished) > self::DURATIONS ? array_slice($finished, -self::DURATIONS) : $finished;
+		return count($finished) > self::DURATIONS() ? array_slice($finished, -self::DURATIONS()) : $finished;
 	}
 
 	/**
@@ -864,7 +888,7 @@ class Activity {
 	/** label names a slot for its hover: the day, or the day and the hours. */
 	static function label($span, $edges, $i) {
 		if ($span["hours"] === 0) {
-			return $edges[$i]->format("Mon " . Clock::DAY);
+			return $edges[$i]->format("Mon " . Clock::DAY());
 		}
 
 		return $edges[$i]->format("Mon ") . self::two($edges[$i]->hour()) . ":00–" . self::two($edges[$i + 1]->hour()) . ":00";
@@ -973,7 +997,7 @@ class Activity {
 
 	/** broke reports whether a state is one a run ended badly in. */
 	static function broke($state) {
-		return $state === Run::FAILED || $state === Run::KILLED;
+		return $state === Run::FAILED() || $state === Run::KILLED();
 	}
 
 	/**
@@ -1007,8 +1031,8 @@ class Activity {
 		unset($query["before"], $query["after"], $query["from"], $query["to"], $query["day"]);
 
 		if (!$selected) {
-			$query["from"] = $from->in(\Time\Location::utc())->format(Clock::READ);
-			$query["to"] = $to->in(\Time\Location::utc())->format(Clock::READ);
+			$query["from"] = $from->in(\Time\Location::utc())->format(Clock::READ());
+			$query["to"] = $to->in(\Time\Location::utc())->format(Clock::READ());
 		}
 
 		ksort($query);

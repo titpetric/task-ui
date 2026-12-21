@@ -7,7 +7,6 @@ namespace Task\Model;
 // Comment is a row of the comment table.
 class Comment {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "comment";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -57,6 +56,10 @@ class Comment {
 	var $edited_at = "";
 	/** Created At */
 	var $created_at = "";
+
+	static function TABLE() {
+		return "comment";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

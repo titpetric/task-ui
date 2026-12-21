@@ -7,7 +7,6 @@ namespace Task\Model;
 // Thread is a row of the thread table.
 class Thread {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "thread";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -78,6 +77,10 @@ class Thread {
 	var $created_at = "";
 	/** Updated At */
 	var $updated_at = "";
+
+	static function TABLE() {
+		return "thread";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

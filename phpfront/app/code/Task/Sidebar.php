@@ -10,18 +10,12 @@ namespace Task;
 // row's title, icon and rule are the module's own.
 class Sidebar {
 	/** VIEW and MODULE are the two places a link opens. */
-	const VIEW = "view";
-
-	const MODULE = "module";
 
 	/** SETTINGS is the one rule that is not a permission path. */
-	const SETTINGS = "settings";
 
 	/** MODULE_RULE is the rule of a row that opens a module, model/sidebar.go's RuleModule. */
-	const MODULE_RULE = "module";
 
 	/** SCOPED are the rows a workspace owns, which the index lists none of. */
-	const SCOPED = ["/workflows", "/threads", "/artifacts", "/schedules", "/ask"];
 
 	/** store is the settings module, which owns the table. */
 	var $store;
@@ -34,6 +28,26 @@ class Sidebar {
 
 	/** workspace is the folder the page is in, which a settings link is scoped by. */
 	var $workspace;
+
+	static function VIEW() {
+		return "view";
+	}
+
+	static function MODULE() {
+		return "module";
+	}
+
+	static function SETTINGS() {
+		return "settings";
+	}
+
+	static function MODULE_RULE() {
+		return "module";
+	}
+
+	static function SCOPED() {
+		return ["/workflows", "/threads", "/artifacts", "/schedules", "/ask"];
+	}
 
 	function __construct($db = null, $modules = null, $user = "", $workspace = "") {
 		require_once dirname(__DIR__) . "/modules.php";
@@ -76,7 +90,7 @@ class Sidebar {
 				continue;
 			}
 
-			if (!in_array($row["href"], self::SCOPED, true)) {
+			if (!in_array($row["href"], self::SCOPED(), true)) {
 				continue;
 			}
 
@@ -116,7 +130,7 @@ class Sidebar {
 			$target = Route::unscoped($target);
 
 			// A page in no workspace lists none of its pages; Ask is one too.
-			if ($this->workspace === "" && in_array($target, self::SCOPED, true)) {
+			if ($this->workspace === "" && in_array($target, self::SCOPED(), true)) {
 				continue;
 			}
 
@@ -233,7 +247,7 @@ class Sidebar {
 	 * application, and any other link is a page of this one.
 	 */
 	static function kind($href) {
-		return strpos($href, "/m/") === 0 ? self::MODULE : self::VIEW;
+		return strpos($href, "/m/") === 0 ? self::MODULE() : self::VIEW();
 	}
 
 	/**
@@ -245,7 +259,7 @@ class Sidebar {
 	 * {base} and a path, because every other link is a page of this one.
 	 */
 	static function link($href) {
-		if (self::kind($href) === self::MODULE) {
+		if (self::kind($href) === self::MODULE()) {
 			return $href;
 		}
 
@@ -277,7 +291,7 @@ class Sidebar {
 			return true;
 		}
 
-		if ($rule === self::SETTINGS) {
+		if ($rule === self::SETTINGS()) {
 			return $settings;
 		}
 

@@ -13,7 +13,9 @@ namespace Task;
 // arithmetic is done once, here.
 class Pipeline {
 	/** WORKING is the reply of a run still going, which has nothing to say yet. */
-	const WORKING = "Works through the steps; ";
+	static function WORKING() {
+		return "Works through the steps; ";
+	}
 
 	/** nodes are the links of a chain as the list draws them, in order. */
 	static function nodes($links) {
@@ -80,7 +82,7 @@ class Pipeline {
 			"expand" => $link["run_id"] !== "" && !$link["complete"],
 			"lines" => $link["lines"],
 			"frame" => $link["frame"],
-			"live" => $state === Run::RUNNING,
+			"live" => $state === Run::RUNNING(),
 			"subId" => $link["workflow_run_id"],
 			"workflowId" => $link["workflow_id"],
 			"sub" => self::nodes($link["sub"]),
@@ -126,7 +128,7 @@ class Pipeline {
 			"agent" => $agent === "" ? null : $chrome->who()->of($agent),
 			"question" => $question === "" ? "" : $chrome->message($question),
 			"answer" => $answer === "" ? "" : $chrome->message($answer),
-			"waiting" => $agent === "" ? self::WORKING . "how the run ended shows here." : self::WORKING . "Claude replies here when the run ends.",
+			"waiting" => $agent === "" ? self::WORKING() . "how the run ended shows here." : self::WORKING() . "Claude replies here when the run ends.",
 			"ended" => self::ended($run, $state, $message, $agent),
 		];
 	}
@@ -137,10 +139,10 @@ class Pipeline {
 	 */
 	static function noteState($state) {
 		if (!Run::ended($state)) {
-			return Note::WORKING;
+			return Note::WORKING();
 		}
 
-		return $state === Run::OK ? Note::DONE : Note::FAILED;
+		return $state === Run::OK() ? Note::DONE() : Note::FAILED();
 	}
 
 	/**
@@ -150,7 +152,7 @@ class Pipeline {
 	static function agent($steps) {
 		foreach ($steps as $step) {
 			if (Step::asks($step)) {
-				return Note::CLAUDE;
+				return Note::CLAUDE();
 			}
 		}
 
@@ -172,7 +174,7 @@ class Pipeline {
 		}
 
 		foreach ($steps as $step) {
-			if (!Step::asks($step) || Step::kind($step) === Step::SUMMARY) {
+			if (!Step::asks($step) || Step::kind($step) === Step::SUMMARY()) {
 				continue;
 			}
 

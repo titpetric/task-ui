@@ -7,7 +7,6 @@ namespace Task\Model;
 // Workspace is a row of the workspace table.
 class Workspace {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "workspace";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -57,6 +56,10 @@ class Workspace {
 	var $sidebar_limit = 0;
 	/** Sort */
 	var $sort = 0;
+
+	static function TABLE() {
+		return "workspace";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

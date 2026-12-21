@@ -10,16 +10,25 @@ namespace Task;
 // leaves it out.
 class Workspace {
 	/** SCOPE starts the scope of a variable or a key of one workspace. */
-	const SCOPE = "workspace:";
 
 	/** EVERY is the scope of a variable every workspace's runs are given. */
-	const EVERY = "all";
 
 	/** PAGE is the Workspaces step of the settings, which every workspace's page hangs under. */
-	const PAGE = "/settings/workspaces";
 
 	/** store is the settings module, which owns the table. */
 	var $store;
+
+	static function SCOPE() {
+		return "workspace:";
+	}
+
+	static function EVERY() {
+		return "all";
+	}
+
+	static function PAGE() {
+		return "/settings/workspaces";
+	}
 
 	function __construct($db = null) {
 		$this->store = new Settings\Workspaces($db);
@@ -38,7 +47,7 @@ class Workspace {
 	 * settings for the root, which has no page of its own.
 	 */
 	static function pageHref($folder) {
-		if ($folder === Route::INTERNAL) {
+		if ($folder === Route::INTERNAL()) {
 			return Route::href("/settings/workspaces");
 		}
 
@@ -47,7 +56,7 @@ class Workspace {
 
 	/** secretsHref is the secrets page of one workspace, the instance's for the root. */
 	static function secretsHref($folder) {
-		if ($folder === Route::INTERNAL) {
+		if ($folder === Route::INTERNAL()) {
 			return Route::href("/settings/secrets");
 		}
 
@@ -91,22 +100,22 @@ class Workspace {
 	 * folders is the folder of every workspace row, which the caller read.
 	 */
 	static function of($scope, $folders) {
-		if (strpos($scope, self::SCOPE) === 0) {
-			return Route::canonical(substr($scope, strlen(self::SCOPE)));
+		if (strpos($scope, self::SCOPE()) === 0) {
+			return Route::canonical(substr($scope, strlen(self::SCOPE())));
 		}
 
-		if ($scope === self::EVERY) {
+		if ($scope === self::EVERY()) {
 			return "";
 		}
 
 		$parts = explode("/", Route::canonical($scope));
 		$top = $parts[0];
 
-		if ($top === Route::INTERNAL || in_array($top, $folders, true)) {
+		if ($top === Route::INTERNAL() || in_array($top, $folders, true)) {
 			return $top;
 		}
 
-		return Route::INTERNAL;
+		return Route::INTERNAL();
 	}
 
 	/**
@@ -150,14 +159,14 @@ class Workspace {
 	static function split($named, $id) {
 		$id = trim($id, "/");
 
-		if ($id === "" || $id === Route::INTERNAL) {
-			return [Route::INTERNAL, ""];
+		if ($id === "" || $id === Route::INTERNAL()) {
+			return [Route::INTERNAL(), ""];
 		}
 
 		$at = strpos($id, "/");
 
 		if ($at === false) {
-			return in_array($id, $named, true) ? [$id, ""] : [Route::INTERNAL, $id];
+			return in_array($id, $named, true) ? [$id, ""] : [Route::INTERNAL(), $id];
 		}
 
 		$top = substr($id, 0, $at);
@@ -166,7 +175,7 @@ class Workspace {
 			return [$top, substr($id, $at + 1)];
 		}
 
-		return [Route::INTERNAL, $id];
+		return [Route::INTERNAL(), $id];
 	}
 
 	/**
@@ -175,7 +184,7 @@ class Workspace {
 	 * own. model.Workspace.Dir.
 	 */
 	static function dir($root, $folder) {
-		if ($folder === Route::INTERNAL) {
+		if ($folder === Route::INTERNAL()) {
 			return $root;
 		}
 
@@ -188,11 +197,11 @@ class Workspace {
 	 * layout.HomeID.
 	 */
 	static function homeId($folder) {
-		if ($folder === "" || $folder === Route::INTERNAL) {
-			return Folders::HOME;
+		if ($folder === "" || $folder === Route::INTERNAL()) {
+			return Folders::HOME();
 		}
 
-		return $folder . "/" . Folders::HOME;
+		return $folder . "/" . Folders::HOME();
 	}
 
 	/**
@@ -213,7 +222,7 @@ class Workspace {
 			$top = $parts[0];
 			$deeper = count($parts) > 1;
 
-			if ($folder === Route::INTERNAL && !$deeper && !in_array($top, $named, true)) {
+			if ($folder === Route::INTERNAL() && !$deeper && !in_array($top, $named, true)) {
 				$out[] = $entry;
 
 				continue;
@@ -299,7 +308,7 @@ class Workspace {
 			return false;
 		}
 
-		return strpos($scope, self::SCOPE) !== 0;
+		return strpos($scope, self::SCOPE()) !== 0;
 	}
 
 	/**
@@ -355,7 +364,7 @@ class Workspace {
 	static function confirm($folder, $nested) {
 		$named = implode(", ", $nested);
 
-		if ($folder === Route::INTERNAL) {
+		if ($folder === Route::INTERNAL()) {
 			$at = count($nested) > 0 ? " and the projects at the root with their checkouts: " . $named : "";
 
 			return "Delete the default workspace " . $folder . " with its keys, its home" . $at . "? The root's built-in jobs keep running; a new project then needs a workspace.";

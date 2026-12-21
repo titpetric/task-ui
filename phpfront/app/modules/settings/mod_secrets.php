@@ -29,31 +29,49 @@ class mod_secrets implements Module {
 	 * step's own name: the heading names what the page holds and the crumb
 	 * names where it sits.
 	 */
-	const TITLE = "Secrets and env";
+	static function TITLE() {
+		return "Secrets and env";
+	}
 
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "Variables for the environment of runs, secret or plain env, applying to every workspace or to one. A secret's value is never shown again; an env value is.";
+	static function LEAD() {
+		return "Variables for the environment of runs, secret or plain env, applying to every workspace or to one. A secret's value is never shown again; an env value is.";
+	}
 
 	/** ADD is the button of the page's own action. */
-	const ADD = "Add variable";
+	static function ADD() {
+		return "Add variable";
+	}
 
 	/** NO_KEY is why Add is off: nothing can be encrypted without the key. */
-	const NO_KEY = "The instance has no encryption key yet";
+	static function NO_KEY() {
+		return "The instance has no encryption key yet";
+	}
 
 	/** HEADING is what the block above the table is called. */
-	const HEADING = "Variables";
+	static function HEADING() {
+		return "Variables";
+	}
 
 	/** EMPTY_LINE is what the block says where the instance has no variable. */
-	const EMPTY_LINE = "No variables yet.";
+	static function EMPTY_LINE() {
+		return "No variables yet.";
+	}
 
 	/** MASK is what a secret's value column draws in place of the value. */
-	const MASK = "******";
+	static function MASK() {
+		return "******";
+	}
 
 	/** ENV_HEADING is the block of what the default model adds to a run. */
-	const ENV_HEADING = "Model environment";
+	static function ENV_HEADING() {
+		return "Model environment";
+	}
 
 	/** ENV_NOTE is the faint note beside it, which says whose runs it is. */
-	const ENV_NOTE = "read only, computed from the default model for your runs";
+	static function ENV_NOTE() {
+		return "read only, computed from the default model for your runs";
+	}
 
 	function name() {
 		return "settings";
@@ -87,15 +105,15 @@ class mod_secrets implements Module {
 				return;
 			}
 
-			$chrome->heading(Task\Setup::SECRETS, [
+			$chrome->heading(Task\Setup::SECRETS(), [
 				["text" => Task\Route::crumbName($only), "href" => Task\Route::scoped("/")],
 				["text" => "Settings", "href" => Task\Workspace::pageHref($only)],
-				["text" => Task\Setup::SECRETS, "href" => ""],
+				["text" => Task\Setup::SECRETS(), "href" => ""],
 			]);
 		} else {
-			$chrome->heading(Task\Setup::SECRETS, [
+			$chrome->heading(Task\Setup::SECRETS(), [
 				["text" => "Settings", "href" => "/settings"],
-				["text" => Task\Setup::SECRETS, "href" => ""],
+				["text" => Task\Setup::SECRETS(), "href" => ""],
 			]);
 		}
 
@@ -116,10 +134,10 @@ class mod_secrets implements Module {
 		$counts = $secrets->counts();
 		$last = $secrets->last();
 		$key = Task\Key::folder();
-		$steps = Task\Setup::steps($chrome, Task\Setup::SECRETS);
-		$head = new Task\Head(self::TITLE, self::LEAD);
+		$steps = Task\Setup::steps($chrome, Task\Setup::SECRETS());
+		$head = new Task\Head(self::TITLE(), self::LEAD());
 		$buttons = new Task\Buttons;
-		$buttons->primary("plus", self::ADD, self::action($key["instance"], $only));
+		$buttons->primary("plus", self::ADD(), self::action($key["instance"], $only));
 		$head->buttons($buttons->data());
 
 		$drawn = [];
@@ -131,14 +149,14 @@ class mod_secrets implements Module {
 		$view->page([
 			"head" => $head->data(),
 			"workspace" => $only,
-			"every" => Task\Route::href(Task\Secret::PAGE),
+			"every" => Task\Route::href(Task\Secret::PAGE()),
 			"block" => self::block(count($found)),
 			"error" => isset($vault["error"]) ? $vault["error"] : "",
 			"rows" => $drawn,
 			"env" => self::env(),
 			"envBlock" => [
-				"title" => self::ENV_HEADING,
-				"note" => self::ENV_NOTE,
+				"title" => self::ENV_HEADING(),
+				"note" => self::ENV_NOTE(),
 				"empty" => "",
 				"buttons" => [],
 			],
@@ -153,7 +171,7 @@ class mod_secrets implements Module {
 		foreach ($found as $secret) {
 			$workspace = Task\Workspace::of($secret->getScope(), $folders);
 
-			if ($workspace === "" || $workspace === Task\Route::INTERNAL) {
+			if ($workspace === "" || $workspace === Task\Route::INTERNAL()) {
 				$out[] = $secret;
 			}
 		}
@@ -172,13 +190,13 @@ class mod_secrets implements Module {
 	 */
 	static function action($instance, $workspace) {
 		if ($instance === "") {
-			return ["disabled" => self::NO_KEY];
+			return ["disabled" => self::NO_KEY()];
 		}
 
-		$href = Task\Secret::PAGE . "/new";
+		$href = Task\Secret::PAGE() . "/new";
 
 		if ($workspace !== "") {
-			$href .= "?scope=" . Task\Workspace::SCOPE . Task\Route::urlEscape($workspace);
+			$href .= "?scope=" . Task\Workspace::SCOPE() . Task\Route::urlEscape($workspace);
 		}
 
 		return ["href" => Task\Route::href($href)];
@@ -187,9 +205,9 @@ class mod_secrets implements Module {
 	/** block is the head of the Variables section: how many there are, and the line for none. */
 	static function block($found) {
 		return [
-			"title" => self::HEADING,
+			"title" => self::HEADING(),
 			"note" => Task\Setup::says($found, "variable", "variables"),
-			"empty" => $found === 0 ? self::EMPTY_LINE : "",
+			"empty" => $found === 0 ? self::EMPTY_LINE() : "",
 			"buttons" => [],
 		];
 	}
@@ -211,17 +229,17 @@ class mod_secrets implements Module {
 		$secret_value = $secret->getIsSecret() !== 0;
 		$value = isset($values[$id]) ? $values[$id] : "";
 		$menu = $this->menu($secret, $chrome, $applies);
-		$edit = Task\Secret::PAGE . "/edit?id=" . Task\Route::queryEscape($id);
+		$edit = Task\Secret::PAGE() . "/edit?id=" . Task\Route::queryEscape($id);
 
 		return [
 			"name" => $name,
 			"href" => $chrome->allowed("secret/edit") ? Task\Route::href($edit) : "",
 			"secret" => $secret_value,
 			"value" => $secret_value ? "" : $value,
-			"mask" => self::MASK,
+			"mask" => self::MASK(),
 			"applies" => $applies,
 			"reads" => $reads,
-			"readsHref" => Task\Route::href(Task\Secret::PAGE . "/" . $id . "/reads"),
+			"readsHref" => Task\Route::href(Task\Secret::PAGE() . "/" . $id . "/reads"),
 			"read" => self::read($id, $last),
 			"menu" => $menu->data(),
 		];
@@ -267,10 +285,10 @@ class mod_secrets implements Module {
 		$id = $secret->getId();
 		$name = $secret->getName();
 		$menu = new Task\Menu("Actions on " . $name);
-		$edit = Task\Secret::PAGE . "/edit?id=" . Task\Route::queryEscape($id);
+		$edit = Task\Secret::PAGE() . "/edit?id=" . Task\Route::queryEscape($id);
 		$menu->detail("Changed", Task\Clock::read($secret->getUpdatedAt()));
 		$menu->when($chrome->allowed("secret/edit"), "edit", "Edit", ["href" => Task\Route::href($edit)]);
-		$menu->item("list", "Reads", ["href" => Task\Route::href(Task\Secret::PAGE . "/" . $id . "/reads")]);
+		$menu->item("list", "Reads", ["href" => Task\Route::href(Task\Secret::PAGE() . "/" . $id . "/reads")]);
 		$menu->whenDanger($chrome->allowed("secret/delete"), "trash", "Delete", [
 			"data-delete" => "/api/secrets/" . $id,
 			"data-confirm" => "Delete " . $name . " from " . $applies . "? Runs stop getting it.",

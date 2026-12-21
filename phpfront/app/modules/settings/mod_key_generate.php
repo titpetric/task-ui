@@ -16,10 +16,14 @@ require "ext/autoload.php";
 // of it is here.
 class mod_key_generate implements Module {
 	/** TITLE is the heading, the crumb and what the browser tab says. */
-	const TITLE = "Generate key";
+	static function TITLE() {
+		return "Generate key";
+	}
 
 	/** PAGE is the page a key that was added returns to. */
-	const PAGE = "/settings/keys";
+	static function PAGE() {
+		return "/settings/keys";
+	}
 
 	function name() {
 		return "settings";
@@ -43,16 +47,16 @@ class mod_key_generate implements Module {
 			return;
 		}
 
-		$chrome->heading(self::TITLE, [
+		$chrome->heading(self::TITLE(), [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::KEYS, "href" => self::PAGE],
-			["text" => self::TITLE, "href" => ""],
+			["text" => Task\Setup::KEYS(), "href" => self::PAGE()],
+			["text" => self::TITLE(), "href" => ""],
 		]);
 
 		$folder = Task\Key::folder();
 		$dir = Task\Row::text($folder, "dir");
-		$head = new Task\Head(self::TITLE, self::lead($dir));
-		$steps = Task\Setup::steps($chrome, Task\Setup::KEYS);
+		$head = new Task\Head(self::TITLE(), self::lead($dir));
+		$steps = Task\Setup::steps($chrome, Task\Setup::KEYS());
 		$users = new Task\User($chrome->db);
 		$everyone = $users->all();
 		$for = Task\Key::forUser();
@@ -62,7 +66,7 @@ class mod_key_generate implements Module {
 			"head" => $head->data(),
 			"name" => Task\Key::nameField($open),
 			"who" => $field->data(),
-			"cancel" => Task\Route::href(self::PAGE),
+			"cancel" => Task\Route::href(self::PAGE()),
 			"trail" => Task\Setup::trail($steps),
 		], "key_generate.tpl");
 	}

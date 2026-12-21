@@ -10,21 +10,25 @@ namespace Task\Threads;
 // conversation and enforce the same permissions.
 class Conversation {
 	/** MISSING is what a pane says for a thread that is not there. */
-	const MISSING = "No thread with that ID. Someone may have deleted it.";
+	static function MISSING() {
+		return "No thread with that ID. Someone may have deleted it.";
+	}
 
 	/** TITLE is how much of the opening a page heading shows. */
-	const TITLE = 72;
+	static function TITLE() {
+		return 72;
+	}
 
 	/** view is one thread as pane.tpl reads it, or an error the pane shows. */
 	static function view($note, $chrome, $store, $split = false) {
 		$prompt = \Task\Note::isPrompt($note);
 
 		if ($prompt && (!$chrome->allowed("prompt/view") || !\Task\Note::seesPlace($chrome, $note->getDir()))) {
-			return ["error" => \Task\View::REFUSED . \Task\View::GRANTED];
+			return ["error" => \Task\View::REFUSED() . \Task\View::GRANTED()];
 		}
 
 		if (!$prompt && !\Task\Note::isChat($note) && !$chrome->allowed("note/view")) {
-			return ["error" => \Task\View::REFUSED . \Task\View::GRANTED];
+			return ["error" => \Task\View::REFUSED() . \Task\View::GRANTED()];
 		}
 
 		$chat = \Task\Note::isChat($note);
@@ -32,7 +36,7 @@ class Conversation {
 		$member = $chat && $store->participant($note->getId(), $userID);
 
 		if ($chat && !$member && !\Task\User::admin($chrome->user)) {
-			return ["error" => self::MISSING];
+			return ["error" => self::MISSING()];
 		}
 
 		$replies = $store->replies([$note->getId()]);
@@ -60,7 +64,7 @@ class Conversation {
 		}
 
 		$menu = self::menu($note, $chrome);
-		$pick = !$chat && count($agentNames) > 0 && $note->getState() !== \Task\Note::WORKING && ($chrome->name() === $note->getUserName() || \Task\User::admin($chrome->user));
+		$pick = !$chat && count($agentNames) > 0 && $note->getState() !== \Task\Note::WORKING() && ($chrome->name() === $note->getUserName() || \Task\User::admin($chrome->user));
 		$head = new \Task\Head($title);
 		$head->menu($menu->data());
 		$seen = new \Task\Seen($chrome);
@@ -114,7 +118,7 @@ class Conversation {
 		$first = isset($lines[0]) && $lines[0] !== "" ? $lines[0] : $opening;
 		$first = preg_replace('/^#{1,6}\s+/', "", $first);
 
-		return \Task\Note::excerpt($first, self::TITLE);
+		return \Task\Note::excerpt($first, self::TITLE());
 	}
 
 	/** fork is the thread this one branched out of, as pane.tpl links back to it, or null. */
@@ -208,7 +212,7 @@ class Conversation {
 
 	/** status is the pinned line of a working thread, with the run it may end. */
 	static function status($note, $work, $chrome, $replies = []) {
-		if ($note->getState() !== \Task\Note::WORKING) {
+		if ($note->getState() !== \Task\Note::WORKING()) {
 			return [
 				"working" => false,
 				"label" => "",
@@ -272,7 +276,7 @@ class Conversation {
 	/** menu is the thread's own actions: a thread is deleted, never rewritten. */
 	static function menu($note, $chrome) {
 		$menu = new \Task\Menu("Actions on this thread");
-		$menu->whenDanger(\Task\Note::deletes($note, $chrome) && $note->getState() !== \Task\Note::WORKING, "trash", "Delete", [
+		$menu->whenDanger(\Task\Note::deletes($note, $chrome) && $note->getState() !== \Task\Note::WORKING(), "trash", "Delete", [
 			"data-delete" => "/api/threads/" . $note->getId(),
 			"data-confirm" => "Delete this thread and every message in it? It leaves every listing; nobody reads it again.",
 			"data-confirm-ok" => "Delete",

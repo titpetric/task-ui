@@ -18,42 +18,26 @@ namespace Task;
 // is_nan, so a gap is a null and nothing compares it.
 class Chart {
 	/** The drawing's size in its own units. */
-	const WIDTH = 400;
-
-	const HEIGHT = 140;
 
 	/** The margins of the plot: the value labels on the left, the dates under it. */
-	const LEFT = 52;
-
-	const RIGHT = 6;
-
-	const TOP = 8;
-
-	const BOTTOM = 20;
 
 	/**
 	 * STEP is the span of a record in seconds, where the series have no two
 	 * points to tell it by: the hub's eight hour records.
 	 */
-	const STEP = 28800;
 
 	/** MONTH is how far back a chart of the inventory reaches, Beszel's month. */
-	const MONTH = "-720h";
 
 	/** BUSIEST is how many series a chart of containers draws: the busiest of the month. */
-	const BUSIEST = 5;
 
 	/**
 	 * EPOCH is how many seconds the unix epoch is past the first second of the
 	 * year 1, which is the one a Go time truncates against.
 	 */
-	const EPOCH = 62135596800;
 
 	/** NICE are the multiples a value axis steps in, one of them times a power of ten. */
-	const NICE = [1, 2, 2.5, 5, 10];
 
 	/** SHARE is the top of a share's own axis, its hundred, in four steps. */
-	const SHARE = 100;
 
 	/** title is the caption over the drawing. */
 	var $title = "";
@@ -77,6 +61,54 @@ class Chart {
 
 	/** top is the value the top edge of the plot stands for. */
 	var $top = 0;
+
+	static function WIDTH() {
+		return 400;
+	}
+
+	static function HEIGHT() {
+		return 140;
+	}
+
+	static function LEFT() {
+		return 52;
+	}
+
+	static function RIGHT() {
+		return 6;
+	}
+
+	static function TOP() {
+		return 8;
+	}
+
+	static function BOTTOM() {
+		return 20;
+	}
+
+	static function STEP() {
+		return 28800;
+	}
+
+	static function MONTH() {
+		return "-720h";
+	}
+
+	static function BUSIEST() {
+		return 5;
+	}
+
+	static function EPOCH() {
+		return 62135596800;
+	}
+
+	static function NICE() {
+		return [1, 2, 2.5, 5, 10];
+	}
+
+	static function SHARE() {
+		return 100;
+	}
 
 	/**
 	 * The chart of the series over the span from from to to, both times in the
@@ -131,8 +163,8 @@ class Chart {
 		// moment of the month, so two of them read the same.
 		// Both sides are cast: a float literal written here reads as an int
 		// once the formatter has been over the file, and === would refuse it.
-		if ((float)$unit["max"] === (float)self::SHARE && $largest <= self::SHARE) {
-			$top = self::SHARE;
+		if ((float)$unit["max"] === (float)self::SHARE() && $largest <= self::SHARE()) {
+			$top = self::SHARE();
 			$step = 25;
 		}
 
@@ -173,12 +205,12 @@ class Chart {
 	 * the axis under them.
 	 */
 	function draw($from, $step, $divisor, $suffix, $stacked, $series, $drawn) {
-		$svg = sprintf('<svg class="chart-svg" viewBox="0 0 %g %g" role="img" aria-label="%s">', self::WIDTH, self::HEIGHT, self::escape($this->title));
+		$svg = sprintf('<svg class="chart-svg" viewBox="0 0 %g %g" role="img" aria-label="%s">', self::WIDTH(), self::HEIGHT(), self::escape($this->title));
 
 		for ($v = 0; $v <= $this->top + $step / 1000; $v += $step) {
 			$y = $this->y($v);
-			$svg .= sprintf('<line class="grid" x1="%g" x2="%g" y1="%.1f" y2="%.1f"/>', self::LEFT, self::WIDTH - self::RIGHT, $y, $y);
-			$svg .= sprintf('<text class="tick" x="%g" y="%.1f" text-anchor="end">%s</text>', self::LEFT - 4, $y + 3, self::word($v, $divisor, $suffix));
+			$svg .= sprintf('<line class="grid" x1="%g" x2="%g" y1="%.1f" y2="%.1f"/>', self::LEFT(), self::WIDTH() - self::RIGHT(), $y, $y);
+			$svg .= sprintf('<text class="tick" x="%g" y="%.1f" text-anchor="end">%s</text>', self::LEFT() - 4, $y + 3, self::word($v, $divisor, $suffix));
 		}
 
 		$svg .= $this->dates($from);
@@ -208,7 +240,7 @@ class Chart {
 			}
 		}
 
-		$svg .= sprintf('<line class="axis" x1="%g" x2="%g" y1="%g" y2="%g"/>', self::LEFT, self::WIDTH - self::RIGHT, self::HEIGHT - self::BOTTOM, self::HEIGHT - self::BOTTOM);
+		$svg .= sprintf('<line class="axis" x1="%g" x2="%g" y1="%g" y2="%g"/>', self::LEFT(), self::WIDTH() - self::RIGHT(), self::HEIGHT() - self::BOTTOM(), self::HEIGHT() - self::BOTTOM());
 
 		return $svg . "</svg>";
 	}
@@ -223,7 +255,7 @@ class Chart {
 	 */
 	function dates($from) {
 		$zone = $from->location();
-		$midnight = \DateTime::parse_in_location(Clock::DAY, $from->format(Clock::DAY), $zone);
+		$midnight = \DateTime::parse_in_location(Clock::DAY(), $from->format(Clock::DAY()), $zone);
 		$svg = "";
 
 		for ($day = $midnight; $day->unix() <= $this->to; $day = $day->addDate(0, 0, 1)) {
@@ -236,11 +268,11 @@ class Chart {
 			// The day of the week comes off the layout and not off weekday(),
 			// which answers a host value no string is identical to.
 			if ($day->format("Monday") === "Monday") {
-				$svg .= sprintf('<line class="grid week" x1="%.1f" x2="%.1f" y1="%g" y2="%g"/>', $x, $x, self::TOP, self::HEIGHT - self::BOTTOM);
-				$svg .= sprintf('<text class="tick" x="%.1f" y="%g" text-anchor="middle">%s</text>', $x, self::HEIGHT - 5, $day->format("Jan 2"));
+				$svg .= sprintf('<line class="grid week" x1="%.1f" x2="%.1f" y1="%g" y2="%g"/>', $x, $x, self::TOP(), self::HEIGHT() - self::BOTTOM());
+				$svg .= sprintf('<text class="tick" x="%.1f" y="%g" text-anchor="middle">%s</text>', $x, self::HEIGHT() - 5, $day->format("Jan 2"));
 			}
 
-			$svg .= sprintf('<line class="day" x1="%.1f" x2="%.1f" y1="%g" y2="%g"/>', $x, $x, self::HEIGHT - self::BOTTOM, self::HEIGHT - self::BOTTOM + 3);
+			$svg .= sprintf('<line class="day" x1="%.1f" x2="%.1f" y1="%g" y2="%g"/>', $x, $x, self::HEIGHT() - self::BOTTOM(), self::HEIGHT() - self::BOTTOM() + 3);
 		}
 
 		return $svg;
@@ -250,12 +282,12 @@ class Chart {
 	function x($at) {
 		$span = $this->to - $this->from;
 
-		return self::LEFT + ($at - $this->from) / $span * (self::WIDTH - self::LEFT - self::RIGHT);
+		return self::LEFT() + ($at - $this->from) / $span * (self::WIDTH() - self::LEFT() - self::RIGHT());
 	}
 
 	/** y is where a value sits down the plot. */
 	function y($v) {
-		return self::HEIGHT - self::BOTTOM - $v / $this->top * (self::HEIGHT - self::TOP - self::BOTTOM);
+		return self::HEIGHT() - self::BOTTOM() - $v / $this->top * (self::HEIGHT() - self::TOP() - self::BOTTOM());
 	}
 
 	/** line is the path through a run of points. */
@@ -310,7 +342,7 @@ class Chart {
 	 * clock the page was drawn with.
 	 */
 	static function from($now) {
-		$month = \Time\Duration::parse(self::MONTH);
+		$month = \Time\Duration::parse(self::MONTH());
 
 		return $now->add($month);
 	}
@@ -395,7 +427,7 @@ class Chart {
 		}
 
 		if ($step === 0) {
-			$step = self::STEP;
+			$step = self::STEP();
 		}
 
 		return $step * 3 / 2;
@@ -476,7 +508,7 @@ class Chart {
 		$magnitude = self::magnitude($raw);
 		$step = 0;
 
-		foreach (self::NICE as $m) {
+		foreach (self::NICE() as $m) {
 			$step = $m * $magnitude;
 
 			if ($step >= $raw) {
@@ -524,7 +556,7 @@ class Chart {
 
 	/** percent is the unit of a share, 0 to 100. */
 	static function percent() {
-		return self::unit(["%"], self::SHARE);
+		return self::unit(["%"], self::SHARE());
 	}
 
 	/** share is the unit of a percentage with no top of its own, which fits the data. */
@@ -611,7 +643,7 @@ class Chart {
 		}
 
 		if ($step === 0) {
-			return self::STEP;
+			return self::STEP();
 		}
 
 		$over = $step % 3600;
@@ -633,7 +665,7 @@ class Chart {
 			return $at;
 		}
 
-		return $at - ($at + self::EPOCH) % $step;
+		return $at - ($at + self::EPOCH()) % $step;
 	}
 
 	/**
@@ -657,7 +689,7 @@ class Chart {
 		$series = [];
 
 		foreach ($means as $i => $mean) {
-			if ($i === self::BUSIEST) {
+			if ($i === self::BUSIEST()) {
 				break;
 			}
 

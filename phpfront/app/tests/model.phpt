@@ -16,7 +16,7 @@ echo $ws->getFolder(), "\n";
 echo $ws->getTitle(), "\n";
 echo var_export($ws->getShallow(), true), "\n";
 echo var_export($ws->getSidebarLimit(), true), "\n";
-echo Task\Model\Workspace::TABLE, "\n";
+echo Task\Model\Workspace::TABLE(), "\n";
 echo implode(",", Task\Model\Workspace::$primary), "\n";
 echo count(Task\Model\Workspace::$fields), "\n";
 

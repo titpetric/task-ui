@@ -42,11 +42,11 @@ foreach ($runs as $row) {
 // is about; its first reply names the run that answers it. A thread whose
 // question is the reader's own is an answer and not a summary.
 $notes = [
-	["id" => "fx-rep-n1", "parent" => "", "body" => Task\Report::SUMMARY, "about" => "fx-rep-plain", "run" => "", "state" => "done"],
+	["id" => "fx-rep-n1", "parent" => "", "body" => Task\Report::SUMMARY(), "about" => "fx-rep-plain", "run" => "", "state" => "done"],
 	["id" => "fx-rep-n2", "parent" => "fx-rep-n1", "body" => "the build is clean", "about" => "fx-rep-plain", "run" => "fx-rep-sum1", "state" => "done", "by" => "claude"],
-	["id" => "fx-rep-n3", "parent" => "", "body" => Task\Report::SUMMARY, "about" => "fx-rep-pending", "run" => "fx-rep-sum3", "state" => "working"],
-	["id" => "fx-rep-n4", "parent" => "", "body" => Task\Report::SUMMARY, "about" => "fx-rep-failed", "run" => "fx-rep-sum4", "state" => "failed"],
-	["id" => "fx-rep-n5", "parent" => "", "body" => Task\Report::BATCH, "about" => "fx-rep-batch-old", "run" => "", "state" => "done"],
+	["id" => "fx-rep-n3", "parent" => "", "body" => Task\Report::SUMMARY(), "about" => "fx-rep-pending", "run" => "fx-rep-sum3", "state" => "working"],
+	["id" => "fx-rep-n4", "parent" => "", "body" => Task\Report::SUMMARY(), "about" => "fx-rep-failed", "run" => "fx-rep-sum4", "state" => "failed"],
+	["id" => "fx-rep-n5", "parent" => "", "body" => Task\Report::BATCH(), "about" => "fx-rep-batch-old", "run" => "", "state" => "done"],
 	["id" => "fx-rep-n6", "parent" => "fx-rep-n5", "body" => "both hosts answered", "about" => "fx-rep-batch-old", "run" => "fx-rep-sum5", "state" => "done", "by" => "claude"],
 	["id" => "fx-rep-n7", "parent" => "", "body" => "why did this run end the way it did", "about" => "fx-rep-run", "run" => "", "state" => "done"],
 	["id" => "fx-rep-n8", "parent" => "fx-rep-n7", "body" => "it ran out of disk", "about" => "fx-rep-run", "run" => "fx-rep-claude", "state" => "done", "by" => "claude"],

@@ -18,58 +18,94 @@ require "ext/autoload.php";
 // gates the change again.
 class mod_workspace_settings implements Module {
 	/** CRUMB is the last step of the trail. */
-	const CRUMB = "Settings";
+	static function CRUMB() {
+		return "Settings";
+	}
 
 	/** LEAD is the sentence under the heading, as HTML: what the page holds. */
-	const LEAD = "The workspace's settings, its home repository, its projects and the SSH keys its runs get. The workspace holds <code>agent-data/</code>, the <code>HOME</code> of its runs, and its projects side by side under <code>repo/</code>; its folder stays as added.";
+	static function LEAD() {
+		return "The workspace's settings, its home repository, its projects and the SSH keys its runs get. The workspace holds <code>agent-data/</code>, the <code>HOME</code> of its runs, and its projects side by side under <code>repo/</code>; its folder stays as added.";
+	}
 
 	/** ROOT_LEAD is what the lead adds for the default workspace, which is the root. */
-	const ROOT_LEAD = " The root is the instance's own workspace: deleting it removes the root's home and projects, and the instance runs without one.";
+	static function ROOT_LEAD() {
+		return " The root is the instance's own workspace: deleting it removes the root's home and projects, and the instance runs without one.";
+	}
 
 	/** RECURSIVE is the id of the Recursive toggle, which its label points at. */
-	const RECURSIVE = "we-recursive";
+	static function RECURSIVE() {
+		return "we-recursive";
+	}
 
 	/** SAVED is where Save goes: this page again, with the notice. */
-	const SAVED = "?notice=Workspace+saved";
+	static function SAVED() {
+		return "?notice=Workspace+saved";
+	}
 
 	/** DELETED is where Delete goes: the Workspaces page, with the notice. */
-	const DELETED = "/settings/workspaces?notice=Workspace+deleted";
+	static function DELETED() {
+		return "/settings/workspaces?notice=Workspace+deleted";
+	}
 
 	/** CLONED is where the home dialog goes once the clone is done. */
-	const CLONED = "?notice=Home+repository+cloned";
+	static function CLONED() {
+		return "?notice=Home+repository+cloned";
+	}
 
 	/** REMOVED is where Remove of the home goes: this page, with the notice. */
-	const REMOVED = "?notice=Home+repository+removed";
+	static function REMOVED() {
+		return "?notice=Home+repository+removed";
+	}
 
 	/** ROOT_DIR starts what the Settings heading says for the default workspace. */
-	const ROOT_DIR = "the root, ";
+	static function ROOT_DIR() {
+		return "the root, ";
+	}
 
 	/** HOME_TITLE is the Home repository block's heading. */
-	const HOME_TITLE = "Home repository";
+	static function HOME_TITLE() {
+		return "Home repository";
+	}
 
 	/** HOME_NOTE ends the home block's note, after the folder the home is. */
-	const HOME_NOTE = "/, the HOME of the workspace's runs";
+	static function HOME_NOTE() {
+		return "/, the HOME of the workspace's runs";
+	}
 
 	/** HOME_EMPTY is the home block's line where no repository is cloned there. */
-	const HOME_EMPTY = "The home is an empty directory.";
+	static function HOME_EMPTY() {
+		return "The home is an empty directory.";
+	}
 
 	/** PROJECTS_TITLE is the Projects block's heading. */
-	const PROJECTS_TITLE = "Projects";
+	static function PROJECTS_TITLE() {
+		return "Projects";
+	}
 
 	/** ROOT_NOTE is the Projects block's note for the default workspace. */
-	const ROOT_NOTE = "in repo/ at the root";
+	static function ROOT_NOTE() {
+		return "in repo/ at the root";
+	}
 
 	/** KEYS_TITLE is the Keys block's heading. */
-	const KEYS_TITLE = "Keys";
+	static function KEYS_TITLE() {
+		return "Keys";
+	}
 
 	/** KEYS_NOTE is the Keys block's note: a key here is a key of the workspace. */
-	const KEYS_NOTE = "SSH keys the workspace's runs get";
+	static function KEYS_NOTE() {
+		return "SSH keys the workspace's runs get";
+	}
 
 	/** KEYS_EMPTY is the Keys block's line where the workspace has none. */
-	const KEYS_EMPTY = "No keys added.";
+	static function KEYS_EMPTY() {
+		return "No keys added.";
+	}
 
 	/** RELOAD is where a row's delete goes: the page it stands on, read again. */
-	const RELOAD = "reload";
+	static function RELOAD() {
+		return "reload";
+	}
 
 	function name() {
 		return "settings";
@@ -114,7 +150,7 @@ class mod_workspace_settings implements Module {
 		$href = Task\Route::folderHref($folder, $named);
 		$chrome->heading($title, [
 			["text" => Task\Route::crumbName($folder), "href" => Task\Route::scoped("/")],
-			["text" => self::CRUMB, "href" => ""],
+			["text" => self::CRUMB(), "href" => ""],
 		]);
 		$chrome->asks($folder);
 
@@ -139,7 +175,7 @@ class mod_workspace_settings implements Module {
 			"settings" => $this->settings($row, $folder, $root),
 			"home" => $this->home($chrome, $row, $folder, $named, $edit),
 			"block" => $this->block($chrome, $folder, $inside),
-			"table" => Task\Project::table($chrome, $inside, $spaces, self::RELOAD, true),
+			"table" => Task\Project::table($chrome, $inside, $spaces, self::RELOAD(), true),
 			"keys" => $dir === "" ? [] : $this->keys($chrome, $keys, $here, $folder, $edit && $dir !== ""),
 			"secrets" => ["href" => Task\Workspace::secretsHref($folder), "count" => $found],
 			"models" => $chrome->allowed("integration/view") ? Task\Route::href("/settings/models") : "",
@@ -184,11 +220,11 @@ class mod_workspace_settings implements Module {
 
 	/** lead is the sentence under the heading; the default workspace is the root and says so. */
 	static function lead($folder) {
-		if ($folder === Task\Route::INTERNAL) {
-			return self::LEAD . self::ROOT_LEAD;
+		if ($folder === Task\Route::INTERNAL()) {
+			return self::LEAD() . self::ROOT_LEAD();
 		}
 
-		return self::LEAD;
+		return self::LEAD();
 	}
 
 	/**
@@ -208,7 +244,7 @@ class mod_workspace_settings implements Module {
 			"data-delete" => "/api/workspaces/" . $folder,
 			"data-confirm" => Task\Workspace::confirm($folder, $ids),
 			"data-confirm-ok" => "Delete",
-			"data-next" => self::DELETED,
+			"data-next" => self::DELETED(),
 		]);
 
 		return $menu;
@@ -229,10 +265,10 @@ class mod_workspace_settings implements Module {
 		return [
 			"dir" => self::where($root, $folder),
 			"action" => "/api/workspaces/" . $folder,
-			"next" => $page . self::SAVED,
+			"next" => $page . self::SAVED(),
 			"title" => Task\Row::text($row, "title"),
 			"description" => Task\Row::text($row, "description"),
-			"recursive" => ["id" => self::RECURSIVE, "checked" => !Task\Row::flag($row, "shallow")],
+			"recursive" => ["id" => self::RECURSIVE(), "checked" => !Task\Row::flag($row, "shallow")],
 			"limit" => $limit > 0 ? $limit : "",
 			"hours" => Task\Row::text($row, "hours"),
 			"cancel" => Task\Route::href("/"),
@@ -247,8 +283,8 @@ class mod_workspace_settings implements Module {
 	 * own, and the heading names it as the root.
 	 */
 	static function where($root, $folder) {
-		if ($folder === Task\Route::INTERNAL) {
-			return self::ROOT_DIR . $root;
+		if ($folder === Task\Route::INTERNAL()) {
+			return self::ROOT_DIR() . $root;
 		}
 
 		return Task\Workspace::dir($root, $folder);
@@ -283,7 +319,7 @@ class mod_workspace_settings implements Module {
 			"edit" => $edit,
 			"clone" => $empty ? "Clone" : "Replace",
 			"action" => "/api/workspaces/" . $folder . "/home",
-			"next" => self::here($folder) . self::CLONED,
+			"next" => self::here($folder) . self::CLONED(),
 		];
 	}
 
@@ -319,13 +355,13 @@ class mod_workspace_settings implements Module {
 			"data-method" => "DELETE",
 			"data-confirm" => $asks,
 			"data-confirm-ok" => "Remove",
-			"data-next" => $page . self::REMOVED,
+			"data-next" => $page . self::REMOVED(),
 		]);
 
 		return [
-			"title" => self::HOME_TITLE,
-			"note" => $id . self::HOME_NOTE,
-			"empty" => $empty ? self::HOME_EMPTY : "",
+			"title" => self::HOME_TITLE(),
+			"note" => $id . self::HOME_NOTE(),
+			"empty" => $empty ? self::HOME_EMPTY() : "",
 			"buttons" => $buttons->data(),
 		];
 	}
@@ -335,7 +371,7 @@ class mod_workspace_settings implements Module {
 	 * are, the line for a workspace with none and the one Add project.
 	 */
 	function block($chrome, $folder, $inside) {
-		$note = $folder === Task\Route::INTERNAL ? self::ROOT_NOTE : "inside " . $folder . "/repo/";
+		$note = $folder === Task\Route::INTERNAL() ? self::ROOT_NOTE() : "inside " . $folder . "/repo/";
 		$empty = count($inside) === 0 ? "No projects in " . $folder . " yet." : "";
 		$buttons = new Task\Buttons(true);
 		$href = Task\Project::newHref($folder);
@@ -343,13 +379,13 @@ class mod_workspace_settings implements Module {
 		$buttons->when($chrome->allowed("project/edit"), "plus", "Add project", ["href" => $href]);
 		$buttons->when($sync, "rotate", "Sync", [
 			"data-run" => "",
-			"data-folder" => Task\Route::INTERNAL,
+			"data-folder" => Task\Route::INTERNAL(),
 			"data-job" => "@forgejo-sync",
-			"data-title" => Task\Route::INTERNAL . " / forgejo-sync",
+			"data-title" => Task\Route::INTERNAL() . " / forgejo-sync",
 		]);
 
 		return [
-			"title" => self::PROJECTS_TITLE,
+			"title" => self::PROJECTS_TITLE(),
 			"note" => $note,
 			"empty" => $empty,
 			"buttons" => $buttons->data(),
@@ -368,9 +404,9 @@ class mod_workspace_settings implements Module {
 
 		return [
 			"block" => [
-				"title" => self::KEYS_TITLE,
-				"note" => self::KEYS_NOTE,
-				"empty" => $found === 0 ? self::KEYS_EMPTY : "",
+				"title" => self::KEYS_TITLE(),
+				"note" => self::KEYS_NOTE(),
+				"empty" => $found === 0 ? self::KEYS_EMPTY() : "",
 				"buttons" => $buttons->data(),
 			],
 			"rows" => Task\Key::rows($chrome, $keys, $here, $folder),

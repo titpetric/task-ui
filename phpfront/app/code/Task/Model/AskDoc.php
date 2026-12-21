@@ -7,7 +7,6 @@ namespace Task\Model;
 // AskDoc is a row of the ask_doc table.
 class AskDoc {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "ask_doc";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "path", "hash", "chunker", "ingested_at", "root_id"];
@@ -29,6 +28,10 @@ class AskDoc {
 	var $ingested_at = "";
 	/** Root ID */
 	var $root_id = 0;
+
+	static function TABLE() {
+		return "ask_doc";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::number($row, "id");

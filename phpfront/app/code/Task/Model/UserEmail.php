@@ -7,7 +7,6 @@ namespace Task\Model;
 // UserEmail is a row of the user_email table.
 class UserEmail {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "user_email";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "user_id", "email", "created_at", "updated_at"];
@@ -27,6 +26,10 @@ class UserEmail {
 	var $created_at = "";
 	/** Updated At */
 	var $updated_at = "";
+
+	static function TABLE() {
+		return "user_email";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

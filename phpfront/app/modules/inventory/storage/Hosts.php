@@ -13,12 +13,17 @@ namespace Task\Inventory;
 // that is down and one somebody rebuilt all stay until a person removes them.
 class Hosts {
 	/** MANUAL is the source of a host a person entered. */
-	const MANUAL = "manual";
 
 	/** BESZEL is the source of a host the hub reported. */
-	const BESZEL = "beszel";
-
 	var $db;
+
+	static function MANUAL() {
+		return "manual";
+	}
+
+	static function BESZEL() {
+		return "beszel";
+	}
 
 	function __construct($db = null) {
 		$this->db = $db === null ? \Task\DB::reader() : $db;
@@ -78,6 +83,6 @@ class Hosts {
 	 * returns its ID or "". A row already there keeps the name it has.
 	 */
 	function seen($name, $address) {
-		return $this->add($name, $address, self::BESZEL, "", "");
+		return $this->add($name, $address, self::BESZEL(), "", "");
 	}
 }

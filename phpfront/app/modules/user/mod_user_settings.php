@@ -17,13 +17,19 @@ require "ext/autoload.php";
 // read where the reader may see keys at all.
 class mod_user_settings implements Module {
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "The pages you open on, the agent and folder a prompt starts from, the order of your sidebar and the SSH keys your runs get. These are yours alone: nobody else's pages change.";
+	static function LEAD() {
+		return "The pages you open on, the agent and folder a prompt starts from, the order of your sidebar and the SSH keys your runs get. These are yours alone: nobody else's pages change.";
+	}
 
 	/** OTHER is what the page says under the heading of another user's settings. */
-	const OTHER = "These are this user's own settings. They change them on their own page; here you read the keys their runs get.";
+	static function OTHER() {
+		return "These are this user's own settings. They change them on their own page; here you read the keys their runs get.";
+	}
 
 	/** NEXT is the page a change to a key of this table returns to. */
-	const NEXT = "/users/";
+	static function NEXT() {
+		return "/users/";
+	}
 
 	function name() {
 		return "user";
@@ -68,7 +74,7 @@ class mod_user_settings implements Module {
 			["text" => "Settings", "href" => ""],
 		]);
 
-		$head = new Task\Head($title, $own ? self::LEAD : self::OTHER);
+		$head = new Task\Head($title, $own ? self::LEAD() : self::OTHER());
 		$view->page([
 			"head" => $head->data(),
 			"own" => $own,
@@ -175,7 +181,7 @@ class mod_user_settings implements Module {
 
 		$folder = Task\Key::folder();
 		$dir = Task\Row::text($folder, "dir");
-		$next = self::NEXT . $target->getName() . "/settings";
+		$next = self::NEXT() . $target->getName() . "/settings";
 		$id = $target->getId();
 		$name = $target->getName();
 		$personal = Task\Key::ofUserScope($folder["keys"], $id);

@@ -36,15 +36,15 @@ class mod_users implements Module {
 			return;
 		}
 
-		$chrome->heading(Task\Setup::USERS, [
+		$chrome->heading(Task\Setup::USERS(), [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::USERS, "href" => ""],
+			["text" => Task\Setup::USERS(), "href" => ""],
 		]);
 
 		$instance = Task\Host::instance(false);
 		$adds = Task\Row::text($instance, "htpasswd") !== "";
 		$users = new Task\User($chrome->db);
-		$steps = Task\Setup::steps($chrome, Task\Setup::USERS);
+		$steps = Task\Setup::steps($chrome, Task\Setup::USERS());
 		$rows = [];
 
 		foreach ($users->all() as $user) {
@@ -61,7 +61,7 @@ class mod_users implements Module {
 	/** head is the page head: the heading, the lead and Add user. */
 	function head($adds) {
 		$buttons = new Task\Buttons;
-		$head = new Task\Head(Task\Setup::USERS);
+		$head = new Task\Head(Task\Setup::USERS());
 
 		if ($adds) {
 			$buttons->primary("plus", "Add user", ["href" => Task\Route::href("/settings/users/new")]);

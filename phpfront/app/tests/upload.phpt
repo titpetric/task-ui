@@ -15,7 +15,7 @@ echo Task\Upload::ofPlace("malta/apps/incubator/blog"), "\n";
 // A place named internal is one step that names itself, and a place of nothing
 // is the instance's own directory: a page that says where it is reaches this,
 // and one that says nothing is no workspace's page.
-echo Task\Upload::ofPlace(Task\Route::INTERNAL), "\n";
+echo Task\Upload::ofPlace(Task\Route::INTERNAL()), "\n";
 echo Task\Upload::ofPlace(""), "\n";
 echo Task\Upload::ofPlace("/"), "\n";
 

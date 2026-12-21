@@ -13,21 +13,29 @@ class Runs {
 	 * COLUMNS is every column, with the timestamps as the text the column
 	 * holds. Task\Runs\Runs::COLUMNS says why.
 	 */
-	const COLUMNS = "*, started_at || '' AS started_text, finished_at || '' AS finished_text";
 
 	/** DEPTH is how far a workflow run that ran another is followed. */
-	const DEPTH = 8;
 
 	/**
 	 * SCAN is how many times the window a profile reads is the list it draws:
 	 * the runs of one user are found among the latest of everyone's.
 	 */
-	const SCAN = 50;
-
 	var $db;
 
 	/** workspace is the workspace the rows are read in, "" for the instance. */
 	var $workspace;
+
+	static function COLUMNS() {
+		return "*, started_at || '' AS started_text, finished_at || '' AS finished_text";
+	}
+
+	static function DEPTH() {
+		return 8;
+	}
+
+	static function SCAN() {
+		return 50;
+	}
 
 	function __construct($db = null, $workspace = null) {
 		$this->db = $db === null ? \Task\DB::reader() : $db;
@@ -50,7 +58,7 @@ class Runs {
 		}
 
 		list($where, $args) = $this->scope("AND");
-		$row = \Task\DB::row($this->db, "SELECT " . self::COLUMNS . " FROM workflow_run WHERE id = ?" . $where, array_merge([$id], $args));
+		$row = \Task\DB::row($this->db, "SELECT " . self::COLUMNS() . " FROM workflow_run WHERE id = ?" . $where, array_merge([$id], $args));
 
 		return is_array($row) ? self::hydrate($row) : null;
 	}
@@ -66,7 +74,7 @@ class Runs {
 		list($where, $args) = $this->scope("WHERE");
 		$args[] = $limit;
 
-		return self::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS . " FROM workflow_run" . $where . " ORDER BY started_at DESC, id DESC LIMIT ?", $args));
+		return self::rows(\Task\DB::all($this->db, "SELECT " . self::COLUMNS() . " FROM workflow_run" . $where . " ORDER BY started_at DESC, id DESC LIMIT ?", $args));
 	}
 
 	/**
@@ -92,7 +100,7 @@ class Runs {
 		$before = \Task\Run::pick($filter, "before");
 		$after = \Task\Run::pick($filter, "after");
 		list($where, $scopeArgs) = $this->scope("AND");
-		$sql = "SELECT " . self::COLUMNS . " FROM workflow_run WHERE workflow_id = ?" . $where;
+		$sql = "SELECT " . self::COLUMNS() . " FROM workflow_run WHERE workflow_id = ?" . $where;
 		$args = array_merge([$id], $scopeArgs);
 		$order = "started_at DESC, id DESC";
 
@@ -132,7 +140,7 @@ class Runs {
 			return \Task\User::sees($user, "");
 		}
 
-		if ($depth > self::DEPTH) {
+		if ($depth > self::DEPTH()) {
 			return false;
 		}
 
@@ -174,7 +182,7 @@ class Runs {
 	function byUser($viewer, $name, $limit) {
 		$out = [];
 
-		foreach ($this->latest(self::SCAN * $limit) as $run) {
+		foreach ($this->latest(self::SCAN() * $limit) as $run) {
 			if (count($out) === $limit) {
 				return $out;
 			}

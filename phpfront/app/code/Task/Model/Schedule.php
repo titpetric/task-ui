@@ -7,7 +7,6 @@ namespace Task\Model;
 // Schedule is a row of the schedule table.
 class Schedule {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "schedule";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -69,6 +68,10 @@ class Schedule {
 	var $workflow_id = "";
 	/** Workspace ID */
 	var $workspace_id = "";
+
+	static function TABLE() {
+		return "schedule";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

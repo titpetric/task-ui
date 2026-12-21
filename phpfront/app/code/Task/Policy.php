@@ -6,19 +6,31 @@ namespace Task;
 // permission_policy rows hold them. No entry inherits.
 class Policy {
 	/** ALLOW and DENY are the two effects an entry may carry. */
-	const ALLOW = "allow";
-
-	const DENY = "deny";
 
 	/** ROLE and USER are the two kinds of subject. */
-	const ROLE = "role";
-
-	const USER = "user";
 
 	/** ALL is the rule that stands for every rule of a section. */
-	const ALL = "all";
-
 	var $entries = [];
+
+	static function ALLOW() {
+		return "allow";
+	}
+
+	static function DENY() {
+		return "deny";
+	}
+
+	static function ROLE() {
+		return "role";
+	}
+
+	static function USER() {
+		return "user";
+	}
+
+	static function ALL() {
+		return "all";
+	}
 
 	function __construct($entries = []) {
 		$this->entries = is_array($entries) ? $entries : [];
@@ -42,9 +54,9 @@ class Policy {
 			return $effect;
 		}
 
-		$all = isset($this->entries[$parts[0] . "/" . self::ALL]) ? $this->entries[$parts[0] . "/" . self::ALL] : "";
+		$all = isset($this->entries[$parts[0] . "/" . self::ALL()]) ? $this->entries[$parts[0] . "/" . self::ALL()] : "";
 
-		if ($all === self::DENY || $effect === "") {
+		if ($all === self::DENY() || $effect === "") {
 			$effect = $all;
 		}
 

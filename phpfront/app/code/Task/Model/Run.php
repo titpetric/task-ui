@@ -7,7 +7,6 @@ namespace Task\Model;
 // Run is a row of the run table.
 class Run {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "run";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -99,6 +98,10 @@ class Run {
 	var $claude_session = "";
 	/** Workspace ID */
 	var $workspace_id = "";
+
+	static function TABLE() {
+		return "run";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

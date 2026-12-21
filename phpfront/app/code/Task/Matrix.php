@@ -16,12 +16,8 @@ namespace Task;
 // says why instead of drawing a Save.
 class Matrix {
 	/** INHERIT is what a cell with no entry of its own says it is. */
-	const INHERIT = "inherit";
 
 	/** TICK and CROSS are the marks a cell draws for the two effects. */
-	const TICK = "✓";
-
-	const CROSS = "✕";
 
 	/** api is where Save puts the cells that changed. */
 	var $api = "";
@@ -40,6 +36,18 @@ class Matrix {
 
 	/** can is every checkable path and whether the subject may, by both policies. */
 	var $can = [];
+
+	static function INHERIT() {
+		return "inherit";
+	}
+
+	static function TICK() {
+		return "✓";
+	}
+
+	static function CROSS() {
+		return "✕";
+	}
 
 	function __construct($own = null, $can = [], $fixed = false) {
 		if ($own === null) {
@@ -112,7 +120,7 @@ class Matrix {
 		$held = isset($this->can[$path]) && $this->can[$path];
 		$allowed = $this->fixed || $held;
 		$shown = $this->effective && Permission::checkable($path);
-		$said = $effect === "" ? self::INHERIT : $effect;
+		$said = $effect === "" ? self::INHERIT() : $effect;
 
 		return [
 			"path" => $path,
@@ -125,14 +133,14 @@ class Matrix {
 			"shown" => $shown,
 			"tone" => $allowed ? "ok" : "bad",
 			"says" => $allowed ? "allowed" : "denied",
-			"result" => $allowed ? self::TICK : self::CROSS,
+			"result" => $allowed ? self::TICK() : self::CROSS(),
 		];
 	}
 
 	/** effect is what the subject's own entry says about a path, "" to inherit. */
 	function effect($path) {
 		if ($this->fixed) {
-			return Policy::ALLOW;
+			return Policy::ALLOW();
 		}
 
 		return isset($this->own->entries[$path]) ? $this->own->entries[$path] : "";
@@ -157,10 +165,10 @@ class Matrix {
 
 	/** mark is the glyph a cell draws for its effect; inherit draws none. */
 	static function mark($effect) {
-		if ($effect === Policy::ALLOW) {
-			return self::TICK;
+		if ($effect === Policy::ALLOW()) {
+			return self::TICK();
 		}
 
-		return $effect === Policy::DENY ? self::CROSS : "";
+		return $effect === Policy::DENY() ? self::CROSS() : "";
 	}
 }

@@ -7,7 +7,6 @@ namespace Task\Model;
 // Tool is a row of the tool table.
 class Tool {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "tool";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["name", "category", "version", "path", "description", "updated_at"];
@@ -29,6 +28,10 @@ class Tool {
 	var $description = "";
 	/** Updated At */
 	var $updated_at = "";
+
+	static function TABLE() {
+		return "tool";
+	}
 
 	function __construct($row = []) {
 		$this->name = \Task\Row::text($row, "name");

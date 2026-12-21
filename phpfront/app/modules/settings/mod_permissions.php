@@ -36,18 +36,18 @@ class mod_permissions implements Module {
 			return;
 		}
 
-		$chrome->heading(Task\Setup::PERMISSIONS, [
+		$chrome->heading(Task\Setup::PERMISSIONS(), [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::PERMISSIONS, "href" => ""],
+			["text" => Task\Setup::PERMISSIONS(), "href" => ""],
 		]);
 
-		$head = new Task\Head(Task\Setup::PERMISSIONS);
-		$steps = Task\Setup::steps($chrome, Task\Setup::PERMISSIONS);
+		$head = new Task\Head(Task\Setup::PERMISSIONS());
+		$steps = Task\Setup::steps($chrome, Task\Setup::PERMISSIONS());
 		$views = $chrome->allowed("key/view");
 		$members = $this->members($chrome, $views);
 		$matrices = [];
 
-		foreach (Task\User::ROLES as $role) {
+		foreach (Task\User::ROLES() as $role) {
 			$matrices[] = $this->matrix($chrome, $role, $members);
 		}
 
@@ -69,12 +69,12 @@ class mod_permissions implements Module {
 	 * heading says so instead of drawing a Save.
 	 */
 	function matrix($chrome, $role, $members) {
-		$fixed = $role === Task\User::ADMIN;
+		$fixed = $role === Task\User::ADMIN();
 		$policies = new Task\Settings\Policies($chrome->db);
 		$policy = new Task\Policy;
 
 		if (!$fixed) {
-			$policy = $policies->policy(Task\Policy::ROLE, $role);
+			$policy = $policies->policy(Task\Policy::ROLE(), $role);
 		}
 
 		$acts = new Task\Model\User(["role" => $role]);
@@ -122,7 +122,7 @@ class mod_permissions implements Module {
 		$users = new Task\User($chrome->db);
 		$out = [];
 
-		foreach (Task\User::ROLES as $role) {
+		foreach (Task\User::ROLES() as $role) {
 			$out[$role] = ["users" => [], "keys" => []];
 		}
 
@@ -138,7 +138,7 @@ class mod_permissions implements Module {
 			$folder = Task\Key::folder();
 
 			foreach ($folder["keys"] as $key) {
-				if ($key["purpose"] !== Task\Key::SSH || $key["workspace"] !== "") {
+				if ($key["purpose"] !== Task\Key::SSH() || $key["workspace"] !== "") {
 					continue;
 				}
 
@@ -150,7 +150,7 @@ class mod_permissions implements Module {
 			}
 		}
 
-		foreach (Task\User::ROLES as $role) {
+		foreach (Task\User::ROLES() as $role) {
 			sort($out[$role]["users"]);
 			sort($out[$role]["keys"]);
 		}
@@ -186,7 +186,7 @@ class mod_permissions implements Module {
 			return true;
 		}
 
-		return $chrome->access->role->effect("user/edit") === Task\Policy::ALLOW;
+		return $chrome->access->role->effect("user/edit") === Task\Policy::ALLOW();
 	}
 }
 

@@ -10,7 +10,6 @@ namespace Task\Runs;
 // Task\Run, which asks here for the rows.
 class Runs {
 	/** BATCH_LIMIT is how many runs of a batch a page looks over. */
-	const BATCH_LIMIT = 200;
 
 	/**
 	 * COLUMNS is every column, with the timestamps as the text the column
@@ -22,7 +21,6 @@ class Runs {
 	 * text arrives whole and a duration reads to a tenth of a second the way
 	 * the Go page reads it.
 	 */
-	const COLUMNS = "*, started_at || '' AS started_text, finished_at || '' AS finished_text";
 
 	/**
 	 * CHART_COLUMNS is what a chart of a window reads and nothing else: when a
@@ -34,15 +32,28 @@ class Runs {
 	 * 2s /runs, and the columns it did not read crossed into the runtime
 	 * anyway. See charted.
 	 */
-	const CHART_COLUMNS = "id, folder, job, user_id, state, started_at || '' AS started_text, finished_at || '' AS finished_text";
 
 	/** CHILD_COLUMNS is what a count of a run's children reads: the parent, and the columns the rule that hides a run asks about. */
-	const CHILD_COLUMNS = "id, parent_id, folder, job, user_id";
-
 	var $db;
 
 	/** workspace is the workspace the rows are read in, "" for the instance. */
 	var $workspace;
+
+	static function BATCH_LIMIT() {
+		return 200;
+	}
+
+	static function COLUMNS() {
+		return "*, started_at || '' AS started_text, finished_at || '' AS finished_text";
+	}
+
+	static function CHART_COLUMNS() {
+		return "id, folder, job, user_id, state, started_at || '' AS started_text, finished_at || '' AS finished_text";
+	}
+
+	static function CHILD_COLUMNS() {
+		return "id, parent_id, folder, job, user_id";
+	}
 
 	function __construct($db = null, $workspace = null) {
 		$this->db = $db === null ? \Task\DB::reader() : $db;
@@ -65,7 +76,7 @@ class Runs {
 		}
 
 		list($where, $args) = $this->scope("AND");
-		$row = \Task\DB::row($this->db, "SELECT " . self::COLUMNS . " FROM run WHERE id = ?" . $where, array_merge([$id], $args));
+		$row = \Task\DB::row($this->db, "SELECT " . self::COLUMNS() . " FROM run WHERE id = ?" . $where, array_merge([$id], $args));
 
 		return is_array($row) ? self::hydrate($row) : null;
 	}
@@ -86,7 +97,7 @@ class Runs {
 			return $run->getId();
 		}
 
-		$rows = $this->find(["batch" => $batch, "limit" => self::BATCH_LIMIT]);
+		$rows = $this->find(["batch" => $batch, "limit" => self::BATCH_LIMIT()]);
 
 		return count($rows) === 0 ? $run->getId() : $rows[count($rows) - 1]->getId();
 	}
@@ -130,7 +141,7 @@ class Runs {
 			$order = "started_at ASC, id ASC";
 		}
 
-		$sql = "SELECT " . self::COLUMNS . " FROM run";
+		$sql = "SELECT " . self::COLUMNS() . " FROM run";
 
 		if (count($where) > 0) {
 			$sql .= " WHERE " . implode(" AND ", $where);
@@ -159,7 +170,7 @@ class Runs {
 		}
 
 		list($where, $args) = $this->scope("AND");
-		$sql = "SELECT " . self::COLUMNS . " FROM run WHERE parent_id = ?" . $where . " ORDER BY started_at ASC, id ASC";
+		$sql = "SELECT " . self::COLUMNS() . " FROM run WHERE parent_id = ?" . $where . " ORDER BY started_at ASC, id ASC";
 
 		return self::rows(\Task\DB::all($this->db, $sql, array_merge([$id], $args)));
 	}
@@ -177,7 +188,7 @@ class Runs {
 		}
 
 		list($where, $args) = $this->scope("AND");
-		$sql = "SELECT " . self::CHILD_COLUMNS . " FROM run WHERE parent_id IN (" . \Task\Row::placeholders($ids) . ")" . $where;
+		$sql = "SELECT " . self::CHILD_COLUMNS() . " FROM run WHERE parent_id IN (" . \Task\Row::placeholders($ids) . ")" . $where;
 		$found = \Task\DB::all($this->db, $sql, array_merge($ids, $args));
 
 		return is_array($found) ? $found : [];
@@ -194,7 +205,7 @@ class Runs {
 	 */
 	function latest($folders = []) {
 		$where = "state != ?";
-		$args = [\Task\Run::RUNNING];
+		$args = [\Task\Run::RUNNING()];
 
 		if (count($folders) > 0) {
 			$where .= " AND folder IN (" . \Task\Row::placeholders($folders) . ")";
@@ -210,7 +221,7 @@ class Runs {
 		}
 
 		$ranked = "SELECT id, ROW_NUMBER() OVER (PARTITION BY folder, dir, job ORDER BY started_at DESC, id DESC) AS latest FROM run WHERE " . $where;
-		$sql = "SELECT " . self::COLUMNS . " FROM run WHERE id IN (SELECT id FROM (" . $ranked . ") WHERE latest = 1) ORDER BY folder, dir, job";
+		$sql = "SELECT " . self::COLUMNS() . " FROM run WHERE id IN (SELECT id FROM (" . $ranked . ") WHERE latest = 1) ORDER BY folder, dir, job";
 		$out = [];
 
 		foreach (self::rows(\Task\DB::all($this->db, $sql, $args)) as $run) {
@@ -241,8 +252,8 @@ class Runs {
 			$args[] = $this->workspace;
 		}
 
-		$limit = isset($filter["limit"]) ? (int)$filter["limit"] : \Task\Activity::LIMIT;
-		$sql = "SELECT " . self::CHART_COLUMNS . " FROM run";
+		$limit = isset($filter["limit"]) ? (int)$filter["limit"] : \Task\Activity::LIMIT();
+		$sql = "SELECT " . self::CHART_COLUMNS() . " FROM run";
 
 		if (count($where) > 0) {
 			$sql .= " WHERE " . implode(" AND ", $where);
@@ -282,9 +293,9 @@ class Runs {
 		}
 
 		// @host:* is every host job and not a job by that name.
-		if ($job === \Task\Run::HOST_ALL) {
+		if ($job === \Task\Run::HOST_ALL()) {
 			$where[] = "job LIKE ?";
-			$args[] = \Task\Run::HOST_PREFIX . "%";
+			$args[] = \Task\Run::HOST_PREFIX() . "%";
 		} else {
 			self::narrow($where, $args, "job", $job);
 		}

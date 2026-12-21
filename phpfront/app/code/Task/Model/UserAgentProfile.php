@@ -7,7 +7,6 @@ namespace Task\Model;
 // UserAgentProfile is a row of the user_agent_profile table.
 class UserAgentProfile {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "user_agent_profile";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -39,6 +38,10 @@ class UserAgentProfile {
 	var $created_at = "";
 	/** Updated At */
 	var $updated_at = "";
+
+	static function TABLE() {
+		return "user_agent_profile";
+	}
 
 	function __construct($row = []) {
 		$this->user_id = \Task\Row::text($row, "user_id");

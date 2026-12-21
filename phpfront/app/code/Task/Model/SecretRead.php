@@ -7,7 +7,6 @@ namespace Task\Model;
 // SecretRead is a row of the secret_read table.
 class SecretRead {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "secret_read";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "secret_id", "name", "run_id", "folder", "dir", "job", "user_name", "created_at"];
@@ -35,6 +34,10 @@ class SecretRead {
 	var $user_name = "";
 	/** Created At */
 	var $created_at = "";
+
+	static function TABLE() {
+		return "secret_read";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

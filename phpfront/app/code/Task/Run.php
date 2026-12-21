@@ -11,29 +11,51 @@ namespace Task;
 // and its rows. The rows are the runs module's, in Task\Runs\Runs.
 class Run {
 	/** The states a run passes through and ends in, queued and running first. */
-	const QUEUED = "queued";
+	static function QUEUED() {
+		return "queued";
+	}
 
-	const RUNNING = "running";
+	static function RUNNING() {
+		return "running";
+	}
 
-	const OK = "ok";
+	static function OK() {
+		return "ok";
+	}
 
-	const FAILED = "failed";
+	static function FAILED() {
+		return "failed";
+	}
 
-	const STOPPED = "stopped";
+	static function STOPPED() {
+		return "stopped";
+	}
 
-	const KILLED = "killed";
+	static function KILLED() {
+		return "killed";
+	}
 
 	/** The job IDs of Claude's own runs, which no prompt asks about. */
-	const PROMPT_JOB = "@claude-prompt";
+	static function PROMPT_JOB() {
+		return "@claude-prompt";
+	}
 
-	const NOTE_JOB = "@claude-note";
+	static function NOTE_JOB() {
+		return "@claude-note";
+	}
 
-	const CLAUDE_JOB = "@claude";
+	static function CLAUDE_JOB() {
+		return "@claude";
+	}
 
 	/** HOST_PREFIX starts the ID of a command on a host; HOST_ALL is every host. */
-	const HOST_PREFIX = "@host:";
+	static function HOST_PREFIX() {
+		return "@host:";
+	}
 
-	const HOST_ALL = "@host:*";
+	static function HOST_ALL() {
+		return "@host:*";
+	}
 
 	/**
 	 * overlay lays the runner's session over the row and answers what the run
@@ -65,12 +87,19 @@ class Run {
 
 	/** states is every state, queued and running first. */
 	static function states() {
-		return [self::QUEUED, self::RUNNING, self::OK, self::FAILED, self::STOPPED, self::KILLED];
+		return [
+			self::QUEUED(),
+			self::RUNNING(),
+			self::OK(),
+			self::FAILED(),
+			self::STOPPED(),
+			self::KILLED(),
+		];
 	}
 
 	/** ended reports whether a state is one a run ended in. */
 	static function ended($state) {
-		return $state !== self::QUEUED && $state !== self::RUNNING && $state !== "";
+		return $state !== self::QUEUED() && $state !== self::RUNNING() && $state !== "";
 	}
 
 	/**
@@ -94,7 +123,7 @@ class Run {
 			"id" => $run->getId(),
 			"state" => $state,
 			"ended" => $ended,
-			"code" => $ended && $state !== self::OK ? (string)$run->getExitCode() : "",
+			"code" => $ended && $state !== self::OK() ? (string)$run->getExitCode() : "",
 		];
 	}
 
@@ -141,15 +170,15 @@ class Run {
 
 	/** tone is the badge class of a state: ok, signal while running, bad for a run that broke. */
 	static function tone($state) {
-		if ($state === self::OK) {
+		if ($state === self::OK()) {
 			return "ok";
 		}
 
-		if ($state === self::RUNNING) {
+		if ($state === self::RUNNING()) {
 			return "signal";
 		}
 
-		if ($state === self::FAILED || $state === self::KILLED) {
+		if ($state === self::FAILED() || $state === self::KILLED()) {
 			return "bad";
 		}
 
@@ -165,7 +194,7 @@ class Run {
 
 	/** place is where, with the default workspace dropped from a directory of it. */
 	static function place($run) {
-		if ($run->getFolder() === Route::INTERNAL && $run->getDir() !== "") {
+		if ($run->getFolder() === Route::INTERNAL() && $run->getDir() !== "") {
 			return $run->getDir();
 		}
 
@@ -174,7 +203,7 @@ class Run {
 
 	/** name is the run's title on a page: place / job, or the job alone for the root. */
 	static function name($run) {
-		if ($run->getFolder() === Route::INTERNAL && $run->getDir() === "") {
+		if ($run->getFolder() === Route::INTERNAL() && $run->getDir() === "") {
 			return $run->getJob();
 		}
 
@@ -227,22 +256,22 @@ class Run {
 
 	/** isPromptJob is isPrompt of the two columns it reads, which a row holds too. */
 	static function isPromptJob($folder, $job) {
-		return $job === self::PROMPT_JOB || ($folder === Route::INTERNAL && $job === "claude-prompt");
+		return $job === self::PROMPT_JOB() || ($folder === Route::INTERNAL() && $job === "claude-prompt");
 	}
 
 	/** isNoteJob is isNote of the two columns it reads. */
 	static function isNoteJob($folder, $job) {
-		return $job === self::NOTE_JOB || ($folder === Route::INTERNAL && $job === "claude-note");
+		return $job === self::NOTE_JOB() || ($folder === Route::INTERNAL() && $job === "claude-note");
 	}
 
 	/** isClaude reports whether the run is Claude's own, which no prompt asks about. */
 	static function isClaude($run) {
-		return self::isPrompt($run) || self::isNote($run) || $run->getJob() === self::CLAUDE_JOB || ($run->getFolder() === Route::INTERNAL && $run->getJob() === "claude");
+		return self::isPrompt($run) || self::isNote($run) || $run->getJob() === self::CLAUDE_JOB() || ($run->getFolder() === Route::INTERNAL() && $run->getJob() === "claude");
 	}
 
 	/** isHost reports whether the run is a command on a host of the inventory. */
 	static function isHost($run) {
-		return strpos($run->getJob(), self::HOST_PREFIX) === 0;
+		return strpos($run->getJob(), self::HOST_PREFIX()) === 0;
 	}
 
 	/** isScheduled reports whether the scheduler started the run. */

@@ -194,7 +194,7 @@ echo var_export(strpos($html, "Resume</button>") !== false, true), " ", var_expo
 
 // A live text ending in an ask shows the line, not the form's source.
 $asked = Task\Threads\Talk::quote("Shall I?\n\n```ask\nfields:\n  - name: go\n```");
-echo var_export(strpos($asked, Task\Threads\Talk::ASK) !== false, true), " ", var_export(strpos($asked, "name: go") === false, true), "\n";
+echo var_export(strpos($asked, Task\Threads\Talk::ASK()) !== false, true), " ", var_export(strpos($asked, "name: go") === false, true), "\n";
 
 Task\Host::$whoami = "";
 ---

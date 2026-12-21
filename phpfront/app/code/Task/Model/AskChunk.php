@@ -7,7 +7,6 @@ namespace Task\Model;
 // AskChunk is a row of the ask_chunk table.
 class AskChunk {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "ask_chunk";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "doc_id", "ordinal", "text", "start", "end"];
@@ -29,6 +28,10 @@ class AskChunk {
 	var $start = 0;
 	/** End */
 	var $end = 0;
+
+	static function TABLE() {
+		return "ask_chunk";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::number($row, "id");

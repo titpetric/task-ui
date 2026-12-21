@@ -26,44 +26,74 @@ class mod_instance implements Module {
 	 * LEAD opens the sentence under the heading. It ends in who saves the two
 	 * settings that are saved here, so the period is added after that.
 	 */
-	const LEAD = "What the server runs with. The environment sets most of these: change one there and restart task-ui. The backlog length and the parent environment are settings of their own, saved here";
+	static function LEAD() {
+		return "What the server runs with. The environment sets most of these: change one there and restart task-ui. The backlog length and the parent environment are settings of their own, saved here";
+	}
 
 	/** BY_ADMIN ends the sentence for a reader who may not save them. */
-	const BY_ADMIN = " by an admin";
+	static function BY_ADMIN() {
+		return " by an admin";
+	}
 
 	/** PAGE is this page, which every form on it returns to. */
-	const PAGE = "/settings/instance";
+	static function PAGE() {
+		return "/settings/instance";
+	}
 
 	/** The steps and pages the rows link out to. */
-	const USERS = "/settings/users";
+	static function USERS() {
+		return "/settings/users";
+	}
 
-	const RETENTION = "/settings/retention";
+	static function RETENTION() {
+		return "/settings/retention";
+	}
 
-	const INTEGRATIONS = "/settings/integrations";
+	static function INTEGRATIONS() {
+		return "/settings/integrations";
+	}
 
-	const KEYS = "/settings/keys";
+	static function KEYS() {
+		return "/settings/keys";
+	}
 
-	const UPLOAD = "/settings/keys/upload";
+	static function UPLOAD() {
+		return "/settings/keys/upload";
+	}
 
 	/** The notices the four forms land with, one per section. */
-	const BACKLOG_SAVED = "Backlog length saved";
+	static function BACKLOG_SAVED() {
+		return "Backlog length saved";
+	}
 
-	const FORWARD_SAVED = "Parent environment saved";
+	static function FORWARD_SAVED() {
+		return "Parent environment saved";
+	}
 
-	const TOOLING_CHECKED = "Tooling checked";
+	static function TOOLING_CHECKED() {
+		return "Tooling checked";
+	}
 
-	const TOOL_CHECKED = "Tool checked";
+	static function TOOL_CHECKED() {
+		return "Tool checked";
+	}
 
 	/**
 	 * The modes of the parent environment: the base variables alone, every one
 	 * but the sensitive, and every one. Keep them in step with
 	 * runner/environment.go.
 	 */
-	const NONE = "none";
+	static function NONE() {
+		return "none";
+	}
 
-	const AUTO = "auto";
+	static function AUTO() {
+		return "auto";
+	}
 
-	const ALL = "all";
+	static function ALL() {
+		return "all";
+	}
 
 	function name() {
 		return "settings";
@@ -87,29 +117,29 @@ class mod_instance implements Module {
 			return;
 		}
 
-		$chrome->heading(Task\Setup::INSTANCE, [
+		$chrome->heading(Task\Setup::INSTANCE(), [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::INSTANCE, "href" => ""],
+			["text" => Task\Setup::INSTANCE(), "href" => ""],
 		]);
 
 		$admin = Task\User::admin($chrome->user);
 		$instance = Task\Host::instance($admin);
-		$head = new Task\Head(Task\Setup::INSTANCE, self::lead($admin));
-		$steps = Task\Setup::steps($chrome, Task\Setup::INSTANCE);
+		$head = new Task\Head(Task\Setup::INSTANCE(), self::lead($admin));
+		$steps = Task\Setup::steps($chrome, Task\Setup::INSTANCE());
 		$tools = new Task\Toolset;
 		$view->page([
 			"head" => $head->data(),
 			"admin" => $admin,
 			"instance" => $instance,
 			"site" => Task\Route::site(),
-			"users" => Task\Route::href(self::USERS),
-			"retention" => Task\Route::href(self::RETENTION),
-			"integrations" => Task\Route::href(self::INTEGRATIONS),
+			"users" => Task\Route::href(self::USERS()),
+			"retention" => Task\Route::href(self::RETENTION()),
+			"integrations" => Task\Route::href(self::INTEGRATIONS()),
 			"backup" => Task\Route::href("/f/@backup"),
-			"backlog" => self::lands(self::BACKLOG_SAVED, "runs"),
-			"forward" => self::lands(self::FORWARD_SAVED, "environment"),
-			"checked" => self::lands(self::TOOLING_CHECKED, "tooling"),
-			"probed" => self::lands(self::TOOL_CHECKED, "tooling"),
+			"backlog" => self::lands(self::BACKLOG_SAVED(), "runs"),
+			"forward" => self::lands(self::FORWARD_SAVED(), "environment"),
+			"checked" => self::lands(self::TOOLING_CHECKED(), "tooling"),
+			"probed" => self::lands(self::TOOL_CHECKED(), "tooling"),
 			"modes" => self::modes(Task\Row::text($instance, "parent_env")),
 			"base" => self::names($instance["env_base"]),
 			"words" => self::names($instance["env_sensitive"]),
@@ -145,11 +175,11 @@ class mod_instance implements Module {
 
 			foreach ($folder["keys"] as $key) {
 				if ($key["name"] === $named) {
-					$encrypt = Task\Key::row($chrome, $key, self::PAGE);
+					$encrypt = Task\Key::row($chrome, $key, self::PAGE());
 				}
 
 				if ($key["git"]) {
-					$git = Task\Key::row($chrome, $key, self::PAGE);
+					$git = Task\Key::row($chrome, $key, self::PAGE());
 				}
 			}
 		}
@@ -159,9 +189,9 @@ class mod_instance implements Module {
 			"edits" => $chrome->allowed("key/edit"),
 			"encrypt" => $encrypt,
 			"git" => $git,
-			"every" => Task\Route::href(self::KEYS),
-			"upload" => Task\Route::href(self::UPLOAD),
-			"next" => Task\Route::href(self::PAGE) . "#keys",
+			"every" => Task\Route::href(self::KEYS()),
+			"upload" => Task\Route::href(self::UPLOAD()),
+			"next" => Task\Route::href(self::PAGE()) . "#keys",
 		];
 	}
 
@@ -192,7 +222,7 @@ class mod_instance implements Module {
 	 * sentence cut across branches arrives cut. See docs/phpfront.md.
 	 */
 	static function lead($admin) {
-		$said = $admin ? self::LEAD : self::LEAD . self::BY_ADMIN;
+		$said = $admin ? self::LEAD() : self::LEAD() . self::BY_ADMIN();
 
 		return $said . ".";
 	}
@@ -203,7 +233,7 @@ class mod_instance implements Module {
 	 * reader comes back to the row they saved.
 	 */
 	static function lands($notice, $section) {
-		$page = Task\Route::href(self::PAGE);
+		$page = Task\Route::href(self::PAGE());
 
 		return $page . "?notice=" . Task\Route::queryEscape($notice) . "#" . $section;
 	}
@@ -216,17 +246,17 @@ class mod_instance implements Module {
 	static function modes($mode) {
 		$forwards = [
 			[
-				"value" => self::NONE,
+				"value" => self::NONE(),
 				"label" => "None",
 				"note" => "Secure: the base variables alone, less the sensitive ones.",
 			],
 			[
-				"value" => self::AUTO,
+				"value" => self::AUTO(),
 				"label" => "Auto",
 				"note" => "Filtered: every variable but the sensitive ones.",
 			],
 			[
-				"value" => self::ALL,
+				"value" => self::ALL(),
 				"label" => "All",
 				"note" => "Every variable, sensitive ones too.",
 			],
@@ -297,11 +327,11 @@ class mod_instance implements Module {
 	 * step with runner/env_name.go.
 	 */
 	static function forwarded($name, $mode) {
-		if ($mode === self::ALL) {
+		if ($mode === self::ALL()) {
 			return true;
 		}
 
-		if ($mode === self::AUTO) {
+		if ($mode === self::AUTO()) {
 			return $name["auto"];
 		}
 

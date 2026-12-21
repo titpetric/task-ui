@@ -53,9 +53,9 @@ class Models {
 	 */
 	function keyed() {
 		$out = [];
-		$prefix = rtrim(\Task\Secret::MODEL, "%");
+		$prefix = rtrim(\Task\Secret::MODEL(), "%");
 
-		foreach ($this->db->get_all("SELECT scope FROM secret WHERE scope LIKE ? AND name = ?", \Task\Secret::MODEL, "api_key") as $row) {
+		foreach ($this->db->get_all("SELECT scope FROM secret WHERE scope LIKE ? AND name = ?", \Task\Secret::MODEL(), "api_key") as $row) {
 			$scope = \Task\Row::text($row, "scope");
 			$out[substr($scope, strlen($prefix))] = true;
 		}

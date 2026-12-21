@@ -17,25 +17,39 @@ require "ext/autoload.php";
 // source so a reader knows where it came from.
 class mod_ask implements Module {
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "Ask the workspace's index: its context and its projects' sources. Every answer names the workspace, project, file and lines behind it, and opens the source.";
+	static function LEAD() {
+		return "Ask the workspace's index: its context and its projects' sources. Every answer names the workspace, project, file and lines behind it, and opens the source.";
+	}
 
 	/** NONE is the line of a question the index does not support. */
-	const NONE = "Nothing in the index supports that question. Write or extend a doc under the workspace's context or a project, then rebuild the index.";
+	static function NONE() {
+		return "Nothing in the index supports that question. Write or extend a doc under the workspace's context or a project, then rebuild the index.";
+	}
 
 	/** EMPTY is the page before a question. */
-	const EMPTY = "Type a question about this workspace.";
+	static function EMPTY() {
+		return "Type a question about this workspace.";
+	}
 
 	/** NOINDEX is the line of a workspace nobody has indexed yet. */
-	const NOINDEX = "This workspace has no ask index yet. The index reads its agent-data and its projects' sources; build it once and ask again.";
+	static function NOINDEX() {
+		return "This workspace has no ask index yet. The index reads its agent-data and its projects' sources; build it once and ask again.";
+	}
 
 	/** NOTE is the hint under the question field. */
-	const NOTE = "Narrow with workspace:<name>, project:<name> or limit:<n>.";
+	static function NOTE() {
+		return "Narrow with workspace:<name>, project:<name> or limit:<n>.";
+	}
 
 	/** LIMIT bounds the sources one answer shows. */
-	const LIMIT = 8;
+	static function LIMIT() {
+		return 8;
+	}
 
 	/** MOST bounds the sources ranked before a project narrows them. */
-	const MOST = 40;
+	static function MOST() {
+		return 40;
+	}
 
 	function name() {
 		return "ask";
@@ -93,7 +107,7 @@ class mod_ask implements Module {
 			["text" => Task\Route::crumbName($folder), "href" => Task\Route::scoped("/")],
 			["text" => "Ask", "href" => ""],
 		]);
-		$head = new Task\Head("Ask", self::LEAD);
+		$head = new Task\Head("Ask", self::LEAD());
 		$draft = $scope["query"] === "" ? "" : self::draft($scope, $hits);
 		$view->page([
 			"head" => $head->data(),
@@ -104,7 +118,7 @@ class mod_ask implements Module {
 			"action" => Task\Route::href("/w/" . $folder . "/ask"),
 			"build" => Task\Route::href("/w/" . $folder . "/ask/index"),
 			"buildLabel" => $indexed ? "Rebuild the index" : "Build the index",
-			"note" => self::NOTE,
+			"note" => self::NOTE(),
 			"indexed" => $indexed,
 			"editor" => Task\Composer::field([
 				"name" => "q",
@@ -144,7 +158,7 @@ class mod_ask implements Module {
 		$scope = [
 			"workspace" => $workspace,
 			"project" => "",
-			"limit" => self::LIMIT,
+			"limit" => self::LIMIT(),
 			"query" => "",
 		];
 		$words = [];
@@ -181,11 +195,11 @@ class mod_ask implements Module {
 	/** answers is the documents a question matches, the generated answer and the line for none. */
 	static function answers($scope, $indexed) {
 		if (!$indexed) {
-			return [[], self::NOINDEX, "", ""];
+			return [[], self::NOINDEX(), "", ""];
 		}
 
 		if ($scope["query"] === "") {
-			return [[], self::EMPTY, "", ""];
+			return [[], self::EMPTY(), "", ""];
 		}
 
 		$reply = Task\Host::askAnswer($scope["workspace"], $scope["project"], $scope["query"], $scope["limit"]);
@@ -197,7 +211,7 @@ class mod_ask implements Module {
 
 		return [
 			$out,
-			count($out) === 0 ? self::NONE : "",
+			count($out) === 0 ? self::NONE() : "",
 			(string)$reply["answer"],
 			(string)$reply["error"],
 		];
@@ -221,7 +235,7 @@ class mod_ask implements Module {
 			return isset($links[$number]) ? "[" . $match[1] . "](" . $links[$number] . ")" : $match[0];
 		}, $answer);
 
-		return Task\Host::markdown($linked, Task\Files::FILES, "");
+		return Task\Host::markdown($linked, Task\Files::FILES(), "");
 	}
 
 	/** hit is one source as the page reads it: where it is, how to open it and its full text as markdown. */
@@ -236,8 +250,8 @@ class mod_ask implements Module {
 			"path" => $path,
 			"rel" => $rel,
 			"lines" => self::lines($hit["line"], $hit["end"]),
-			"href" => Task\Files::FILES . Task\Route::escapePath($path),
-			"html" => Task\Host::markdown($hit["text"], Task\Files::FILES, dirname($path)),
+			"href" => Task\Files::FILES() . Task\Route::escapePath($path),
+			"html" => Task\Host::markdown($hit["text"], Task\Files::FILES(), dirname($path)),
 			"text" => $hit["text"],
 			"ingested_at" => $hit["ingested_at"],
 		];

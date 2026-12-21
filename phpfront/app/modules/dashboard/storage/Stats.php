@@ -9,12 +9,14 @@ namespace Task\Dashboard;
 // that hides a run reads three columns and the grouping keeps them.
 class Stats {
 	/** WINDOW is what a row in either badge window satisfies. */
-	const WINDOW = "started_at IS NOT NULL AND started_at >= datetime('now', '-7 day')";
-
 	var $db;
 
 	/** workspace is the workspace the rows are read in, "" for the instance. */
 	var $workspace;
+
+	static function WINDOW() {
+		return "started_at IS NOT NULL AND started_at >= datetime('now', '-7 day')";
+	}
 
 	function __construct($db = null, $workspace = null) {
 		$this->db = $db === null ? \Task\DB::reader() : $db;
@@ -26,7 +28,7 @@ class Stats {
 	 * the runs and the failures of the last day and the last seven.
 	 */
 	function totals() {
-		$where = self::WINDOW;
+		$where = self::WINDOW();
 		$args = [];
 
 		if ($this->workspace !== "") {

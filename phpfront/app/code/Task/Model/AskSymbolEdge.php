@@ -7,7 +7,6 @@ namespace Task\Model;
 // AskSymbolEdge is a row of the ask_symbol_edge table.
 class AskSymbolEdge {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "ask_symbol_edge";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["from_name", "to_name", "kind", "doc_id"];
@@ -25,6 +24,10 @@ class AskSymbolEdge {
 	var $kind = "";
 	/** Doc ID */
 	var $doc_id = 0;
+
+	static function TABLE() {
+		return "ask_symbol_edge";
+	}
 
 	function __construct($row = []) {
 		$this->from_name = \Task\Row::text($row, "from_name");

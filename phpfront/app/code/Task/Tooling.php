@@ -20,26 +20,20 @@ namespace Task;
 // Task\Run::duration words them.
 class Tooling {
 	/** WINDOWS are the day charts an atkins that lists no samples draws, the longer first. */
-	const WINDOWS = [30, 7];
 
 	/** STUB is the least height of a bar with anything in it, in percent, so a quiet command next to a busy one still shows. */
-	const STUB = 4;
 
 	/** LATEST is how many of the newest commands the list under the charts names. */
-	const LATEST = 20;
 
 	/**
 	 * TOP is how many tools a window draws a bar each for, the rest drawn
 	 * together as other. Beyond a handful of colours a slot's group stops
 	 * reading as one.
 	 */
-	const TOP = 5;
 
 	/** COLORS is how many series colours the palette holds. */
-	const COLORS = 6;
 
 	/** OTHER is the colour class of the commands past the top ones. */
-	const OTHER = "s-other";
 
 	/** now is the moment the charts end at, and zone the zone they count in. */
 	var $now = null;
@@ -60,6 +54,30 @@ class Tooling {
 
 	/** scopes are the sections of the panel, the project's database first. */
 	var $scopes = [];
+
+	static function WINDOWS() {
+		return [30, 7];
+	}
+
+	static function STUB() {
+		return 4;
+	}
+
+	static function LATEST() {
+		return 20;
+	}
+
+	static function TOP() {
+		return 5;
+	}
+
+	static function COLORS() {
+		return 6;
+	}
+
+	static function OTHER() {
+		return "s-other";
+	}
 
 	/**
 	 * The panel of a report, as Task\Host::tooling() answers it. data() is
@@ -151,7 +169,7 @@ class Tooling {
 
 			$latest = $this->latest($scope["samples"]);
 		} else {
-			foreach (self::WINDOWS as $days) {
+			foreach (self::WINDOWS() as $days) {
 				$chart = $this->daily($scope, $days);
 
 				if ($chart !== null) {
@@ -346,8 +364,8 @@ class Tooling {
 		for ($i = 0; $i <= $slots; $i++) {
 			$at = $hour + $i;
 			$day = $from->addDate(0, 0, intdiv($at, 24));
-			$stamp = $day->format(Clock::DAY) . " " . Activity::two($at % 24);
-			$out[] = \DateTime::parse_in_location(Activity::HOUR, $stamp, $this->zone);
+			$stamp = $day->format(Clock::DAY()) . " " . Activity::two($at % 24);
+			$out[] = \DateTime::parse_in_location(Activity::HOUR(), $stamp, $this->zone);
 		}
 
 		return $out;
@@ -358,12 +376,12 @@ class Tooling {
 	 * atkins that lists no samples. Null for a window no reported day covers.
 	 */
 	function windowedDaily($scope) {
-		$first = \DateTime::parse_in_location(Clock::DAY, $this->from->in($this->zone)->format(Clock::DAY), $this->zone);
+		$first = \DateTime::parse_in_location(Clock::DAY(), $this->from->in($this->zone)->format(Clock::DAY()), $this->zone);
 		$end = $this->to->unix();
 		$dates = [];
 
 		for ($day = $first; $day->unix() < $end; $day = $day->addDate(0, 0, 1)) {
-			$dates[] = $day->format(Clock::DAY);
+			$dates[] = $day->format(Clock::DAY());
 		}
 
 		if (count($dates) === 0) {
@@ -579,7 +597,7 @@ class Tooling {
 			return strcmp($one, $other);
 		});
 
-		$top = count($names) > self::TOP ? array_slice($names, 0, self::TOP) : $names;
+		$top = count($names) > self::TOP() ? array_slice($names, 0, self::TOP()) : $names;
 		$taken = [];
 
 		foreach ($top as $name) {
@@ -609,7 +627,7 @@ class Tooling {
 			$rest["total"] += $totals[$name]["total"];
 		}
 
-		$out[] = self::entry("other", self::OTHER, $rest["runs"], $rest["total"]);
+		$out[] = self::entry("other", self::OTHER(), $rest["runs"], $rest["total"]);
 
 		return ["entries" => $out, "rank" => $rank];
 	}
@@ -642,7 +660,7 @@ class Tooling {
 
 		$best = "";
 
-		for ($index = 0; $index < self::COLORS; $index++) {
+		for ($index = 0; $index < self::COLORS(); $index++) {
 			$color = "s" . $index;
 
 			if (isset($taken[$color])) {
@@ -655,7 +673,7 @@ class Tooling {
 		}
 
 		if ($best === "") {
-			$best = "s" . (count($this->palette) % self::COLORS);
+			$best = "s" . (count($this->palette) % self::COLORS());
 		}
 
 		$this->palette[$name] = $best;
@@ -747,8 +765,8 @@ class Tooling {
 
 		$percent = $ms / $tallest * 100;
 
-		if ($percent < self::STUB) {
-			$percent = self::STUB;
+		if ($percent < self::STUB()) {
+			$percent = self::STUB();
 		}
 
 		return sprintf("height: %.1f%%", $percent);
@@ -790,11 +808,11 @@ class Tooling {
 	 * its weekday before.
 	 */
 	function latest($samples) {
-		$today = $this->now->format(Clock::DAY);
+		$today = $this->now->format(Clock::DAY());
 		$n = count($samples);
 		$out = [];
 
-		for ($i = $n - 1; $i >= 0 && count($out) < self::LATEST; $i--) {
+		for ($i = $n - 1; $i >= 0 && count($out) < self::LATEST(); $i--) {
 			$sample = $samples[$i];
 			$at = Clock::parse($sample["at"]);
 
@@ -807,13 +825,13 @@ class Tooling {
 
 			if ($at !== null) {
 				$local = $at->in($this->zone);
-				$when = $local->format(Clock::DAY) === $today ? $local->format("15:04") : $local->format("Mon 15:04");
+				$when = $local->format(Clock::DAY()) === $today ? $local->format("15:04") : $local->format("Mon 15:04");
 			}
 
 			$out[] = [
 				"stamp" => Clock::read($sample["at"]),
 				"when" => $when,
-				"color" => isset($this->palette[$tool]) ? $this->palette[$tool] : self::OTHER,
+				"color" => isset($this->palette[$tool]) ? $this->palette[$tool] : self::OTHER(),
 				"title" => $sample["job"] === "" ? $sample["command"] : $sample["command"] . ", job " . $sample["job"],
 				"command" => $sample["command"],
 				"job" => $sample["job"],
@@ -936,7 +954,7 @@ class Tooling {
 			return [];
 		}
 
-		$first = $last->addDate(0, 0, 1 - $days)->format(Clock::DAY);
+		$first = $last->addDate(0, 0, 1 - $days)->format(Clock::DAY());
 		$totals = [];
 
 		foreach ($scope["usage"] as $row) {
@@ -955,7 +973,7 @@ class Tooling {
 		$out = [];
 
 		for ($i = 1 - $days; $i <= 0; $i++) {
-			$date = $last->addDate(0, 0, $i)->format(Clock::DAY);
+			$date = $last->addDate(0, 0, $i)->format(Clock::DAY());
 			$held = isset($totals[$date]) ? $totals[$date] : ["runs" => 0, "total_ms" => 0];
 
 			$out[] = [
@@ -1036,6 +1054,6 @@ class Tooling {
 			return null;
 		}
 
-		return \DateTime::parse_in_location(Clock::DAY, trim($value), \Time\Location::utc());
+		return \DateTime::parse_in_location(Clock::DAY(), trim($value), \Time\Location::utc());
 	}
 }

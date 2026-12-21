@@ -16,35 +16,28 @@ class Secret {
 	 * Those rows are a service's own settings and not a user's variables, so
 	 * the settings leave them out wherever they count them.
 	 */
-	const OWNED = "integration:%";
 
 	/**
 	 * PERSONAL starts the scope of a user's own variables, such as an account
 	 * link, as integration/store.go spells it. They are the user's and not a
 	 * workspace's, and the settings leave them out as they do OWNED.
 	 */
-	const PERSONAL = "user:%";
 
 	/**
 	 * AGENT starts the scope of an agent user's endpoint key, as
 	 * integration/store.go spells it. The settings leave it out as OWNED.
 	 */
-	const AGENT = "agent:%";
 
 	/**
 	 * MODEL starts the scope of a model resource's API key, as
 	 * integration/store.go spells it. The settings leave it out as OWNED.
 	 */
-	const MODEL = "model:%";
 
 	/** PAGE is the Secrets step of the settings, which a variable's pages hang under. */
-	const PAGE = "/settings/secrets";
 
 	/** ALL is what the scope of every workspace is called in the form's picker. */
-	const ALL = "All workspaces";
 
 	/** READS is how many reads of one variable a page of its log shows. */
-	const READS = 50;
 
 	/**
 	 * MISSING is what the page of a variable that is not there reports, which
@@ -53,10 +46,41 @@ class Secret {
 	 * The ID is not repeated in it. A reader who followed a stale link learns
 	 * no more than that the link is stale.
 	 */
-	const MISSING = "No secret with that ID.";
 
 	/** store is the settings module, which owns the two tables. */
 	var $store;
+
+	static function OWNED() {
+		return "integration:%";
+	}
+
+	static function PERSONAL() {
+		return "user:%";
+	}
+
+	static function AGENT() {
+		return "agent:%";
+	}
+
+	static function MODEL() {
+		return "model:%";
+	}
+
+	static function PAGE() {
+		return "/settings/secrets";
+	}
+
+	static function ALL() {
+		return "All workspaces";
+	}
+
+	static function READS() {
+		return 50;
+	}
+
+	static function MISSING() {
+		return "No secret with that ID.";
+	}
 
 	function __construct($db = null) {
 		$this->store = new Settings\Secrets($db);
@@ -110,10 +134,10 @@ class Secret {
 	 * folder's own scope and a workspace that is gone alike.
 	 */
 	static function titles($rows) {
-		$out = [Workspace::EVERY => self::ALL];
+		$out = [Workspace::EVERY() => self::ALL()];
 
 		foreach ($rows as $row) {
-			$out[Workspace::SCOPE . $row->getFolder()] = $row->getTitle();
+			$out[Workspace::SCOPE() . $row->getFolder()] = $row->getTitle();
 		}
 
 		return $out;
@@ -134,7 +158,7 @@ class Secret {
 			foreach (explode(",", $row->getScope()) as $term) {
 				$term = trim($term);
 
-				if ($term !== Workspace::EVERY && Route::canonical(Workspace::of($term, $folders)) !== $want) {
+				if ($term !== Workspace::EVERY() && Route::canonical(Workspace::of($term, $folders)) !== $want) {
 					continue;
 				}
 
@@ -211,13 +235,13 @@ class Secret {
 	static function options($scope, $rows) {
 		$out = [];
 		$out[] = [
-			"value" => Workspace::EVERY,
-			"title" => self::ALL,
-			"selected" => $scope === Workspace::EVERY,
+			"value" => Workspace::EVERY(),
+			"title" => self::ALL(),
+			"selected" => $scope === Workspace::EVERY(),
 		];
 
 		foreach ($rows as $row) {
-			$value = Workspace::SCOPE . $row->getFolder();
+			$value = Workspace::SCOPE() . $row->getFolder();
 			$out[] = [
 				"value" => $value,
 				"title" => $row->getTitle(),

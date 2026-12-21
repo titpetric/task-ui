@@ -7,7 +7,6 @@ namespace Task\Model;
 // Sidebar is a row of the sidebar table.
 class Sidebar {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "sidebar";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -48,6 +47,10 @@ class Sidebar {
 	var $created_at = "";
 	/** Updated At */
 	var $updated_at = "";
+
+	static function TABLE() {
+		return "sidebar";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

@@ -18,10 +18,14 @@ require "ext/autoload.php";
 // around it is dropped by the script.
 class mod_workflow_run implements Module {
 	/** GONE is what the page says for an ID this workflow holds no run of. */
-	const GONE = "No run of this workflow with that ID.";
+	static function GONE() {
+		return "No run of this workflow with that ID.";
+	}
 
 	/** MISSING is what the page says for an ID no workflow the reader sees holds. */
-	const MISSING = "No workflow with that ID.";
+	static function MISSING() {
+		return "No workflow with that ID.";
+	}
 
 	function name() {
 		return "workflows";
@@ -54,7 +58,7 @@ class mod_workflow_run implements Module {
 		$row = $store->get($id);
 
 		if ($row === null) {
-			$view->missing(self::MISSING);
+			$view->missing(self::MISSING());
 
 			return;
 		}
@@ -63,7 +67,7 @@ class mod_workflow_run implements Module {
 		$flow = $store->view($chrome, $row, $names);
 
 		if ($flow === null) {
-			$view->missing(self::MISSING);
+			$view->missing(self::MISSING());
 
 			return;
 		}
@@ -72,7 +76,7 @@ class mod_workflow_run implements Module {
 		$run = $runs->get(Task\Route::input("run"));
 
 		if ($run === null || $run->getWorkflowId() !== $id) {
-			$view->missing(self::GONE);
+			$view->missing(self::GONE());
 
 			return;
 		}

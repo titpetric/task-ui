@@ -15,14 +15,21 @@ namespace Task;
 // and not here lists with no Check button.
 class Toolset {
 	/** The categories a probe belongs to, as the table writes the column. */
-	const RUNTIME = "runtime";
-
-	const TOOLING = "tooling";
-
-	const CUSTOM = "custom";
 
 	/** store is the settings module, which owns the table. */
 	var $store;
+
+	static function RUNTIME() {
+		return "runtime";
+	}
+
+	static function TOOLING() {
+		return "tooling";
+	}
+
+	static function CUSTOM() {
+		return "custom";
+	}
 
 	function __construct($db = null) {
 		$this->store = new Settings\Tools($db);
@@ -35,9 +42,9 @@ class Toolset {
 	 */
 	static function categories() {
 		return [
-			["category" => self::RUNTIME, "title" => "Runtimes"],
-			["category" => self::TOOLING, "title" => "Tooling"],
-			["category" => self::CUSTOM, "title" => "Custom tooling"],
+			["category" => self::RUNTIME(), "title" => "Runtimes"],
+			["category" => self::TOOLING(), "title" => "Tooling"],
+			["category" => self::CUSTOM(), "title" => "Custom tooling"],
 		];
 	}
 

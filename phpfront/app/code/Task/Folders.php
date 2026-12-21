@@ -12,11 +12,8 @@ namespace Task;
 // nothing for itself: the whole tree is one scope and the components walk it.
 class Folders {
 	/** HOME is the folder of a workspace's context, which the tree leaves out. */
-	const HOME = "agent-data";
 
 	/** SRC is where a named workspace keeps its projects. */
-	const SRC = "repo";
-
 	var $db;
 	var $access;
 
@@ -38,6 +35,14 @@ class Folders {
 
 	/** dirs is the directory of a folder, asked of the host once for each. */
 	var $dirs = [];
+
+	static function HOME() {
+		return "agent-data";
+	}
+
+	static function SRC() {
+		return "repo";
+	}
 
 	function __construct($db = null, $access = null) {
 		if ($db === null) {
@@ -118,7 +123,7 @@ class Folders {
 
 	/** workspaceHome reports an ID naming a workspace's home, agent-data at the root and <workspace>/agent-data. */
 	static function workspaceHome($id) {
-		return $id === self::HOME || (substr_count($id, "/") === 1 && substr($id, -strlen("/" . self::HOME)) === "/" . self::HOME);
+		return $id === self::HOME() || (substr_count($id, "/") === 1 && substr($id, -strlen("/" . self::HOME())) === "/" . self::HOME());
 	}
 
 	/**
@@ -141,10 +146,10 @@ class Folders {
 	 * the tree leaves out.
 	 */
 	function homes() {
-		$out = [self::HOME => true];
+		$out = [self::HOME() => true];
 
 		foreach ($this->workspaces as $workspace) {
-			$out[$workspace . "/" . self::HOME] = true;
+			$out[$workspace . "/" . self::HOME()] = true;
 		}
 
 		return $out;
@@ -638,7 +643,7 @@ class Folders {
 	 * which is what a path of a page is read against.
 	 */
 	static function kept($name) {
-		return $name === self::HOME || $name === self::SRC || Route::reserved($name);
+		return $name === self::HOME() || $name === self::SRC() || Route::reserved($name);
 	}
 
 	/**
@@ -797,7 +802,7 @@ class Folders {
 			return $parts[0];
 		}
 
-		return Route::INTERNAL;
+		return Route::INTERNAL();
 	}
 
 	/**
@@ -811,7 +816,7 @@ class Folders {
 			return count($parts) === 1 ? "" : $parts[0] . "/" . $parts[1];
 		}
 
-		if ($parts[0] === Route::INTERNAL) {
+		if ($parts[0] === Route::INTERNAL()) {
 			return "";
 		}
 

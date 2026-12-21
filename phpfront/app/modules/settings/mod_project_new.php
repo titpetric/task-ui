@@ -16,16 +16,24 @@ require "ext/autoload.php";
 // select stands on and the page Cancel goes back to.
 class mod_project_new implements Module {
 	/** TITLE is the heading, the last crumb and what the button says. */
-	const TITLE = "Add project";
+	static function TITLE() {
+		return "Add project";
+	}
 
 	/** LEAD is the sentence under the heading, as HTML. */
-	const LEAD = "Clones the repository into a workspace. If the clone works, the folder appears. If it fails, you see git's output here and task-ui keeps nothing. task-ui uses the instance SSH keys to reach private repositories.";
+	static function LEAD() {
+		return "Clones the repository into a workspace. If the clone works, the folder appears. If it fails, you see git's output here and task-ui keeps nothing. task-ui uses the instance SSH keys to reach private repositories.";
+	}
 
 	/** NOTICE is what the page the form goes to says when the clone worked. */
-	const NOTICE = "?notice=Project+added";
+	static function NOTICE() {
+		return "?notice=Project+added";
+	}
 
 	/** FIELD is the id of the Recursive toggle, which its label names. */
-	const FIELD = "p-recursive";
+	static function FIELD() {
+		return "p-recursive";
+	}
 
 	function name() {
 		return "settings";
@@ -54,9 +62,9 @@ class mod_project_new implements Module {
 		}
 
 		$space = Task\WorkspaceNav::asked();
-		$chrome->heading(self::TITLE, [
-			["text" => Task\Setup::PROJECTS, "href" => Task\Project::settingsPath($space)],
-			["text" => self::TITLE, "href" => ""],
+		$chrome->heading(self::TITLE(), [
+			["text" => Task\Setup::PROJECTS(), "href" => Task\Project::settingsPath($space)],
+			["text" => self::TITLE(), "href" => ""],
 		]);
 
 		$workspaces = new Task\Workspace($chrome->db);
@@ -66,14 +74,14 @@ class mod_project_new implements Module {
 			"head" => $this->head(),
 			"options" => self::options($rows, $space),
 			"back" => $back,
-			"next" => $back . self::NOTICE,
-			"recursive" => ["id" => self::FIELD, "checked" => true],
+			"next" => $back . self::NOTICE(),
+			"recursive" => ["id" => self::FIELD(), "checked" => true],
 		], "project_new.tpl");
 	}
 
 	/** head is the page head: the heading and the lead, and no action beside them. */
 	function head() {
-		$head = new Task\Head(self::TITLE, self::LEAD);
+		$head = new Task\Head(self::TITLE(), self::LEAD());
 
 		return $head->data();
 	}

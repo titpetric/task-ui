@@ -7,7 +7,6 @@ namespace Task\Model;
 // Module is a row of the module table.
 class Module {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "module";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -51,6 +50,10 @@ class Module {
 	var $created_at = "";
 	/** Updated At */
 	var $updated_at = "";
+
+	static function TABLE() {
+		return "module";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

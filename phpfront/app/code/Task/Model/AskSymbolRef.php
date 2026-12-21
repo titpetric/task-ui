@@ -7,7 +7,6 @@ namespace Task\Model;
 // AskSymbolRef is a row of the ask_symbol_ref table.
 class AskSymbolRef {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "ask_symbol_ref";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["from_id", "to_id", "kind"];
@@ -23,6 +22,10 @@ class AskSymbolRef {
 	var $to_id = 0;
 	/** Kind */
 	var $kind = "";
+
+	static function TABLE() {
+		return "ask_symbol_ref";
+	}
 
 	function __construct($row = []) {
 		$this->from_id = \Task\Row::number($row, "from_id");

@@ -15,16 +15,24 @@ require "ext/autoload.php";
 // Install and Delete put to the API, which gates them again.
 class mod_harnesses implements Module {
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "Agent CLIs task-ui can run. Each definition says how a task is passed to it, its model and system placeholders, and how to install it when it is missing.";
+	static function LEAD() {
+		return "Agent CLIs task-ui can run. Each definition says how a task is passed to it, its model and system placeholders, and how to install it when it is missing.";
+	}
 
 	/** HEADING is the list block heading. */
-	const HEADING = "Harnesses";
+	static function HEADING() {
+		return "Harnesses";
+	}
 
 	/** EMPTY_LINE is what the list says with none. */
-	const EMPTY_LINE = "No harnesses yet.";
+	static function EMPTY_LINE() {
+		return "No harnesses yet.";
+	}
 
 	/** INSTALL is the confirmation before running an install command. */
-	const INSTALL = "? This runs its install command on the server as the task-ui process.";
+	static function INSTALL() {
+		return "? This runs its install command on the server as the task-ui process.";
+	}
 
 	function name() {
 		return "settings";
@@ -48,15 +56,15 @@ class mod_harnesses implements Module {
 			return;
 		}
 
-		$chrome->heading(Task\Setup::HARNESSES, [
+		$chrome->heading(Task\Setup::HARNESSES(), [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::HARNESSES, "href" => ""],
+			["text" => Task\Setup::HARNESSES(), "href" => ""],
 		]);
 
 		$store = new Task\Settings\Harnesses($chrome->db);
 		$defs = $store->all();
 		$edits = $chrome->allowed("integration/edit");
-		$head = new Task\Head(Task\Setup::HARNESSES, self::LEAD);
+		$head = new Task\Head(Task\Setup::HARNESSES(), self::LEAD());
 		$buttons = new Task\Buttons;
 
 		if ($edits) {
@@ -73,9 +81,9 @@ class mod_harnesses implements Module {
 		$view->page([
 			"head" => $head->data(),
 			"block" => [
-				"title" => self::HEADING,
+				"title" => self::HEADING(),
 				"note" => Task\Setup::says(count($rows), "harness", "harnesses"),
-				"empty" => count($rows) === 0 ? self::EMPTY_LINE : "",
+				"empty" => count($rows) === 0 ? self::EMPTY_LINE() : "",
 				"buttons" => [],
 			],
 			"rows" => $rows,
@@ -116,7 +124,7 @@ class mod_harnesses implements Module {
 			$menu->item("download", "Install", [
 				"data-api" => "/api/harnesses/" . Task\Route::pathEscape($id) . "/install",
 				"data-method" => "POST",
-				"data-confirm" => "Install " . $name . self::INSTALL,
+				"data-confirm" => "Install " . $name . self::INSTALL(),
 				"data-confirm-ok" => "Install",
 				"data-next" => "reload",
 				"data-notice" => "Harness installed",

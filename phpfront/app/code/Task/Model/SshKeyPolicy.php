@@ -7,7 +7,6 @@ namespace Task\Model;
 // SshKeyPolicy is a row of the ssh_key_policy table.
 class SshKeyPolicy {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "ssh_key_policy";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "key_name", "role", "created_at"];
@@ -25,6 +24,10 @@ class SshKeyPolicy {
 	var $role = "";
 	/** Created At */
 	var $created_at = "";
+
+	static function TABLE() {
+		return "ssh_key_policy";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

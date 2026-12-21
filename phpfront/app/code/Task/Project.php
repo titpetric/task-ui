@@ -11,19 +11,25 @@ namespace Task;
 // hand is a project with no row at all.
 class Project {
 	/** SETTINGS starts the settings page of a workspace's projects. */
-	const SETTINGS = "/settings/projects";
 
 	/**
 	 * PULL is the job Pull now runs: the pull of the atkins skill git, as
 	 * folder/skill.go spells a skill job's ID.
 	 */
-	const PULL = "@git:pull";
 
 	/** store is the settings module, which owns the project table. */
 	var $store;
 
 	/** db is what the other modules' stores are asked on. */
 	var $db;
+
+	static function SETTINGS() {
+		return "/settings/projects";
+	}
+
+	static function PULL() {
+		return "@git:pull";
+	}
 
 	function __construct($db = null) {
 		if ($db === null) {
@@ -51,7 +57,7 @@ class Project {
 		$space = self::workspace($id, $workspaces);
 
 		return [
-			["text" => Setup::PROJECTS, "href" => self::settingsPath($space)],
+			["text" => Setup::PROJECTS(), "href" => self::settingsPath($space)],
 			["text" => $id, "href" => $href],
 			["text" => $last, "href" => ""],
 		];
@@ -61,7 +67,7 @@ class Project {
 	static function workspace($id, $workspaces) {
 		$parts = explode("/", $id);
 
-		return count($parts) > 1 && in_array($parts[0], $workspaces, true) ? $parts[0] : Route::INTERNAL;
+		return count($parts) > 1 && in_array($parts[0], $workspaces, true) ? $parts[0] : Route::INTERNAL();
 	}
 
 	/**
@@ -69,8 +75,8 @@ class Project {
 	 * the workspaces step for the root, which is the instance's own workspace.
 	 */
 	static function settingsPath($space) {
-		if ($space === "" || $space === Route::INTERNAL) {
-			return Workspace::PAGE;
+		if ($space === "" || $space === Route::INTERNAL()) {
+			return Workspace::PAGE();
 		}
 
 		return "/w/" . $space . "/settings";
@@ -83,11 +89,11 @@ class Project {
 	static function path($id, $workspaces) {
 		$space = self::workspace($id, $workspaces);
 
-		if ($space === Route::INTERNAL) {
-			return Workspace::PAGE . "/projects/" . $id;
+		if ($space === Route::INTERNAL()) {
+			return Workspace::PAGE() . "/projects/" . $id;
 		}
 
-		return "/w/" . $space . self::SETTINGS . "/" . substr($id, strlen($space) + 1);
+		return "/w/" . $space . self::SETTINGS() . "/" . substr($id, strlen($space) + 1);
 	}
 
 	/** href is the whole link of a project's settings page. */
@@ -97,11 +103,11 @@ class Project {
 
 	/** newHref is the form that adds a project to a workspace. */
 	static function newHref($space) {
-		if ($space === "" || $space === Route::INTERNAL) {
-			return Route::href(Workspace::PAGE . "/projects/new");
+		if ($space === "" || $space === Route::INTERNAL()) {
+			return Route::href(Workspace::PAGE() . "/projects/new");
 		}
 
-		return Route::href("/w/" . $space . self::SETTINGS . "/new");
+		return Route::href("/w/" . $space . self::SETTINGS() . "/new");
 	}
 
 	/**
@@ -182,7 +188,7 @@ class Project {
 		$cut = strpos($id, "/");
 
 		if ($cut === false) {
-			return Route::INTERNAL;
+			return Route::INTERNAL();
 		}
 
 		$top = substr($id, 0, $cut);
@@ -243,17 +249,17 @@ class Project {
 			return $parts[0];
 		}
 
-		if (isset($at[$parts[0]]) && $parts[0] !== Route::INTERNAL) {
+		if (isset($at[$parts[0]]) && $parts[0] !== Route::INTERNAL()) {
 			return "";
 		}
 
-		return Route::INTERNAL;
+		return Route::INTERNAL();
 	}
 
 	/** title is a block's heading: Projects for the root, the workspace's folder otherwise. */
 	static function title($workspace) {
-		if ($workspace === Route::INTERNAL) {
-			return Setup::PROJECTS;
+		if ($workspace === Route::INTERNAL()) {
+			return Setup::PROJECTS();
 		}
 
 		return $workspace;
@@ -261,7 +267,7 @@ class Project {
 
 	/** note is what the heading says after the title: where the projects are. */
 	static function note($workspace, $root) {
-		if ($workspace === Route::INTERNAL) {
+		if ($workspace === Route::INTERNAL()) {
 			return "in " . $root . "/repo";
 		}
 
@@ -270,7 +276,7 @@ class Project {
 
 	/** empty is the line of a block with no project in it. */
 	static function empty($workspace) {
-		if ($workspace === Route::INTERNAL) {
+		if ($workspace === Route::INTERNAL()) {
 			return "No projects yet: add one from a git repository, or put a folder with jobs under repo.";
 		}
 
@@ -404,7 +410,7 @@ class Project {
 	 * catalogue folder behind a listed directory is not the page's to hold.
 	 */
 	static function pull($chrome, $id) {
-		$job = Host::job($id, "", self::PULL);
+		$job = Host::job($id, "", self::PULL());
 
 		if (!Row::flag($job, "found")) {
 			return null;

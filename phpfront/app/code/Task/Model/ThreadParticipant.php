@@ -7,7 +7,6 @@ namespace Task\Model;
 // ThreadParticipant is a row of the thread_participant table.
 class ThreadParticipant {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "thread_participant";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["thread_id", "user_id", "user_name", "last_read_at", "created_at"];
@@ -27,6 +26,10 @@ class ThreadParticipant {
 	var $last_read_at = "";
 	/** Created At */
 	var $created_at = "";
+
+	static function TABLE() {
+		return "thread_participant";
+	}
 
 	function __construct($row = []) {
 		$this->thread_id = \Task\Row::text($row, "thread_id");

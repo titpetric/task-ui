@@ -7,7 +7,6 @@ namespace Task\Model;
 // Project is a row of the project table.
 class Project {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "project";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -63,6 +62,10 @@ class Project {
 	var $sidebar_hidden = false;
 	/** Workspace ID */
 	var $workspace_id = "";
+
+	static function TABLE() {
+		return "project";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

@@ -10,14 +10,21 @@ namespace Task\Schedules;
 // which workflow a schedule may start is the schedules page's question.
 class Lookup {
 	/** STEPS are the kinds of a workflow step, as model/workflow.go names them. */
-	const STEP_JOB = "job";
-
-	const STEP_WORKFLOW = "workflow";
-
-	const STEP_PROMPT = "prompt";
 
 	/** store is the workflows module, which owns the rows this reads. */
 	var $store;
+
+	static function STEP_JOB() {
+		return "job";
+	}
+
+	static function STEP_WORKFLOW() {
+		return "workflow";
+	}
+
+	static function STEP_PROMPT() {
+		return "prompt";
+	}
 
 	function __construct($db = null) {
 		$this->store = new \Task\Workflows\Workflows($db);
@@ -76,7 +83,7 @@ class Lookup {
 			foreach ($steps[$next] as $step) {
 				$ref = $step->getWorkflowRef();
 
-				if (self::kind($step) !== self::STEP_WORKFLOW) {
+				if (self::kind($step) !== self::STEP_WORKFLOW()) {
 					$out[] = $step->getFolder();
 
 					continue;
@@ -99,13 +106,13 @@ class Lookup {
 		}
 
 		if ($step->getPrompt() !== "") {
-			return self::STEP_PROMPT;
+			return self::STEP_PROMPT();
 		}
 
 		if ($step->getWorkflowRef() !== "") {
-			return self::STEP_WORKFLOW;
+			return self::STEP_WORKFLOW();
 		}
 
-		return self::STEP_JOB;
+		return self::STEP_JOB();
 	}
 }

@@ -21,7 +21,7 @@ class Scope {
 		self::$folder = $folder;
 		self::$id = "";
 
-		if ($folder === "" || $folder === Route::INTERNAL || $folder === Route::LEGACY) {
+		if ($folder === "" || $folder === Route::INTERNAL() || $folder === Route::LEGACY()) {
 			return "";
 		}
 

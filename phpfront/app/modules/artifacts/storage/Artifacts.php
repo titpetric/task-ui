@@ -10,12 +10,14 @@ namespace Task\Artifacts;
 // directory this may open, and Task\Host::artifact() reads them.
 class Artifacts {
 	/** LIMIT is how many artifacts a run page lists. */
-	const LIMIT = 200;
-
 	var $db;
 
 	/** workspace is the workspace the rows are read in, "" for the instance. */
 	var $workspace;
+
+	static function LIMIT() {
+		return 200;
+	}
 
 	function __construct($db = null, $workspace = null) {
 		$this->db = $db === null ? \Task\DB::reader() : $db;
@@ -55,7 +57,7 @@ class Artifacts {
 	 * and the rows under it are its versions.
 	 */
 	function find($filter = []) {
-		$limit = isset($filter["limit"]) ? (int)$filter["limit"] : self::LIMIT;
+		$limit = isset($filter["limit"]) ? (int)$filter["limit"] : self::LIMIT();
 		$where = [];
 		$args = [];
 

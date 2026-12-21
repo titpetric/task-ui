@@ -7,7 +7,7 @@ namespace Task\Model;
 // {class} is a row of the {table} table.
 class {class} {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "{table}";
+	static function TABLE() { return "{table}"; }
 
 	/** fields is every column, in the order the schema declares them. */
 	static $fields = array({fields});

@@ -10,25 +10,39 @@ namespace Task;
 // The rows are the threads module's, in Task\Threads\Notes.
 class Note {
 	/** NOTES is the channel the board's own notes carry. */
-	const NOTES = Threads\Notes::NOTES;
+	static function NOTES() {
+		return Threads\Notes::NOTES();
+	}
 
 	/** CHAT is the channel a private chat thread carries. */
-	const CHAT = Threads\Notes::CHAT;
+	static function CHAT() {
+		return Threads\Notes::CHAT();
+	}
 
 	/** EXCERPT is how many characters of a note an excerpt keeps. */
-	const EXCERPT = 240;
+	static function EXCERPT() {
+		return 240;
+	}
 
 	/** WORKING is the state a note holds while the agent is in it. */
-	const WORKING = "working";
+	static function WORKING() {
+		return "working";
+	}
 
 	/** DONE is the state a note holds once the agent's run ended ok. */
-	const DONE = "done";
+	static function DONE() {
+		return "done";
+	}
 
 	/** FAILED is the state a note holds where the agent's run ended badly. */
-	const FAILED = "failed";
+	static function FAILED() {
+		return "failed";
+	}
 
 	/** CLAUDE is the name the replies to a prompt carry. */
-	const CLAUDE = "claude";
+	static function CLAUDE() {
+		return "claude";
+	}
 
 	/**
 	 * AREA_WORKFLOWS marks a prompt asked from the Workflows page, which builds
@@ -37,7 +51,9 @@ class Note {
 	 * An area is a page and not a folder, so the threads of one are read by the
 	 * area and the place the prompt ran in is the folder its select picked.
 	 */
-	const AREA_WORKFLOWS = "workflows";
+	static function AREA_WORKFLOWS() {
+		return "workflows";
+	}
 
 	/**
 	 * MENTION matches @name at the start of a text or after a space or an
@@ -47,7 +63,9 @@ class Note {
 	 * which makes it a job ID such as @host:dev1 and no mention. "@claude:
 	 * check" stays one.
 	 */
-	const MENTION = '/(?:^|[\s(\[{,;])@([A-Za-z0-9][A-Za-z0-9._-]*)((?::\S)?)/';
+	static function MENTION() {
+		return '/(?:^|[\s(\[{,;])@([A-Za-z0-9][A-Za-z0-9._-]*)((?::\S)?)/';
+	}
 
 	/** ids is the IDs of the notes, which replies() names. */
 
@@ -104,23 +122,27 @@ class Note {
 	 * the source said. A source that holds the curly character itself is not a
 	 * reference and nothing here touches it.
 	 */
-	const WRITTEN = [
-		"&ldquo;",
-		"&rdquo;",
-		"&lsquo;",
-		"&rsquo;",
-		"&hellip;",
-		"&mdash;",
-		"&ndash;",
-		"&quot;",
-		"&#34;",
-		"&#39;",
-		"&lt;",
-		"&gt;",
-		"&amp;",
-	];
+	static function WRITTEN() {
+		return [
+			"&ldquo;",
+			"&rdquo;",
+			"&lsquo;",
+			"&rsquo;",
+			"&hellip;",
+			"&mdash;",
+			"&ndash;",
+			"&quot;",
+			"&#34;",
+			"&#39;",
+			"&lt;",
+			"&gt;",
+			"&amp;",
+		];
+	}
 
-	const PLAIN = ['"', '"', "'", "'", "...", "---", "--", '"', '"', "'", "<", ">", "&"];
+	static function PLAIN() {
+		return ['"', '"', "'", "'", "...", "---", "--", '"', '"', "'", "<", ">", "&"];
+	}
 
 	/**
 	 * FRACTION matches the markup smartypants writes a fraction as, which is
@@ -129,7 +151,9 @@ class Note {
 	 * It is put back before the tags come off, because a tag becomes a space
 	 * and `1/2` would read as three words.
 	 */
-	const FRACTION = '#<sup>([^<]*)</sup>&frasl;<sub>([^<]*)</sub>#';
+	static function FRACTION() {
+		return '#<sup>([^<]*)</sup>&frasl;<sub>([^<]*)</sub>#';
+	}
 
 	static function ids($notes) {
 		$out = [];
@@ -185,7 +209,7 @@ class Note {
 			"raw" => $note->getBody(),
 			"author" => $chrome->who()->of($author),
 			"state" => $note->getState(),
-			"working" => $note->getState() === self::WORKING,
+			"working" => $note->getState() === self::WORKING(),
 			"run" => $run,
 			"short" => substr($run, 0, 8),
 			"ago" => Clock::ago($note->getCreatedAt()),
@@ -229,11 +253,11 @@ class Note {
 	 * as the reference. Both are the cost of having no binding of the Go page's
 	 * own excerpt; see docs/phpfront.md.
 	 */
-	static function excerpt($body, $max = self::EXCERPT) {
+	static function excerpt($body, $max = self::EXCERPT()) {
 		$html = Host::markdown($body);
-		$whole = preg_replace(self::FRACTION, '$1/$2', $html);
+		$whole = preg_replace(self::FRACTION(), '$1/$2', $html);
 		$spaced = preg_replace('/<[^>]*>/', " ", $whole);
-		$text = str_replace(self::WRITTEN, self::PLAIN, $spaced);
+		$text = str_replace(self::WRITTEN(), self::PLAIN(), $spaced);
 		$words = preg_split('/\s+/', $text, -1, PREG_SPLIT_NO_EMPTY);
 		$line = implode(" ", $words);
 
@@ -251,12 +275,12 @@ class Note {
 
 	/** isChat reports whether a note is a private chat message. */
 	static function isChat($note) {
-		return $note->getChannel() === self::CHAT;
+		return $note->getChannel() === self::CHAT();
 	}
 
 	/** seesPlace reports whether a reader may read a thread asked in a place. */
 	static function seesPlace($chrome, $place) {
-		if ($place === Route::INTERNAL) {
+		if ($place === Route::INTERNAL()) {
 			return count(User::folders($chrome->user)) === 0;
 		}
 
@@ -277,7 +301,7 @@ class Note {
 	 */
 	static function answerers($thread, $replies, $agents) {
 		if (self::isPrompt($thread)) {
-			return [self::CLAUDE];
+			return [self::CLAUDE()];
 		}
 
 		$out = self::agentsIn($thread->getUserName(), $thread->getBody(), $agents);
@@ -322,7 +346,7 @@ class Note {
 		// that is an operand of && is not visible to the operand after it, so
 		// `preg_match_all(..., $found) && isset($found[1])` reads $found as
 		// unset. See docs/todo-correction.md.
-		$count = preg_match_all(self::MENTION, $body, $found);
+		$count = preg_match_all(self::MENTION(), $body, $found);
 
 		if ($count < 1 || !isset($found[1])) {
 			return $out;

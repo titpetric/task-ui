@@ -7,7 +7,6 @@ namespace Task\Model;
 // User is a row of the user table.
 class User {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "user";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -45,6 +44,10 @@ class User {
 	var $mcp = false;
 	/** Agent Reply */
 	var $agent_reply = false;
+
+	static function TABLE() {
+		return "user";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

@@ -9,11 +9,13 @@ namespace Task;
 // something takes writer() and says so by the call.
 class DB {
 	/** NAME is the one connection this application opens. */
-	const NAME = "task-ui";
+	static function NAME() {
+		return "task-ui";
+	}
 
 	/** reader refuses every write. */
 	static function reader() {
-		$db = new \Database(self::NAME);
+		$db = new \Database(self::NAME());
 
 		$db->is_readonly = true;
 
@@ -22,7 +24,7 @@ class DB {
 
 	/** writer is what a handler that changes something takes. */
 	static function writer() {
-		return new \Database(self::NAME);
+		return new \Database(self::NAME());
 	}
 
 	/**

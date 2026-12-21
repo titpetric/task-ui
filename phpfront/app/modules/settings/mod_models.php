@@ -15,19 +15,29 @@ require "ext/autoload.php";
 // the change again; the key is never read here, only whether one is set.
 class mod_models implements Module {
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "Model resources name an endpoint once and keep its key encrypted. An agent profile picks a harness and one of these resources for the user.";
+	static function LEAD() {
+		return "Model resources name an endpoint once and keep its key encrypted. An agent profile picks a harness and one of these resources for the user.";
+	}
 
 	/** RESOURCES is the heading of the resources block. */
-	const RESOURCES = "Model resources";
+	static function RESOURCES() {
+		return "Model resources";
+	}
 
 	/** RESOURCES_NOTE is the faint note beside it. */
-	const RESOURCES_NOTE = "the endpoints and their keys";
+	static function RESOURCES_NOTE() {
+		return "the endpoints and their keys";
+	}
 
 	/** NO_RESOURCES is what the resources block says with none. */
-	const NO_RESOURCES = "No model resources yet.";
+	static function NO_RESOURCES() {
+		return "No model resources yet.";
+	}
 
 	/** NONE is what an empty endpoint field says. */
-	const NONE = "provider default";
+	static function NONE() {
+		return "provider default";
+	}
 
 	function name() {
 		return "settings";
@@ -51,16 +61,16 @@ class mod_models implements Module {
 			return;
 		}
 
-		$chrome->heading(Task\Setup::MODELS, [
+		$chrome->heading(Task\Setup::MODELS(), [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::MODELS, "href" => ""],
+			["text" => Task\Setup::MODELS(), "href" => ""],
 		]);
 
 		$store = new Task\Settings\Models($chrome->db);
 		$resources = $store->resources();
 		$keyed = $store->keyed();
 		$edits = $chrome->allowed("integration/edit");
-		$head = new Task\Head(Task\Setup::MODELS, self::LEAD);
+		$head = new Task\Head(Task\Setup::MODELS(), self::LEAD());
 		$buttons = new Task\Buttons;
 		$buttons->item("terminal", "Harnesses", ["href" => Task\Route::href("/settings/harnesses")]);
 		$head->buttons($buttons->data());
@@ -83,9 +93,9 @@ class mod_models implements Module {
 
 		return [
 			"block" => [
-				"title" => self::RESOURCES,
-				"note" => self::RESOURCES_NOTE,
-				"empty" => count($rows) === 0 ? self::NO_RESOURCES : "",
+				"title" => self::RESOURCES(),
+				"note" => self::RESOURCES_NOTE(),
+				"empty" => count($rows) === 0 ? self::NO_RESOURCES() : "",
 				"buttons" => $buttons->data(),
 			],
 			"rows" => $rows,
@@ -107,9 +117,9 @@ class mod_models implements Module {
 			"default" => $resource->getDefaultResource(),
 			"provider" => self::label(Task\Settings\Models::resourceProviders(), $provider),
 			"base_url" => $base,
-			"base_label" => self::NONE,
+			"base_label" => self::NONE(),
 			"model" => $model,
-			"model_label" => self::NONE,
+			"model_label" => self::NONE(),
 			"has_key" => $hasKey,
 			"menu" => $this->resourceMenu($id, $name, $edits)->data(),
 		];

@@ -7,7 +7,6 @@ namespace Task\Model;
 // KeyInfo is a row of the key_info table.
 class KeyInfo {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "key_info";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = [
@@ -54,6 +53,10 @@ class KeyInfo {
 	var $backup_fingerprint = "";
 	/** Rotated At */
 	var $rotated_at = "";
+
+	static function TABLE() {
+		return "key_info";
+	}
 
 	function __construct($row = []) {
 		$this->name = \Task\Row::text($row, "name");

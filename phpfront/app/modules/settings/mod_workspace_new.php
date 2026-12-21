@@ -17,20 +17,28 @@ require "ext/autoload.php";
 // here.
 class mod_workspace_new implements Module {
 	/** TITLE is the heading, the last crumb and what the browser tab says. */
-	const TITLE = "Add workspace";
+	static function TITLE() {
+		return "Add workspace";
+	}
 
 	/** LEAD is the sentence under the heading, as HTML: it names the directories. */
-	const LEAD = "Makes a directory under the root, the folder you name, with an <code>agent-data/</code>, the <code>HOME</code> and context of the workspace's runs, and a <code>repo/</code> for its projects. With a repository URL, it clones the repository into <code>agent-data/</code>, where atkins finds <code>.atkins/skills</code> and Claude its <code>AGENTS.md</code>. If the clone fails, you see git's output here and task-ui keeps nothing. Then add its projects from its settings page.";
+	static function LEAD() {
+		return "Makes a directory under the root, the folder you name, with an <code>agent-data/</code>, the <code>HOME</code> and context of the workspace's runs, and a <code>repo/</code> for its projects. With a repository URL, it clones the repository into <code>agent-data/</code>, where atkins finds <code>.atkins/skills</code> and Claude its <code>AGENTS.md</code>. If the clone fails, you see git's output here and task-ui keeps nothing. Then add its projects from its settings page.";
+	}
 
 	/**
 	 * NEXT is the page the workspace that was added opens, which the script
 	 * fills the folder of: the API answers the row and `{folder}` is the field
 	 * of it the link takes.
 	 */
-	const NEXT = "/w/{folder}/settings?notice=Workspace+added";
+	static function NEXT() {
+		return "/w/{folder}/settings?notice=Workspace+added";
+	}
 
 	/** RECURSIVE is the id of the Recursive toggle, which its label points at. */
-	const RECURSIVE = "w-recursive";
+	static function RECURSIVE() {
+		return "w-recursive";
+	}
 
 	function name() {
 		return "settings";
@@ -54,19 +62,19 @@ class mod_workspace_new implements Module {
 			return;
 		}
 
-		$chrome->heading(self::TITLE, [
+		$chrome->heading(self::TITLE(), [
 			["text" => "Settings", "href" => "/settings"],
-			["text" => Task\Setup::WORKSPACES, "href" => Task\Workspace::PAGE],
-			["text" => self::TITLE, "href" => ""],
+			["text" => Task\Setup::WORKSPACES(), "href" => Task\Workspace::PAGE()],
+			["text" => self::TITLE(), "href" => ""],
 		]);
 
-		$head = new Task\Head(self::TITLE, self::LEAD);
-		$steps = Task\Setup::steps($chrome, Task\Setup::WORKSPACES);
+		$head = new Task\Head(self::TITLE(), self::LEAD());
+		$steps = Task\Setup::steps($chrome, Task\Setup::WORKSPACES());
 		$view->page([
 			"head" => $head->data(),
-			"next" => self::NEXT,
-			"recursive" => ["id" => self::RECURSIVE, "checked" => true],
-			"cancel" => Task\Route::href(Task\Workspace::PAGE),
+			"next" => self::NEXT(),
+			"recursive" => ["id" => self::RECURSIVE(), "checked" => true],
+			"cancel" => Task\Route::href(Task\Workspace::PAGE()),
 			"trail" => Task\Setup::trail($steps),
 		], "workspace_new.tpl");
 	}

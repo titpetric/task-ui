@@ -7,7 +7,6 @@ namespace Task\Model;
 // PermissionPolicy is a row of the permission_policy table.
 class PermissionPolicy {
 	/** TABLE is the table a row of this model comes from. */
-	const TABLE = "permission_policy";
 
 	/** fields is every column, in the order the schema declares them. */
 	public static $fields = ["id", "subject_kind", "subject", "path", "effect", "created_at"];
@@ -29,6 +28,10 @@ class PermissionPolicy {
 	var $effect = "";
 	/** Created At */
 	var $created_at = "";
+
+	static function TABLE() {
+		return "permission_policy";
+	}
 
 	function __construct($row = []) {
 		$this->id = \Task\Row::text($row, "id");

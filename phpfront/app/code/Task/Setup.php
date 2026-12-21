@@ -11,35 +11,65 @@ namespace Task;
 // carries, so they are written here; keep them in step with that file.
 class Setup {
 	/** The steps, by name, as a page names the one it is reading. */
-	const INSTANCE = "Instance";
+	static function INSTANCE() {
+		return "Instance";
+	}
 
-	const RETENTION = "Data retention";
+	static function RETENTION() {
+		return "Data retention";
+	}
 
-	const TELEMETRY = "Telemetry";
+	static function TELEMETRY() {
+		return "Telemetry";
+	}
 
-	const KEYS = "Keys";
+	static function KEYS() {
+		return "Keys";
+	}
 
-	const SECRETS = "Secrets";
+	static function SECRETS() {
+		return "Secrets";
+	}
 
-	const INTEGRATIONS = "Integrations";
+	static function INTEGRATIONS() {
+		return "Integrations";
+	}
 
-	const HARNESSES = "Harnesses";
+	static function HARNESSES() {
+		return "Harnesses";
+	}
 
-	const MODELS = "Models";
+	static function MODELS() {
+		return "Models";
+	}
 
-	const USERS = "Users";
+	static function USERS() {
+		return "Users";
+	}
 
-	const PERMISSIONS = "Permissions";
+	static function PERMISSIONS() {
+		return "Permissions";
+	}
 
-	const WORKFLOWS = "Workflows";
+	static function WORKFLOWS() {
+		return "Workflows";
+	}
 
-	const WORKSPACES = "Workspaces";
+	static function WORKSPACES() {
+		return "Workspaces";
+	}
 
-	const PROMPTS = "Prompts";
+	static function PROMPTS() {
+		return "Prompts";
+	}
 
-	const PROJECTS = "Projects";
+	static function PROJECTS() {
+		return "Projects";
+	}
 
-	const SIDEBAR = "Sidebar";
+	static function SIDEBAR() {
+		return "Sidebar";
+	}
 
 	/**
 	 * order is every step in the order an admin sets an instance up in: the
@@ -54,84 +84,84 @@ class Setup {
 	static function order() {
 		return [
 			[
-				"name" => self::INSTANCE,
+				"name" => self::INSTANCE(),
 				"href" => "/settings/instance",
 				"icon" => "settings",
 				"desc" => "The server's settings, from the environment.",
 				"rule" => "",
 			],
 			[
-				"name" => self::RETENTION,
+				"name" => self::RETENTION(),
 				"href" => "/settings/retention",
 				"icon" => "clock",
 				"desc" => "How long runs, recordings, threads, artifact history and the read log stay.",
 				"rule" => "",
 			],
 			[
-				"name" => self::TELEMETRY,
+				"name" => self::TELEMETRY(),
 				"href" => "/settings/telemetry",
 				"icon" => "pulse",
 				"desc" => "What the instance records of its own requests, and who reads the traces.",
 				"rule" => "",
 			],
 			[
-				"name" => self::KEYS,
+				"name" => self::KEYS(),
 				"href" => "/settings/keys",
 				"icon" => "key",
 				"desc" => "The encryption key that stores the secrets, and the SSH keys that connect runs and git to hosts.",
 				"rule" => "key/view",
 			],
 			[
-				"name" => self::SECRETS,
+				"name" => self::SECRETS(),
 				"href" => "/settings/secrets",
 				"icon" => "secret",
 				"desc" => "Run environment variables and secrets, for every workspace or one.",
 				"rule" => "secret/view",
 			],
 			[
-				"name" => self::INTEGRATIONS,
+				"name" => self::INTEGRATIONS(),
 				"href" => "/settings/integrations",
 				"icon" => "plug",
 				"desc" => "Forgejo, Beszel, Speech to text and the model endpoints task-ui runs with.",
 				"rule" => "integration/view",
 			],
 			[
-				"name" => self::HARNESSES,
+				"name" => self::HARNESSES(),
 				"href" => "/settings/harnesses",
 				"icon" => "terminal",
 				"desc" => "Agent CLIs task-ui runs, how each task is invoked and how a missing one is installed.",
 				"rule" => "integration/view",
 			],
 			[
-				"name" => self::MODELS,
+				"name" => self::MODELS(),
 				"href" => "/settings/models",
 				"icon" => "server",
 				"desc" => "Model endpoints and the harness and model combinations agents run with.",
 				"rule" => "integration/view",
 			],
 			[
-				"name" => self::USERS,
+				"name" => self::USERS(),
 				"href" => "/settings/users",
 				"icon" => "users",
 				"desc" => "Who signs in, their role and folders.",
 				"rule" => "user/view",
 			],
 			[
-				"name" => self::PERMISSIONS,
+				"name" => self::PERMISSIONS(),
 				"href" => "/settings/permissions",
 				"icon" => "key",
 				"desc" => "What each role may do.",
 				"rule" => "user/view",
 			],
 			[
-				"name" => self::WORKSPACES,
+				"name" => self::WORKSPACES(),
 				"href" => "/settings/workspaces",
 				"icon" => "folder-open",
 				"desc" => "Directories that hold projects and their tooling.",
 				"rule" => "workspace/view",
 			],
 			[
-				"name" => self::PROMPTS,
+				"name" => self::PROMPTS(),
 				"href" => "/settings/prompts",
 				"icon" => "file",
 				"desc" => "The prompt files a run composes its context from.",
