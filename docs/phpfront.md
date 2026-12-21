@@ -32,7 +32,7 @@ A module directory holds:
 
 | Path                                     | What it is                                                               |
 |------------------------------------------|--------------------------------------------------------------------------|
-| `modinfo.php`                            | `@startup`: the module's name, title, icon, sidebar row, permission rules and section getters |
+| `modinfo.php`                            | `@startup`: the module's name, title, description, icon, sidebar row and version |
 | `mod_<name>.php`                         | one per view: its `@route` lines, its class, its dispatch                |
 | `storage/`                               | the SQL of a data model the module owns; neither, where it owns no table |
 | `templates/index.tpl`                    | the module's body; more templates beside it                              |
@@ -101,11 +101,11 @@ if (PHP_SAPI === "http") {
 
 `Module` names four methods and an interface here inherits nothing, so each one is written out.
 
-**`modinfo.php` describes the module and is the source of truth for its shape.** It carries the name, title, description, icon and version, the sidebar row, and the permission rules and section getters the module owns. The tables it owns are the ones the baseline creates under its prefix. The runtime reads it at boot.
+**`modinfo.php` describes the module and is the source of truth for its shape.** It carries the name, title, description, icon and version, and the sidebar row. The tables it owns are the ones the baseline creates under its prefix. The runtime reads it at boot.
 
 A table a module owns carries the module's prefix: `user`, `user_agent_profile`, `user_auth_token`; `run`, `run_summary`; `workflow`, `workflow_run`. A table several modules read keeps the prefix of the module whose pages write it.
 
-A module's permission rules are named `<module>:<action>`: `user:read`, `user:write`, `user:delete`. The module declares them in `modinfo.php`, with the section they belong to and the title the permission matrix shows, and `config/permissions.yml` mirrors them for the matrix until the loader reads the declaration. A rule no module declares is the instance's own, such as `run`, `shell` or `hosts`.
+A module's permission rules are named `<module>:<action>`: `user:read`, `user:write`, `user:delete`. The rules live in `config/permissions.yml`, which the permission matrix reads; a rule no module declares is the instance's own, such as `run`, `shell` or `hosts`.
 
 A path is written without the mount. `Task\Host::base()` answers it and the templates write it as `{base}`, which is the empty string now that the ported pages hold the root; nothing in the tree spells a prefix of its own, and nothing spells the Go pages' `/legacy` either. `phpfront/app/semgrep/` refuses both literals.
 
@@ -244,7 +244,7 @@ All fifty-seven of them, in the order `phpfront/bind.go` registers them. Calls s
 | `artifacts($folder)`, `artifact($path)`         | the artifact tree, outside the directory the PHP may open                            |
 | `tree($dir)`                                    | one directory of that tree, listed a level at a time                                 |
 | `space()`, `spaces($dirs)`                      | `diskusage`, which walks the folders                                                 |
-| `inventory($hosts, $held)`, `host($n, $hosts)`  | `beszel`, `hostinfo` and the ssh prober, one instance of each                        |
+| `inventory($hosts, $held, $logins)`, `host($name, $hosts, $held, $logins)` | `beszel`, `hostinfo` and the ssh prober, one instance of each; a held host's stored ssh login is tried when the default users do not sign in, and its metrics and container measures are read over ssh |
 | `reachable()`                                   | the same prober, for the hosts a command can run on                                  |
 | `reach($address)`                               | the same prober over one address, which is what an added host is proven with         |
 | `tooling()`                                     | atkins' report, which task-ui reads by running atkins                                |
@@ -284,7 +284,7 @@ The shape is RFC 3339 to the nanosecond and not the shape a timestamp column hol
 
 A binding answers the report and not the view over it. `tooling()` answers what `atkins --stats --json --all` recorded, scope by scope, and the whole of `frontend/view/tooling.go` is `Task\Tooling`: the windows, the palette, the legends, the heights. The prober is one instance both front ends hold, so the probe is paid for once however a reader came to the page and the two show the same figures. The same shape of split is what every page takes — a host fact crosses, a computation over it does not.
 
-`inventory($hosts)` answers beszel's systems with the ssh logins and the hub's records in one array, and `host($name, $hosts)` the facts of one. The `$hosts` argument is the reader's `hosts` permission, which PHP decides and Go obeys: with it the prober reads the host now, without it the binding answers from what it kept. That is the shape of every gated binding — the page decides, the host does the work.
+`inventory($hosts, $held, $logins)` answers the hosts with the ssh logins and the hub's records in one array, and `host($name, $hosts, $held, $logins)` the facts of one. The `$hosts` argument is the reader's `hosts` permission, which PHP decides and Go obeys: with it the prober reads the host now, without it the binding answers from what it kept. A held host's stored ssh login is tried when the default users do not sign in, and its metrics and container measures are read over ssh. That is the shape of every gated binding — the page decides, the host does the work.
 
 **A binding answers what the page asks for and not the nearest thing that contains it.** A job picker offers one job per host task-ui has an ssh login to, which is beszel's systems in capacity order with the ones the prober could not reach dropped: `reachable()`, two calls. The inventory contains that list, and reusing it would make `/schedules` and a workflow's edit page read the hub's containers, its month of history and — for a reader with the permission — every host over ssh, none of which the Go page they are compared against reads. A page that costs more than the one it replaces is not equivalent to it, whatever its HTML says.
 

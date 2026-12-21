@@ -8,15 +8,16 @@ The index reads the workspace's context and its projects' checkouts. A question 
 
 ## Pages
 
-| Method | Path                       | Answered by                              |
-|--------|----------------------------|------------------------------------------|
-| `GET`  | `/w/{workspace}/ask`       | [`mod_ask.php`](mod_ask.php)             |
+| Method | Path | Answered by |
+|--------|------|-------------|
+| `GET` | `/w/{workspace}/ask` | [`mod_ask.php`](mod_ask.php) |
 | `POST` | `/w/{workspace}/ask/index` | [`mod_ask_index.php`](mod_ask_index.php) |
-
 ## Operations
 
-This module owns no classes of its own. It reads the instance's tables through `code/Task`.
+This module owns no classes of its own. It reads the instance's tables
+through `code/Task`.
 
 ---
 
-The operations are the classes of `storage/` and `code/`, which hold every statement and every rule this module runs.
+The operations are the classes of `storage/` and `code/`, which hold every
+statement and every rule this module runs.

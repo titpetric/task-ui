@@ -8,15 +8,16 @@ The instance page describes the defaults every workspace starts from; the worksp
 
 ## Pages
 
-| Method | Path                              | Answered by                          |
-|--------|-----------------------------------|--------------------------------------|
-| `GET`  | `/settings/prompts`               | [`mod_prompts.php`](mod_prompts.php) |
-| `GET`  | `/w/{workspace}/settings/prompts` | [`mod_prompts.php`](mod_prompts.php) |
-
+| Method | Path | Answered by |
+|--------|------|-------------|
+| `GET` | `/settings/prompts` | [`mod_prompts.php`](mod_prompts.php) |
+| `GET` | `/w/{workspace}/settings/prompts` | [`mod_prompts.php`](mod_prompts.php) |
 ## Operations
 
-This module owns no classes of its own. It reads the instance's tables through `code/Task`.
+This module owns no classes of its own. It reads the instance's tables
+through `code/Task`.
 
 ---
 
-The operations are the classes of `storage/` and `code/`, which hold every statement and every rule this module runs.
+The operations are the classes of `storage/` and `code/`, which hold every
+statement and every rule this module runs.

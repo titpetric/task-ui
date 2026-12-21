@@ -1,6 +1,6 @@
 # The front end's shared markup
 
-task-ui serves one stylesheet and one script, `frontend/view/assets/task-ui.css` and `task-ui.js`, to every page it draws, and a page of a [module](modules.md) is one of those pages. Between them they carry behaviour a page gets by writing an attribute rather than by writing JavaScript, which is what makes a plugin's page behave like the instance's own without shipping a framework.
+task-ui serves one stylesheet and one script, `phpfront/app/theme/assets/task-ui.css` and `task-ui.js`, to every page it draws, and a page of a [module](modules.md) is one of those pages. Between them they carry behaviour a page gets by writing an attribute rather than by writing JavaScript, which is what makes a plugin's page behave like the instance's own without shipping a framework.
 
 This chapter is the contract of that markup. A page, a partial, a Go template or a PHP module writes it and the script does the rest.
 

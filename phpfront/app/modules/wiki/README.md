@@ -8,15 +8,16 @@ The pages are read only here. They are files of the workspace's context reposito
 
 ## Pages
 
-| Method | Path                            | Answered by                    |
-|--------|---------------------------------|--------------------------------|
-| `GET`  | `/w/{workspace}/wiki`           | [`mod_wiki.php`](mod_wiki.php) |
-| `GET`  | `/w/{workspace}/wiki/{rest...}` | [`mod_wiki.php`](mod_wiki.php) |
-
+| Method | Path | Answered by |
+|--------|------|-------------|
+| `GET` | `/w/{workspace}/wiki` | [`mod_wiki.php`](mod_wiki.php) |
+| `GET` | `/w/{workspace}/wiki/{rest...}` | [`mod_wiki.php`](mod_wiki.php) |
 ## Operations
 
-This module owns no classes of its own. It reads the instance's tables through `code/Task`.
+This module owns no classes of its own. It reads the instance's tables
+through `code/Task`.
 
 ---
 
-The operations are the classes of `storage/` and `code/`, which hold every statement and every rule this module runs.
+The operations are the classes of `storage/` and `code/`, which hold every
+statement and every rule this module runs.
