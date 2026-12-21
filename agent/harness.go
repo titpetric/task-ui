@@ -175,7 +175,12 @@ func (a *Agent) askHarness(ctx context.Context, dir, prompt, system string, out 
 	if err != nil {
 		return err
 	}
-	cmd := exec.CommandContext(ctx, program, args...)
+	wrapper, cleanup, err := a.harnessWrapper(program)
+	if err != nil {
+		return err
+	}
+	defer cleanup()
+	cmd := exec.CommandContext(ctx, wrapper, args...)
 	cmd.Dir = dir
 	cmd.Env = a.environ()
 	if stdin != "" {
@@ -337,6 +342,11 @@ func (a *Agent) shellHarness(args []string) error {
 	if err != nil {
 		return err
 	}
+	wrapper, cleanup, err := a.harnessWrapper(program)
+	if err != nil {
+		return err
+	}
+	defer cleanup()
 	argv := append(append([]string{command}, base...), args...)
-	return syscall.Exec(program, argv, a.environ())
+	return syscall.Exec(wrapper, argv, a.environ())
 }

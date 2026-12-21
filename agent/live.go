@@ -33,6 +33,11 @@ func (a *Agent) Live(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	wrapper, cleanup, err := a.harnessWrapper(path)
+	if err != nil {
+		return err
+	}
+	defer cleanup()
 	args := append([]string{"-p"}, a.claudeArgs()...)
 	args = append(args, "--input-format", "stream-json", "--output-format", "stream-json", "--verbose")
 	args = append(args, a.homeArgs(dir)...)
@@ -43,7 +48,7 @@ func (a *Agent) Live(ctx context.Context) error {
 	if prompt := a.liveSystem(); prompt != "" {
 		args = append(args, "--append-system-prompt", prompt)
 	}
-	cmd := exec.CommandContext(ctx, path, args...)
+	cmd := exec.CommandContext(ctx, wrapper, args...)
 	cmd.Dir = dir
 	cmd.Env = a.environ()
 	cmd.Stderr = a.Stderr

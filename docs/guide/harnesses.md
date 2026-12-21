@@ -31,6 +31,8 @@ A profile that names a `model_id` resolves its endpoint from that resource and r
 - **Start session arguments** and **resume session arguments** are appended before the prompt when a thread starts or continues its named session. Placeholders: `{session}` for the session ID and `{thread}` for the thread ID. The defaults use `--session-id` and `--resume` for Claude, `--title` and `--session` for opencode, `--session-id` for PI, and `--session` for herdr.
 - **Install** is an optional shell command run by the **Install** action on the Harnesses page, as the task-ui process. **Add harness** defines a new CLI and **Edit** changes its command, arguments, session templates or install step.
 
+Each harness run gets a generated wrapper script named for the harness, such as `claude.sh` or `opencode.sh`, that exports the run's harness environment and ends with `exec <harness> "$@"`.
+
 Claude live threads use Claude Code's stream-json protocol and keep one process per thread. Other harnesses run one queued turn per process with their start or resume session flags, so a thread keeps its conversation and new messages wait their turn. opencode's JSON events supply its reply text and session ID.
 
 ## The proxy

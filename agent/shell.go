@@ -18,10 +18,15 @@ func (a *Agent) Shell(args []string) error {
 	if err != nil {
 		return err
 	}
+	wrapper, cleanup, err := a.harnessWrapper(path)
+	if err != nil {
+		return err
+	}
+	defer cleanup()
 	wd, _ := os.Getwd()
 	argv := append([]string{"claude"}, a.claudeArgs()...)
 	argv = append(argv, "--append-system-prompt", a.context())
 	argv = append(argv, a.homeArgs(wd)...)
 	argv = append(argv, args...)
-	return syscall.Exec(path, argv, a.environ())
+	return syscall.Exec(wrapper, argv, a.environ())
 }

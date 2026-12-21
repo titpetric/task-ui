@@ -133,6 +133,11 @@ func (a *Agent) ask(ctx context.Context, dir, prompt, system string, out io.Writ
 	if err != nil {
 		return err
 	}
+	wrapper, cleanup, err := a.harnessWrapper(path)
+	if err != nil {
+		return err
+	}
+	defer cleanup()
 	args := append([]string{"-p"}, a.claudeArgs()...)
 	args = append(args, "--output-format", "stream-json", "--verbose")
 	args = append(args, a.homeArgs(dir)...)
@@ -148,7 +153,7 @@ func (a *Agent) ask(ctx context.Context, dir, prompt, system string, out io.Writ
 	if system != "" {
 		args = append(args, "--append-system-prompt", system)
 	}
-	cmd := exec.CommandContext(ctx, path, append(args, prompt)...)
+	cmd := exec.CommandContext(ctx, wrapper, append(args, prompt)...)
 	cmd.Dir = dir
 	cmd.Env = a.environ()
 	cmd.Stdin, cmd.Stderr = a.Stdin, a.Stderr
