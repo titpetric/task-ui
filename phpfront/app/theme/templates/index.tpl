@@ -40,7 +40,6 @@
 {eval $data = $chrome}
 	<script src="{data.assets}/theme/ext/xterm.js?v={data.assetVersion}" defer></script>
 	<script src="{data.assets}/theme/ext/addon-fit.js?v={data.assetVersion}" defer></script>
-	<script src="{data.assets}/theme/ext/d3.min.js?v={data.assetVersion}" defer></script>
 	<script src="{data.assets}/theme/ext/htmx.min.js?v={data.assetVersion}" defer></script>
 	<script src="{data.assets}/mdedit/mdedit.global.js?v={data.assetVersion}" defer></script>
 	<script src="{data.assets}/theme/task-ui.js?v={data.assetVersion}" defer></script>

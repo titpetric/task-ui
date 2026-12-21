@@ -508,8 +508,8 @@ Runs it started<?php }?>"><?php echo htmlspecialchars($_v['entry']['children'], 
 			<p>Optional input for the workflow's prompt. Claude reads it after the prompt, under the line <code>Input:</code>.</p>
 			<textarea name="input" rows="3" spellcheck="false" aria-label="Input for the prompt"></textarea>
 			<div class="form-foot">
-				<button type="button" class="btn" data-workflow-input-cancel>Cancel</button>
-				<button type="submit" class="btn btn-primary">Run</button>
+				<button type="button" class="btn btn-sm" data-workflow-input-cancel>Cancel</button>
+				<button type="submit" class="btn btn-primary btn-sm">Run</button>
 			</div>
 		</form>
 	</dialog>
@@ -517,8 +517,8 @@ Runs it started<?php }?>"><?php echo htmlspecialchars($_v['entry']['children'], 
 		<h3 id="confirm-title">Are you sure?</h3>
 		<p id="confirm-text"></p>
 		<div class="form-foot">
-			<button type="button" class="btn" id="confirm-cancel">Cancel</button>
-			<button type="button" class="btn btn-danger" id="confirm-ok">Delete</button>
+			<button type="button" class="btn btn-sm" id="confirm-cancel">Cancel</button>
+			<button type="button" class="btn btn-sm btn-danger" id="confirm-ok">Delete</button>
 		</div>
 	</dialog>
 	<dialog class="confirm" id="file-dialog" aria-labelledby="file-dialog-title">
@@ -538,8 +538,8 @@ Runs it started<?php }?>"><?php echo htmlspecialchars($_v['entry']['children'], 
 			</div>
 			<p class="form-error" id="file-dialog-error" role="alert" hidden></p>
 			<div class="form-foot">
-				<button type="button" class="btn" id="file-dialog-cancel">Cancel</button>
-				<button type="submit" class="btn btn-primary" id="file-dialog-ok">Create</button>
+				<button type="button" class="btn btn-sm" id="file-dialog-cancel">Cancel</button>
+				<button type="submit" class="btn btn-primary btn-sm" id="file-dialog-ok">Create</button>
 			</div>
 		</form>
 	</dialog>
@@ -560,9 +560,6 @@ Runs it started<?php }?>"><?php echo htmlspecialchars($_v['entry']['children'], 
 " defer></script>
 	<script src="<?php echo htmlspecialchars($_v['data']['assets'], ENT_QUOTES);?>
 /theme/ext/addon-fit.js?v=<?php echo htmlspecialchars($_v['data']['assetVersion'], ENT_QUOTES);?>
-" defer></script>
-	<script src="<?php echo htmlspecialchars($_v['data']['assets'], ENT_QUOTES);?>
-/theme/ext/d3.min.js?v=<?php echo htmlspecialchars($_v['data']['assetVersion'], ENT_QUOTES);?>
 " defer></script>
 	<script src="<?php echo htmlspecialchars($_v['data']['assets'], ENT_QUOTES);?>
 /theme/ext/htmx.min.js?v=<?php echo htmlspecialchars($_v['data']['assetVersion'], ENT_QUOTES);?>
