@@ -2,7 +2,6 @@
 		<div class="workspace-picker" data-workspace-picker>
 {if $data.selected}
 			<a class="workspace-pick workspace-home" href="{base}{data.selected.href}" title="{data.selected.title} dashboard">
-				<i class="ic ic-{data.selected.icon}" aria-hidden="true"></i>
 				<span class="workspace-pick-text">
 					<span class="workspace-pick-title" data-workspace-title>{data.selected.title}</span>
 				</span>
@@ -10,13 +9,13 @@
 {/if}
 			<details class="workspace-switch{if !$data.selected} workspace-switch-none{/if}">
 {if $data.selected}
-				<summary class="workspace-toggle" title="Switch workspace" aria-label="Switch workspace" aria-haspopup="menu"><span class="workspace-arrow"><i class="ic ic-chev chev" aria-hidden="true"></i></span></summary>
+				<summary class="workspace-toggle" title="Switch workspace" aria-label="Switch workspace" aria-haspopup="menu"><span class="workspace-arrow"><svg class="workspace-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg></span></summary>
 {else}
 				<summary class="workspace-pick workspace-pick-none workspace-toggle workspace-toggle-none" title="{data.countLabel}" aria-label="Switch workspace" aria-haspopup="menu">
 					<span class="workspace-pick-text">
 						<span class="workspace-pick-title workspace-pick-count" data-workspace-title>{data.countLabel}</span>
 					</span>
-					<span class="workspace-arrow"><i class="ic ic-chev chev" aria-hidden="true"></i></span>
+					<span class="workspace-arrow"><svg class="workspace-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg></span>
 				</summary>
 {/if}
 				<div class="workspace-options" role="menu">

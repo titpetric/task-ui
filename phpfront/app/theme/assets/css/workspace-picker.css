@@ -19,16 +19,6 @@
   background: var(--ink-2);
   color: var(--text);
   list-style: none;
-
-  & > .ic:first-child {
-    width: 1.05rem;
-    height: 1.05rem;
-    color: var(--signal);
-  }
-
-  & .ic.chev {
-    margin-inline-start: 0.1rem;
-  }
 }
 
 a.workspace-pick {
@@ -39,6 +29,14 @@ a.workspace-pick {
     background: var(--ink-3);
     text-decoration: none;
   }
+}
+
+.workspace-pick.workspace-home,
+.workspace-pick.workspace-home:hover {
+  padding: 0.25rem 0.35rem;
+  border-color: transparent;
+  background: transparent;
+  text-decoration: none;
 }
 
 .workspace-pick-none {
@@ -54,12 +52,12 @@ a.workspace-pick {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--ink-2);
-  color: var(--text);
+  width: auto;
+  padding: 0.25rem 0.35rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-faint);
   cursor: pointer;
   list-style: none;
 
@@ -69,8 +67,7 @@ a.workspace-pick {
   }
 
   &:hover {
-    border-color: var(--line-2);
-    background: var(--ink-3);
+    color: var(--text);
   }
 }
 
@@ -97,14 +94,18 @@ a.workspace-pick {
   justify-content: center;
   width: 1.1rem;
   height: 1.1rem;
-  border-radius: 999px;
-  background: var(--text);
-  color: var(--ink-0);
+}
 
-  & .ic {
-    width: 0.6rem;
-    height: 0.6rem;
-  }
+.workspace-chev {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.15s ease-out;
 }
 
 .workspace-pick-count {
@@ -112,8 +113,8 @@ a.workspace-pick {
   font-weight: 500;
 }
 
-.workspace-switch[open] > .workspace-toggle {
-  border-color: var(--signal);
+.workspace-switch[open] .workspace-chev {
+  transform: rotate(180deg);
 }
 
 .workspace-pick-text {

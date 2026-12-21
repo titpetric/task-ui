@@ -19,8 +19,6 @@
 			<a class="workspace-pick workspace-home" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES); echo htmlspecialchars($_v['data']['selected']['href'], ENT_QUOTES);?>
 " title="<?php echo htmlspecialchars($_v['data']['selected']['title'], ENT_QUOTES);?>
  dashboard">
-				<i class="ic ic-<?php echo htmlspecialchars($_v['data']['selected']['icon'], ENT_QUOTES);?>
-" aria-hidden="true"></i>
 				<span class="workspace-pick-text">
 					<span class="workspace-pick-title" data-workspace-title><?php echo htmlspecialchars($_v['data']['selected']['title'], ENT_QUOTES);?>
 </span>
@@ -31,7 +29,7 @@
  workspace-switch-none<?php }?>">
 <?php if($_v['data']['selected']){?>
 
-				<summary class="workspace-toggle" title="Switch workspace" aria-label="Switch workspace" aria-haspopup="menu"><span class="workspace-arrow"><i class="ic ic-chev chev" aria-hidden="true"></i></span></summary>
+				<summary class="workspace-toggle" title="Switch workspace" aria-label="Switch workspace" aria-haspopup="menu"><span class="workspace-arrow"><svg class="workspace-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg></span></summary>
 <?php }else{?>
 
 				<summary class="workspace-pick workspace-pick-none workspace-toggle workspace-toggle-none" title="<?php echo htmlspecialchars($_v['data']['countLabel'], ENT_QUOTES);?>
@@ -40,7 +38,7 @@
 						<span class="workspace-pick-title workspace-pick-count" data-workspace-title><?php echo htmlspecialchars($_v['data']['countLabel'], ENT_QUOTES);?>
 </span>
 					</span>
-					<span class="workspace-arrow"><i class="ic ic-chev chev" aria-hidden="true"></i></span>
+					<span class="workspace-arrow"><svg class="workspace-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg></span>
 				</summary>
 <?php }?>
 				<div class="workspace-options" role="menu">

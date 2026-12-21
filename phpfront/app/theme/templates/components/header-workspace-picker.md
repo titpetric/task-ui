@@ -14,11 +14,12 @@ builds: every named workspace the reader may see, in the sidebar's order.
 | `countLabel` | string | The count as prose, such as `2 workspaces`                |
 
 A row carries `id`, `title`, `icon` and `href`. The header draws the selected
-workspace's name as a link to `{base}{selected.href}`, its dashboard. On a page
-with no selected workspace it draws `countLabel` as plain text and no link.
-The arrow beside it is the `<summary>` of `.workspace-switch`, and opens the
-`.workspace-options` list of `.workspace-option` rows. The script stores an
-option's workspace with `PUT /api/me/settings` and then opens its `href`.
+workspace's name as plain text in a link to `{base}{selected.href}`, its
+dashboard. On a page with no selected workspace it draws `countLabel` as plain
+text and no link. The arrow beside it is the `<summary>` of `.workspace-switch`,
+a down chevron that opens the `.workspace-options` list of `.workspace-option`
+rows. The script stores an option's workspace with `PUT /api/me/settings` and
+then opens its `href`.
 
 The switch keeps its arrow button as a separate control from the workspace
 link, so a click on the name navigates instead of toggling the list. Escape
