@@ -157,10 +157,10 @@ class mod_workspace_settings implements Module {
 		$instance = Task\Host::instance(false);
 		$root = Task\Row::text($instance, "root");
 		$entries = Task\Host::entries($workspaces->names());
+		$projects = new Task\Project($chrome->db);
 		$inside = Task\Workspace::inside($entries, $folder, $named);
 		$inside = Task\Project::withMissing($inside, $projects->folders(), $folder, $named);
 		$spaces = Task\Host::spaces($this->dirs($inside));
-		$projects = new Task\Project($chrome->db);
 		$nested = Task\Workspace::nested($entries, $projects->folders(), $named);
 		$secrets = new Task\Secret($chrome->db);
 		$counts = Task\Workspace::counts($secrets->scopes(), $named);
