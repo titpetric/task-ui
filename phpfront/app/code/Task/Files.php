@@ -79,18 +79,21 @@ class Files {
 				"data-tree" => "checkout",
 				"data-folder" => $id,
 				"data-dir" => $rel,
+				"data-file-toolbar" => null,
 			]);
-			$buttons->item("plus", "New file", [
+			$buttons->item("file-plus", "New file", [
 				"data-file-action" => "new-file",
 				"data-tree" => "checkout",
 				"data-folder" => $id,
 				"data-dir" => $rel,
+				"data-file-toolbar" => null,
 			]);
-			$buttons->item("plus", "New folder", [
+			$buttons->item("folder-plus", "New folder", [
 				"data-file-action" => "new-folder",
 				"data-tree" => "checkout",
 				"data-folder" => $id,
 				"data-dir" => $rel,
+				"data-file-toolbar" => null,
 			]);
 		}
 

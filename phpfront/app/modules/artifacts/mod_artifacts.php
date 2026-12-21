@@ -121,27 +121,35 @@ class mod_artifacts implements Module {
 	 */
 	static function block($browse, $archive, $edits = false, $dir = "") {
 		$buttons = new Task\Buttons(true);
-		$buttons->item("download", ($browse === "" ? "Everything" : "This folder") . " as .tgz", ["href" => $archive, "download" => ""]);
+		$buttons->item("download", ($browse === "" ? "Everything" : "This folder") . " as .tgz", [
+			"href" => $archive,
+			"download" => "",
+			"data-file-toolbar" => null,
+		]);
 		$buttons->icon("copy", [
 			"data-copy" => $archive,
 			"title" => self::COPY(),
 			"aria-label" => self::COPY(),
+			"data-file-toolbar" => null,
 		]);
 		if ($edits) {
 			$buttons->item("upload", "Upload", [
 				"data-file-action" => "upload",
 				"data-tree" => "artifact",
 				"data-dir" => $dir,
+				"data-file-toolbar" => null,
 			]);
-			$buttons->item("plus", "New file", [
+			$buttons->item("file-plus", "New file", [
 				"data-file-action" => "new-file",
 				"data-tree" => "artifact",
 				"data-dir" => $dir,
+				"data-file-toolbar" => null,
 			]);
-			$buttons->item("plus", "New folder", [
+			$buttons->item("folder-plus", "New folder", [
 				"data-file-action" => "new-folder",
 				"data-tree" => "artifact",
 				"data-dir" => $dir,
+				"data-file-toolbar" => null,
 			]);
 		}
 
@@ -180,10 +188,19 @@ class mod_artifacts implements Module {
 	 */
 	function files($chrome, $artifacts, $dir) {
 		$admin = Task\User::admin($chrome->user);
-		$visible = $admin ? [] : self::visible($artifacts, $chrome);
 		$edits = $chrome->allowed("artifact/edit");
-		$workspaces = $chrome->workspaces();
 		$here = Task\WorkspaceNav::asked() === "" ? "" : $chrome->workspace();
+		$visible = [];
+		$known = [];
+
+		foreach ($artifacts->latest() as $artifact) {
+			if ($admin || Task\User::seesArtifact($chrome->user, $artifact)) {
+				$path = $artifact->getPath();
+				$visible[] = $path;
+				$known[$path] = $artifact;
+			}
+		}
+
 		$out = [];
 
 		foreach (Task\Host::tree($dir) as $item) {
@@ -191,18 +208,29 @@ class mod_artifacts implements Module {
 			$folder = Task\Row::flag($item, "dir");
 			$path = $dir === "" ? $name : $dir . "/" . $name;
 
-			if ($here !== "" && Task\Folders::workspaceIn($path, $workspaces) !== $here) {
+			if (!$admin && !self::covers($visible, $path, $folder) && !($folder && $edits && self::emptyTree($path))) {
 				continue;
 			}
 
-			if (!$admin && !self::covers($visible, $path, $folder)) {
-				continue;
+			if ($here !== "") {
+				if ($folder && !self::covers($visible, $path, true) && !self::emptyTree($path)) {
+					continue;
+				}
+
+				if (!$folder && !isset($known[$path])) {
+					continue;
+				}
 			}
 
 			$out[] = self::entry($item, $folder, $path, $edits);
 		}
 
 		return $out;
+	}
+
+	/** emptyTree reports whether a directory of the tree holds no entries. */
+	static function emptyTree($path) {
+		return count(Task\Host::tree($path)) === 0;
 	}
 
 	/**
@@ -309,16 +337,11 @@ class mod_artifacts implements Module {
 		];
 		$found = $artifacts->find($filter);
 		$workspaces = $chrome->workspaces();
-		$here = Task\WorkspaceNav::asked() === "" ? "" : $chrome->workspace();
 		$deletes = $chrome->allowed("artifact/delete");
 		$out = [];
 
 		foreach ($found as $artifact) {
 			if (!Task\User::seesArtifact($chrome->user, $artifact)) {
-				continue;
-			}
-
-			if ($here !== "" && Task\Folders::workspaceIn($artifact->getFolder(), $workspaces) !== $here) {
 				continue;
 			}
 

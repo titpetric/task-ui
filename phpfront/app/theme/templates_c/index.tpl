@@ -33,6 +33,7 @@
 <body data-roles='<?php echo htmlspecialchars($_v['chrome']['roles'], ENT_QUOTES);?>
 ' data-workspaces='<?php echo htmlspecialchars($_v['chrome']['workspaces'], ENT_QUOTES);?>
 ' data-workspace="<?php echo htmlspecialchars($_v['chrome']['workspace'], ENT_QUOTES);?>
+" data-workspace-id="<?php echo htmlspecialchars($_v['chrome']['workspaceId'], ENT_QUOTES);?>
 "<?php if($_v['chrome']['user']){?>
  data-me="<?php echo htmlspecialchars($_v['chrome']['user']['name'], ENT_QUOTES);?>
 "<?php }?><?php if($_v['chrome']['can']['artifact/edit']){?>

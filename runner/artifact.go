@@ -96,6 +96,11 @@ func (m *Manager) squashArtifacts(ctx context.Context) {
 // The store commits it under the user's name and keeps the version it replaces.
 // The record names the user where a run's names its run, folder and job.
 func (m *Manager) WriteArtifact(ctx context.Context, rel string, data []byte, user string) (*model.Artifact, error) {
+	return m.WriteArtifactIn(ctx, rel, data, user, "")
+}
+
+// WriteArtifactIn writes an artifact in a workspace scope, "" for the instance.
+func (m *Manager) WriteArtifactIn(ctx context.Context, rel string, data []byte, user, workspaceID string) (*model.Artifact, error) {
 	if m.opts.ArtifactStore == nil || m.opts.Artifacts == nil {
 		return nil, ErrNotFound
 	}
@@ -105,6 +110,7 @@ func (m *Manager) WriteArtifact(ctx context.Context, rel string, data []byte, us
 		ByteSize:    int64(len(data)),
 		ContentType: ContentType(rel),
 		UserName:    user,
+		WorkspaceID: workspaceID,
 	}
 	_, err := m.opts.ArtifactStore.WriteThen(ctx, rel, data, user, func(commit string) error {
 		artifact.CommitID = commit

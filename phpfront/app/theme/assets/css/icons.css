@@ -43,8 +43,10 @@
 .ic-expand { --icon: url("../icons/expand.svg"); }
 .ic-eye { --icon: url("../icons/eye.svg"); }
 .ic-file { --icon: url("../icons/file.svg"); }
+.ic-file-plus { --icon: url("../icons/file-plus.svg"); }
 .ic-flow { --icon: url("../icons/flow.svg"); }
 .ic-folder { --icon: url("../icons/folder.svg"); }
+.ic-folder-plus { --icon: url("../icons/folder-plus.svg"); }
 .ic-folder-open { --icon: url("../icons/folder-open.svg"); }
 .ic-grid { --icon: url("../icons/grid.svg"); }
 .ic-grip { --icon: url("../icons/grip.svg"); }

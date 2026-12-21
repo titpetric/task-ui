@@ -45,7 +45,9 @@ func TestSandboxFile(t *testing.T) {
 func TestManager_WriteArtifact(t *testing.T) {
 	t.Parallel()
 	_, err := runner.New(runner.Options{}).WriteArtifact(context.Background(), "upload/a.txt", []byte("x"), "miguel")
-	assert.True(t, errors.Is(err, runner.ErrNotFound), err)
+	assert.ErrorIs(t, err, runner.ErrNotFound)
+	_, err = runner.New(runner.Options{}).WriteArtifactIn(context.Background(), "upload/a.txt", []byte("x"), "miguel", "ws")
+	assert.ErrorIs(t, err, runner.ErrNotFound)
 }
 
 // An artifact a run left opens from the run's directory; one a commit

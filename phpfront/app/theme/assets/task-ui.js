@@ -3733,6 +3733,10 @@
     var fileURL = function (rel, version) {
       return "/artifacts/files/" + rel.split("/").map(encodeURIComponent).join("/") + (version ? "?version=" + encodeURIComponent(version) : "");
     };
+    var artifactWorkspace = document.body.dataset.workspaceId || "";
+    var artifactWriteURL = function (rel) {
+      return "/api" + fileURL(rel) + (artifactWorkspace ? "?workspace=" + encodeURIComponent(artifactWorkspace) : "");
+    };
     // bare empties the window's body: a frame or a player left standing
     // keeps loading the file behind whatever opens next.
     // The image window zooms continuously: a pinch on a touch screen, a
@@ -4129,7 +4133,7 @@
     var saveArtifact = function (rel) {
       if (!editing) return;
       previewSave.disabled = true;
-      fetch("/api" + fileURL(rel), {
+      fetch(artifactWriteURL(rel), {
         method: "PUT",
         credentials: "same-origin",
         headers: { "Content-Type": "text/markdown; charset=utf-8" },
@@ -4355,7 +4359,7 @@
         chain = chain.then(function () {
           if (file.size > 16 * 1024 * 1024) throw new Error(file.name + " is over 16 MiB");
           var rel = treePath(dir, file.name);
-          return fetch("/api/artifacts/files/" + urlPath(rel), {
+          return fetch(artifactWriteURL(rel), {
             method: "PUT",
             credentials: "same-origin",
             body: file,

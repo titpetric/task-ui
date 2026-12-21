@@ -145,7 +145,24 @@ func (h *Handlers) writeArtifactFile(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusRequestEntityTooLarge, "a file written into the artifacts is at most 16 MiB")
 		return
 	}
-	artifact, err := h.opts.Runner.WriteArtifact(r.Context(), param(r, "*"), data, access.UserFrom(r.Context()).Name)
+	workspaceID := strings.TrimSpace(r.URL.Query().Get("workspace"))
+	if workspaceID != "" {
+		if h.opts.Workspaces == nil {
+			fail(w, http.StatusBadRequest, "workspaces aren't available on this instance")
+			return
+		}
+		workspace, err := h.opts.Workspaces.Get(r.Context(), workspaceID)
+		if err != nil {
+			fail(w, http.StatusNotFound, "no such workspace")
+			return
+		}
+		user := access.UserFrom(r.Context())
+		if user == nil || !user.CanSee(workspace.Folder) {
+			fail(w, http.StatusNotFound, "no such workspace")
+			return
+		}
+	}
+	artifact, err := h.opts.Runner.WriteArtifactIn(r.Context(), param(r, "*"), data, access.UserFrom(r.Context()).Name, workspaceID)
 	switch {
 	case errors.Is(err, artifactstore.ErrPath):
 		fail(w, http.StatusBadRequest, err.Error())

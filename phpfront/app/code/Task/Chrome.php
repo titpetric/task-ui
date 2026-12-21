@@ -589,6 +589,7 @@ class Chrome {
 			"assetVersion" => Host::assetVersion(),
 			"title" => $this->title,
 			"workspace" => $workspace,
+			"workspaceId" => Scope::workspaceID($this->db),
 			"path" => $path,
 			"crumbs" => $this->crumbs,
 			"notice" => $notice,
