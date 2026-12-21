@@ -57,6 +57,7 @@ class mod_host_add implements Module {
 		}
 
 		$address = trim(Task\Route::input("address"));
+		$user = trim(Task\Route::input("user"));
 		$name = trim(Task\Route::input("name"));
 
 		if ($address === "") {
@@ -65,13 +66,15 @@ class mod_host_add implements Module {
 			return;
 		}
 
-		// A page may write user@host: the host is what the inventory holds,
-		// and the user is tried before the instance's own.
+		// A destination may be host or user@host; a separate user hints the login to try first.
 		$host = $address;
-		$user = "";
 
 		if (strpos($address, "@") !== false) {
-			list($user, $host) = explode("@", $address, 2);
+			list($inline, $host) = explode("@", $address, 2);
+
+			if ($user === "") {
+				$user = trim($inline);
+			}
 		}
 
 		$store = new Task\Inventory\Hosts($db);
@@ -90,7 +93,7 @@ class mod_host_add implements Module {
 			return;
 		}
 
-		$store->add($name, $address, Task\Inventory\Hosts::MANUAL, $login, $chrome->name());
+		$store->add($name, $host, Task\Inventory\Hosts::MANUAL, $login, $chrome->name());
 		Task\Route::notice(self::PAGE, "Host added");
 	}
 }

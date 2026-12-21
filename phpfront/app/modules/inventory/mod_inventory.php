@@ -81,12 +81,6 @@ class mod_inventory implements Module {
 		}
 
 		$logins = $facts["logins"];
-		$prompt = null;
-
-		if ($hosts) {
-			$prompt = $this->prompt($chrome);
-		}
-
 		$now = Task\Clock::now();
 		$rows = [];
 
@@ -107,7 +101,6 @@ class mod_inventory implements Module {
 			"off" => $facts["off"],
 			"integrations" => $chrome->allowed("integration/view"),
 			"form" => $this->form($facts, $logins, $hosts),
-			"prompt" => $prompt,
 			"cluster" => $this->cluster($facts, $now),
 			"logins" => count($logins) > 0,
 			"rows" => $rows,
@@ -171,10 +164,7 @@ class mod_inventory implements Module {
 	 *
 	 * It draws for a reader with the hosts permission, and only where task-ui
 	 * has an ssh login to a host, because a picker with nothing in it runs
-	 * nothing. The reader's last batch and the prompt box about it sit in this
-	 * block too, so an instance with no login draws neither.
-	 *
-	 * Run and summarize wants a token for Claude as well.
+	 * nothing.
 	 */
 	function form($facts, $logins, $hosts) {
 		if (!$hosts || count($logins) === 0) {
@@ -193,11 +183,7 @@ class mod_inventory implements Module {
 			$picks[] = ["host" => $host, "login" => $logins[$host]];
 		}
 
-		return [
-			"commands" => self::COMMANDS,
-			"picks" => $picks,
-			"summarize" => Task\Host::claude(),
-		];
+		return ["commands" => self::COMMANDS, "picks" => $picks];
 	}
 
 	/**
@@ -212,28 +198,6 @@ class mod_inventory implements Module {
 	 * The runner is ahead of the table, so a session is laid over each row
 	 * before a cell of it is read.
 	 */
-	/**
-	 * prompt is the box under the hosts that asks Claude about the reader's last
-	 * run on them, or null for a reader who ran none.
-	 */
-	function prompt($chrome) {
-		$runs = new Task\Runs\Runs;
-		$last = $runs->find([
-			"folder" => Task\Route::INTERNAL,
-			"job" => Task\Run::HOST_ALL,
-			"user" => $chrome->name(),
-			"limit" => 1,
-		]);
-
-		if (count($last) === 0) {
-			return null;
-		}
-
-		$seen = new Task\Seen($chrome);
-
-		return Task\Prompt::panel($chrome, $last[0], $seen);
-	}
-
 	/**
 	 * cluster is the pools the hosts sum into, the legend of which colour each
 	 * host is drawn in, and the month the stacked charts draw.

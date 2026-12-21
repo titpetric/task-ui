@@ -3,7 +3,7 @@
         'name' => 'titpetric/task-ui-front',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'df6cb9d89abe417bae70a1abab01a083d118fe88',
+        'reference' => 'b0c03dfb58ec44474d7b37297f895a72df4b8e2c',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -33,7 +33,7 @@
         'titpetric/task-ui-front' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'df6cb9d89abe417bae70a1abab01a083d118fe88',
+            'reference' => 'b0c03dfb58ec44474d7b37297f895a72df4b8e2c',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

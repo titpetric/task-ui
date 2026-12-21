@@ -5293,23 +5293,55 @@
     });
     inventoryRun.addEventListener("submit", function (event) {
       event.preventDefault();
-      var summarize = !!(event.submitter && event.submitter.name === "summarize");
       var hosts = Array.prototype.filter.call(inventoryRun.querySelectorAll("input[name=hosts]"), function (box) { return box.checked; })
         .map(function (box) { return box.value; });
       if (!hosts.length) return;
       var buttons = inventoryRun.querySelectorAll("button[type=submit]");
       buttons.forEach(function (button) { button.disabled = true; });
-      // Each host's run is a run of @host:<host>, under one batch, which the
-      // Runs page lists.
-      api("POST", "/api/inventory/run", { command: inventoryRun.elements.command.value, hosts: hosts, summarize: summarize }).then(function (res) {
+      api("POST", "/api/inventory/run", { command: inventoryRun.elements.command.value, hosts: hosts }).then(function (res) {
         buttons.forEach(function (button) { button.disabled = false; });
         if (res.status >= 300) {
           results.innerHTML = '<p class="form-error">' + escapeHTML(res.data.error || ("HTTP " + res.status)) + "</p>";
           return;
         }
-        var batch = res.data && res.data.batch;
-        window.location.assign(mount() + "/runs" + (batch ? "?batch=" + encodeURIComponent(batch) : ""));
+        renderInventoryResults(results, (res.data && res.data.runs) || []);
       });
+    });
+  }
+
+  // renderInventoryResults draws one row a host under the form and follows each run until its output can be read.
+  function renderInventoryResults(results, runs) {
+    if (!runs.length) {
+      results.innerHTML = '<p class="faint">No host ran the command.</p>';
+      return;
+    }
+    var rows = runs.map(function (run) {
+      var host = run.target || String(run.job || "").replace(/^@host:/, "");
+      return '<tr><td class="key nowrap">' + escapeHTML(host) + '</td>' +
+        '<td data-label="Result"><span class="badge" data-run-state="' + escapeHTML(run.id) + '">' + escapeHTML(run.state || "queued") + '</span></td>' +
+        '<td data-label="Output" class="run-output"><pre class="output" data-output="' + escapeHTML(run.id) + '"><span class="faint">Waiting for output</span></pre></td></tr>';
+    }).join("");
+    results.innerHTML = '<div class="table-wrap"><table class="table cards run-results">' +
+      '<thead><tr><th>Host</th><th>Result</th><th>Output</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    runs.forEach(function (run) { waitInventoryRun(results, run.id); });
+  }
+
+  // waitInventoryRun polls a host run until it ends, then reads its output into the row.
+  function waitInventoryRun(results, id) {
+    var badge = results.querySelector('[data-run-state="' + id + '"]');
+    var pre = results.querySelector('[data-output="' + id + '"]');
+    if (!badge || !pre) return;
+    api("GET", "/api/runs/" + encodeURIComponent(id)).then(function (res) {
+      if (res.status >= 300) return;
+      var run = res.data || {};
+      var state = run.state || "queued";
+      badge.textContent = state;
+      badge.className = "badge" + (state === "ok" ? " ok" : state === "failed" || state === "killed" ? " bad" : state === "running" ? " signal" : "");
+      if (state === "ok" || state === "failed" || state === "killed" || state === "stopped") {
+        readOutput(pre);
+        return;
+      }
+      setTimeout(function () { waitInventoryRun(results, id); }, 500);
     });
   }
 

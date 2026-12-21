@@ -19,10 +19,10 @@
 {foreach $data.form.picks as $pick}				<label class="host-pick"><input type="checkbox" name="hosts" value="{pick.host}" checked><span>{pick.login}</span></label>
 {/foreach}			</div>
 		</div>
-		<div class="form-foot note"><span></span><span class="actions">{if $data.form.summarize}<button class="btn" type="submit" name="summarize" value="1"><i class="ic ic-note" aria-hidden="true"></i>Run and summarize</button>{/if}<button class="btn btn-primary" type="submit"><i class="ic ic-play" aria-hidden="true"></i>Run</button></span></div>
+		<div class="form-foot note"><span></span><span class="actions"><button class="btn btn-primary" type="submit"><i class="ic ic-play" aria-hidden="true"></i>Run</button></span></div>
 	</form>
 		<div class="inventory-results" data-inventory-results></div>
-{if $data.prompt}{eval $data_prompt = $data.prompt}{include components/prompt.tpl}{/if}</section>
+</section>
 {/if}<section class="block" data-hosts-live>
 {if $data.cluster}<div class="cluster">
 	<h3 class="section-title">Cluster <small>{data.cluster.count} host{if $data.cluster.count !== 1}s{/if}, {data.cluster.up} up{if $data.cluster.down}, <span class="bad">{data.cluster.down} down</span>{/if}</small></h3>
