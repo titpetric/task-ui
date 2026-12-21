@@ -1,4 +1,4 @@
-<?php $_v=&$this->vars; $_v['data_head'] = $_v['data']['head'];?>
+<?php $_v=&$this->vars; $_v['data_head'] = $_v['data']['head'];$_v['data_head']["lead"] = "User access and role management.";?>
 
 <div class="page-head">
 	<div>
@@ -138,10 +138,6 @@
 <?php }?></div>
 
 
-<div class="alert">
-	Users come from the password file; <b>Add user</b> or <code>task-ui passwd &lt;user&gt;</code> adds one or resets a password. An admin sets the role, agent and MCP flags on the user's edit page, or with <code>task-ui user</code>.
-</div>
-
 <section class="block">
 	<h3>Users</h3>
 	<div class="table-wrap">
@@ -163,8 +159,8 @@
  may do"><?php echo htmlspecialchars($_v['row']['role'], ENT_QUOTES);?>
 </a></td>
 				<td class="nowrap" data-label="Flags"><?php if($_v['row']['mcp']){?>
-<span class="badge" title="MCP agent user">mcp</span><?php }?><?php if($_v['row']['reply']){?>
- <span class="badge" title="Answers mentions as an agent">agent</span><?php }?><?php if(!$_v['row']['mcp']){?>
+<span class="badge" title="MCP access">mcp</span><?php }?><?php if($_v['row']['reply']){?>
+ <span class="badge" title="Answers mentions as an agent">agent</span><?php }?><?php if(!$_v['row']['mcp'] && !$_v['row']['reply']){?>
 <span class="faint">none</span><?php }?></td>
 				<td class="nowrap" data-label="Since" title="<?php echo htmlspecialchars($_v['row']['at'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['row']['ago'], ENT_QUOTES);?>
@@ -214,58 +210,10 @@
 </td>
 			</tr>
 <?php }?><?php if(!$_v['data']['rows']){?>
-			<tr class="empty"><td colspan="5">No users yet. Add one with <code>task-ui passwd &lt;user&gt;</code> and it appears here.</td></tr>
+			<tr class="empty"><td colspan="5">No users yet.</td></tr>
 <?php }?>		</tbody>
 	</table>
 	</div>
-</section>
-
-<section class="block mcp-connect" id="mcp">
-	<h3>Connect an MCP client</h3>
-	<p>task-ui is an MCP server. An agent such as Claude Code can list jobs and workflows, run them and read the results, with the permissions of the user whose token it uses.</p>
-	<dl class="copy-list">
-		<dt>Base link</dt>
-		<dd><?php $_v['data_copy'] = $_v['data']['mcp']['base'];?>
-<span class="copyable<?php if($_v['data_copy']['fill']){?>
- fill<?php }?>"><code<?php if($_v['data_copy']['fill'] || $_v['data_copy']['shown'] !== $_v['data_copy']['value']){?>
- title="<?php echo htmlspecialchars($_v['data_copy']['value'], ENT_QUOTES);?>
-"<?php }?>><?php echo htmlspecialchars($_v['data_copy']['shown'], ENT_QUOTES);?>
-</code><button type="button" class="btn-icon" data-copy="<?php echo htmlspecialchars($_v['data_copy']['value'], ENT_QUOTES);?>
-" title="Copy <?php echo htmlspecialchars($_v['data_copy']['label'], ENT_QUOTES);?>
-" aria-label="Copy <?php echo htmlspecialchars($_v['data_copy']['label'], ENT_QUOTES);?>
-"><i class="ic ic-copy" aria-hidden="true"></i></button></span>
-</dd>
-		<dt>MCP endpoint</dt>
-		<dd><?php $_v['data_copy'] = $_v['data']['mcp']['endpoint'];?>
-<span class="copyable<?php if($_v['data_copy']['fill']){?>
- fill<?php }?>"><code<?php if($_v['data_copy']['fill'] || $_v['data_copy']['shown'] !== $_v['data_copy']['value']){?>
- title="<?php echo htmlspecialchars($_v['data_copy']['value'], ENT_QUOTES);?>
-"<?php }?>><?php echo htmlspecialchars($_v['data_copy']['shown'], ENT_QUOTES);?>
-</code><button type="button" class="btn-icon" data-copy="<?php echo htmlspecialchars($_v['data_copy']['value'], ENT_QUOTES);?>
-" title="Copy <?php echo htmlspecialchars($_v['data_copy']['label'], ENT_QUOTES);?>
-" aria-label="Copy <?php echo htmlspecialchars($_v['data_copy']['label'], ENT_QUOTES);?>
-"><i class="ic ic-copy" aria-hidden="true"></i></button></span>
-</dd>
-	</dl>
-	<ol class="mcp-steps">
-		<li><?php if($_v['data']['mcp']['name']){?>
-Make a token under <a href="<?php echo htmlspecialchars($_v['data']['mcp']['edit'], ENT_QUOTES);?>
-">your MCP access</a><?php }else{?>
-Make a token under your MCP access<?php }?> and copy it. It shows once and lasts 30 days, or until you delete it; make one per client, so retiring a client takes nothing else with it. A token needs MCP agent user on, which an admin sets, and making one needs Allow Edits on Users; if you don't have them, ask someone who does.</li>
-		<li>Add the server to Claude Code:
-			<?php $_v['data_copy'] = $_v['data']['mcp']['add'];?>
-<span class="copyable<?php if($_v['data_copy']['fill']){?>
- fill<?php }?>"><code<?php if($_v['data_copy']['fill'] || $_v['data_copy']['shown'] !== $_v['data_copy']['value']){?>
- title="<?php echo htmlspecialchars($_v['data_copy']['value'], ENT_QUOTES);?>
-"<?php }?>><?php echo htmlspecialchars($_v['data_copy']['shown'], ENT_QUOTES);?>
-</code><button type="button" class="btn-icon" data-copy="<?php echo htmlspecialchars($_v['data_copy']['value'], ENT_QUOTES);?>
-" title="Copy <?php echo htmlspecialchars($_v['data_copy']['label'], ENT_QUOTES);?>
-" aria-label="Copy <?php echo htmlspecialchars($_v['data_copy']['label'], ENT_QUOTES);?>
-"><i class="ic ic-copy" aria-hidden="true"></i></button></span>
-</li>
-		<li>Other clients connect to the endpoint over HTTP with the header <code>Authorization: Bearer &lt;token&gt;</code>. Check with <code>claude mcp list</code>: it shows <code>task</code> as connected.</li>
-	</ol>
-	<p class="faint"><a href="https://github.com/titpetric/task-ui/blob/main/docs/guide/mcp.md">The MCP chapter of the guide</a></p>
 </section>
 <?php if($_v['data']['trail']){ $_v['data_trail'] = $_v['data']['trail'];?>
 <nav class="setup-trail" aria-label="Setup steps">

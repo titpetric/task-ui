@@ -50,7 +50,7 @@ Every field here is the markdown editor: the heading, the bold and the list draw
 
 ## The agent
 
-An admin makes a user an agent on the user's edit page: **Respond to mentions as an agent**, then **Provide TaskUI instance MCP**, both under **Flags**, with the first needing the second; `task-ui user agent <name> on` sets both (see [Running the server](../running.md#users-and-roles)). The agent's user has to exist in the password file, and its role decides what its runs may reach. Its harness and model resource live on the Agent block; the default model resource supplies the endpoint and key when the Model is Instance default.
+An admin makes a user an agent on the user's edit page with **Respond to mentions as an agent** under **Flags**; `task-ui user agent <name> on` sets it (see [Running the server](../running.md#users-and-roles)). **Provide TaskUI instance MCP** is a separate flag, for a client on another machine that picks up notes over MCP. The agent's user has to exist in the password file, and its role decides what its runs may reach. Its harness and model resource live on the Agent block; the default model resource supplies the endpoint and key when the Model is Instance default.
 
 ### The Claude jobs
 

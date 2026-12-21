@@ -1,4 +1,4 @@
-<?php $_v=&$this->vars; $_v['data_head'] = $_v['data']['head'];?>
+<?php $_v=&$this->vars; $_v['data_head'] = $_v['data']['head'];$_v['data_head']["lead"] = "Role, agent and SSH keys.";?>
 
 <div class="page-head">
 	<div>
@@ -143,14 +143,11 @@
 <form class="user-edit-form" data-api="<?php echo htmlspecialchars($_v['data']['api'], ENT_QUOTES);?>
 " data-method="PUT" data-next="<?php echo htmlspecialchars($_v['data']['next'], ENT_QUOTES);?>
 ">
-<?php }?>	<div class="table-wrap">
-		<table class="table user-edit-table">
-			<tbody>
-				<tr>
-					<td class="user-edit-left">
-						<section class="block" id="roles">
+<?php }?>	<article class="user-edit-article">
+		<section class="block" id="roles">
+			<h3>Role and flags</h3>
 <?php if($_v['data']['roles']['edits']){?>
-							<?php $_v['data_role'] = $_v['data']['roles']['picker'];?>
+			<?php $_v['data_role'] = $_v['data']['roles']['picker'];?>
 <div class="field">
 	<label for="<?php echo htmlspecialchars($_v['data_role']['id'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['data_role']['label'], ENT_QUOTES);?>
@@ -170,75 +167,64 @@
 <?php }?></div>
 
 <?php }else{?>
-							<p>Role: <?php echo htmlspecialchars($_v['data']['roles']['role'], ENT_QUOTES);?>
+			<p>Role: <?php echo htmlspecialchars($_v['data']['roles']['role'], ENT_QUOTES);?>
 .</p>
-<?php }?>						</section>
-<?php if($_v['data']['roles']['edits'] || $_v['data']['mcp']['agent'] || $_v['data']['roles']['reply'] || $_v['data']['roles']['default']){?>
-						<section class="block" id="flags">
-							<h3>Flags</h3>
+<?php }?>			<h4 id="flags">Flags</h4>
 <?php if($_v['data']['roles']['edits']){?>
-							<div class="field">
-								<label class="check"><input type="checkbox" name="agent_reply"<?php if($_v['data']['roles']['reply']){?>
+			<div class="field">
+				<label class="check"><input type="checkbox" name="agent_reply"<?php if($_v['data']['roles']['reply']){?>
  checked<?php }?>> Respond to mentions as an agent</label>
-								<small class="faint">A thread that mentions <?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
- starts this user's harness to answer. Requires Provide TaskUI instance MCP.</small>
-							</div>
-							<div class="field">
-								<label class="check"><input type="checkbox" name="mcp"<?php if($_v['data']['mcp']['agent']){?>
+				<small class="faint">Starts this user's harness when a thread mentions them.</small>
+			</div>
+			<div class="field">
+				<label class="check"><input type="checkbox" name="mcp"<?php if($_v['data']['roles']['mcp']){?>
  checked<?php }?>> Provide TaskUI instance MCP</label>
-								<small class="faint">Lets this user hold MCP tokens and connect clients to this task-ui instance.</small>
-							</div>
-							<div class="field">
-								<label class="check"><input type="checkbox" name="default_agent"<?php if($_v['data']['roles']['default']){?>
+				<small class="faint">Allows MCP clients to connect as this user.</small>
+			</div>
+			<div class="field">
+				<label class="check"><input type="checkbox" name="default_agent"<?php if($_v['data']['roles']['default']){?>
  checked<?php }?>> Default agent</label>
-								<small class="faint">A thread or prompt that names no agent runs as <?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
-.</small>
-							</div>
+				<small class="faint">Runs when a thread or prompt names no agent.</small>
+			</div>
 <?php }else{?>
-							<p><?php if($_v['data']['roles']['reply']){?>
-Answers mentions as an agent.<?php }?><?php if($_v['data']['mcp']['agent']){?>
+			<p><?php if($_v['data']['roles']['reply']){?>
+Answers mentions as an agent.<?php }?><?php if($_v['data']['roles']['mcp']){?>
  Provides TaskUI instance MCP.<?php }?><?php if($_v['data']['roles']['default']){?>
  Default agent.<?php }?></p>
-<?php }?>						</section>
-<?php }?>					</td>
-					<td class="user-edit-right">
-						<section class="block" id="agent">
-							<h3>Agent <small>the harness and model <?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
- runs</small></h3>
-<?php if(!$_v['data']['agent']['is_agent']){?>
-							<p><?php echo htmlspecialchars($_v['data']['name'], ENT_QUOTES);?>
- is not an agent user. Enable Respond to mentions as an agent and Provide TaskUI instance MCP under Flags to set their harness, model and system prompt.</p>
-<?php }elseif($_v['data']['agent']['edits']){?>
-							<div class="grid-2 user-edit-pair">
-								<div class="field">
-									<label for="a-harness">Harness</label>
-									<select id="a-harness" name="harness">
-<?php if(!empty($_v['data']['agent']['harnesses']))foreach($_v['data']['agent']['harnesses'] as $_v['option']){?>										<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
+<?php }?>		</section>
+<?php if($_v['data']['agent']['is_agent']){?>
+		<section class="block" id="agent">
+			<h3>Agent</h3>
+<?php if($_v['data']['agent']['edits']){?>
+			<div class="grid-2 user-edit-pair">
+				<div class="field">
+					<label for="a-harness">Harness</label>
+					<select id="a-harness" name="harness">
+<?php if(!empty($_v['data']['agent']['harnesses']))foreach($_v['data']['agent']['harnesses'] as $_v['option']){?>						<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
 "<?php if($_v['option']['selected']){?>
  selected<?php }?>><?php echo htmlspecialchars($_v['option']['label'], ENT_QUOTES);?>
 </option>
-<?php }?>									</select>
-									<small class="faint">The agent CLI the user's threads run.<?php if($_v['data']['agent']['harnesses_href']){?>
- <a href="<?php echo htmlspecialchars($_v['data']['agent']['harnesses_href'], ENT_QUOTES);?>
-">Manage harnesses</a>.<?php }?></small>
-								</div>
-								<div class="field">
-									<label for="a-model">Model</label>
-									<select id="a-model" name="model_id">
-<?php if(!empty($_v['data']['agent']['models']))foreach($_v['data']['agent']['models'] as $_v['option']){?>										<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
+<?php }?>					</select>
+<?php if($_v['data']['agent']['harnesses_href']){?>
+					<small class="faint"><a href="<?php echo htmlspecialchars($_v['data']['agent']['harnesses_href'], ENT_QUOTES);?>
+">Manage harnesses</a></small>
+<?php }?>				</div>
+				<div class="field">
+					<label for="a-model">Model</label>
+					<select id="a-model" name="model_id">
+<?php if(!empty($_v['data']['agent']['models']))foreach($_v['data']['agent']['models'] as $_v['option']){?>						<option value="<?php echo htmlspecialchars($_v['option']['value'], ENT_QUOTES);?>
 "<?php if($_v['option']['selected']){?>
  selected<?php }?>><?php echo htmlspecialchars($_v['option']['label'], ENT_QUOTES);?>
 </option>
-<?php }?>									</select>
-									<small class="faint">The model resource supplies the endpoint, base URL, model and key.<?php if($_v['data']['agent']['models_href']){?>
- <a href="<?php echo htmlspecialchars($_v['data']['agent']['models_href'], ENT_QUOTES);?>
-">Manage models</a>.<?php }?></small>
-								</div>
-							</div>
-							<div class="field">
-								<label for="a-prompt">System prompt</label>
-								<small class="faint">The agent's area of responsibility, its purpose and how it reads a request.</small>
-								<?php $_v['data_markdown'] = $_v['data']['agent']['markdown'];?>
+<?php }?>					</select>
+<?php if($_v['data']['agent']['models_href']){?>
+					<small class="faint"><a href="<?php echo htmlspecialchars($_v['data']['agent']['models_href'], ENT_QUOTES);?>
+">Manage models</a></small>
+<?php }?>				</div>
+			</div>
+			<div class="field">
+				<label for="a-prompt">System prompt</label>
+				<?php $_v['data_markdown'] = $_v['data']['agent']['markdown'];?>
 <textarea name="<?php echo htmlspecialchars($_v['data_markdown']['name'], ENT_QUOTES);?>
 " rows="<?php echo htmlspecialchars($_v['data_markdown']['rows'], ENT_QUOTES);?>
 " spellcheck="false" data-markdown data-toolbar="<?php echo htmlspecialchars($_v['data_markdown']['toolbar'], ENT_QUOTES);?>
@@ -248,30 +234,22 @@ Answers mentions as an agent.<?php }?><?php if($_v['data']['mcp']['agent']){?>
 "<?php }?> aria-label="<?php echo htmlspecialchars($_v['data_markdown']['label'], ENT_QUOTES);?>
 "><?php echo htmlspecialchars($_v['data_markdown']['value'], ENT_QUOTES);?>
 </textarea>
-							</div>
+			</div>
 <?php }else{?>
-							<p>Harness: <?php echo htmlspecialchars($_v['data']['agent']['harness'], ENT_QUOTES);?>
+			<p>Harness: <?php echo htmlspecialchars($_v['data']['agent']['harness'], ENT_QUOTES);?>
 . Model: <?php echo htmlspecialchars($_v['data']['agent']['model_name'], ENT_QUOTES);?>
 .<?php if($_v['data']['agent']['has_prompt']){?>
  A system prompt is set.<?php }?></p>
-<?php }?>						</section>
-					</td>
-				</tr>
-			</tbody>
-<?php if($_v['data']['edits']){?>
-			<tfoot>
-				<tr>
-					<td colspan="2">
-						<div class="form-foot">
-							<a class="btn" href="<?php echo htmlspecialchars($_v['data']['view'], ENT_QUOTES);?>
+<?php }?>		</section>
+<?php }?><?php if($_v['data']['edits']){?>
+		<footer class="user-edit-foot">
+			<div class="form-foot">
+				<a class="btn" href="<?php echo htmlspecialchars($_v['data']['view'], ENT_QUOTES);?>
 ">Cancel</a>
-							<button class="btn btn-primary" type="submit">Save</button>
-						</div>
-					</td>
-				</tr>
-			</tfoot>
-<?php }?>		</table>
-	</div>
+				<button class="btn btn-primary" type="submit">Save</button>
+			</div>
+		</footer>
+<?php }?>	</article>
 <?php if($_v['data']['edits']){?>
 </form>
 <?php }?><?php if($_v['data']['keys']){?>
@@ -614,79 +592,4 @@ _&lt;name&gt;_&lt;algorithm&gt;</span>.</p>
 </dialog>
 
 <?php }?>	</section>
-<?php }?>	<?php $_v['data_mcp'] = $_v['data']['mcp'];?>
-<section class="block mcp-access" id="mcp">
-	<h3>MCP access <small>tokens for <?php echo htmlspecialchars($_v['data_mcp']['name'], ENT_QUOTES);?>
-</small></h3>
-	<div class="mcp-tokens">
-<?php if(!$_v['data_mcp']['agent']){?>
-		<p class="faint">Tokens need Provide TaskUI instance MCP, enabled under Flags.</p>
-<?php }elseif($_v['data_mcp']['manage']){?>
-		<div class="mcp-token-tools" data-before-reveal>
-			<form class="inline" data-api="<?php echo htmlspecialchars($_v['data_mcp']['api'], ENT_QUOTES);?>
-" data-method="POST" data-reveal="#mcp-token"><button class="btn btn-primary btn-sm" type="submit"><i class="ic ic-plus" aria-hidden="true"></i>New token</button></form>
-			<span class="faint">One token per client; each lasts 30 days and is shown once.</span>
-		</div>
-<?php }else{?>
-		<p class="faint">Making a token needs Allow Edits on Users.</p>
-<?php }?><?php if($_v['data_mcp']['on']){?>
-		<div class="table-wrap" data-before-reveal>
-		<table class="table cards">
-			<thead><tr><th>Token</th><th>Created</th><th>Expires</th><th>Last used</th><th></th></tr></thead>
-			<tbody>
-<?php if(!empty($_v['data_mcp']['tokens']))foreach($_v['data_mcp']['tokens'] as $_v['token']){?>				<tr>
-					<td class="key nowrap" data-label="Token"><?php echo htmlspecialchars($_v['token']['name'], ENT_QUOTES);?>
-</td>
-					<td class="nowrap" data-label="Created" title="<?php echo htmlspecialchars($_v['token']['createdAt'], ENT_QUOTES);?>
-"><?php echo htmlspecialchars($_v['token']['created'], ENT_QUOTES);?>
-</td>
-					<td class="nowrap" data-label="Expires"><?php if($_v['token']['expires']){?>
-<span class="badge<?php if($_v['token']['tone']){?>
- <?php echo htmlspecialchars($_v['token']['tone'], ENT_QUOTES); }?>" title="<?php echo htmlspecialchars($_v['token']['expiresAt'], ENT_QUOTES);?>
-"><?php if($_v['token']['expired']){?>
-expired <?php }?><?php echo htmlspecialchars($_v['token']['expiresAt'], ENT_QUOTES);?>
-</span><?php }else{?>
-<span class="faint">never: a token from <code>task-ui token</code></span><?php }?></td>
-					<td class="nowrap" data-label="Last used"<?php if($_v['token']['used']){?>
- title="<?php echo htmlspecialchars($_v['token']['usedAt'], ENT_QUOTES);?>
-"<?php }?>><?php if($_v['token']['used']){ echo htmlspecialchars($_v['token']['usedAgo'], ENT_QUOTES); }else{?>
-<span class="faint">never</span><?php }?></td>
-					<td class="actions"><?php if($_v['data_mcp']['manage']){?>
-<button type="button" class="btn-icon danger" data-delete="<?php echo htmlspecialchars($_v['token']['delete'], ENT_QUOTES);?>
-" data-confirm="Delete the MCP token <?php echo htmlspecialchars($_v['token']['name'], ENT_QUOTES);?>
- of <?php echo htmlspecialchars($_v['data_mcp']['name'], ENT_QUOTES);?>
-? Whatever client holds it stops working right away. The other tokens keep working." data-confirm-ok="Delete" data-next="reload" title="Delete the token <?php echo htmlspecialchars($_v['token']['name'], ENT_QUOTES);?>
-" aria-label="Delete the token <?php echo htmlspecialchars($_v['token']['name'], ENT_QUOTES);?>
-"><i class="ic ic-trash" aria-hidden="true"></i></button><?php }?></td>
-				</tr>
-<?php }?>			</tbody>
-		</table>
-		</div>
-<?php }elseif($_v['data_mcp']['agent']){?>
-		<p class="faint" data-before-reveal><?php echo htmlspecialchars($_v['data_mcp']['name'], ENT_QUOTES);?>
- holds no MCP token.</p>
-<?php }?>	</div>
-	<div id="mcp-token" class="mcp-token" hidden>
-		<div class="alert">Copy the token now; you won't see it again. <b data-fill="<?php echo htmlspecialchars($_v['data_mcp']['named'], ENT_QUOTES);?>
-"></b> works until <b data-fill="<?php echo htmlspecialchars($_v['data_mcp']['until'], ENT_QUOTES);?>
-"></b>. Make another here, or delete this one, whenever you like.</div>
-		<dl class="copy-list">
-			<dt>Token</dt>
-			<dd><span class="copyable"><code data-fill="<?php echo htmlspecialchars($_v['data_mcp']['fill'], ENT_QUOTES);?>
-"></code><button type="button" class="btn-icon" data-copy="" data-fill="<?php echo htmlspecialchars($_v['data_mcp']['fill'], ENT_QUOTES);?>
-" title="Copy the token" aria-label="Copy the token"><i class="ic ic-copy" aria-hidden="true"></i></button></span></dd>
-			<dt>Claude Code</dt>
-			<dd><span class="copyable"><code data-fill="<?php echo htmlspecialchars($_v['data_mcp']['add'], ENT_QUOTES);?>
-"></code><button type="button" class="btn-icon" data-copy="" data-fill="<?php echo htmlspecialchars($_v['data_mcp']['add'], ENT_QUOTES);?>
-" title="Copy the claude mcp add command" aria-label="Copy the claude mcp add command"><i class="ic ic-copy" aria-hidden="true"></i></button></span></dd>
-			<dt>MCP settings</dt>
-			<dd><span class="copyable"><code data-fill="<?php echo htmlspecialchars($_v['data_mcp']['settings'], ENT_QUOTES);?>
-"></code><button type="button" class="btn-icon" data-copy="" data-fill="<?php echo htmlspecialchars($_v['data_mcp']['settings'], ENT_QUOTES);?>
-" title="Copy the MCP settings" aria-label="Copy the MCP settings"><i class="ic ic-copy" aria-hidden="true"></i></button></span></dd>
-		</dl>
-		<a class="btn btn-sm" href="<?php echo htmlspecialchars($_v['base'], ENT_QUOTES); echo htmlspecialchars($_v['data_mcp']['done'], ENT_QUOTES);?>
-">Done</a>
-	</div>
-</section>
-
-</div>
+<?php }?></div>

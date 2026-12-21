@@ -14,9 +14,6 @@ require "ext/autoload.php";
 // The page reads and does not write. A matrix puts the cells that changed to
 // /api/permissions/roles/<role>, which gates the change again.
 class mod_permissions implements Module {
-	/** LEAD is the sentence under the heading. */
-	const LEAD = "What each role may do. Click a box to cycle it: inherit, ✓ allow, ✕ deny. A user's own allow or deny, on their profile, decides first.";
-
 	function name() {
 		return "settings";
 	}
@@ -44,7 +41,7 @@ class mod_permissions implements Module {
 			["text" => Task\Setup::PERMISSIONS, "href" => ""],
 		]);
 
-		$head = new Task\Head(Task\Setup::PERMISSIONS, self::LEAD);
+		$head = new Task\Head(Task\Setup::PERMISSIONS);
 		$steps = Task\Setup::steps($chrome, Task\Setup::PERMISSIONS);
 		$views = $chrome->allowed("key/view");
 		$members = $this->members($chrome, $views);

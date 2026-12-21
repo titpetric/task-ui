@@ -36,7 +36,7 @@ const importedRoles = "users.roles_imported"
 // importRoles applies the role lists of an older configuration to the
 // users once, and records that it did: TASK_UI_ADMINS hold the admin
 // flag and the rest lose it, TASK_UI_VIEWERS are viewers and the rest
-// runners, and the TASK_UI_AGENT user is an MCP agent user whose
+// runners, and the TASK_UI_AGENT user is a user with MCP access whose
 // mentions run the Notes agent. A list naming no user of storage
 // changes nothing, so a typo can't take every admin away. With users
 // yet to come, it waits for a start that has them.

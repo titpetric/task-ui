@@ -1,4 +1,4 @@
-<?php $_v=&$this->vars; $_v['data_head'] = $_v['data']['head'];?>
+<?php $_v=&$this->vars; $_v['data_head'] = $_v['data']['head'];$_v['data_head']["lead"] = "Create a user account.";?>
 
 <div class="page-head">
 	<div>
@@ -143,12 +143,11 @@
 		<label for="u-name">Name</label>
 		<input type="text" id="u-name" name="name" required pattern="<?php echo htmlspecialchars($_v['data']['pattern'], ENT_QUOTES);?>
 " spellcheck="false" autocomplete="off" autofocus>
-		<small class="faint">Lowercase letters, digits and dashes; it also names their SSH keys.</small>
+		<small class="faint">Lowercase letters, digits and dashes.</small>
 	</div>
 	<div class="field">
 		<label for="u-password">Password <span class="faint">at least 8 characters</span></label>
 		<input type="password" id="u-password" name="password" required minlength="8" autocomplete="new-password">
-		<small class="faint">Stored as a bcrypt hash.</small>
 	</div>
 	<?php $_v['data_role'] = $_v['data']['role'];?>
 <div class="field">

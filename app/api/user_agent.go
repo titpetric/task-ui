@@ -43,7 +43,7 @@ func (req *agentRequest) apply(profile *model.UserAgentProfile, user *model.User
 		return errors.New("the system prompt is too long")
 	}
 	if req.Default != nil {
-		if *req.Default && !(user.AgentReply && user.Mcp) {
+		if *req.Default && !user.AgentReply {
 			return errors.New("only an agent user is the default agent")
 		}
 		profile.DefaultAgent = *req.Default

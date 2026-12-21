@@ -86,7 +86,7 @@ func (s *UserStorage) Update(ctx context.Context, user *model.User) error {
 
 // normalize turns the admin role into the admin flag on a runner, as
 // storage keeps it: the role column holds runner or viewer, and admin
-// is the flag. Agent reply needs MCP.
+// is the flag.
 func normalize(user *model.User) error {
 	if !model.ValidRole(user.Role) {
 		return errors.New("unknown role " + user.Role)
@@ -94,14 +94,8 @@ func normalize(user *model.User) error {
 	if user.Role == model.RoleAdmin {
 		user.Admin, user.Role = true, model.RoleRunner
 	}
-	if user.AgentReply && !user.Mcp {
-		return ErrAgentReply
-	}
 	return nil
 }
-
-// ErrAgentReply reports mention replies on a user without MCP.
-var ErrAgentReply = errors.New("answering mentions as an agent needs MCP agent user")
 
 // ErrLastAdmin reports a change that would leave no admin.
 var ErrLastAdmin = errors.New("the last admin keeps the admin flag")
@@ -117,7 +111,7 @@ func (s *UserStorage) Admins(ctx context.Context) (int64, error) {
 
 // SetFlags changes a user's admin flag, role, MCP and agent reply at
 // once, refusing to take the flag from the last admin unless force.
-// MCP turned off removes the user's MCP token, which stops signing in.
+// MCP turned off revokes the user's legacy MCP tokens.
 func (s *UserStorage) SetFlags(ctx context.Context, user *model.User, admin bool, role string, mcp, agentReply, force bool) error {
 	current, err := s.Get(ctx, user.ID)
 	if err != nil {
@@ -153,7 +147,7 @@ func (s *UserStorage) SetFlags(ctx context.Context, user *model.User, admin bool
 
 // Agents returns, by name, the users whose mention in a note starts the Notes agent as them.
 func (s *UserStorage) Agents(ctx context.Context) ([]model.User, error) {
-	return client(s.db).Select[model.User](ctx, "SELECT * FROM user WHERE agent_reply = 1 AND mcp = 1 ORDER BY name")
+	return client(s.db).Select[model.User](ctx, "SELECT * FROM user WHERE agent_reply = 1 ORDER BY name")
 }
 
 // Delete removes a user by ID, with the email addresses, passwords and

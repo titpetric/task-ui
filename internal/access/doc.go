@@ -5,7 +5,7 @@
 //
 // A request signs in with a bearer token or the session cookie. A run
 // token signs in a Claude run task-ui starts, as the user who started
-// it, for as long as the run lasts: it needs no MCP agent user flag, and
+// it, for as long as the run lasts: it needs no MCP flag on the user, and
 // it names the note the run answers.
 //
 // The tables behind that are the user module's, under

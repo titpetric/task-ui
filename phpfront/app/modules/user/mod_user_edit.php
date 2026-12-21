@@ -9,23 +9,16 @@ require "ext/autoload.php";
 // would leave.
 
 // mod_user_edit holds the forms of one user: the role they act with, their
-// agent harness, model and prompt, their SSH keys and their MCP access.
+// agent harness, model and prompt and their SSH keys.
 //
 // It opens as the profile does, for your own page or with user/view, and then
-// each block decides for itself what the reader may change: the role and MCP
-// switch are an admin's to set, the agent profile and keys take user/edit, and
-// a user's own MCP tokens are theirs once MCP is on.
+// each block decides for itself what the reader may change: the role and flags
+// are an admin's to set, and the agent profile and keys take user/edit.
 //
 // Nothing here writes. Every form puts to the API, which gates the change
 // again, so a block drawn to a reader who may not change it is a block the API
 // would refuse.
 class mod_user_edit implements Module {
-	/** LEAD is the sentence under the heading, which names the blocks. */
-	const LEAD = "The role, agent, SSH keys and MCP access of %s.";
-
-	/** NOBODY is what a name no row holds answers. */
-	const NOBODY = "No user by that name.";
-
 	function name() {
 		return "user";
 	}
@@ -54,7 +47,7 @@ class mod_user_edit implements Module {
 		$user = $users->byName($name);
 
 		if ($user === null) {
-			$view->missing(self::NOBODY);
+			$view->missing();
 
 			return;
 		}
@@ -72,7 +65,6 @@ class mod_user_edit implements Module {
 			"roles" => $roles,
 			"agent" => $agent,
 			"keys" => $this->keys($chrome, $user, $own),
-			"mcp" => $this->mcp($chrome, $user, $own),
 		], "user_edit.tpl");
 	}
 
@@ -96,12 +88,11 @@ class mod_user_edit implements Module {
 		];
 	}
 
-	/** head is the page head: the heading, the lead and the way back to the profile. */
+	/** head is the page head: the heading and the way back to the profile. */
 	function head($name) {
 		$buttons = new Task\Buttons;
 		$head = new Task\Head("Edit " . $name);
 		$buttons->item("users", "View profile", ["href" => Task\Route::href("/users/" . $name)]);
-		$head->said(sprintf(self::LEAD, $name));
 		$head->buttons($buttons->data());
 
 		return $head->data();
@@ -127,6 +118,7 @@ class mod_user_edit implements Module {
 			"picker" => Task\RolePicker::field(Task\User::role($user)),
 			"role" => Task\User::role($user),
 			"reply" => $user->getAgentReply(),
+			"mcp" => $user->getMcp(),
 			"default" => $profile !== null && $profile->getDefaultAgent(),
 		];
 	}
@@ -157,7 +149,7 @@ class mod_user_edit implements Module {
 
 		return [
 			"edits" => $chrome->allowed("user/edit"),
-			"is_agent" => $user->getAgentReply() && $user->getMcp(),
+			"is_agent" => $user->getAgentReply(),
 			"api" => "/api/users/" . $id . "/agent",
 			"next" => Task\Route::href("/users/" . $name . "/edit?notice=Agent+saved#agent"),
 			"harnesses" => Task\Agent::choices(Task\Agent::harnesses($chrome->db), $harness),
@@ -231,46 +223,6 @@ class mod_user_edit implements Module {
 		];
 	}
 
-	/**
-	 * mcp is the MCP access block: the tokens the user holds, one row each, as
-	 * a page may say them, which is when each was made, when it runs out and
-	 * when it last answered.
-	 *
-	 * Making one takes user/edit and the Provide TaskUI instance MCP flag; making and
-	 * deleting take that or the tokens being your own. A token is never
-	 * rotated: one is made and one is deleted, and a user holds as many as they
-	 * name. Nothing here reads a token or its hash: a token exists once, in the
-	 * answer to the POST that made it.
-	 */
-	function mcp($chrome, $user, $own) {
-		$name = $user->getName();
-		$id = $user->getId();
-		$api = "/api/users/" . $id . "/mcp";
-		$store = new Task\User\Tokens($chrome->db);
-		$rows = $store->ofKind($id, Task\User\Tokens::MCP);
-		$agent = $user->getMcp();
-		$enable = $chrome->allowed("user/edit") && $agent;
-
-		return [
-			"name" => $name,
-			"api" => $api,
-			"user_api" => "/api/users/" . $id,
-			"next" => Task\Route::href("/users/" . $name . "/edit?notice=MCP+access+saved#mcp"),
-			"edits" => Task\User::admin($chrome->user),
-			"done" => "/users/" . $name . "/edit?notice=MCP+token+made#mcp",
-			"on" => count($rows) > 0,
-			"agent" => $agent,
-			"enable" => $enable,
-			"manage" => $enable || ($own && count($rows) > 0),
-			"tokens" => self::rows($rows, $api),
-			"fill" => Task\User\Connect::TOKEN,
-			"until" => Task\User\Connect::UNTIL,
-			"named" => Task\User\Connect::NAMED,
-			"add" => Task\User\Connect::add(Task\Route::site()),
-			"settings" => Task\User\Connect::settings(Task\Route::site()),
-		];
-	}
-
 	/** modelOptions are the model resources as select options, with the instance default first. */
 	static function modelOptions($resources, $chosen) {
 		$out = [
@@ -288,32 +240,6 @@ class mod_user_edit implements Module {
 				"value" => $resource->getId(),
 				"label" => $resource->getName() . " (" . $provider . ($model === "" ? "" : ", " . $model) . ")",
 				"selected" => $resource->getId() === $chosen,
-			];
-		}
-
-		return $out;
-	}
-
-	/** rows is one table row per token, each with the DELETE of its own. */
-	static function rows($tokens, $api) {
-		$out = [];
-
-		foreach ($tokens as $token) {
-			$created = $token->getCreatedAt();
-			$expires = $token->getExpiresAt();
-			$used = $token->getUsedAt();
-			$out[] = [
-				"name" => $token->getName(),
-				"delete" => $api . "/" . $token->getId(),
-				"created" => Task\Clock::ago($created),
-				"createdAt" => Task\Clock::read($created),
-				"expires" => $expires !== "",
-				"expiresAt" => Task\Clock::read($expires),
-				"expired" => Task\User\Tokens::expired($expires),
-				"tone" => Task\User\Tokens::tone($expires),
-				"used" => $used !== "",
-				"usedAgo" => Task\Clock::ago($used),
-				"usedAt" => Task\Clock::read($used),
 			];
 		}
 

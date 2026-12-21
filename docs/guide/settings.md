@@ -331,7 +331,7 @@ Troubleshooting: a hook whose delivery Forgejo shows as `401` has a secret other
 
 ## Users
 
-Who may sign in comes from the password file on the server. **Add user** adds one to it, with a name, a password of at least 8 characters and a role from the role picker (admin, runner or viewer), and they can sign in at once; `task-ui passwd <user>` on the server adds or resets one too. **Delete**, in a user's row's **⋯** menu or on the profile, removes one who is no admin and not you: their line leaves the file, and their sessions, tokens and policy end at once, while runs, notes and history keep their name. Deleting takes Allow Deletes on Users, `user/delete`. Removing the line on the server does the same, and task-ui reads the file again whenever it changes. A new user comes in as a viewer unless the form picks another role; the first users of an empty database come in as admins (see [Running the server](../running.md#users-and-roles)). The **Flags** column shows `mcp` for an MCP agent user and `agent` for one that answers mentions as an agent.
+Who may sign in comes from the password file on the server. **Add user** adds one to it, with a name, a password of at least 8 characters and a role from the role picker (admin, runner or viewer), and they can sign in at once; `task-ui passwd <user>` on the server adds or resets one too. **Delete**, in a user's row's **⋯** menu or on the profile, removes one who is no admin and not you: their line leaves the file, and their sessions, tokens and policy end at once, while runs, notes and history keep their name. Deleting takes Allow Deletes on Users, `user/delete`. Removing the line on the server does the same, and task-ui reads the file again whenever it changes. A new user comes in as a viewer unless the form picks another role; the first users of an empty database come in as admins (see [Running the server](../running.md#users-and-roles)). The **Flags** column shows `mcp` for Provide TaskUI instance MCP and `agent` for one that answers mentions as an agent.
 
 What a role may do comes from permission policies on the rules of `config/permissions.yml`, which [Permissions](#permissions) sets. An admin may do everything. A runner runs jobs, reads and writes notes, workflows, schedules and the artifact tree, and reads the inventory; a viewer does the same without running and without writing the artifact tree. A user's own allow or deny decides for that user; where the user has none, the role's rules decide, and a deny there denies the action even where another rule allows it. [Permissions](#permissions) lists what each role starts with.
 
@@ -341,23 +341,22 @@ A user's name opens their **profile**, at `/users/<name>`: the name, when they j
 
 ![A profile: the activity of a user](https://cdn.si/titpetric/task-ui/docs/assets/profile-dark.png)
 
-The **edit page**, at `/users/<name>/edit`, from **Edit** on the profile or in a user's row's **⋯** menu, holds what the user is and may do, with **View profile** top right. It opens as the profile does; the role, flags and agent profile save through the API, which takes Allow Edits on Users, and show values as text to anyone else. **Role**, **Flags** and **Agent** sit in a two-column table: **Role** and **Flags** on the left, **Agent** on the right with harness and model on one compact row and the system prompt under it, with one shared **Cancel** and **Save** in the table footer. Below it are **SSH keys** (User keys and System keys) and **MCP access**. There is no Folders block and no duplicate Permissions block.
+The **edit page**, at `/users/<name>/edit`, from **Edit** on the profile or in a user's row's **⋯** menu, holds what the user is and may do, with **View profile** top right. It opens as the profile does; the role, flags and agent profile save through the API, which takes Allow Edits on Users, and show values as text to anyone else. It is an article of sections: **Role and flags**, then **Agent** with harness and model on one compact row and the system prompt under it, and a shared **Cancel** and **Save** footer. Below are **SSH keys** (User keys and System keys). There is no Folders block and no duplicate Permissions block.
 
 - **Role**: one role picker with **Admin**, **Runner** or **Viewer**; admin is one of the select's choices with no separate admin checkbox. Admin may do everything; the last admin keeps that role.
-- **Flags**: **Respond to mentions as an agent** starts the user's harness when a thread mentions them; it needs Provide TaskUI instance MCP. **Provide TaskUI instance MCP** lets the user hold MCP tokens and connect clients to this task-ui instance. **Default agent** marks the user a thread or prompt runs as when it names no agent; one user holds it at a time.
-- **Agent**: the harness, model resource and system prompt of an agent user, see [Harnesses](harnesses.md). A user who is not an agent reads the sentence that says which switches make one.
+- **Flags**: **Respond to mentions as an agent** starts the user's harness when a thread mentions them. **Provide TaskUI instance MCP** allows MCP clients to connect as the user. **Default agent** marks the user a thread or prompt runs as when it names no agent; one user holds it at a time.
+- **Agent**: the harness, model resource and system prompt of an agent user, see [Harnesses](harnesses.md). The Agent section appears for a user whose **Respond to mentions as an agent** is on.
 - **SSH keys**: **User keys** added for the user, with **Generate key** and **Upload key** in dialogs, and **System keys**, the instance SSH keys granted to the user by role or name. Keys can be edited, rotated or removed according to the reader's permissions (see [Keys](#keys)).
-- **MCP access**: **New token**, a smaller nested form, makes a token for an MCP client that lasts 30 days and shows it once, with the `claude mcp add` command filled in; the section lists each token's dates, the expiry in amber within a week and red once past, with a row Delete. See [MCP](mcp.md).
 
 `/settings/users/<id>` opens the edit page too.
 
-![The edit page of a user: Role, Flags, Agent, SSH keys and MCP access](https://cdn.si/titpetric/task-ui/docs/assets/user-edit-dark.png)
+![The edit page of a user: Role, Flags, Agent and SSH keys](https://cdn.si/titpetric/task-ui/docs/assets/user-edit-dark.png)
 
 Next to a user's name, on every page that shows one, a **⋯** button opens a menu: **Profile**, **Runs by this user**, which opens Runs filtered to them, and **Edit** with Allow Edits on Users. A name that no user holds, such as the agent a note names, has no profile.
 
 ![Add user](https://cdn.si/titpetric/task-ui/docs/assets/user-new-dark.png)
 
-A client that is not a browser, such as an agent over [MCP](mcp.md), signs in with a token instead: `task-ui token <user> <name>` on the server prints one, once, without an expiry. Under the table, **Connect an MCP client** shows the instance's base link and its MCP endpoint, each with a copy button, the link to your own MCP access, and the command that connects Claude Code.
+A client that is not a browser, such as an agent over [MCP](mcp.md), signs in with a token instead: `task-ui token <user> <name>` on the server prints one, once, without an expiry.
 
 ## Permissions
 
@@ -369,7 +368,7 @@ A cell inherits, empty, allows, a green ✓, or denies, a red ✕; a click moves
 
 The role's own allow or deny decides for that user; the role's rules are managed here. No one grants themselves more.
 
-![The edit page of a user: Role, Flags, Agent, SSH keys and MCP access, light theme](https://cdn.si/titpetric/task-ui/docs/assets/user-edit-light.png)
+![The edit page of a user: Role, Flags, Agent and SSH keys, light theme](https://cdn.si/titpetric/task-ui/docs/assets/user-edit-light.png)
 
 The application's permissions gate what the sections do not:
 

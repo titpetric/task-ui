@@ -74,7 +74,7 @@ func TestRequireMCP(t *testing.T) {
 		return w.Code
 	}
 	assert.Equal(t, http.StatusNoContent, as(&model.User{Name: "claude", Role: model.RoleRunner, Mcp: true}))
-	assert.Equal(t, http.StatusForbidden, as(&model.User{Name: "ops", Role: model.RoleRunner}), "MCP agent user off")
+	assert.Equal(t, http.StatusForbidden, as(&model.User{Name: "ops", Role: model.RoleRunner}), "MCP access off")
 	assert.Equal(t, http.StatusForbidden, as(&model.User{Name: "root", Admin: true}), "an admin needs the flag too")
 	assert.Equal(t, http.StatusForbidden, as(nil))
 }

@@ -29,18 +29,6 @@ class mod_profile implements Module {
 	 */
 	const WINDOW = 5;
 
-	/** MINE is the lead of your own page. */
-	const MINE = "Your latest runs, notes and prompts.";
-
-	/** THEIRS is the lead of anybody else's, which says the list is narrowed. */
-	const THEIRS = "The latest runs, notes and prompts by %s that you can see.";
-
-	/** NOBODY is what a name no row holds answers. */
-	const NOBODY = "No user by that name.";
-
-	/** DROPS is what deleting a user costs, which the confirmation says. */
-	const DROPS = "? This removes them from the password file and ends their sessions and tokens right away. Their runs, notes and history keep the name.";
-
 	function name() {
 		return "user";
 	}
@@ -69,7 +57,7 @@ class mod_profile implements Module {
 		$user = $users->byName($name);
 
 		if ($user === null) {
-			$view->missing(self::NOBODY);
+			$view->missing();
 
 			return;
 		}
@@ -108,74 +96,30 @@ class mod_profile implements Module {
 		];
 	}
 
-	/** who is the head of the page: the avatar, the name and the lead under it. */
+	/** who is the head of the page: the avatar, the name and the join age. */
 	function who($chrome, $user, $own) {
 		$name = $user->getName();
 		$created = $user->getCreatedAt();
-		$lead = $own ? self::MINE : sprintf(self::THEIRS, $name);
-
-		if ($created !== "") {
-			$lead .= " Joined " . Task\Clock::ago($created) . ".";
-		}
 
 		return [
 			"name" => $name,
+			"own" => $own,
 			"role" => Task\User::role($user),
 			"initials" => Task\User::initials($user),
-			"lead" => $lead,
+			"joined" => $created === "" ? "" : Task\Clock::ago($created),
 		];
 	}
 
-	/**
-	 * buttons is the head's actions: New MCP token where the reader may make
-	 * one, and the Edit your own page always carries.
-	 *
-	 * New MCP token is one click: the script posts it, takes the token out of
-	 * the answer and puts the `claude mcp add` line that carries it on the
-	 * clipboard. Nothing is drawn, because nothing keeps the token.
-	 */
+	/** buttons is the head's actions: Edit your own page always carries. */
 	function buttons($chrome, $user, $own, $edits) {
 		$buttons = new Task\Buttons;
 		$name = $user->getName();
-
-		if ($this->manages($chrome, $user, $own)) {
-			$buttons->item("copy", "New MCP token", [
-				"data-api" => "/api/users/" . $user->getId() . "/mcp",
-				"data-method" => "POST",
-				"data-copy-fill" => Task\User\Connect::add(Task\Route::site()),
-				"data-notice" => "MCP token copied as the claude mcp add command",
-				"title" => "Make an MCP token for " . $name . " and copy the claude mcp add command",
-			]);
-		}
 
 		if ($edits) {
 			$buttons->primary("edit", "Edit", ["href" => Task\Route::href("/users/" . $name . "/edit")]);
 		}
 
 		return $buttons->data();
-	}
-
-	/**
-	 * manages reports whether the reader may make the user an MCP token: with
-	 * user/edit and the MCP agent user flag, or on their own page once they
-	 * hold one, which is the same answer the edit page's block draws from.
-	 */
-	function manages($chrome, $user, $own) {
-		if (!$user->getMcp()) {
-			return false;
-		}
-
-		if ($chrome->allowed("user/edit")) {
-			return true;
-		}
-
-		if (!$own) {
-			return false;
-		}
-
-		$store = new Task\User\Tokens($chrome->db);
-
-		return count($store->ofKind($user->getId(), Task\User\Tokens::MCP)) > 0;
 	}
 
 	/**
@@ -197,7 +141,7 @@ class mod_profile implements Module {
 		$menu->item("list", "Runs by this user", ["href" => Task\Route::href("/runs?user=" . Task\Route::queryEscape($name))]);
 		$menu->whenDanger($this->deletes($chrome, $user), "trash", "Delete", [
 			"data-delete" => "/api/users/" . $id,
-			"data-confirm" => "Delete the user " . $name . self::DROPS,
+			"data-confirm" => "Delete the user " . $name . "? This ends their sessions and tokens right away. Their runs, notes and history keep the name.",
 			"data-confirm-ok" => "Delete",
 			"data-next" => "/settings/users?notice=User+deleted",
 		]);

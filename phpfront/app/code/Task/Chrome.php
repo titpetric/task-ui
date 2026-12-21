@@ -515,7 +515,7 @@ class Chrome {
 		foreach ($this->runAsUsers() as $option) {
 			$user = $this->users->byName($option["name"]);
 
-			if ($user !== null && $user->getAgentReply() && $user->getMcp()) {
+			if ($user !== null && $user->getAgentReply()) {
 				$out[] = $option["name"];
 			}
 		}

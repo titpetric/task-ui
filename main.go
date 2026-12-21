@@ -176,8 +176,7 @@ func backup(ctx context.Context, dsn string, args []string, stdout io.Writer) er
 // prints it, the only time anyone sees it: task-ui token <user> <name>. A
 // token of the same name stops working. task-ui token <user> lists the
 // names, the kind after a name where a token came from somewhere other
-// than here, and task-ui token <user> rm <name> removes one of this
-// command's: a token a user's MCP access issued goes from their page.
+// than here, and task-ui token <user> rm <name> removes one.
 func token(ctx context.Context, dsn string, args []string, stdout io.Writer) error {
 	if len(args) < 1 || len(args) > 3 || len(args) == 3 && args[1] != "rm" || len(args) == 2 && args[1] == "rm" {
 		return errors.New("usage: task-ui token <user> [<name> | rm <name>]")
@@ -257,10 +256,8 @@ func userCommand(ctx context.Context, dsn string, args []string, stdout io.Write
 		role = value
 	case "mcp":
 		mcp = on
-		reply = reply && on
 	case "agent":
 		reply = on
-		mcp = mcp || on
 	default:
 		return errors.New(usage)
 	}

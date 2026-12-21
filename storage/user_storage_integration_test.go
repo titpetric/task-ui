@@ -94,7 +94,11 @@ func TestUserStorage_Update(t *testing.T) {
 	assert.Equal(t, []string{"infra"}, got.FolderList())
 
 	got.AgentReply = true
-	assert.ErrorIs(t, users.Update(ctx, got), storage.ErrAgentReply)
+	assert.NoError(t, users.Update(ctx, got))
+	got, err = users.Get(ctx, user.ID)
+	assert.NoError(t, err)
+	assert.True(t, got.AgentReply)
+	assert.False(t, got.Mcp)
 
 	user.Role = "root"
 	assert.Error(t, users.Update(ctx, user))
@@ -148,7 +152,7 @@ func TestUserStorage_MoveFolder(t *testing.T) {
 }
 
 // SetFlags changes what a user is; the last admin keeps the flag unless
-// forced, MCP off ends agent reply's use and the user's MCP token.
+// forced, and MCP off ends the user's MCP token while leaving agent reply alone.
 func TestUserStorage_SetFlags(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
@@ -165,7 +169,9 @@ func TestUserStorage_SetFlags(t *testing.T) {
 
 	assert.ErrorIs(t, users.SetFlags(ctx, root, false, model.RoleRunner, false, false, false), storage.ErrLastAdmin)
 	assert.Error(t, users.SetFlags(ctx, ops, false, "nope", false, false, false), "unknown role")
-	assert.ErrorIs(t, users.SetFlags(ctx, ops, false, model.RoleRunner, false, true, false), storage.ErrAgentReply)
+	assert.NoError(t, users.SetFlags(ctx, ops, false, model.RoleRunner, false, true, false), "agent reply needs no MCP")
+	assert.True(t, ops.AgentReply)
+	assert.False(t, ops.Mcp)
 
 	assert.NoError(t, users.SetFlags(ctx, ops, true, model.RoleViewer, true, true, false))
 	assert.True(t, ops.Admin && ops.Mcp && ops.AgentReply)

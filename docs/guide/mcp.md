@@ -4,7 +4,7 @@ task-ui is also an MCP server: an agent such as Claude Code can see the jobs and
 
 ## Install
 
-1. Pick the user the agent signs in as. A runner suits an agent that runs jobs; a viewer only reads. Add one to the password file if the agent gets a user of its own: **Add user** on Settings, Users, or on the server:
+1. Pick the user the agent signs in as. A runner suits an agent that runs jobs; a viewer only reads. Add one with **Add user** on Settings, Users, or on the server:
 
    ```bash
    task-ui passwd claude
@@ -12,11 +12,16 @@ task-ui is also an MCP server: an agent such as Claude Code can see the jobs and
 
    A new user comes in as a viewer; an admin sets the role on the user's edit page, under **Role**, or with `task-ui user role claude runner` (see [Running the server](../running.md#users-and-roles)).
 
-2. Turn on **Provide TaskUI instance MCP** under **Flags** on the user's edit page, as an admin, or with `task-ui user mcp claude on`: the endpoint takes the tokens of such a user alone, and answers `403` "MCP is off for this user" to any other, an admin's too. Turning it off ends the user's MCP tokens.
+2. Turn on **Provide TaskUI instance MCP** under **Flags** on the user's edit page, as an admin, or with `task-ui user mcp claude on`: `/api/mcp` takes such a user's token alone, and answers `403` "MCP is off for this user" to any other, an admin's too.
 
-3. Open the user's edit page, **Edit** in Settings, Users or in the **⋯** menu next to their name, and press **New token** under **MCP access**. task-ui makes a token that lasts 30 days and shows it once, beside the ready `claude mcp add` command; copy both before you leave the page, which keeps only the token's hash. The section lists each token's creation, expiry, in amber within a week and red once past, and its last use, with a row Delete; make one per client.
+3. On the server, make the token without an expiry, under a name of your choosing, for an agent that runs unattended: in the task-ui container when task-ui runs in Docker:
 
-   Making or deleting a token takes Allow Edits on Users, `user/edit`, which the admin role holds and a policy can grant (see [Settings](settings.md#permissions)); a user makes or deletes their own tokens once Provide TaskUI instance MCP is on, from their own edit page. A token past its expiry gets `401` "the token has expired; rotate it on your profile".
+   ```bash
+   docker exec task task-ui token claude claude-code > /root/task.token
+   chmod 600 /root/task.token
+   ```
+
+   task-ui prints the token once and keeps only its hash. A new token under the same name replaces it, and the old one stops working.
 
 4. Add the server to the agent, on the machine the agent runs on. For Claude Code:
 
@@ -25,20 +30,11 @@ task-ui is also an MCP server: an agent such as Claude Code can see the jobs and
      --header "Authorization: Bearer <token>"
    ```
 
-   Any other MCP client takes the same two things: the URL of `/api/mcp` over HTTP, and the header `Authorization: Bearer <token>`. Settings, Users shows the instance's base link and the endpoint to copy, and this command with both filled in; `TASK_UI_URL` sets the base link (see [Running the server](../running.md)).
+   Any other MCP client takes the same two things: the URL of `/api/mcp` over HTTP, and the header `Authorization: Bearer <token>`. `TASK_UI_URL` sets the base link (see [Running the server](../running.md)).
 
 5. Check it: `claude mcp list` shows `task` as connected, and a new session lists the tools below. Without a token, or with a wrong one, `/api/mcp` answers 401.
 
-On the server, the CLI makes tokens without an expiry, under a name of your choosing, for an agent that runs unattended: in the task-ui container when task-ui runs in Docker:
-
-```bash
-docker exec task task-ui token claude claude-code > /root/task.token
-chmod 600 /root/task.token
-```
-
-task-ui prints the token once and keeps only its hash. A new token under the same name replaces it, and the old one stops working.
-
-To list the tokens of a user with the last use of each, run `task-ui token claude`; `task-ui token claude rm claude-code` removes one. An MCP token signs in `/api/mcp` alone: it reaches no page and no other API route, and answers `403` "an MCP token signs in /api/mcp alone" there. A token of `task-ui token` signs in to the rest of `/api` too, in an `Authorization: Bearer` header.
+To list the tokens of a user with the last use of each, run `task-ui token claude`; `task-ui token claude rm claude-code` removes one. A token of `task-ui token` signs in the rest of `/api` too, in an `Authorization: Bearer` header. Run tokens sign in `/api/mcp`, the agent model proxy and their own run routes alone.
 
 ## Claude Code inside task-ui
 

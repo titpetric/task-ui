@@ -149,8 +149,6 @@ return array(
     'Task\\Upload' => $baseDir . '/code/Task/Upload.php',
     'Task\\User' => $baseDir . '/code/Task/User.php',
     'Task\\User\\Agents' => $baseDir . '/modules/user/storage/Agents.php',
-    'Task\\User\\Connect' => $baseDir . '/modules/user/code/Connect.php',
-    'Task\\User\\Tokens' => $baseDir . '/modules/user/storage/Tokens.php',
     'Task\\User\\Users' => $baseDir . '/modules/user/storage/Users.php',
     'Task\\View' => $baseDir . '/code/Task/View.php',
     'Task\\Who' => $baseDir . '/code/Task/Who.php',

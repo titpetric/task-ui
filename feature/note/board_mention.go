@@ -71,7 +71,7 @@ func (b *Board) agents(ctx context.Context, names []string) []*model.User {
 	}
 	var agents []*model.User
 	for _, name := range names {
-		if user, err := b.Users.GetByName(ctx, name); err == nil && user.AgentReply && user.Mcp {
+		if user, err := b.Users.GetByName(ctx, name); err == nil && user.AgentReply {
 			agents = append(agents, user)
 		}
 	}

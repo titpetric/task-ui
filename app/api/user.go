@@ -11,7 +11,7 @@ import (
 )
 
 // UserRequest makes a user, with a name and a password the password file
-// takes, or changes what the user is: the role, MCP agent user and mention replies.
+// takes, or changes what the user is: the role, MCP and mention replies.
 type UserRequest struct {
 	// Name and Password make a new user; an edit takes the rest.
 	Name     string   `json:"name,omitempty"`
@@ -42,7 +42,7 @@ func (req *UserRequest) flags() bool {
 }
 
 // managedElsewhere answers making or removing users when no password file is set.
-const managedElsewhere = "users are managed in the password file: task-ui passwd <user> adds or resets one, removing the line removes the user; an admin sets the roles on the user's profile or with task-ui user"
+const managedElsewhere = "users are managed in the password file"
 
 // listUsers returns every user. Takes user/view.
 func (h *Handlers) listUsers(w http.ResponseWriter, r *http.Request) {
@@ -54,11 +54,7 @@ func (h *Handlers) listUsers(w http.ResponseWriter, r *http.Request) {
 		failErr(w, err)
 		return
 	}
-	views := make([]UserView, 0, len(users))
-	for i := range users {
-		views = append(views, h.userView(r.Context(), &users[i]))
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"users": views})
+	writeJSON(w, http.StatusOK, map[string]any{"users": users})
 }
 
 // ErrUserExists is what AddUser reports for a name the password file
@@ -119,13 +115,12 @@ func (h *Handlers) createUser(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	writeJSON(w, http.StatusCreated, h.userView(r.Context(), user))
+	writeJSON(w, http.StatusCreated, user)
 }
 
 // updateUser changes the folders a user sees, empty shows them all, or
-// what the user is: the admin flag, the role and the MCP flags, which
-// only an admin changes. The last admin keeps the flag; MCP turned off
-// ends the user's MCP token.
+// what the user is: the admin flag, the role and the flags, which only an
+// admin changes. The last admin keeps the flag.
 func (h *Handlers) updateUser(w http.ResponseWriter, r *http.Request) {
 	if !h.require(w, r, "user/edit") {
 		return
@@ -170,7 +165,7 @@ func (h *Handlers) updateUser(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if req.flags() || req.profileFields() {
-		writeJSON(w, http.StatusOK, h.userView(r.Context(), user))
+		writeJSON(w, http.StatusOK, user)
 		return
 	}
 	user.Folders = model.EncodeList(req.Folders)
@@ -178,7 +173,7 @@ func (h *Handlers) updateUser(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	writeJSON(w, http.StatusOK, h.userView(r.Context(), user))
+	writeJSON(w, http.StatusOK, user)
 }
 
 // valueOf returns a request pointer's value or the fallback.
@@ -250,10 +245,7 @@ func (h *Handlers) applyFlags(w http.ResponseWriter, r *http.Request, user *mode
 	if req.AgentReply != nil {
 		reply = *req.AgentReply
 	}
-	if !mcp && req.AgentReply == nil {
-		reply = false
-	}
-	if req.DefaultAgent != nil && *req.DefaultAgent && !(mcp && reply) {
+	if req.DefaultAgent != nil && *req.DefaultAgent && !reply {
 		fail(w, http.StatusBadRequest, "only a user who answers mentions as an agent can be the default agent")
 		return false
 	}
@@ -267,7 +259,7 @@ func (h *Handlers) applyFlags(w http.ResponseWriter, r *http.Request, user *mode
 	}
 	if h.opts.Agents != nil {
 		on := req.DefaultAgent != nil && *req.DefaultAgent
-		if req.DefaultAgent != nil || !(user.AgentReply && user.Mcp) {
+		if req.DefaultAgent != nil || !user.AgentReply {
 			if err := h.setAgentDefault(r.Context(), user.ID, on); err != nil {
 				failErr(w, err)
 				return false

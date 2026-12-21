@@ -18,13 +18,10 @@ work and stale docs.
   `Task\Notice::error()` allowlists. Arbitrary query text is never displayed
   or passed into a redirect. A dynamic message becomes a predefined entry in
   `Task\Notice`.
-- User edit (`/users/<name>/edit`) is a two-column 50/50 layout. The left
-  column holds Role and Flags, including MCP agent user, with one shared
-  Cancel and Save for role, flags and agent. The right column holds Agent
-  (compact harness/model row and system prompt), then SSH keys (personal and
-  system) and MCP access. There is no Folders block and no duplicate
-  Permissions block. MCP token creation is a smaller nested form in MCP
-  access.
+- User edit (`/users/<name>/edit`) is an article of sections: Role and flags, then Agent
+  (compact harness/model row and system prompt), with one shared Cancel and Save
+  footer. Below are SSH keys (personal and system). There is no Folders block,
+  no duplicate Permissions block and no MCP token form.
 - Key tables share `key-head`, `key-row` and `key-table` on every page. The
   table text shows the SHA256 fingerprint (`key fingerprint`); the copy button
   copies the full public key.
@@ -56,9 +53,8 @@ work and stale docs.
   `:16-17` use full-size `btn` inside dialogs while `ws-key-foot.tpl` uses
   `btn-sm`. Nested and dialog forms need the smaller buttons.
 - **Dead stale scope** `phpfront/app/modules/user/mod_user_edit.php` still
-  returns `roles.next`, `agent.api`, `agent.next`, `agent.model_id`, and
-  `mcp.user_api`, `mcp.next`, `mcp.edits`, `mcp.enable`; the template no
-  longer reads them. `Task\Notice` holds unused `Folders saved`,
+  returns `roles.next`, `agent.api`, `agent.next` and `agent.model_id`; the
+  template no longer reads them. `Task\Notice` holds unused `Folders saved`,
   `Workspace imported`, `Workspace moved` and the old separate `Roles saved`
   and `Agent saved` flow values.
 
@@ -100,10 +96,9 @@ work and stale docs.
 | `phpfront/app/modules/settings/templates/workspace_settings.tpl` | Workspace settings, home clone dialog, export dialog | Home/export dialog buttons use full `btn`; duplicated foot markup | Use form-foot component with `small` in dialogs |
 | `phpfront/app/modules/settings/templates/workspaces.tpl` | Import workspace dialog | Import dialog buttons use full `btn`; duplicated dialog foot | Use form-foot component with `small` |
 | `phpfront/app/modules/threads/templates/index.tpl` | Thread filters and composer | Composer is shared; filter markup separate | Candidate filter component |
-| `phpfront/app/modules/user/templates/components/mcp-access.tpl` | MCP tokens block and New token nested form | Nested form correctly uses `btn-sm`; three copyable spans duplicate `copyable.tpl`; `.md` lists dead fields | Use/extend `copyable` for `data-fill` or a fill variant; fix `.md` |
 | `phpfront/app/modules/user/templates/login.tpl` | Sign in | Plain POST form; auth-specific styling | Keep; no form-foot needed |
 | `phpfront/app/modules/user/templates/setup.tpl` | First admin setup | Plain POST form; auth-specific styling | Keep; no form-foot needed |
-| `phpfront/app/modules/user/templates/user_edit.tpl` | Role, flags and agent form; keys and MCP | Matches two-column and shared Save/Cancel practice; key block markup duplicated in `user_settings` and differs from `user-keys` | Share user SSH key block component; remove dead PHP scope fields |
+| `phpfront/app/modules/user/templates/user_edit.tpl` | Role, flags and agent form; keys | Matches article and shared Save/Cancel practice; key block markup duplicated in `user_settings` and differs from `user-keys` | Share user SSH key block component; remove dead PHP scope fields |
 | `phpfront/app/modules/user/templates/user_settings.tpl` | Defaults form, sidebar form, key tables | Sidebar foot CSS right-aligns Save; no Cancel despite old guide text; default and sidebar forms have no Cancel | Use form-foot component; share user SSH key block; fix CSS/doc |
 | `phpfront/app/modules/workflows/templates/components/stepeditor.tpl` | Workflow add/edit form | Uses `wfstep` components; full-size page form | Use form-foot component; keep fields |
 | `phpfront/app/modules/workflows/templates/components/wfstep.tpl` | Step fields inside the workflow form | Fields have labels via spans/aria-label; no `<form>` of its own | Keep; document contract |
@@ -126,7 +121,7 @@ Theme components (`phpfront/app/theme/templates/components/`):
 | `control-job.tpl` | `data_cc` | control-table | Clean |
 | `control-table.tpl` | `data_control` | folder | Clean |
 | `conversation-head.tpl` | `data_head` | threads pane | Clean |
-| `copyable.tpl` | `data_copy` | key-row, users, inventory | Extend for `data-fill`/placeholder use; MCP block duplicates its markup |
+| `copyable.tpl` | `data_copy` | key-row, users, inventory | Extend for `data-fill`/placeholder use where needed |
 | `crumbs.tpl` | `data` | index | Clean |
 | `dialog.tpl` | none | index | Dialog action buttons mix `btn` and `btn-sm`; standardize |
 | `editor.tpl` | `data_markdown` | ask, user edit, threads, composer, prompt, note | Clean |
@@ -214,7 +209,6 @@ Module components:
 | `modules/settings/templates/components/integration-switch.tpl` | `data_switch` | integration-field | Clean; telemetry duplicates switch markup instead of reusing a switch |
 | `modules/settings/templates/components/project-table.tpl` | `data_projects` | workspace_settings.tpl | Clean; `.md` still mentions a Projects page |
 | `modules/settings/templates/components/recursive-field.tpl` | `data_recursive` | workspace_new, workspace_settings, project_new, project_edit | Clean |
-| `modules/user/templates/components/mcp-access.tpl` | `data_mcp` | user_edit.tpl | Nested New token form is `btn-sm`; three inline copyable spans duplicate `copyable.tpl`; `.md` lists dead fields |
 | `modules/workflows/templates/components/pipenode.tpl` | `data_node` | workflow.tpl, workflow_run.tpl | Clean |
 | `modules/workflows/templates/components/pipesub.tpl` | `data_sub` | pipenode.tpl | Clean |
 | `modules/workflows/templates/components/stepeditor.tpl` | `data_editor` | workflow_new.tpl, workflow_edit.tpl | Clean; uses form-foot |
@@ -246,12 +240,9 @@ Module components:
    `ws-key-generate.tpl`, and shared upload fields for `key_upload.tpl` and
    `ws-key-upload.tpl`. Update `ws-key-generate.md`, `ws-key-upload.md` and
    `ws-key-foot.md` to match.
-5. **Fix MCP reuse and stale docs.** Replace the three copyable spans in
-   `mcp-access.tpl` with `copyable.tpl` (add a `data-fill` or fill-value mode)
-   and remove the dead fields from `mcp-access.md` and `mod_user_edit.php`.
-   Remove the unused `Notice` entries and decide whether role/flags/agent
-   should keep one `User saved` notice (as implemented) or restore per-area
-   notices explicitly.
+5. **Remove unused notices.** Remove notice entries with no writer and decide
+   whether role/flags/agent should keep one `User saved` notice (as implemented)
+   or restore per-area notices explicitly.
 6. **Share schedule row and run-as markup.** Use one component for the
    inline runs-as `<select>` form and one for schedule flags/table rows across
    `sched-table.tpl`, `schedules/index.tpl` and `workflows/workflow_edit.tpl`;
@@ -278,6 +269,6 @@ Module components:
 Updated stale statements in `docs/development.md`, `docs/guide/settings.md`,
 `docs/guide/mcp.md`, `docs/guide/notes.md`, `docs/guide/workspaces.md`,
 `docs/screenshots.md`, `docs/sitemap.md`, `key-head.md`, `key-row.md`,
-`key-table.md`, `user-keys.md`, `mcp-access.md`, `ws-key-generate.md`,
+`key-table.md`, `user-keys.md`, `ws-key-generate.md`,
 `ws-key-upload.md`, `ws-key-foot.md` and added `markdown_ask.md` and
 `notes-bell.md`. Screenshots under `docs/assets` are untouched.

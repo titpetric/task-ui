@@ -32,7 +32,7 @@ class mod_secrets implements Module {
 	const TITLE = "Secrets and env";
 
 	/** LEAD is the sentence under the heading. */
-	const LEAD = "Variables for the environment of runs, secret or plain env, applying to every workspace or to one. A secret's value is never shown again; an env value is. Runs record what they get, and <code>task-ui get-secret NAME</code> reads either.";
+	const LEAD = "Variables for the environment of runs, secret or plain env, applying to every workspace or to one. A secret's value is never shown again; an env value is.";
 
 	/** ADD is the button of the page's own action. */
 	const ADD = "Add variable";

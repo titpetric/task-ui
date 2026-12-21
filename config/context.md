@@ -290,7 +290,7 @@ context; the `@host:` jobs are for commands to record and schedule.
 
 Who may sign in, from the password file, with a role: admin, runner or
 viewer. A profile, `/users/<name>`, shows what a user ran and wrote,
-the folders the user sees, the user's permissions and MCP access. Page:
+the folders the user sees and the user's permissions. Page:
 `/settings/users`; API: `/api/users`.
 
 ## Permissions

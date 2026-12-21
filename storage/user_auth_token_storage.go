@@ -13,7 +13,7 @@ import (
 //
 // A name is unique per user and kind, so a user holds as many tokens of a
 // kind as they name. Set replaces the token of a name, as `task-ui token`
-// does; Add writes one more, as a user's MCP access does.
+// does; Add writes one more.
 type UserAuthTokenStorage struct {
 	db DB
 }
@@ -69,7 +69,7 @@ func (s *UserAuthTokenStorage) List(ctx context.Context, userID string) ([]model
 	return client(s.db).Select[model.UserAuthToken](ctx, "SELECT * FROM user_auth_token WHERE user_id = ? ORDER BY name", userID)
 }
 
-// ListKind returns a user's tokens of one kind, newest first: the order their page lists them in, because the one they just issued is the one they are looking for.
+// ListKind returns a user's tokens of one kind, newest first.
 func (s *UserAuthTokenStorage) ListKind(ctx context.Context, userID, kind string) ([]model.UserAuthToken, error) {
 	// The IDs are ULIDs: two tokens minted inside one millisecond still come
 	// back in the order they were inserted.

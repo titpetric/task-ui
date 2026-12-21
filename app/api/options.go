@@ -96,8 +96,8 @@ type Options struct {
 	// RemoveUser takes a user out of the password file and storage at
 	// once; nil leaves removing to the file.
 	RemoveUser func(ctx context.Context, name string) error
-	// Tokens keep the tokens clients sign in with; a user's MCP token
-	// is one. Nil turns MCP access from the settings off.
+	// Tokens keep the tokens clients sign in with. Nil leaves token
+	// sign-in off.
 	Tokens *storage.UserAuthTokenStorage
 	// Now is the clock a token's expiry starts from; nil is the real
 	// time.

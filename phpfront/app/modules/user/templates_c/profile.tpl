@@ -7,8 +7,12 @@
 		<div>
 			<h2><?php echo htmlspecialchars($_v['data']['who']['name'], ENT_QUOTES);?>
 </h2>
-			<p><?php echo htmlspecialchars($_v['data']['who']['lead'], ENT_QUOTES);?>
-</p>
+			<p><?php if($_v['data']['who']['own']){?>
+Your runs, notes and prompts.<?php }else{?>
+Runs, notes and prompts by <?php echo htmlspecialchars($_v['data']['who']['name'], ENT_QUOTES);?>
+ that you can see.<?php }?><?php if($_v['data']['who']['joined']){?>
+ Joined <?php echo htmlspecialchars($_v['data']['who']['joined'], ENT_QUOTES);?>
+.<?php }?></p>
 		</div>
 	</div>
 	<div class="actions">

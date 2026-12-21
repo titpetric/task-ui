@@ -79,7 +79,7 @@ class View {
 	 * A page that is refused answers as one that is not there, because a
 	 * reader who may not see a run may not learn that the run exists either.
 	 */
-	function missing($why) {
+	function missing($why = "") {
 		$head = new Head("Not found", self::MISSING);
 
 		Route::missing();

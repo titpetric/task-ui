@@ -10,7 +10,7 @@ import (
 // when the run starts and revoked when it ends, held in memory alone, never
 // listed among the user's tokens and never shown.
 //
-// A run token signs in with its user's own permissions, MCP access or not.
+// A run token signs in with its user's own permissions, MCP or not.
 // It names the thread the run answers, where what the run starts reports.
 type RunTokens struct {
 	mu     sync.Mutex
@@ -69,7 +69,7 @@ func (t *RunTokens) run(token string) (runToken, bool) {
 
 type runKey struct{}
 
-// FromRun reports whether a run token signed the request in. A run token needs no MCP access of the user's.
+// FromRun reports whether a run token signed the request in. A run token needs no MCP flag on the user.
 func FromRun(ctx context.Context) bool {
 	_, ok := ctx.Value(runKey{}).(runToken)
 	return ok

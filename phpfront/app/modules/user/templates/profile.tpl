@@ -3,7 +3,7 @@
 		<span class="avatar lg role-{data.who.role}" aria-hidden="true">{data.who.initials}</span>
 		<div>
 			<h2>{data.who.name}</h2>
-			<p>{data.who.lead}</p>
+			<p>{if $data.who.own}Your runs, notes and prompts.{else}Runs, notes and prompts by {data.who.name} that you can see.{/if}{if $data.who.joined} Joined {data.who.joined}.{/if}</p>
 		</div>
 	</div>
 	<div class="actions">

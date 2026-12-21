@@ -59,6 +59,6 @@ class Users {
 
 	/** agents is every user an agent may reply as. */
 	function agents() {
-		return \Task\Model\User::rows($this->db->get_all("SELECT * FROM user WHERE agent_reply = 1 AND mcp = 1 ORDER BY name"));
+		return \Task\Model\User::rows($this->db->get_all("SELECT * FROM user WHERE agent_reply = 1 ORDER BY name"));
 	}
 }

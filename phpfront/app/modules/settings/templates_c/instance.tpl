@@ -169,9 +169,9 @@ Empty: task-ui reads the link from each request.<?php }?></span></td></tr>
 		<tr><td class="key">Password file</td><td class="value mono" data-label="Value"><?php if($_v['data']['instance']['htpasswd']){ echo htmlspecialchars($_v['data']['instance']['htpasswd'], ENT_QUOTES); }else{?>
 <span class="faint">none</span><?php }?></td><td class="var" data-label="Variable"><span class="faint">none</span></td><td class="desc" data-label="About"><span>Who can sign in: <code>.htpasswd</code> in the data directory.</span></td></tr>
 		<tr><td class="key">Roles</td><td class="value" data-label="Value"><a href="<?php echo htmlspecialchars($_v['data']['users'], ENT_QUOTES);?>
-">Users</a></td><td class="var" data-label="Variable"><span class="faint">none</span></td><td class="desc" data-label="About"><span>The admin flag, the role and MCP of each user live on their profile, and <code>task-ui user</code> sets them.</span></td></tr>
+">Users</a></td><td class="var" data-label="Variable"><span class="faint">none</span></td><td class="desc" data-label="About"><span>Each user's role and flags live on their profile.</span></td></tr>
 		<tr><td class="key">MCP</td><td class="value mono" data-label="Value"><?php echo htmlspecialchars($_v['data']['site'], ENT_QUOTES);?>
-/api/mcp</td><td class="var" data-label="Variable"><span class="faint">none</span></td><td class="desc" data-label="About"><span>Where MCP clients connect, with a user's token.</span></td></tr>
+/api/mcp</td><td class="var" data-label="Variable"><span class="faint">none</span></td><td class="desc" data-label="About"><span>Where MCP clients connect.</span></td></tr>
 	</tbody>
 	</table>
 	</div>

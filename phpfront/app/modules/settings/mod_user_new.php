@@ -14,20 +14,14 @@ require "ext/autoload.php";
 // The page reads and does not write. The form puts to the API, which gates the
 // change again and hashes the password.
 class mod_user_new implements Module {
-	/** LEAD is the sentence under the heading. */
-	const LEAD = "Adds a user to the password file. They can sign in right away.";
-
 	/**
 	 * NAME is what a user name may be, as the Name field's pattern.
 	 *
 	 * MiniTPL compiles any {word} into an echo, and the quantifier {0,31} is
 	 * one: a template cannot write the literal, so it arrives as a field of
-	 * the scope the way mod_user_edit's token placeholder does.
+	 * the scope.
 	 */
 	const NAME = "[a-z0-9][a-z0-9\\-]{0,31}";
-
-	/** GONE is what the page says where there is no password file to add to. */
-	const GONE = "task-ui has no password file to add users to.";
 
 	function name() {
 		return "settings";
@@ -55,7 +49,7 @@ class mod_user_new implements Module {
 		$adds = Task\Row::text($instance, "htpasswd") !== "";
 
 		if (!$adds) {
-			$view->missing(self::GONE);
+			$view->missing();
 
 			return;
 		}
@@ -66,7 +60,7 @@ class mod_user_new implements Module {
 			["text" => "Add user", "href" => ""],
 		]);
 
-		$head = new Task\Head("Add user", self::LEAD);
+		$head = new Task\Head("Add user");
 		$steps = Task\Setup::steps($chrome, Task\Setup::USERS);
 		$view->page([
 			"head" => $head->data(),

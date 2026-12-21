@@ -1,4 +1,4 @@
-<?php $_v=&$this->vars; $_v['data_head'] = $_v['data']['head'];?>
+<?php $_v=&$this->vars; $_v['data_head'] = $_v['data']['head'];$_v['data_head']["lead"] = "What each role may do.";?>
 
 <div class="page-head">
 	<div>
@@ -138,9 +138,6 @@
 <?php }?></div>
 
 
-<div class="alert">
-	Admins can do everything; you can't change that. <b>Allow All</b> sets every rule in its row, and a rule you set on its own overrides it. Folder access and each job's allow list still limit what a user can see and run.
-</div>
 <?php if(!empty($_v['data']['matrices']))foreach($_v['data']['matrices'] as $_v['matrix']){?><section class="block matrix-role" id="<?php echo htmlspecialchars($_v['matrix']['id'], ENT_QUOTES);?>
 ">
 	<h3><span class="avatar sm role-<?php echo htmlspecialchars($_v['matrix']['title'], ENT_QUOTES);?>

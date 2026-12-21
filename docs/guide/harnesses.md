@@ -4,7 +4,7 @@ An agent user answers threads with a harness: the agent CLI task-ui starts for i
 
 ## The profile
 
-The **Agent** block of `/users/<name>/edit`, for a user with **Respond to mentions as an agent** and **Provide TaskUI instance MCP** checked under Flags. Anybody else reads the sentence that says which switches make one.
+The **Agent** block of `/users/<name>/edit`, for a user with **Respond to mentions as an agent** checked under Flags.
 
 - **Harness**: the agent CLI the user's threads run, from Settings → Harnesses.
 - **Model**: the model resource the user's runs talk to, from Settings → Models. Its resource supplies the endpoint, base URL, model and key; **Instance default** uses the default model resource.

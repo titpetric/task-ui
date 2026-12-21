@@ -60,9 +60,9 @@ func SafeBack(back string) string {
 }
 
 // ErrNoMCP is the reply to an MCP request of a user whose MCP is off.
-const ErrNoMCP = "MCP is off for this user: an admin turns on MCP agent user on the user's profile"
+const ErrNoMCP = "MCP is off for this user"
 
-// RequireMCP refuses a user without MCP agent user unless a run token signed the request in; it goes after Require.
+// RequireMCP refuses a user without MCP access unless a run token signed the request in; it goes after Require.
 func RequireMCP(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if user := UserFrom(r.Context()); user == nil || (!user.Mcp && !FromRun(r.Context())) {

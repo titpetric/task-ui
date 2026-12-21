@@ -319,14 +319,14 @@ func (b *Board) resolveAgent(ctx context.Context, name string) (string, error) {
 			return "", fmt.Errorf("%w: no agent %q", ErrInvalid, name)
 		}
 		user, err := b.Users.GetByName(ctx, name)
-		if err != nil || !user.AgentReply || !user.Mcp {
+		if err != nil || !user.AgentReply {
 			return "", fmt.Errorf("%w: no agent %q", ErrInvalid, name)
 		}
 		return user.Name, nil
 	}
 	if b.Agents != nil && b.Users != nil {
 		if profile, err := b.Agents.Default(ctx); err == nil {
-			if user, err := b.Users.Get(ctx, profile.UserID); err == nil && user.AgentReply && user.Mcp {
+			if user, err := b.Users.Get(ctx, profile.UserID); err == nil && user.AgentReply {
 				return user.Name, nil
 			}
 		}

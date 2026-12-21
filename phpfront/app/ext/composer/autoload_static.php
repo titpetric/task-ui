@@ -172,8 +172,6 @@ class ComposerStaticInit39923e1d69df8bede3d4f74d4bb35bda
         'Task\\Upload' => __DIR__ . '/../..' . '/code/Task/Upload.php',
         'Task\\User' => __DIR__ . '/../..' . '/code/Task/User.php',
         'Task\\User\\Agents' => __DIR__ . '/../..' . '/modules/user/storage/Agents.php',
-        'Task\\User\\Connect' => __DIR__ . '/../..' . '/modules/user/code/Connect.php',
-        'Task\\User\\Tokens' => __DIR__ . '/../..' . '/modules/user/storage/Tokens.php',
         'Task\\User\\Users' => __DIR__ . '/../..' . '/modules/user/storage/Users.php',
         'Task\\View' => __DIR__ . '/../..' . '/code/Task/View.php',
         'Task\\Who' => __DIR__ . '/../..' . '/code/Task/Who.php',

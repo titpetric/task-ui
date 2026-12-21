@@ -11,7 +11,7 @@ import (
 // TestAgentRequest applies a profile and refuses a prompt too long and a default on a user who is not an agent.
 func TestAgentRequest(t *testing.T) {
 	t.Parallel()
-	agent := &model.User{AgentReply: true, Mcp: true}
+	agent := &model.User{AgentReply: true}
 	plain := &model.User{}
 
 	profile := &model.UserAgentProfile{UserID: "u1"}

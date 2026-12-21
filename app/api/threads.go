@@ -228,7 +228,7 @@ func (h *Handlers) setThreadAgent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	named, err := h.opts.Board.Users.GetByName(r.Context(), agent)
-	if err != nil || !named.AgentReply || !named.Mcp {
+	if err != nil || !named.AgentReply {
 		fail(w, http.StatusBadRequest, "no agent "+agent)
 		return
 	}

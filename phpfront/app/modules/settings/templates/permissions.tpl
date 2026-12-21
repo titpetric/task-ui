@@ -1,9 +1,7 @@
 {eval $data_head = $data.head}
+{eval $data_head["lead"] = "What each role may do."}
 {include components/page-head.tpl}
 
-<div class="alert">
-	Admins can do everything; you can't change that. <b>Allow All</b> sets every rule in its row, and a rule you set on its own overrides it. Folder access and each job's allow list still limit what a user can see and run.
-</div>
 {foreach $data.matrices as $matrix}<section class="block matrix-role" id="{matrix.id}">
 	<h3><span class="avatar sm role-{matrix.title}" aria-hidden="true">{matrix.initials}</span> {matrix.title} {if $matrix.fixed}<small>can do everything</small>{elseif !$matrix.editable}<small>read only</small>{/if}</h3>
 	<p class="role-members">

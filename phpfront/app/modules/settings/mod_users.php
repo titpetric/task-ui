@@ -14,12 +14,6 @@ require "ext/autoload.php";
 // The page reads and does not write. Add user opens the form, and Delete in a
 // row's menu puts to the API, which gates the change again.
 class mod_users implements Module {
-	/** LEAD is the sentence under the heading, as HTML: it emphasises a menu item. */
-	const LEAD = "Who can sign in, their role and flags. A name opens the user's profile; <b>Edit</b> in the row's menu opens their role, agent, SSH keys and MCP access.";
-
-	/** DROPS is what deleting a user costs, which the confirmation says. */
-	const DROPS = "? This removes them from the password file and ends their sessions and tokens right away. Their runs, notes and history keep the name.";
-
 	function name() {
 		return "settings";
 	}
@@ -60,7 +54,6 @@ class mod_users implements Module {
 		$view->page([
 			"head" => $this->head($adds),
 			"rows" => $rows,
-			"mcp" => $this->mcp($chrome),
 			"trail" => Task\Setup::trail($steps),
 		], "users.tpl");
 	}
@@ -68,7 +61,7 @@ class mod_users implements Module {
 	/** head is the page head: the heading, the lead and Add user. */
 	function head($adds) {
 		$buttons = new Task\Buttons;
-		$head = new Task\Head(Task\Setup::USERS, self::LEAD);
+		$head = new Task\Head(Task\Setup::USERS);
 
 		if ($adds) {
 			$buttons->primary("plus", "Add user", ["href" => Task\Route::href("/settings/users/new")]);
@@ -108,11 +101,6 @@ class mod_users implements Module {
 	 * Delete is there for a reader who may remove a user, on an instance with a
 	 * password file to remove them from, and never on an admin's row or the
 	 * reader's own.
-	 *
-	 * New MCP token is one click and draws nothing: the script posts it, takes
-	 * the token out of the answer and puts the `claude mcp add` line that
-	 * carries it on the clipboard. The token is never shown, so the list stays
-	 * a list.
 	 */
 	function menu($chrome, $user, $adds) {
 		$name = $user->getName();
@@ -123,41 +111,14 @@ class mod_users implements Module {
 		$menu->item("edit", "Edit", ["href" => Task\Route::href("/users/" . $name . "/edit")]);
 		$menu->item("users", "Profile", ["href" => Task\Route::href("/users/" . $name)]);
 		$menu->item("list", "Runs by this user", ["href" => Task\Route::href("/runs?user=" . Task\Route::queryEscape($name))]);
-		$menu->when($chrome->allowed("user/edit") && $user->getMcp(), "copy", "New MCP token", [
-			"data-api" => "/api/users/" . $id . "/mcp",
-			"data-method" => "POST",
-			"data-copy-fill" => Task\User\Connect::add(Task\Route::site()),
-			"data-notice" => "MCP token for " . $name . " copied as the claude mcp add command",
-		]);
 		$menu->whenDanger($drops && $reader !== null && $reader->getId() !== $id, "trash", "Delete", [
 			"data-delete" => "/api/users/" . $id,
-			"data-confirm" => "Delete the user " . $name . self::DROPS,
+			"data-confirm" => "Delete the user " . $name . "? This ends their sessions and tokens right away. Their runs, notes and history keep the name.",
 			"data-confirm-ok" => "Delete",
 			"data-next" => "/settings/users?notice=User+deleted",
 		]);
 
 		return $menu;
-	}
-
-	/**
-	 * mcp is the Connect an MCP client block: the base link and the endpoint to
-	 * copy, and the line that adds this instance to Claude Code.
-	 *
-	 * The token is nobody's to read here. The block says where to turn one on,
-	 * which is the reader's own MCP access.
-	 */
-	function mcp($chrome) {
-		$base = Task\Route::site();
-		$name = $chrome->name();
-		$add = 'claude mcp add --transport http --scope user task ' . $base . '/api/mcp --header "Authorization: Bearer <token>"';
-
-		return [
-			"name" => $name,
-			"edit" => Task\Route::href("/users/" . $name . "/edit#mcp"),
-			"base" => Task\Copy::of($base, "the base link"),
-			"endpoint" => Task\Copy::of($base . "/api/mcp", "the MCP endpoint"),
-			"add" => Task\Copy::of($add, "the claude mcp add command"),
-		];
 	}
 }
 
