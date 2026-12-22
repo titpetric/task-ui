@@ -42,7 +42,7 @@ class mod_folder implements Module {
 	}
 
 	function title() {
-		return "Folders";
+		return "Projects";
 	}
 
 	function icon() {
@@ -344,11 +344,18 @@ class mod_folder implements Module {
 		}
 
 		$entries = Task\Host::listing($id, "", []);
-		$panel = Task\Files::home($entries, $id, $this->workspaces);
+		$edits = $this->chrome->allowed("project/edit");
+		$panel = Task\Files::home($entries, $id, $this->workspaces, $edits);
 
 		return [
 			"folder" => $id,
 			"note" => $id . self::HOME(),
+			"block" => [
+				"title" => "Home",
+				"note" => $id . self::HOME(),
+				"empty" => "",
+				"buttons" => $panel["buttons"],
+			],
 			"panel" => $panel,
 		];
 	}
@@ -370,13 +377,13 @@ class mod_folder implements Module {
 
 		$folders = $this->chrome->folders();
 		$names = Task\Folders::ids($folders);
-		$groups = $this->groups($id, "");
+		$where = Task\Place::of($id, $this->workspaces);
+		$where->allow = Task\Row::items($place, "allow");
+		$workspace = $where->workspace;
+		$groups = $workspace ? [] : $this->groups($id, "");
 		$subs = $this->children($folders, $id);
 		$status = Task\Host::status(Task\Row::text($place, "dir"));
 		$checkout = Task\Host::checkout(Task\Row::text($place, "dir"));
-
-		$where = Task\Place::of($id, $this->workspaces);
-		$where->allow = Task\Row::items($place, "allow");
 
 		$head = new Task\Head($title);
 		$head->said(Task\Row::text($place, "description"));
@@ -385,18 +392,18 @@ class mod_folder implements Module {
 		$head->menu($where->menu($this->chrome, $title, $checkout, false));
 
 		$control = new Task\Control($this->chrome);
-		$rows = $control->of($groups);
+		$rows = $workspace ? [] : $control->of($groups);
 		$tree = Task\Host::listing($id, "", $names);
 		$up = $this->up($id);
 		$edits = $this->chrome->allowed("project/edit");
 		$files = Task\Files::panel($tree, $id, $this->workspaces, $up, $subs, "", $edits);
 		$filesBlock = [
-			"title" => "Files",
+			"title" => $workspace ? "Projects" : "Files",
 			"note" => $id . "/",
 			"empty" => "",
 			"buttons" => $files["buttons"],
 		];
-		$home = $where->workspace ? $this->home($id, $folders) : null;
+		$home = $workspace ? $this->home($id, $folders) : null;
 		$readme = null;
 
 		if ($home !== null) {
@@ -416,7 +423,7 @@ class mod_folder implements Module {
 			"git" => Task\Place::git($status),
 			"error" => $error,
 			"control" => $rows,
-			"nothing" => count($groups) === 0 && count($subs) === 0,
+			"nothing" => !$workspace && count($groups) === 0 && count($subs) === 0,
 			"prompt" => Task\Prompt::inPlace($this->chrome, $id, "", $open, $notes),
 			"files" => ["block" => $filesBlock, "panel" => $files],
 			"home" => $home,

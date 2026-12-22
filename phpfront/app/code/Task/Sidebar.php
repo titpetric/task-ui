@@ -113,6 +113,8 @@ class Sidebar {
 	function items($access, $path) {
 		$settings = self::settings($access);
 		$out = [];
+		$projects = null;
+		$dashboard = -1;
 
 		foreach (self::listing($this->modules, $this->all()) as $row) {
 			if ($row["hidden"] || !self::ready($row["needs"]) || !self::sees($row["rule"], $access, $settings)) {
@@ -140,7 +142,11 @@ class Sidebar {
 				$link = $base . "/w/" . $this->workspace . "/settings";
 			}
 
-			$out[] = [
+			if ($target === "/f") {
+				$link = $base . Route::folderHref($this->workspace, []);
+			}
+
+			$item = [
 				"title" => $row["title"],
 				"href" => $link,
 				"icon" => $row["icon"],
@@ -148,6 +154,21 @@ class Sidebar {
 				"flows" => $row["href"] === "/workflows",
 				"pulse" => $row["href"] === "/threads",
 			];
+
+			if ($target === "/f") {
+				$projects = $item;
+				continue;
+			}
+
+			if ($row["href"] === "/") {
+				$dashboard = count($out);
+			}
+
+			$out[] = $item;
+		}
+
+		if ($projects !== null) {
+			array_splice($out, $dashboard >= 0 ? $dashboard + 1 : 0, 0, [$projects]);
 		}
 
 		return $out;

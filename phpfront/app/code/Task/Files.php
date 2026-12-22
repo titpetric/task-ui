@@ -71,6 +71,18 @@ class Files {
 	static function panel($entries, $id, $workspaces, $up, $subs, $rel = "", $edits = false) {
 		$read = self::listed($entries, $id, $workspaces, true, $edits);
 		$rows = self::folders($read["rows"], $read["held"], $subs, $workspaces);
+
+		return [
+			"up" => $up,
+			"rows" => $rows,
+			"folder" => $id,
+			"dir" => $rel,
+			"buttons" => self::buttons($id, $rel, $edits),
+		];
+	}
+
+	/** buttons is the block head actions of a writable Files panel: upload, a new file and a new folder. */
+	static function buttons($id, $rel, $edits) {
 		$buttons = new Buttons(true);
 
 		if ($edits) {
@@ -97,13 +109,7 @@ class Files {
 			]);
 		}
 
-		return [
-			"up" => $up,
-			"rows" => $rows,
-			"folder" => $id,
-			"dir" => $rel,
-			"buttons" => $buttons->data(),
-		];
+		return $buttons->data();
 	}
 
 	/**
@@ -114,14 +120,20 @@ class Files {
 	 * The link reads the real path, because /files/ knows the folder and not
 	 * the shell's name for it.
 	 */
-	static function home($entries, $id, $workspaces) {
+	static function home($entries, $id, $workspaces, $edits = false) {
 		$rows = [];
 
 		foreach ($entries as $entry) {
-			$rows[] = self::row($entry, $id, $workspaces, true, false, "~/");
+			$rows[] = self::row($entry, $id, $workspaces, true, false, "~/", $edits);
 		}
 
-		return ["up" => "", "rows" => $rows];
+		return [
+			"up" => "",
+			"rows" => $rows,
+			"folder" => $id,
+			"dir" => "",
+			"buttons" => self::buttons($id, "", $edits),
+		];
 	}
 
 	/**

@@ -86,6 +86,11 @@ echo isset($out["jobs"]) ? "jobs" : "no jobs", " ", isset($out["nested"]) ? "nes
 
 // A workspace's home is no project: the root's home and every workspace's, and nothing else.
 echo (int)Task\Folders::workspaceHome("agent-data"), (int)Task\Folders::workspaceHome("malta/agent-data"), (int)Task\Folders::workspaceHome("malta/tree"), "\n";
+
+// A workspace's home is a folder of its own and no project.
+$place = Task\Place::of("malta/agent-data", ["malta"]);
+
+echo (int)$place->workspace, (int)$place->project, " ", $place->kind(), "\n";
 ---
 infra,malta/deploy/api,malta/deploy,malta,nowhere
 1
@@ -98,3 +103,4 @@ infra,malta/deploy/api,malta/deploy,malta,nowhere
 malta/deploy deploy bare project 0
 no jobs no nested 0
 110
+00 folder

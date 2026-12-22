@@ -45,6 +45,11 @@ class Place {
 	static function of($id, $workspaces) {
 		$place = new Place;
 		$place->id = $id;
+
+		if (Folders::workspaceHome($id)) {
+			return $place;
+		}
+
 		$parts = explode("/", $id);
 		$named = in_array($parts[0], $workspaces, true);
 		$depth = count($parts) - 1;

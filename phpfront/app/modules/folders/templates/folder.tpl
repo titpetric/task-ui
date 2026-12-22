@@ -12,7 +12,7 @@
 {eval $data_block = $data.files.block}{include components/block-head.tpl}
 {eval $data_files = $data.files.panel}{include components/file-table.tpl}</section>
 {/if}{if $data.home}<section class="block folder-home" id="home">
-	<h3>Home <small>{data.home.note}</small></h3>
+{eval $data_block = $data.home.block}{include components/block-head.tpl}
 {eval $data_files = $data.home.panel}{include components/file-table.tpl}</section>
 {/if}{if $data.readme}<section class="block folder-readme">
 	<h3>README</h3>

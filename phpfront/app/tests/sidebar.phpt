@@ -185,6 +185,26 @@ foreach ($scoped->items($keeper, "/w/fx-sb-ws/workflows") as $item) {
 }
 
 echo $links["Workflows"], " ", $links["Threads"], " ", $links["Artifacts"], " ", $links["Scheduled"], " ", $links["Ask"], "\n";
+
+// Projects sits after Dashboard and links the selected workspace's folder page.
+$top = [
+	mod("taskui/dashboard", "Dashboard", "grid", "/", true, ""),
+	mod("taskui/folders", "Projects", "folder", "/f", true, ""),
+	mod("taskui/runs", "Runs", "play", "/runs", true, ""),
+];
+$nav = new Task\Sidebar(null, $top, "", "fx-sb-ws");
+$order = [];
+$projectHref = "";
+
+foreach ($nav->items($keeper, "/w/fx-sb-ws") as $item) {
+	$order[] = $item["title"];
+
+	if ($item["title"] === "Projects") {
+		$projectHref = $item["href"];
+	}
+}
+
+echo implode(",", $order), " ", $projectHref, "\n";
 ---
 Open=/development/fx-sb/open,Runs=/development/fx-sb/runs,A module=/m/titpetric/fx-sb,New=/development/fx-sb/new
 Open=/development/fx-sb/open,Runs=/development/fx-sb/runs,Settings=/development/fx-sb/settings,A module=/m/titpetric/fx-sb,New=/development/fx-sb/new
@@ -201,9 +221,10 @@ true true
 false false true
 play note-o script box
 module A module NULL
-13 9 /artifacts
+13 10 /artifacts
 /development/w/fx-sb-ws/settings
 /development/settings
 1 1
 0 0 5
 /development/w/fx-sb-ws/workflows /development/w/fx-sb-ws/threads /development/w/fx-sb-ws/artifacts /development/w/fx-sb-ws/schedules /development/w/fx-sb-ws/ask
+Dashboard,Projects,Runs /development/f/fx-sb-ws
