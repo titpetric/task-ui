@@ -291,7 +291,7 @@ What a workspace keeps apart: which variables enter a run's environment and whic
 Claude Code runs inside task-ui in three ways: `@claude`, an interactive terminal; `@claude-prompt`, a prompt from a page, the API or `ask_prompt`; and `@claude-note`, a note to the agent. All three start Claude Code with `--dangerously-skip-permissions` (`agent/shell.go`, `agent/claude.go`): Claude runs commands without asking. What bounds it:
 
 - **The user.** A prompt runs as the asking user, with that user's folders, keys and secrets. Claude's system prompt names the user, the role and the permissions (`agent/claude.go`, `context`), and its MCP connection is the run token, with that user's permissions.
-- **The token.** The run token lives for the run, signs in as one user over the MCP server alone, and cannot start another prompt.
+- **The token.** The run token lives for the run, signs in as one user over the MCP server and the agent model proxy alone, and cannot start another prompt.
 - **The session.** A prompt's conversation is Claude Code's session in `data/claude/<user>_<id>`, mode `0700`, while its run goes. It holds the thread and every tool call and result, so it is as sensitive as the run's terminal. The directory is removed when its run ends, and an unclaimed one at the next startup; it survives a restart's kill only so the resuming run can continue it.
 - **The container.** Claude runs as root in the task container, with `docker.sock`. Inside the container only the user's own keys and secrets bound it, and those only by convention (see [Stance](#stance-and-threat-model)).
 
