@@ -84,7 +84,7 @@ func (a *App) wire(version string) error {
 		UserSettings:     store.UserSettings,
 		Backlog:          &runner.Backlog{Settings: store.Settings},
 		Environment:      &runner.Environment{Settings: store.Settings},
-		APIURL:           func() string { return strings.TrimSuffix(MCPURL(a.Addr()), "/mcp") },
+		APIURL:           func() string { return apiURL(a.Addr()) },
 		IssueToken:       runTokens.Issue,
 		Tooling:          toolSummary(store.Tools),
 	})
@@ -255,8 +255,8 @@ func (a *App) wire(version string) error {
 		guarded := a.Front.Guarded(a.Guard, access.SameOrigin(front))
 		ported = phpfront.Policy(a.setupRedirect(guarded))
 	}
-	r.Mount("/api/mcp", a.Guard.Require(access.RequireMCP(access.SameOrigin(server))))
-	r.Mount("/api", a.Guard.Require(access.SameOrigin(routes)))
+	r.Mount(access.MCPPath, a.Guard.Require(access.RequireMCP(access.SameOrigin(server))))
+	r.Mount(access.APIPath, a.Guard.Require(access.SameOrigin(routes)))
 	// The telemetry dashboard. The tracer sits behind the Guard so a
 	// trace is read by a signed in user, and behind its own Authorize,
 	// which answers anyone but an admin with a 404.
