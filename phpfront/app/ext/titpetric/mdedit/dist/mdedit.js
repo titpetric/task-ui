@@ -5896,12 +5896,21 @@ var Surface = class extends Source {
       return;
     }
     if (event.key === "Enter") {
+      if (event.isComposing) {
+        return;
+      }
+      const submit = this.editor.options.enter === "submit" && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey;
       event.preventDefault();
+      if (submit) {
+        this.editor.submit();
+        return;
+      }
       const { start, end } = this.selection;
       if (!this.editor.code && !event.shiftKey && start === end && (this.fenceEnter(start) || this.listEnter(start))) {
         return;
       }
-      const text2 = event.shiftKey && !this.editor.code ? "  \n" : "\n";
+      const hard = event.shiftKey && !this.editor.code && this.editor.options.enter !== "submit";
+      const text2 = hard ? "  \n" : "\n";
       this.replace(start, end, text2, start + text2.length);
       return;
     }
@@ -7268,6 +7277,20 @@ var MarkdownEditor = class _MarkdownEditor {
   refresh() {
     this.source.forget();
     this.source.load(this.field.value);
+  }
+  // submit hands Enter to the field's form: the composer's Send is one press
+  // away, and Shift+Enter still writes the line break.
+  submit() {
+    const form = this.field.form;
+    if (!form) {
+      this.field.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      return;
+    }
+    if (typeof form.requestSubmit === "function") {
+      form.requestSubmit();
+      return;
+    }
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
   }
   // ── Editing ───────────────────────────────────────────────────────────
   get value() {

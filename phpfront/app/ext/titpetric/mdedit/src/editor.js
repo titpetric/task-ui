@@ -405,6 +405,24 @@ export class MarkdownEditor {
 		this.source.load(this.field.value);
 	}
 
+	// submit hands Enter to the field's form: the composer's Send is one press
+	// away, and Shift+Enter still writes the line break.
+	submit() {
+		const form = this.field.form;
+
+		if (!form) {
+			this.field.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+			return;
+		}
+
+		if (typeof form.requestSubmit === "function") {
+			form.requestSubmit();
+			return;
+		}
+
+		form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+	}
+
 	// ── Editing ───────────────────────────────────────────────────────────
 
 	get value() {

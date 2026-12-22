@@ -41,6 +41,7 @@ new MarkdownEditor(field, {
 	language: "",                  // the language code mode colours by
 	tab: true,                     // false gives Tab back to the browser
 	shortcuts: true,               // false gives Ctrl+B, Ctrl+I and the rest back
+	enter: "newline",              // "submit" makes Enter submit the form, Shift+Enter a newline
 	uploads: {...},                // absent means no uploads
 	cards: {...},                  // the host's own markers, drawn as blocks
 	proof: (text) => {...},        // absent means no proofing tool
@@ -66,6 +67,8 @@ The bar holds at the top of the window while the editor is in view, so a writer 
 Tab on a list line nests it one level in two spaces, the indentation a table of contents writes; a run of selected items nests together, and Shift-Tab takes a level back off. Anywhere else Tab writes a tab, and a selection of lines indents. In a drawn table Tab crosses the cells and grows the table at the foot of it, which [Tables](../README.md#tables) sets out. Escape first and the next Tab moves the focus on, which is the way out for anyone driving the page from the keyboard. `tab: false` leaves Tab to the browser.
 
 `frontmatter: false` leaves a leading `---` block as markdown. A comment, a reply or a chat message holds no metadata. A host that exposes none passes it.
+
+`enter: "submit"` makes Enter request the field's form submit and Shift+Enter write a plain newline, the way a chat box takes a message. The default, `"newline"`, keeps Enter as a line break and Shift+Enter as markdown's hard break. A composing input keeps its Enter for the candidate list.
 
 ## Uploads
 

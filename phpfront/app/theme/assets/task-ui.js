@@ -4634,6 +4634,9 @@
     if (area.dataset.toolbar === "inline" && options.toolbar === undefined) {
       options.toolbar = dir === null ? window.mdedit.TOOLBAR_INLINE : window.mdedit.TOOLBAR_INLINE.concat("upload");
     }
+    if (area.closest("form[data-send]") && options.enter === undefined) {
+      options.enter = "submit";
+    }
     if (dir !== null && options.uploads === undefined) options.uploads = uploads(dir);
     area.mdeditor = new window.mdedit.MarkdownEditor(area, options);
     return area.mdeditor;

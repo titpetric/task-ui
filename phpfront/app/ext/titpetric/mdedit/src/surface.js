@@ -1615,15 +1615,24 @@ export class Surface extends Source {
 		}
 
 		if (event.key === "Enter") {
+			if (event.isComposing) {
+				return;
+			}
+			const submit = this.editor.options.enter === "submit" && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey;
 			event.preventDefault();
+			if (submit) {
+				this.editor.submit();
+				return;
+			}
 			const { start, end } = this.selection;
 			if (!this.editor.code && !event.shiftKey && start === end && (this.fenceEnter(start) || this.listEnter(start))) {
 				return;
 			}
 
 			// Shift-Enter is markdown's hard break: two spaces and a newline.
-			// Code has one newline, and the trailing spaces would be content.
-			const text = event.shiftKey && !this.editor.code ? "  \n" : "\n";
+			// Code and submit-on-Enter have one newline, without the spaces.
+			const hard = event.shiftKey && !this.editor.code && this.editor.options.enter !== "submit";
+			const text = hard ? "  \n" : "\n";
 			this.replace(start, end, text, start + text.length);
 			return;
 		}

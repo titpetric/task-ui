@@ -383,6 +383,38 @@ await page.keyboard.press("Control+s");
 await page.waitForTimeout(60);
 ok("keys: Ctrl+S alone writes nothing", (await value()) === "say word here", JSON.stringify(await value()));
 
+// ── enter: submit ─────────────────────────────────────────────────────────
+
+await page.evaluate(async () => {
+	const { MarkdownEditor } = await import("/assets/dist/mdedit.js");
+	const form = document.createElement("form");
+	const area = document.createElement("textarea");
+	area.value = "one";
+	form.appendChild(area);
+	document.body.appendChild(form);
+	window.sent = 0;
+	form.addEventListener("submit", (event) => {
+		event.preventDefault();
+		window.sent += 1;
+	});
+	const editor = new MarkdownEditor(area, { enter: "submit", toolbar: false });
+	window.sending = editor;
+	editor.focus();
+	editor.source.select(3);
+});
+await page.keyboard.press("Enter");
+let sent = await page.evaluate(() => ({ count: window.sent, value: window.sending.value }));
+ok("enter: submit sends without adding a line", sent.count === 1 && sent.value === "one", JSON.stringify(sent));
+
+await page.keyboard.press("Shift+Enter");
+sent = await page.evaluate(() => ({ count: window.sent, value: window.sending.value }));
+ok("enter: Shift+Enter writes a plain newline", sent.count === 1 && sent.value === "one\n", JSON.stringify(sent));
+
+await page.keyboard.type("two");
+await page.keyboard.press("Enter");
+sent = await page.evaluate(() => ({ count: window.sent, value: window.sending.value }));
+ok("enter: the next Enter sends again", sent.count === 2 && sent.value === "one\ntwo", JSON.stringify(sent));
+
 await browser.close();
 
 console.log(problems.length === 0 ? "\nALL PASS" : `\n${problems.length} FAILING:\n${problems.join("\n")}`);
